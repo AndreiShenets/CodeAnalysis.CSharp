@@ -110,4 +110,36 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        ExplicitUniqueAttribute = "Joinable break",
+        MaxLineLength = 40
+    )]
+    public Task Fix_joinable_designation_break_moves_arrow_like_single_line_input() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M(object o) => o is int
+                        k ? k : 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M(object o)
+                        => o is int k ? k : 0;
+                }
+                """
+            );
 }

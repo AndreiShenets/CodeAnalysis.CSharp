@@ -579,4 +579,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ForStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_condition_break_keeps_header_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(bool done)
+                    {
+                        for (int i = 0; ↓!
+                            done↑; i++)
+                        { }
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(bool done)
+                    {
+                        for (int i = 0; !done; i++)
+                        { }
+                    }
+                }
+                """
+            );
 }

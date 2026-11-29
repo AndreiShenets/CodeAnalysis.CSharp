@@ -798,4 +798,50 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Nested generic return type"
+    )]
+    public Task Fix_parameter_chop_keeps_nested_generic_return_type_compact_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                using System.Collections.Generic;
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    private async Task<(List<int> Completed, List<string> Offcuts)> CutPanelsAsync↓(IEnumerable<int> instructions, int count)↑
+                    {
+                        await Task.Yield();
+                        return default;
+                    }
+                }
+                """,
+                """
+                using System.Collections.Generic;
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    private async Task<(List<int> Completed, List<string> Offcuts)> CutPanelsAsync(
+                        IEnumerable<int> instructions,
+                        int count
+                    )
+                    {
+                        await Task.Yield();
+                        return default;
+                    }
+                }
+                """
+            );
 }

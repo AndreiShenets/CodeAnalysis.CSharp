@@ -95,4 +95,33 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeSyntax),
+        typeof(AttributeListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_break_before_argument_list_keeps_attribute_list_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                [↓System.Obsolete
+                    ("x")↑]
+                class C
+                {
+                }
+                """,
+                """
+                [System.Obsolete("x")]
+                class C
+                {
+                }
+                """
+            );
 }

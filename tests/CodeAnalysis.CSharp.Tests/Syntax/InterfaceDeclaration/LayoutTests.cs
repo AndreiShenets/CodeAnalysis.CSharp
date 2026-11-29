@@ -503,4 +503,24 @@ public class LayoutTests
             interface J<T> where T : class;
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(InterfaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Bodyless with base list"
+    )]
+    public Task No_diagnostic_for_bodyless_interface_with_base_list() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I { }
+
+            interface J : I;
+            """
+        );
 }

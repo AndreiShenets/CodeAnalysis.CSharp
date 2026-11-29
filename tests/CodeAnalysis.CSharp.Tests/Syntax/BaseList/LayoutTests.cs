@@ -295,4 +295,31 @@ public class LayoutTests
             interface C : A, B { }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_array_type_break_keeps_base_list_on_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class B<T> { }
+
+                class C : B<↓int
+                    []↑> { }
+                """,
+                """
+                class B<T> { }
+
+                class C : B<int[]> { }
+                """
+            );
 }

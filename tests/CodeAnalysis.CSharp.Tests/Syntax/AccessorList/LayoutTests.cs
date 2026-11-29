@@ -345,4 +345,44 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Attributed accessor"
+    )]
+    public Task Fix_attributed_accessor_expands_list_and_places_accessor_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                using System.Runtime.CompilerServices;
+
+                class C
+                {
+                    private int value;
+
+                    public int Value { ↓[MethodImpl(MethodImplOptions.AggressiveInlining)] get => value;↑ }
+                }
+                """,
+                """
+                using System.Runtime.CompilerServices;
+
+                class C
+                {
+                    private int value;
+
+                    public int Value
+                    {
+                        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                        get => value;
+                    }
+                }
+                """
+            );
 }

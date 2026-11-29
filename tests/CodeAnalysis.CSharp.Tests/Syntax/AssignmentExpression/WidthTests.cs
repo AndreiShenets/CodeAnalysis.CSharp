@@ -301,4 +301,64 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        ExplicitUniqueAttribute = "Binary value after leading operator",
+        MaxLineLength = 24
+    )]
+    public Task Fix_first_operand_after_leading_operator_places_its_argument_list_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int[] a = [];
+
+                    int F(
+                        int row,
+                        int column
+                    )
+                        => row;
+
+                    void M(int row)
+                    {
+                        ↓a[row] += F(row, row) + F(row, row)↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int[] a = [];
+
+                    int F(
+                        int row,
+                        int column
+                    )
+                        => row;
+
+                    void M(int row)
+                    {
+                        a[row]
+                            += F(
+                                row,
+                                row
+                            )
+                            + F(
+                                row,
+                                row
+                            );
+                    }
+                }
+                """
+            );
 }

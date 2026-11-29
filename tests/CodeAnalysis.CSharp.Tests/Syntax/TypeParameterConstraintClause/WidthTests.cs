@@ -261,4 +261,41 @@ public class WidthTests
                             new();
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        ExplicitUniqueAttribute = "Joinable break",
+        MaxLineLength = 40
+    )]
+    public Task Fix_joinable_constraint_type_break_moves_clause_like_single_line_input() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void N<T>() where T : Base
+                        <int>, new() { }↑
+
+                    class Base<T> { }
+                }
+                """,
+                """
+                class C
+                {
+                    void N<T>()
+                        where T : Base<int>, new()
+                    { }
+
+                    class Base<T> { }
+                }
+                """
+            );
 }

@@ -561,4 +561,33 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayTypeSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_array_type_break_keeps_header_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public ↓int
+                        []↑ P => [];
+                }
+                """,
+                """
+                class C
+                {
+                    public int[] P => [];
+                }
+                """
+            );
 }

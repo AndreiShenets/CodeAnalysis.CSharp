@@ -573,4 +573,24 @@ public class LayoutTests
             interface I { }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(UnionDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Base list before semicolon"
+    )]
+    public Task No_diagnostic_for_union_with_base_list() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I { }
+
+            union U<T>(T, int) : I;
+            """
+        );
 }

@@ -567,4 +567,28 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Extern with constraint"
+    )]
+    public Task No_diagnostic_for_extern_local_function_with_constraint_clause() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    extern static void F<T>() where T : class;
+                }
+            }
+            """
+        );
 }

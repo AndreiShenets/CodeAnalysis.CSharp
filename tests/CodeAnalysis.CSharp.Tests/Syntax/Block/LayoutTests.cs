@@ -294,4 +294,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_unary_break_adds_no_blank_line_after_statement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int a = ↓-
+                            1↑;
+                        int b = 2;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int a = -1;
+                        int b = 2;
+                    }
+                }
+                """
+            );
 }

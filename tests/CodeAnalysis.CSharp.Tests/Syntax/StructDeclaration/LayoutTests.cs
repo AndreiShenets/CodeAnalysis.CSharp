@@ -601,4 +601,54 @@ public class LayoutTests
             struct G<T, U> where T : I<T> where U : class;
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Bodyless with base list"
+    )]
+    public Task No_diagnostic_for_bodyless_struct_with_base_list() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I { }
+
+            struct S : I;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_base_type_break_keeps_base_list_on_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓struct S<T>(T x) : System.IEquatable
+                    <T> where T : class
+                {
+                    public bool Equals(T? o) => false;
+                }↑
+                """,
+                """
+                struct S<T>(T x) : System.IEquatable<T>
+                    where T : class
+                {
+                    public bool Equals(T? o) => false;
+                }
+                """
+            );
 }

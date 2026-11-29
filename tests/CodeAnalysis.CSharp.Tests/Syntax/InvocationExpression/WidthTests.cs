@@ -137,4 +137,57 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(MemberAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        ExplicitUniqueAttribute = "Required sibling expansion",
+        MaxLineLength = 35
+    )]
+    public Task Fix_block_lambda_argument_expansion_keeps_fitting_trailing_call_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        Foo↓(x => { return x; })↑.Bar(1, 2);
+                    }
+
+                    C Foo(System.Func<int, int> f)
+                        => this;
+
+                    void Bar(int a, int b)
+                    { }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        Foo(
+                            x =>
+                            {
+                                return x;
+                            }
+                        ).Bar(1, 2);
+                    }
+
+                    C Foo(System.Func<int, int> f)
+                        => this;
+
+                    void Bar(int a, int b)
+                    { }
+                }
+                """
+            );
 }

@@ -449,4 +449,58 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(AssignmentExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Element binding root"
+    )]
+    public Task Fix_chain_after_conditional_element_access_continues_assignment_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C A() => this;
+
+                    C B() => this;
+
+                    int D() => 1;
+
+                    void M(C[]? items)
+                    {
+                        int? x;
+
+                        x
+                            = items?↓[0].A().B().D↑();
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C A() => this;
+
+                    C B() => this;
+
+                    int D() => 1;
+
+                    void M(C[]? items)
+                    {
+                        int? x;
+
+                        x
+                            = items?[0].A()
+                                .B()
+                                .D();
+                    }
+                }
+                """
+            );
 }
