@@ -143,8 +143,9 @@ internal static class ConstraintSectionExtensions
     {
         /// <summary>
         /// Classifies a host span as it will be after contained children's own joins: an empty parameter list's
-        /// whitespace-only interior join, and constraint joins that leave a constraint single-line. Lets a host
-        /// classify header shape before those joins without applying or requesting them. Other breaks count.
+        /// whitespace-only interior join, a base list whose entries' joins leave it single-line, and constraint joins
+        /// that leave a constraint single-line. Lets a host classify header shape before those joins without applying
+        /// or requesting them. Other breaks count.
         /// </summary>
         /// <example><code><![CDATA[
         /// // Span from class through the body:
@@ -159,7 +160,8 @@ internal static class ConstraintSectionExtensions
             ParameterListSyntax? list,
             SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
             SyntaxTree syntaxTree,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            BaseListSyntax? singleLineBaseList = null
         )
         {
             List<TextSpan> joined = [];
@@ -167,6 +169,11 @@ internal static class ConstraintSectionExtensions
             if (list is not null && span.Contains(list.Span) && list.IsSingleLineAfterEmptyJoin(cancellationToken))
             {
                 joined.Add(list.Span);
+            }
+
+            if (singleLineBaseList is not null && span.Contains(singleLineBaseList.Span))
+            {
+                joined.Add(singleLineBaseList.Span);
             }
 
             foreach (TypeParameterConstraintClauseSyntax clause in clauses)

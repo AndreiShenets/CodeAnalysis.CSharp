@@ -38,15 +38,20 @@ internal static class RecordDeclarationSyntaxExtensions
             // Read on the registered node: the body is formatted on detached snapshots the walker cannot query.
             bool[] membersStayMultiline = node.Members.StayMultiline(options, indentationWalker, cancellationToken);
 
+            // Read without a maximum width: a base list that spans lines only through breaks its entries will join
+            // stays on the header; overlong lists follow the host's width order.
+            bool? baseListStaysMultiline =
+                node.BaseList?.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+
             (RecordDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, membersStayMultiline, baseListStaysMultiline, newLine, cancellationToken);
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, membersStayMultiline, baseListStaysMultiline, newLine, cancellationToken);
             }
 
             (result, bool sectionChanged) =
@@ -59,7 +64,7 @@ internal static class RecordDeclarationSyntaxExtensions
                 );
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                result.ReformatBasePlacement(options, indentCount, baseListStaysMultiline, newLine, cancellationToken, forWidth: true);
 
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
@@ -72,7 +77,7 @@ internal static class RecordDeclarationSyntaxExtensions
             if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                    result.ReformatStructure(options, indentCount, membersStayMultiline, baseListStaysMultiline, newLine, cancellationToken);
             }
 
             return (
@@ -262,6 +267,7 @@ internal static class RecordDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool[] membersStayMultiline,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -270,7 +276,7 @@ internal static class RecordDeclarationSyntaxExtensions
                 node.ReformatHeader(options, indentCount, newLine, cancellationToken);
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatBasePlacement(options, indentCount, baseListStaysMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSection(
@@ -285,7 +291,14 @@ internal static class RecordDeclarationSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                result.ReformatBody(
+                    options,
+                    indentCount,
+                    membersStayMultiline,
+                    baseListStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(
@@ -293,7 +306,8 @@ internal static class RecordDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.ParameterList,
+                    baseListStaysMultiline == false ? result.BaseList : null
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
@@ -383,6 +397,7 @@ internal static class RecordDeclarationSyntaxExtensions
         private (RecordDeclarationSyntax Node, bool Changed) ReformatBasePlacement(
             FormattingOptions options,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
             bool forWidth = false
@@ -405,7 +420,7 @@ internal static class RecordDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
-                    || baseList.RequiresChopping(options, cancellationToken)
+                    || baseList.RequiresChopping(options, cancellationToken, baseListStaysMultiline)
                     || (
                         forWidth
                         && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
@@ -440,6 +455,7 @@ internal static class RecordDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool[] membersStayMultiline,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -458,7 +474,8 @@ internal static class RecordDeclarationSyntaxExtensions
                             node.ParameterList,
                             node.ConstraintClauses,
                             node.SyntaxTree,
-                            cancellationToken
+                            cancellationToken,
+                            baseListStaysMultiline == false ? node.BaseList : null
                         );
 
                 (node, changed) =

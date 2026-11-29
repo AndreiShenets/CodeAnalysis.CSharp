@@ -71,7 +71,8 @@ internal static class AttributeHostSyntaxExtensions
         uint indentCount,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken,
-        ParameterListSyntax? emptyJoinList = null
+        ParameterListSyntax? emptyJoinList = null,
+        BaseListSyntax? singleLineBaseList = null
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
@@ -102,7 +103,7 @@ internal static class AttributeHostSyntaxExtensions
             lists.Count > 0
             && node is not CompilationUnitSyntax
             && TextSpan.FromBounds(lists.Last().CloseBracketToken.GetNextToken().SpanStart, node.Span.End)
-                .IsMultilineAfterJoins(emptyJoinList, clauses, node.SyntaxTree, cancellationToken);
+                .IsMultilineAfterJoins(emptyJoinList, clauses, node.SyntaxTree, cancellationToken, singleLineBaseList);
 
         return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, hostMultiline || splitForWidth);
     }
