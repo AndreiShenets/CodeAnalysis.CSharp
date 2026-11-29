@@ -484,7 +484,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_joinable_parameter_type_break_keeps_lambda_on_the_value_line() =>
+    public Task Fix_joinable_header_breaks_keep_lambdas_on_the_value_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -494,40 +494,8 @@ public class LayoutTests
                     {
                         System.Func<int, int[], int> f ↓= static (int a, int
                             [] b) => a↑;
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    void M()
-                    {
-                        System.Func<int, int[], int> f = static (int a, int[] b) => a;
-                    }
-                }
-                """
-            );
 
-    [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable return type break"
-    )]
-    public Task Fix_joinable_return_type_break_keeps_lambda_on_the_value_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M()
-                    {
-                        var f ↓= int
+                        var g ↓= int
                             [] (int a) => [a]↑;
                     }
                 }
@@ -537,7 +505,9 @@ public class LayoutTests
                 {
                     void M()
                     {
-                        var f = int[] (int a) => [a];
+                        System.Func<int, int[], int> f = static (int a, int[] b) => a;
+
+                        var g = int[] (int a) => [a];
                     }
                 }
                 """

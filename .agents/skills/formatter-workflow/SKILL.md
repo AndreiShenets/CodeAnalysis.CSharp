@@ -50,6 +50,7 @@ Retain useful cases, consolidate duplicates, correct wrong expectations explicit
 - Group by behavioral claim: `LayoutTests.cs`, `WidthTests.cs`, optional `HostTests.cs`. Create only populated categories. `TriviaTests.cs` requires syntax-specific trivia behavior beyond shared mechanics. Width boundaries belong under Width even when settings expose them.
 - Use complete literal fixtures, separate parameterless cases, and existing analyzer/fixer/configuration helpers. Use Verify for syntax-kind behavior and unit tests for shared utilities. Defaults are one incremental fix and one Fix All iteration; use `WithFixIterations` only for explicit overrides.
 - Every Verify test carries a typed `[TestArea]`; use `NoAction` for unchanged cases. Investigate metadata collisions rather than add arbitrary tags or delete cases.
+- A metadata collision first means the tests likely make the same claim: merge them into one fixture. `ExplicitUniqueAttribute` is forbidden without a collision, and allowed only when the colliding tests make different behavioral claims the typed dimensions cannot express; its text names that difference. A variant that recurs across suites gets a typed dimension instead.
 
 ### Coverage
 
