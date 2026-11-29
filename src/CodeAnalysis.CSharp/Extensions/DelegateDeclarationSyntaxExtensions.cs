@@ -3,6 +3,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -34,8 +35,17 @@ internal static class DelegateDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
+            // keeps the header together, and width reductions stay with the header's own steps.
+            bool typeStaysMultiline =
+                node.ReturnType.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (DelegateDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -51,7 +61,7 @@ internal static class DelegateDeclarationSyntaxExtensions
             if (sectionChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
             }
 
             (result, bool headerWidthChanged) =
@@ -112,12 +122,15 @@ internal static class DelegateDeclarationSyntaxExtensions
             (result, bool returnTypeChanged) =
                 result.ReformatReturnTypeForWidth(options, indentCount, newLine, cancellationToken);
 
+            // The width steps have just placed the return type, so its current span is its layout.
+            bool typeStaysMultiline = result.ReturnType.HasMultilineSpan(cancellationToken);
+
             bool reconciled = false;
 
             if (identifierChanged || returnTypeChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
             }
 
             bool keywordsChanged = false;
@@ -152,7 +165,7 @@ internal static class DelegateDeclarationSyntaxExtensions
                         cancellationToken
                     );
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
                 keywordsChanged = true;
             }
 
@@ -179,12 +192,13 @@ internal static class DelegateDeclarationSyntaxExtensions
         private (DelegateDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (DelegateDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSection(
@@ -218,7 +232,15 @@ internal static class DelegateDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterJoins(
+                                result.ParameterList,
+                                result.ConstraintClauses,
+                                result.SyntaxTree,
+                                cancellationToken
+                            )
+                        : null
                 );
 
             return (result, headerChanged || sectionChanged || terminatorChanged || attributesChanged);
@@ -258,6 +280,7 @@ internal static class DelegateDeclarationSyntaxExtensions
         private (DelegateDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -295,7 +318,7 @@ internal static class DelegateDeclarationSyntaxExtensions
 
             bool returnTypeChanged = false;
 
-            if (result.ReturnType.Span.IsMultiline(result.SyntaxTree, cancellationToken))
+            if (typeStaysMultiline)
             {
                 (result, returnTypeChanged) =
                     result.ReformatBoundaries(

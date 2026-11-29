@@ -45,34 +45,22 @@ internal static class AccessChainExtensions
                 return false;
             }
 
-            for (ExpressionSyntax? current = node; current is not null;)
-            {
-                switch (current)
-                {
-                    case MemberAccessExpressionSyntax:
-                        return true;
-                    case ConditionalAccessExpressionSyntax access
-                        when access.GetConditionalBinding() is MemberBindingExpressionSyntax:
-                        return true;
-                    case ConditionalAccessExpressionSyntax access:
-                        current = access.Expression;
-                        break;
-                    case InvocationExpressionSyntax invocation:
-                        current = invocation.Expression;
-                        break;
-                    case ElementAccessExpressionSyntax access:
-                        current = access.Expression;
-                        break;
-                    case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix:
-                        current = postfix.Operand;
-                        break;
-                    default:
-                        current = null;
-                        break;
-                }
-            }
+            return HasHop(node);
 
-            return false;
+            static bool HasHop(ExpressionSyntax? current) =>
+                current switch
+                {
+                    MemberAccessExpressionSyntax => true,
+                    ConditionalAccessExpressionSyntax access =>
+                        access.GetConditionalBinding() is MemberBindingExpressionSyntax
+                        || HasHop(access.WhenNotNull)
+                        || HasHop(access.Expression),
+                    InvocationExpressionSyntax invocation => HasHop(invocation.Expression),
+                    ElementAccessExpressionSyntax access => HasHop(access.Expression),
+                    PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix
+                        => HasHop(postfix.Operand),
+                    _ => false
+                };
         }
 
         /// <summary>

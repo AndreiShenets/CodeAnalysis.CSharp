@@ -69,13 +69,22 @@ internal static class PropertyDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
+            // keeps the header together, and width reductions stay with the header's own steps.
+            bool typeStaysMultiline =
+                node.Type.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (PropertyDeclarationSyntax joinedNode, bool equalsJoined) =
                 node.Initializer is { } initializer
                     ? node.JoinLoneEquals(initializer, cancellationToken)
                     : (node, false);
 
             (PropertyDeclarationSyntax result, bool changed) =
-                joinedNode.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                joinedNode.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             changed |= equalsJoined;
 
@@ -94,7 +103,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -106,7 +115,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, typeChanged) =
                     result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -128,7 +137,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -160,12 +169,13 @@ internal static class PropertyDeclarationSyntaxExtensions
         private (PropertyDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (PropertyDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             (result, bool terminatorChanged) =
                 result.ReformatSemicolonBoundary(options, indentCount, newLine, cancellationToken);
@@ -452,6 +462,7 @@ internal static class PropertyDeclarationSyntaxExtensions
         private (PropertyDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -492,7 +503,7 @@ internal static class PropertyDeclarationSyntaxExtensions
             node = newNode;
 
             if (node.Type is not RefTypeSyntax
-                && node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                && typeStaysMultiline
             )
             {
                 List<SyntaxNodeOrToken> typeComponents = [];

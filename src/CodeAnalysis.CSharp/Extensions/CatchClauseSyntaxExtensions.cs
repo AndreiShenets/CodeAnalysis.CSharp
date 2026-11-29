@@ -88,7 +88,23 @@ internal static class CatchClauseSyntaxExtensions
 
             // Measured last: the block always starts its own line, so only the header line remains.
             if (result.IsFilterInline(cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                    || (
+                        !result.CatchKeyword.Span.ConnectsOnTheSameLineWith(
+                            result.Filter!.GetLastToken().Span,
+                            result.SyntaxTree,
+                            cancellationToken
+                        )
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.CatchKeyword,
+                            result.Filter!.GetLastToken(),
+                            options
+                        )
+                    )
+                )
             )
             {
                 (result, widthChanged) =
@@ -246,11 +262,24 @@ internal static class CatchClauseSyntaxExtensions
             return multilineHeader
                 || (
                     node.IsFilterInline(cancellationToken)
-                    && node.CatchKeyword.IsSyntaxWidthExceeded(
-                        filter.GetLastToken(),
-                        InlineFilterHeaderLengthThreshold,
-                        options.IndentSize,
-                        cancellationToken
+                    && (
+                        node.CatchKeyword.Span.ConnectsOnTheSameLineWith(
+                            filter.GetLastToken().Span,
+                            node.SyntaxTree,
+                            cancellationToken
+                        )
+                            ? node.CatchKeyword.IsSyntaxWidthExceeded(
+                                filter.GetLastToken(),
+                                InlineFilterHeaderLengthThreshold,
+                                options.IndentSize,
+                                cancellationToken
+                            )
+                            : node.CatchKeyword.IsJoinedSyntaxWidthExceeded(
+                                filter.GetLastToken(),
+                                InlineFilterHeaderLengthThreshold,
+                                options.IndentSize,
+                                cancellationToken
+                            )
                     )
                 );
         }

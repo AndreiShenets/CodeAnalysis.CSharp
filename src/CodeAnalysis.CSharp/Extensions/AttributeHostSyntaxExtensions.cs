@@ -38,9 +38,10 @@ internal static class AttributeHostSyntaxExtensions
     /// removing blank lines between a declaration's lists and before the declaration; comments stay.
     /// Physical multiline sequences, multiline host content, and applicable width pressure split the whole sequence,
     /// retaining exterior grouping. Host observation excludes attributes and terminating-token exterior trivia;
-    /// compilation-unit attributes do not treat unrelated file contents as their host. A supplied host parameter list
-    /// is classified as it will be after its own empty-interior join. The sequence also splits when the first list's
-    /// line code, excluding indentation, exceeds the 50-character declaration placement syntax width.
+    /// compilation-unit attributes do not treat unrelated file contents as their host. Callers with joinable child
+    /// spans may supply <paramref name="hostMultiline"/> so breaks that child owners will join do not split the
+    /// sequence. The sequence also splits when the first list's line code, excluding indentation, exceeds the
+    /// 50-character declaration placement syntax width.
     /// The first opener, list interiors, other host boundaries, and compilation-unit EOF trivia stay with their owners.
     /// </summary>
     /// <example>At level 1 with default options:
@@ -61,7 +62,7 @@ internal static class AttributeHostSyntaxExtensions
     ///     { }
     /// // Before and After (short inline sequence, Changed = false):
     ///     [System.Obsolete] void M() { }
-    /// // Before and After (the supplied empty list joins on its own, Changed = false):
+    /// // Before and After (hostMultiline = false when the empty list joins on its own, Changed = false):
     ///     [System.Obsolete] void M(
     ///     ) { }
     /// </code></example>
@@ -71,7 +72,7 @@ internal static class AttributeHostSyntaxExtensions
         uint indentCount,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken,
-        ParameterListSyntax? emptyJoinList = null
+        bool? hostMultiline = null
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
@@ -88,23 +89,22 @@ internal static class AttributeHostSyntaxExtensions
                 )
             );
 
-        SyntaxList<TypeParameterConstraintClauseSyntax> clauses =
-            node switch
-            {
-                TypeDeclarationSyntax type => type.ConstraintClauses,
-                DelegateDeclarationSyntax @delegate => @delegate.ConstraintClauses,
-                MethodDeclarationSyntax method => method.ConstraintClauses,
-                LocalFunctionStatementSyntax function => function.ConstraintClauses,
-                _ => default
-            };
-
-        bool hostMultiline =
+        bool multilineHost =
             lists.Count > 0
             && node is not CompilationUnitSyntax
-            && TextSpan.FromBounds(lists.Last().CloseBracketToken.GetNextToken().SpanStart, node.Span.End)
-                .IsMultilineAfterJoins(emptyJoinList, clauses, node.SyntaxTree, cancellationToken);
+            && (
+                hostMultiline
+                ?? TextSpan.FromBounds(lists.Last().CloseBracketToken.GetNextToken().SpanStart, node.Span.End)
+                    .IsMultiline(node.SyntaxTree, cancellationToken)
+            );
 
-        return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, hostMultiline || splitForWidth);
+        return node.NormalizeAttributeSequence(
+            options,
+            indentCount,
+            newLine,
+            cancellationToken,
+            multilineHost || splitForWidth
+        );
     }
 
     /// <summary>

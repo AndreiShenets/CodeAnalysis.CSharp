@@ -41,13 +41,27 @@ internal static class AttributeListSyntaxExtensions
             (AttributeListSyntax normalized, bool changed) =
                 node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
-            if (!normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+            bool compactLine =
+                normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
                     normalized.CloseBracketToken.Span,
                     normalized.SyntaxTree,
                     cancellationToken
-                )
-                || !normalized.IsMaxLineLengthExceeded(options, normalized.OpenBracketToken, cancellationToken)
-            )
+                );
+
+            // A compact list that spans lines has only breaks its entries will join, so its line measures as joined.
+            bool exceeded =
+                compactLine
+                    ? normalized.IsMaxLineLengthExceeded(options, normalized.OpenBracketToken, cancellationToken)
+                    : !authoredMultiline
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            normalized,
+                            normalized.OpenBracketToken,
+                            normalized.CloseBracketToken,
+                            options
+                        );
+
+            if (!exceeded)
             {
                 return (normalized, changed);
             }

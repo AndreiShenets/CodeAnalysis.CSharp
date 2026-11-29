@@ -165,4 +165,48 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 80
+    )]
+    public Task Fix_overwidth_when_condition_places_operands_past_when_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(80)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int M(string left, string right) =>
+                        ↓(left, right) switch
+                        {
+                            _ when left.Contains(right.Trim()) && right.Contains(left.Trim()) => 1,
+                            _ => 0
+                        }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    static int M(string left, string right) =>
+                        (left, right) switch
+                        {
+                            _
+                                when
+                                    left.Contains(right.Trim())
+                                    && right.Contains(left.Trim())
+                                => 1,
+
+                            _ => 0
+                        };
+                }
+                """
+            );
 }

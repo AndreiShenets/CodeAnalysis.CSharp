@@ -120,4 +120,36 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(EqualsValueClauseSyntax),
+        typeof(VariableDeclaratorSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Trivia = TriviaKind.BlockComment,
+        MaxLineLength = 40
+    )]
+    public Task Fix_moved_header_places_value_after_equals_comment_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public int longFieldName ↓= /* note */ 1234567890↑;
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                        int longFieldName = /* note */
+                            1234567890;
+                }
+                """
+            );
 }

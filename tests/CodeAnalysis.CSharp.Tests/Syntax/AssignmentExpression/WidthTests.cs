@@ -301,4 +301,60 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 24
+    )]
+    public Task Fix_overwidth_binary_value_keeps_operator_after_element_access_target() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int[] a = [];
+
+                    int F(
+                        int row,
+                        int column
+                    )
+                        => row;
+
+                    void M(int row)
+                    {
+                        ↓a[row] += F(row, row) + F(row, row)↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int[] a = [];
+
+                    int F(
+                        int row,
+                        int column
+                    )
+                        => row;
+
+                    void M(int row)
+                    {
+                        a[row] +=
+                            F(row, row)
+                            + F(
+                                row,
+                                row
+                            );
+                    }
+                }
+                """
+            );
 }

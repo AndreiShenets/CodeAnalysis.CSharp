@@ -62,7 +62,14 @@ internal static class SwitchStatementSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(
+                    node.Sections,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    newLine,
+                    cancellationToken
+                );
 
             bool widthChanged = false;
 
@@ -362,7 +369,9 @@ internal static class SwitchStatementSyntaxExtensions
         /// </code>
         /// </example>
         private (SwitchStatementSyntax Node, bool Changed) ReformatBody(
+            SyntaxList<SwitchSectionSyntax> originalSections,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -419,7 +428,14 @@ internal static class SwitchStatementSyntaxExtensions
                 );
 
             (result, bool gapsChanged) =
-                result.ReformatSectionGaps(result.Sections, newLine, cancellationToken);
+                result.ReformatSectionGaps(
+                    result.Sections,
+                    originalSections,
+                    options,
+                    indentationWalker,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(

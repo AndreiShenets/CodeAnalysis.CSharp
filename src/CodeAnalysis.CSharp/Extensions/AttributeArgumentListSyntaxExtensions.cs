@@ -101,6 +101,17 @@ internal static class AttributeArgumentListSyntaxExtensions
             && (
                 node.Arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken))
                 || indentationWalker.IsMaxLineLengthExceeded(node, candidate, options)
+                // A compact list that spans lines has only breaks its entries will join, so its line measures as joined.
+                || (
+                    candidate.HasMultilineSpan(cancellationToken)
+                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                        node,
+                        candidate,
+                        candidate.OpenParenToken,
+                        candidate.CloseParenToken,
+                        options
+                    )
+                )
             );
 
         /// <summary>

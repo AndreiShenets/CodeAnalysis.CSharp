@@ -52,10 +52,19 @@ internal static class LocalFunctionStatementSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+
+            // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
+            // keeps the header together, and width reductions stay with the header's own steps.
+            bool typeStaysMultiline =
+                node.ReturnType.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (LocalFunctionStatementSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -68,7 +77,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
 
             if (sectionChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
             }
 
             if (result.ParameterList.FitsAfterParameterChopping(
@@ -100,7 +109,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                     parameterListIndentCount = indentCount + 1;
                 }
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool returnTypeChanged = false;
@@ -112,7 +121,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 (result, returnTypeChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -134,7 +143,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -172,13 +181,14 @@ internal static class LocalFunctionStatementSyntaxExtensions
         private (LocalFunctionStatementSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (LocalFunctionStatementSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             bool terminatorChanged = false;
 
@@ -360,7 +370,9 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 indentCount,
                 newLine,
                 cancellationToken,
-                node.ParameterList
+                node.AttributeLists.Count > 0
+                    ? node.HasMultilineHeaderOrBody(cancellationToken)
+                    : null
             );
 
         /// <summary>
@@ -468,6 +480,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
         internal (LocalFunctionStatementSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -523,7 +536,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
             changed |= headerStartChanged;
 
             if (node.ReturnType is not RefTypeSyntax
-                && node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                && typeStaysMultiline
             )
             {
                 List<SyntaxNodeOrToken> typeComponents = [];
@@ -812,6 +825,8 @@ internal static class LocalFunctionStatementSyntaxExtensions
         internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
             (left, right) switch
             {
+                // Before the base list and constraint arms, which would space the gap after them.
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
                 _ when left.Is(node.ReturnType) => InlineSeparator.Space,
                 _ when left.Is(node.Identifier) => InlineSeparator.None,
@@ -824,7 +839,6 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 _ when right.Is(node.Body) => InlineSeparator.Space,
                 _ when right.IsIn(node.ConstraintClauses) => InlineSeparator.Space,
                 _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
-                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ => null
             };
     }

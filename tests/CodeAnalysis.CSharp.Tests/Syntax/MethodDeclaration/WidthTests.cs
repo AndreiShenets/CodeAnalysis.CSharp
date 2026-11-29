@@ -635,6 +635,7 @@ public partial class WidthTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
+                using System.Collections.Generic;
                 using System.Threading.Tasks;
 
                 class C
@@ -647,9 +648,12 @@ public partial class WidthTests
                     ↓public Task<int>? NAsync(string first, string second) => null;↑
 
                     ↓public Task<int>[] OAsync(string first, string second) => [];↑
+
+                    ↓public Task<List<int>>? PAsync(string first, string second) => null;↑
                 }
                 """,
                 """
+                using System.Collections.Generic;
                 using System.Threading.Tasks;
 
                 class C
@@ -673,6 +677,12 @@ public partial class WidthTests
                         string second
                     )
                         => [];
+
+                    public Task<List<int>>? PAsync(
+                        string first,
+                        string second
+                    )
+                        => null;
                 }
                 """
             );
@@ -695,6 +705,8 @@ public partial class WidthTests
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
+                using System.Collections.Generic;
+
                 unsafe class C
                 {
                     ↓(int A, int B) M(int value, string t) => default;↑
@@ -702,9 +714,13 @@ public partial class WidthTests
                     ↓(int A, int B)? N(int value, string t) => null;↑
 
                     ↓delegate*<int, void> O(int value, string t) => null;↑
+
+                    ↓IEnumerable<(int A, int B)>? P(int value, string t) => null;↑
                 }
                 """,
                 """
+                using System.Collections.Generic;
+
                 unsafe class C
                 {
                     (int A, int B) M(
@@ -720,6 +736,12 @@ public partial class WidthTests
                         => null;
 
                     delegate*<int, void> O(
+                        int value,
+                        string t
+                    )
+                        => null;
+
+                    IEnumerable<(int A, int B)>? P(
                         int value,
                         string t
                     )

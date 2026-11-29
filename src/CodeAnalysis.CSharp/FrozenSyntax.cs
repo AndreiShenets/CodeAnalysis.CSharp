@@ -11,17 +11,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 /// <summary>
 /// Marks syntax the formatter keeps as written: the node a compile error is reported on, and the outermost nodes
-/// inside a region where <c>#pragma warning</c> disables ASCA0001. The rewriter returns a frozen node without
-/// visiting it, and shared gap operations keep the gaps on both sides of it.
+/// and the tokens inside a region where <c>#pragma warning</c> disables ASCA0001. The rewriter returns a frozen
+/// node without visiting it, and shared gap operations keep the gaps on both sides of a frozen node or token and
+/// a gap whose trivia is inside a disabled region.
 /// </summary>
 internal static class FrozenSyntax
 {
     private const string FrozenKind = "AndreiShenets.CodeAnalysis.CSharp.Frozen";
     private const string FrozenEdgeKind = "AndreiShenets.CodeAnalysis.CSharp.FrozenEdge";
+    private const string FrozenTokenKind = "AndreiShenets.CodeAnalysis.CSharp.FrozenToken";
 
     /// <summary>
-    /// Annotates the frozen nodes of a root and their first and last tokens. Positions are unchanged, so the
-    /// semantic model of the root's original tree still locates its errors.
+    /// Annotates the frozen nodes of a root and their first and last tokens, the tokens inside a disabled
+    /// region, and the tokens whose leading or trailing trivia is partly inside one. Positions are unchanged, so
+    /// the semantic model of the root's original tree still locates its errors.
     /// </summary>
     /// <example>
     /// <code>
@@ -29,6 +32,14 @@ internal static class FrozenSyntax
     /// class A { }                      // frozen: inside the disabled region
     /// #pragma warning restore ASCA0001
     /// class B { object M(int[] a) => a[ ..  .. ]; }   // the inner .. is frozen: CS0029 is reported on it
+    ///
+    /// void M()
+    /// #pragma warning disable ASCA0001
+    ///     {                            // a frozen token: its block ends after the restore
+    ///     int x = 1;                   // frozen
+    /// #pragma warning restore ASCA0001
+    ///     int y = 2;                   // formatted
+    /// }
     /// </code></example>
     internal static SyntaxNode AnnotateFrozen(
         this SyntaxNode root,
@@ -49,6 +60,9 @@ internal static class FrozenSyntax
             }
         }
 
+        HashSet<TextSpan> frozenTokens = [];
+        HashSet<TextSpan> gapTokens = [];
+
         foreach (TextSpan region in root.GetSuppressedRegions(cancellationToken))
         {
             foreach (SyntaxNode node in root.DescendantNodes(node => !region.Contains(node.Span)))
@@ -58,9 +72,23 @@ internal static class FrozenSyntax
                     frozen.Add(node);
                 }
             }
+
+            foreach (SyntaxToken token in root.DescendantTokens(node => node.FullSpan.OverlapsWith(region)))
+            {
+                if (!token.Span.IsEmpty && region.Contains(token.Span))
+                {
+                    frozenTokens.Add(token.Span);
+                }
+                else if (TextSpan.FromBounds(token.FullSpan.Start, token.SpanStart).OverlapsWith(region)
+                    || TextSpan.FromBounds(token.Span.End, token.FullSpan.End).OverlapsWith(region)
+                )
+                {
+                    gapTokens.Add(token.Span);
+                }
+            }
         }
 
-        if (frozen.Count == 0)
+        if (frozen.Count == 0 && frozenTokens.Count == 0 && gapTokens.Count == 0)
         {
             return root;
         }
@@ -71,19 +99,32 @@ internal static class FrozenSyntax
                 static (_, rewritten) => rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(FrozenKind))
             );
 
-        IEnumerable<SyntaxToken> edges =
-            annotated.GetAnnotatedNodes(FrozenKind)
-                .SelectMany(static node => new[] { node.GetFirstToken(), node.GetLastToken() })
-                .Distinct();
+        HashSet<SyntaxToken> edges =
+            [
+                .. annotated.GetAnnotatedNodes(FrozenKind)
+                    .SelectMany(static node => new[] { node.GetFirstToken(), node.GetLastToken() })
+            ];
+
+        // Positions are unchanged by annotation, so the spans collected above locate the same tokens.
+        IEnumerable<SyntaxToken> marked =
+            annotated.DescendantTokens()
+                .Where(token => edges.Contains(token) || frozenTokens.Contains(token.Span) || gapTokens.Contains(token.Span));
 
         return annotated.ReplaceTokens(
-            edges,
-            static (_, rewritten) => rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(FrozenEdgeKind))
+            marked,
+            (original, rewritten) =>
+                frozenTokens.Contains(original.Span)
+                    ? rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(FrozenEdgeKind), new SyntaxAnnotation(FrozenTokenKind))
+                    : rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(FrozenEdgeKind))
         );
     }
 
     /// <summary>Tests whether this node is kept as written.</summary>
     internal static bool IsFrozen(this SyntaxNode node) => node.HasAnnotations(FrozenKind);
+
+    /// <summary>Tests whether this token is inside a frozen node or a disabled region, so it is kept as written.</summary>
+    private static bool IsFrozenToken(this SyntaxToken token) =>
+        token.HasAnnotations(FrozenTokenKind) || token.Parent?.AncestorsAndSelf().Any(static node => node.IsFrozen()) == true;
 
     /// <summary>
     /// Tests whether the gap between two adjacent tokens borders a frozen node, so it stays as written.
@@ -105,7 +146,7 @@ internal static class FrozenSyntax
 
         while (first.RawKind != 0
             && first.Span.End <= owner.Span.End
-            && first.Parent?.AncestorsAndSelf().Any(static node => node.IsFrozen()) == true
+            && first.IsFrozenToken()
         )
         {
             first = first.GetNextToken();

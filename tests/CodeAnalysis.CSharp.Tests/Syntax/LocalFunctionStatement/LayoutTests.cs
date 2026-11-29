@@ -99,6 +99,7 @@ public class LayoutTests
                     [System.Obsolete] static void Local() { } /* exterior
                  exact */
                     int Arrow() => 0 /* inline */  ;
+                    extern static void F<T>() where T : class;
                 }
             }
             """

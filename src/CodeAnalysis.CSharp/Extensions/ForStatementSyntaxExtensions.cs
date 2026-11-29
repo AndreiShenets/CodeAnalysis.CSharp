@@ -141,8 +141,8 @@ internal static class ForStatementSyntaxExtensions
         }
 
         /// <summary>
-        /// Tests the header expansion triggers other than width: a multiline header from <c>(</c> through its
-        /// last part, a <c>)</c> separated by protective trivia, several declarators, or a list of two or more
+        /// Tests the header expansion triggers other than width: an authored break between the header's parts from
+        /// <c>(</c> through its last part, a header part that will be multiline, a <c>)</c> separated by protective trivia, several declarators, or a list of two or more
         /// entries whose header contents exceed 50 columns. Reads only header positions and direct entry counts.
         /// </summary>
         /// <example>
@@ -162,9 +162,8 @@ internal static class ForStatementSyntaxExtensions
             SyntaxToken firstContent = node.OpenParenToken.GetNextToken();
             SyntaxToken lastContent = node.CloseParenToken.GetPreviousToken();
 
-            if (TextSpan.FromBounds(node.OpenParenToken.SpanStart, lastContent.Span.End)
-                .IsMultiline(node.SyntaxTree, cancellationToken)
-            )
+            // A break inside a header part belongs to that part, which predicts it below.
+            if (node.HasBreakBetweenDirectParts(node.OpenParenToken, lastContent, cancellationToken))
             {
                 return true;
             }

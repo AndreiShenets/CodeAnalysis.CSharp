@@ -180,19 +180,57 @@ internal static class SyntaxTriviaExtensions
             || (
                 trivia.GetStructure() is DirectiveTriviaSyntax directive
                 && directive.EndOfDirectiveToken.TrailingTrivia.LastOrDefault().IsEquivalentTo(SyntaxFactory.CarriageReturn)
-            );
+            )
+            || trivia.GetFinalDocumentationBreak() is { Text: "\r" };
+
+        /// <summary>
+        /// Returns the line break that ends a single-line documentation comment, which Roslyn keeps inside the
+        /// comment's structure, or <see langword="null"/> for other trivia.
+        /// </summary>
+        /// <example><c>/// &lt;summary&gt;A&lt;/summary&gt;</c> + CR: the CR token. A <c>/** */</c> comment, a
+        /// line comment or an end-of-line trivia: <see langword="null"/>.</example>
+        private SyntaxToken? GetFinalDocumentationBreak() =>
+            trivia.GetStructure() is DocumentationCommentTriviaSyntax comment
+            && comment.Content.LastOrDefault()?.GetLastToken() is
+            {
+                RawKind: (int)SyntaxKind.XmlTextLiteralNewLineToken
+            } finalBreak
+            && finalBreak.Span.End == comment.EndOfComment.SpanStart
+                ? finalBreak
+                : null;
 
         /// <summary>
         /// Returns this trivia with its final line break replaced by <paramref name="newLine"/>: an end-of-line
-        /// trivia becomes it, and a directive keeps its text with its own line ending replaced. Other trivia is
-        /// returned unchanged.
+        /// trivia becomes it, and a directive or single-line documentation comment keeps its text with its own
+        /// line ending replaced. Other trivia is returned unchanged.
         /// </summary>
-        /// <example>With LF: CR becomes LF; <c>#region R</c> + CR becomes <c>#region R</c> + LF.</example>
+        /// <example>With LF: CR becomes LF; <c>#region R</c> + CR becomes <c>#region R</c> + LF;
+        /// <c>/// &lt;summary&gt;A&lt;/summary&gt;</c> + CR ends with LF.</example>
         private SyntaxTrivia WithFinalBreak(SyntaxTrivia newLine)
         {
             if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
             {
                 return newLine;
+            }
+
+            if (trivia.GetFinalDocumentationBreak() is { } documentationBreak
+                && trivia.GetStructure() is DocumentationCommentTriviaSyntax comment
+            )
+            {
+                string text = newLine.ToFullString();
+
+                return SyntaxFactory.Trivia(
+                    comment.ReplaceToken(
+                        documentationBreak,
+                        SyntaxFactory.Token(
+                            documentationBreak.LeadingTrivia,
+                            SyntaxKind.XmlTextLiteralNewLineToken,
+                            text,
+                            text,
+                            documentationBreak.TrailingTrivia
+                        )
+                    )
+                );
             }
 
             if (trivia.GetStructure() is not DirectiveTriviaSyntax directive
@@ -814,10 +852,8 @@ internal static class SyntaxTriviaExtensions
             SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
             SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
 
-            // A gap beside a frozen node stays as written.
-            if (token.RawKind != 0
-                && token.IsFrozenGap(following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken())
-            )
+            // A gap beside a frozen node or token stays as written, at the start of the file too.
+            if (token.IsFrozenGap(following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken()))
             {
                 return (trailingTrivia, false, leadingTrivia, false);
             }

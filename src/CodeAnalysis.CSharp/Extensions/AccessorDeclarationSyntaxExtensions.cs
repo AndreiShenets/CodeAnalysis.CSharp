@@ -67,6 +67,35 @@ internal static class AccessorDeclarationSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts whether this accessor will be multiline after its own formatting: it has breaks between direct
+        /// parts, a direct child will be multiline, or its attribute sequence will separate for width or the
+        /// declaration syntax-width limit. Read-only.
+        /// </summary>
+        /// <example><code>
+        /// [MethodImpl(MethodImplOptions.AggressiveInlining)] get => value; // true: exceeds 50-character attribute limit
+        /// get { return 1; }                                                // true: block body will expand
+        /// get;                                                             // false
+        /// </code></example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+            || (
+                node.AttributeLists.Count > 0
+                && (
+                    node.IsAttributeLineLengthExceeded(node.AttributeLists[0], options, cancellationToken)
+                    || node.IsSyntaxLineWidthExceeded(
+                        node.AttributeLists[0].OpenBracketToken,
+                        TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
+                        options.IndentSize,
+                        cancellationToken
+                    )
+                )
+            );
+
+        /// <summary>
         /// Normalizes header continuations and standalone semicolons before attribute and body placement.
         /// A multiline header/body or excess width separates the whole block at the accessor baseline;
         /// multiline attributes alone do not separate a compact body. An authored leading arrow uses

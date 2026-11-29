@@ -46,15 +46,37 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Read without a maximum width: a base list that spans lines only through breaks its entries will join
+            // stays on the header; overlong lists follow the host's width order.
+            bool? baseListStaysMultiline =
+                node.BaseList?.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+
             (TDeclaration result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(
+                    node.Members,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    baseListStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        baseListStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             (result, bool sectionChanged) =
@@ -67,7 +89,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                 );
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                result.ReformatBasePlacement(options, indentCount, baseListStaysMultiline, newLine, cancellationToken, forWidth: true);
 
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
@@ -80,7 +102,15 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
             if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        baseListStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             return (
@@ -258,8 +288,11 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         /// struct S<T>(int value) where T : class;
         /// ]]></code></example>
         private (TDeclaration Node, bool Changed) ReformatStructure(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -268,7 +301,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                 node.ReformatHeader(options, indentCount, newLine, cancellationToken);
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatBasePlacement(options, indentCount, baseListStaysMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSection(
@@ -279,7 +312,15 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(
+                    originalMembers,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    baseListStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(
@@ -287,7 +328,16 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterJoins(
+                                result.ParameterList,
+                                result.ConstraintClauses,
+                                result.SyntaxTree,
+                                cancellationToken,
+                                baseListStaysMultiline == false ? result.BaseList : null
+                            )
+                        : null
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
@@ -370,6 +420,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         private (TDeclaration Node, bool Changed) ReformatBasePlacement(
             FormattingOptions options,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
             bool forWidth = false
@@ -392,7 +443,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
-                    || baseList.RequiresChopping(options, cancellationToken)
+                    || baseList.RequiresChopping(options, cancellationToken, baseListStaysMultiline)
                     || (
                         forWidth
                         && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
@@ -434,8 +485,11 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         /// }
         /// </code></example>
         private (TDeclaration Node, bool Changed) ReformatBody(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -454,7 +508,8 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                             node.ParameterList,
                             node.ConstraintClauses,
                             node.SyntaxTree,
-                            cancellationToken
+                            cancellationToken,
+                            baseListStaysMultiline == false ? node.BaseList : null
                         );
 
                 (node, changed) =
@@ -490,7 +545,14 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                         );
 
                     (node, bool gapsChanged) =
-                        node.ReformatSectionGaps(node.Members, newLine, cancellationToken);
+                        node.ReformatSectionGaps(
+                            node.Members,
+                            originalMembers,
+                            options,
+                            indentationWalker,
+                            newLine,
+                            cancellationToken
+                        );
 
                     changed |= firstChanged || membersChanged || gapsChanged;
                 }

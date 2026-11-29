@@ -69,7 +69,14 @@ internal static class AssignmentExpressionSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
-            bool targetMultiline = node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
+            // Asked without a maximum width: width reductions run right to left, so a target such as a[row] does not
+            // predict chopping from the overlong right-hand side before the value moves below the operator.
+            bool targetMultiline =
+                node.Left.WillBeMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
 
             (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(targetMultiline, cancellationToken);
 

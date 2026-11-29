@@ -241,10 +241,14 @@ internal static class MultilinePredictionExtensions
                     => expressionColon.WillBeMultiline(cancellationToken),
                 AttributeTargetSpecifierSyntax target
                     => target.WillBeMultiline(cancellationToken),
+                AttributeSyntax attribute
+                    => attribute.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AttributeArgumentListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AttributeArgumentSyntax argument
                     => argument.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AccessorDeclarationSyntax accessor
+                    => accessor.WillBeMultiline(options, indentationWalker, cancellationToken),
                 // A label always ends its line, so a labeled statement is always multiline.
                 LabeledStatementSyntax
                     => true,
@@ -353,6 +357,73 @@ internal static class MultilinePredictionExtensions
 
             return false;
         }
+
+        /// <summary>
+        /// Tests whether a break separates two adjacent direct parts of this node between <paramref name="first"/>
+        /// and <paramref name="last"/>, inclusive. Breaks inside a part belong to that part's owner, which may join
+        /// them, so they do not count. Read-only.
+        /// </summary>
+        /// <example>For a <c>for</c> header from <c>(</c> through <c>i++</c>:
+        /// <code>
+        /// for (int i = 0; !
+        ///     done; i++)      // false: the break is inside the condition
+        /// for (int i = 0;
+        ///     !done; i++)     // true
+        /// </code></example>
+        internal bool HasBreakBetweenDirectParts(SyntaxToken first, SyntaxToken last, CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = default;
+
+            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (part.FullSpan.IsEmpty || part.SpanStart < first.SpanStart || part.Span.End > last.Span.End)
+                {
+                    continue;
+                }
+
+                SyntaxToken partFirst =
+                    part.IsNode
+                        ? part.AsNode()!.GetFirstToken()
+                        : part.AsToken();
+
+                if (previous.RawKind != 0
+                    && !previous.Span.ConnectsOnTheSameLineWith(partFirst.Span, node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return true;
+                }
+
+                previous =
+                    part.IsNode
+                        ? part.AsNode()!.GetLastToken()
+                        : part.AsToken();
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Tests whether this entry is multiline now and stays multiline after its own formatting, so a break its
+        /// owners will join does not count. An entry that only becomes multiline later is seen as multiline when
+        /// its container reconciles after visiting it. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// int a = -
+        ///     1;            // false: the unary operand joins
+        /// if (a)
+        ///     return;       // true
+        /// if (a) return;    // false: single-line now; reconciliation sees the chopped body
+        /// </code></example>
+        internal bool StaysMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            && node.WillBeMultiline(options, indentationWalker, cancellationToken);
 
         /// <summary>
         /// Predicts a node from its direct parts: a break remains between two adjacent direct children, or a direct

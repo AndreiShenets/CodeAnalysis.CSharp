@@ -312,11 +312,8 @@ internal static class SwitchExpressionSyntaxExtensions
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                bool required =
-                    armsWillBeMultiline[index]
-                    || armsWillBeMultiline[index + 1]
-                    || node.Arms[index].HasMultilineSpan(cancellationToken)
-                    || node.Arms[index + 1].HasMultilineSpan(cancellationToken);
+                // A break an arm's parts will join does not count, so the prediction alone decides.
+                bool required = armsWillBeMultiline[index] || armsWillBeMultiline[index + 1];
 
                 if (!required)
                 {

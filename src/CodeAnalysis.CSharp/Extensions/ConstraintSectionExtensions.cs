@@ -111,20 +111,38 @@ internal static class ConstraintSectionExtensions
             }
 
             SyntaxToken firstWhere = clauses[0].WhereKeyword;
+            SyntaxToken lastClauseToken = clauses[clauses.Count - 1].GetLastToken();
             SyntaxToken preceding = firstWhere.GetPreviousToken();
 
-            if (
-                !preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken)
-                || !(
-                    node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
-                    || node.IsSyntaxLineWidthExceeded(
-                        firstWhere,
-                        TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
-                        options.IndentSize,
-                        cancellationToken
-                    )
-                )
-            )
+            if (!preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken))
+            {
+                return (node, false);
+            }
+
+            // Clauses kept inline by ReformatConstraintSection span lines only through breaks their constraints will
+            // join, so their width measures as joined.
+            bool clausesSpanLines =
+                !firstWhere.Span.ConnectsOnTheSameLineWith(lastClauseToken.Span, node.SyntaxTree, cancellationToken);
+
+            bool exceeded =
+                clausesSpanLines
+                    ? node.IsJoinedMaxLineLengthExceeded(options, firstWhere, lastClauseToken, cancellationToken)
+                        || node.IsJoinedSyntaxLineWidthExceeded(
+                            firstWhere,
+                            lastClauseToken,
+                            TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        )
+                    : node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
+                        || node.IsSyntaxLineWidthExceeded(
+                            firstWhere,
+                            TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        );
+
+            if (!exceeded)
             {
                 return (node, false);
             }
@@ -143,8 +161,9 @@ internal static class ConstraintSectionExtensions
     {
         /// <summary>
         /// Classifies a host span as it will be after contained children's own joins: an empty parameter list's
-        /// whitespace-only interior join, and constraint joins that leave a constraint single-line. Lets a host
-        /// classify header shape before those joins without applying or requesting them. Other breaks count.
+        /// whitespace-only interior join, a base list whose entries' joins leave it single-line, and constraint joins
+        /// that leave a constraint single-line. Lets a host classify header shape before those joins without applying
+        /// or requesting them. Other breaks count.
         /// </summary>
         /// <example><code><![CDATA[
         /// // Span from class through the body:
@@ -159,7 +178,8 @@ internal static class ConstraintSectionExtensions
             ParameterListSyntax? list,
             SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
             SyntaxTree syntaxTree,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            BaseListSyntax? singleLineBaseList = null
         )
         {
             List<TextSpan> joined = [];
@@ -167,6 +187,11 @@ internal static class ConstraintSectionExtensions
             if (list is not null && span.Contains(list.Span) && list.IsSingleLineAfterEmptyJoin(cancellationToken))
             {
                 joined.Add(list.Span);
+            }
+
+            if (singleLineBaseList is not null && span.Contains(singleLineBaseList.Span))
+            {
+                joined.Add(singleLineBaseList.Span);
             }
 
             foreach (TypeParameterConstraintClauseSyntax clause in clauses)

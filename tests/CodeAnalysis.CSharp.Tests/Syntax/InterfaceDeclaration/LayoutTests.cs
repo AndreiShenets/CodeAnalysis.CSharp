@@ -26,6 +26,7 @@ public class LayoutTests
             interface IBraced { };
             partial interface I<out T> where T : class { }
             interface P<T, U> where T : class where U : class;
+            interface B : IEmpty;
             """
         );
 

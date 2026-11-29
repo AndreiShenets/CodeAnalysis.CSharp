@@ -32,15 +32,37 @@ internal static class InterfaceDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Read without a maximum width: a base list that spans lines only through breaks its entries will join
+            // stays on the header; overlong lists follow the host's width order.
+            bool? baseListStaysMultiline =
+                node.BaseList?.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+
             (InterfaceDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(
+                    node.Members,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    baseListStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        baseListStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             (result, bool sectionChanged) =
@@ -53,7 +75,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 );
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                result.ReformatBasePlacement(options, indentCount, baseListStaysMultiline, newLine, cancellationToken, forWidth: true);
 
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
@@ -66,7 +88,15 @@ internal static class InterfaceDeclarationSyntaxExtensions
             if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        baseListStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             return (
@@ -198,8 +228,11 @@ internal static class InterfaceDeclarationSyntaxExtensions
         /// { }
         /// ]]></code></example>
         private (InterfaceDeclarationSyntax Node, bool Changed) ReformatStructure(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -208,7 +241,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 node.ReformatHeader(options, indentCount, newLine, cancellationToken);
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatBasePlacement(options, indentCount, baseListStaysMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSection(
@@ -219,14 +252,32 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(
+                    originalMembers,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    baseListStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(
                     options,
                     indentCount,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterJoins(
+                                null,
+                                result.ConstraintClauses,
+                                result.SyntaxTree,
+                                cancellationToken,
+                                baseListStaysMultiline == false ? result.BaseList : null
+                            )
+                        : null
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
@@ -299,6 +350,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
         private (InterfaceDeclarationSyntax Node, bool Changed) ReformatBasePlacement(
             FormattingOptions options,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
             bool forWidth = false
@@ -321,7 +373,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
-                    || baseList.RequiresChopping(options, cancellationToken)
+                    || baseList.RequiresChopping(options, cancellationToken, baseListStaysMultiline)
                     || (
                         forWidth
                         && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
@@ -352,8 +404,11 @@ internal static class InterfaceDeclarationSyntaxExtensions
         /// }
         /// </code></example>
         private (InterfaceDeclarationSyntax Node, bool Changed) ReformatBody(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
+            bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -368,7 +423,13 @@ internal static class InterfaceDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultilineAfterJoins(null, node.ConstraintClauses, node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterJoins(
+                            null,
+                            node.ConstraintClauses,
+                            node.SyntaxTree,
+                            cancellationToken,
+                            baseListStaysMultiline == false ? node.BaseList : null
+                        );
 
                 (node, changed) =
                     node.ReformatBoundaries(
@@ -403,7 +464,14 @@ internal static class InterfaceDeclarationSyntaxExtensions
                         );
 
                     (node, bool gapsChanged) =
-                        node.ReformatSectionGaps(node.Members, newLine, cancellationToken);
+                        node.ReformatSectionGaps(
+                            node.Members,
+                            originalMembers,
+                            options,
+                            indentationWalker,
+                            newLine,
+                            cancellationToken
+                        );
 
                     changed |= firstChanged || membersChanged || gapsChanged;
                 }
@@ -532,6 +600,8 @@ internal static class InterfaceDeclarationSyntaxExtensions
         internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
             (left, right) switch
             {
+                // Before the base list and constraint arms, which would space the gap after them.
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when left.Is(node.Keyword) => InlineSeparator.Space,
                 _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
                 _ when left.Is(node.BaseList) => InlineSeparator.Space,
@@ -542,7 +612,6 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 _ when right.Is(node.BaseList) => InlineSeparator.Space,
                 _ when right.Is(node.TypeParameterList) => InlineSeparator.None,
                 _ when right.IsIn(node.ConstraintClauses) => InlineSeparator.Space,
-                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
                 _ when right.Is(node.Keyword) => InlineSeparator.Space,
                 _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,

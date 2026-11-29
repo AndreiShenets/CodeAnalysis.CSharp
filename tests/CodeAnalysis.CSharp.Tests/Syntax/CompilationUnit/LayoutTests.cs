@@ -261,4 +261,200 @@ public partial class LayoutTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task Fix_after_pragma_restore_inside_a_declaration_formats_the_rest_of_it()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            #pragma warning disable ASCA0001
+            class C
+            #pragma warning restore ASCA0001
+            ↓{int P=>1;}↑
+            """,
+            """
+            #pragma warning disable ASCA0001
+            class C
+            #pragma warning restore ASCA0001
+            {
+                int P => 1;
+            }
+            """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task Fix_after_pragma_restore_inside_a_block_formats_the_statements_after_it()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+            #pragma warning disable ASCA0001
+                {
+                    int x = 1;
+            #pragma warning restore ASCA0001
+                    ↓int y = 2;
+                        int z = 3;
+                }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+            #pragma warning disable ASCA0001
+                {
+                    int x = 1;
+            #pragma warning restore ASCA0001
+                    int y = 2;
+                    int z = 3;
+                }
+            }
+            """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task No_diagnostic_for_suppressed_block_opener_when_the_block_ends_after_the_restore()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+            #pragma warning disable ASCA0001
+                    {
+                    int x = 1;
+            #pragma warning restore ASCA0001
+                    int y = 2;
+                }
+            }
+            """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task No_diagnostic_for_comment_in_a_suppressed_region_without_code()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            #pragma warning disable ASCA0001
+             // keep
+            #pragma warning restore ASCA0001
+            class C { }
+            """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task Fix_after_pragma_restore_places_member_and_keeps_its_suppressed_attribute_as_written()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+            #pragma warning disable ASCA0001
+                    [System.Obsolete( "x" )]
+            #pragma warning restore ASCA0001
+                    ↓void M() { }↑
+            }
+            """,
+            """
+            class C
+            {
+            #pragma warning disable ASCA0001
+                    [System.Obsolete( "x" )]
+            #pragma warning restore ASCA0001
+                void M() { }
+            }
+            """
+        );
+    }
 }

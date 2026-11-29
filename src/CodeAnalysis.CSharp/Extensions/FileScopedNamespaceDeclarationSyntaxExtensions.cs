@@ -69,7 +69,15 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
             );
 
         (result, bool gapsChanged) =
-            result.ReformatSectionGaps(GetEntries(result), newLine, cancellationToken, result.SemicolonToken);
+            result.ReformatSectionGaps(
+                GetEntries(result),
+                GetEntries(node),
+                options,
+                indentationWalker,
+                newLine,
+                cancellationToken,
+                result.SemicolonToken
+            );
 
         return (result, changed || terminatorChanged || entriesChanged || gapsChanged);
     }

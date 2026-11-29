@@ -200,6 +200,7 @@ public class LayoutTests
             union R<T, V>(T) where T : class where V : struct;
             public readonly partial union P(int, string);
             partial union P { }
+            union B(int) : IFirst;
             """
         );
 

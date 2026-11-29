@@ -192,7 +192,10 @@ internal static class DestructorDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterEmptyJoin(result.ParameterList, result.SyntaxTree, cancellationToken)
+                        : null
                 );
 
             return (result, joined || headerChanged || bodyChanged || semicolonChanged || attributesChanged);

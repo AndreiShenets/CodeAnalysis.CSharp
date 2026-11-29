@@ -176,4 +176,53 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(ParenthesizedExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_joinable_body_break_keeps_lambda_on_one_line_in_chopped_argument() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void Use(System.Func<bool, bool> f)
+                    { }
+
+                    void M()
+                    {
+                        Use↓((System.Func<bool, bool>)(x => !
+                            x))↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void Use(System.Func<bool, bool> f)
+                    { }
+
+                    void M()
+                    {
+                        Use(
+                            (System.Func<
+                                bool,
+                                bool
+                            >)(
+                                x => !x
+                            )
+                        );
+                    }
+                }
+                """
+            );
 }

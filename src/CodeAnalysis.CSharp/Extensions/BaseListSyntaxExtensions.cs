@@ -32,7 +32,7 @@ internal static class BaseListSyntaxExtensions
         /// { }
         /// // Before and after (unchanged: the local span is exactly 50 characters):
         /// interface J
-        ///     : System.Collections.ICollection,System.ICloneable
+        ///     : System.Collections.IList, System.IEquatable&lt;int&gt;
         /// { }
         /// </code></example>
         internal (BaseListSyntax Node, bool Changed) ReformatLayout(
@@ -45,11 +45,16 @@ internal static class BaseListSyntaxExtensions
             uint continuationIndentCount = indentationWalker.GetIndentCount(node) + 1;
             bool leadingColon = indentationWalker.IsLeading(node);
 
+            // Read on the registered node, without a maximum width: a break an entry's owner will join does not keep
+            // the list multiline.
+            bool staysMultiline =
+                node.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+
             (BaseListSyntax normalized, bool changed) =
-                node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken);
+                node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken, staysMultiline);
 
             if (normalized.Types.Count < 2
-                || normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken)
+                || (staysMultiline && normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken))
                 || !indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
             )
             {
@@ -57,7 +62,7 @@ internal static class BaseListSyntaxExtensions
             }
 
             (BaseListSyntax result, bool expanded) =
-                normalized.Normalize(options, continuationIndentCount, leadingColon, true, newLine, cancellationToken);
+                normalized.Normalize(options, continuationIndentCount, leadingColon, true, newLine, cancellationToken, staysMultiline);
 
             return (result, changed || expanded);
         }
@@ -73,7 +78,11 @@ internal static class BaseListSyntaxExtensions
         /// // false: two entries within 50 characters:
         /// class C : IFirst, ISecond { }
         /// </code></example>
-        internal bool RequiresChopping(FormattingOptions options, CancellationToken cancellationToken) =>
+        internal bool RequiresChopping(
+            FormattingOptions options,
+            CancellationToken cancellationToken,
+            bool? staysMultiline = null
+        ) =>
             node.Types.Count > 2
             || (
                 node.Types.Count > 1
@@ -84,7 +93,8 @@ internal static class BaseListSyntaxExtensions
                     cancellationToken
                 )
             )
-            || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+            // A break the list or an entry's owner will join does not count.
+            || (staysMultiline != false && node.Span.IsMultiline(node.SyntaxTree, cancellationToken));
 
         /// <summary>
         /// Normalizes colon/entry/comma boundaries at the selected entry level.
@@ -141,12 +151,13 @@ internal static class BaseListSyntaxExtensions
             bool leadingColon,
             bool expandForWidth,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool? staysMultiline = null
         )
         {
             (node, bool joined) = node.JoinFirstBaseType(leadingColon, cancellationToken);
 
-            bool expanded = expandForWidth || node.RequiresChopping(options, cancellationToken);
+            bool expanded = expandForWidth || node.RequiresChopping(options, cancellationToken, staysMultiline);
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.ColonToken;

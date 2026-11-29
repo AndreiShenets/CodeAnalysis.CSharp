@@ -470,4 +470,42 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_unary_break_adds_no_blank_line_between_arms() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        ↓-
+                            2↑ => 1,
+                        _ => 0
+                    };
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        -2 => 1,
+                        _ => 0
+                    };
+            }
+            """
+        );
 }

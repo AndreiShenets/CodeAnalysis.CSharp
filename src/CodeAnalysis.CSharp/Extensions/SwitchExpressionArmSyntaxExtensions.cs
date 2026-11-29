@@ -43,31 +43,28 @@ internal static class SwitchExpressionArmSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             // The arm's own width reductions precede its children's (right to left), but a child predicts from
-            // the current, still overlong line. While those reductions are pending, only already multiline
-            // children trigger placement; reconciliation sees them at their reduced positions. Otherwise each
-            // child's prediction decides, so a break its owner will join does not count.
+            // the current, still overlong line. While those reductions are pending, children predict without a
+            // maximum width so structural triggers (such as a compact threshold) still place the arm in one pass
+            // while width-only child expansion waits for the arm's reductions.
             bool armWidthPending =
                 !node.ArrowStartsLine(cancellationToken)
                 && indentationWalker.IsMaxLineLengthExceeded(node, node, node.EqualsGreaterThanToken, options);
 
+            FormattingOptions predictionOptions =
+                armWidthPending
+                    ? new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding)
+                    : options;
+
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.
             bool patternWillBeMultiline =
-                armWidthPending
-                    ? node.Pattern.HasMultilineSpan(cancellationToken)
-                    : node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.Pattern.WillBeMultiline(predictionOptions, indentationWalker, cancellationToken);
 
             bool whenWillBeMultiline =
                 node.WhenClause is { } predicted
-                && (
-                    armWidthPending
-                        ? predicted.HasMultilineSpan(cancellationToken)
-                        : predicted.WillBeMultiline(options, indentationWalker, cancellationToken)
-                );
+                && predicted.WillBeMultiline(predictionOptions, indentationWalker, cancellationToken);
 
             bool resultWillBeMultiline =
-                armWidthPending
-                    ? node.Expression.HasMultilineSpan(cancellationToken)
-                    : node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.Expression.WillBeMultiline(predictionOptions, indentationWalker, cancellationToken);
 
             (SwitchExpressionArmSyntax result, bool changed) =
                 node.ReformatParts(

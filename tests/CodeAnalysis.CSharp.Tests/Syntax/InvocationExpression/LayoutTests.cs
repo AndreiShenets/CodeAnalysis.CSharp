@@ -163,4 +163,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_argument_break_keeps_two_hop_chain_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(C items, bool done)
+                    {
+                        items.FilterBy(↓!
+                            done↑).OrderBy(0);
+                    }
+
+                    C FilterBy(bool f) => this;
+
+                    C OrderBy(int x) => this;
+                }
+                """,
+                """
+                class C
+                {
+                    void M(C items, bool done)
+                    {
+                        items.FilterBy(!done).OrderBy(0);
+                    }
+
+                    C FilterBy(bool f) => this;
+
+                    C OrderBy(int x) => this;
+                }
+                """
+            );
 }

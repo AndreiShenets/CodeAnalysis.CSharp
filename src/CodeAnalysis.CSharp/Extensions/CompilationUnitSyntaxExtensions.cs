@@ -27,6 +27,7 @@ internal static class CompilationUnitSyntaxExtensions
     internal static (CompilationUnitSyntax Node, bool Changed) ReformatLayout(
         this CompilationUnitSyntax node,
         FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
@@ -48,7 +49,14 @@ internal static class CompilationUnitSyntaxExtensions
             );
 
         (CompilationUnitSyntax spaced, bool gapsChanged) =
-            result.ReformatSectionGaps(result.ChildNodes(), newLine, cancellationToken);
+            result.ReformatSectionGaps(
+                result.ChildNodes(),
+                node.ChildNodes(),
+                options,
+                indentationWalker,
+                newLine,
+                cancellationToken
+            );
 
         SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 

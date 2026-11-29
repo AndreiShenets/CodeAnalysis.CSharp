@@ -197,4 +197,51 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_joinable_filter_break_moves_filter_like_single_line_input() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(bool done)
+                    {
+                        try
+                        {
+                        }
+                        ↓catch (System.Exception) when (!
+                            done)
+                        {
+                        }↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(bool done)
+                    {
+                        try
+                        {
+                        }
+                        catch (System.Exception)
+                            when (!done)
+                        {
+                        }
+                    }
+                }
+                """
+            );
 }

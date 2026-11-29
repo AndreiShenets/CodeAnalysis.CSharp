@@ -94,7 +94,14 @@ internal static class EqualsValueClauseSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             clause.CanSplitAfterEquals(tokenOnLine, cancellationToken)
-            && !context.IsMaxLineLengthExceeded(options, tokenOnLine, indentCount, clause.EqualsToken, cancellationToken);
+            && !context.IsMaxLineLengthExceeded(
+                options,
+                tokenOnLine,
+                indentCount,
+                clause.EqualsToken,
+                cancellationToken,
+                includeRetainedBoundaryTrivia: true
+            );
 
         /// <summary>
         /// Predicts the same split as the structural-indentation overload, measuring the line's current
@@ -112,7 +119,13 @@ internal static class EqualsValueClauseSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             clause.CanSplitAfterEquals(tokenOnLine, cancellationToken)
-            && !context.IsMaxLineLengthExceeded(options, tokenOnLine, clause.EqualsToken, cancellationToken);
+            && !context.IsMaxLineLengthExceeded(
+                options,
+                tokenOnLine,
+                clause.EqualsToken,
+                cancellationToken,
+                includeRetainedBoundaryTrivia: true
+            );
 
         /// <summary>
         /// Tests whether this clause can supply a split after an inline trailing equals on the token's line.

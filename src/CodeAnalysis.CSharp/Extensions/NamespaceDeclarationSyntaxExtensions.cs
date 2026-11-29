@@ -95,7 +95,14 @@ internal static class NamespaceDeclarationSyntaxExtensions
             entriesChanged |= firstChanged;
 
             (result, gapsChanged) =
-                result.ReformatSectionGaps(GetEntries(result), newLine, cancellationToken);
+                result.ReformatSectionGaps(
+                    GetEntries(result),
+                    GetEntries(node),
+                    options,
+                    indentationWalker,
+                    newLine,
+                    cancellationToken
+                );
         }
 
         SyntaxToken previous =
