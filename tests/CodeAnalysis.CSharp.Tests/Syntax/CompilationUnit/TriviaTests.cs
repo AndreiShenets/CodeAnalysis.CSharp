@@ -132,27 +132,4 @@ public class TriviaTests
                 "#nullable enable\r\r↓↑",
                 "#nullable enable\n\n"
             );
-
-    // Escaped: the documentation comment's own bare CR and the blank line after it are the subject.
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Documentation,
-        InputEndOfLine = InputLineEnding.Cr,
-        FinalNewline = FinalNewline.Present,
-        EndOfLine = LineEnding.Lf
-    )]
-    public Task Fix_bare_cr_after_documentation_comment_keeps_blank_line_with_configured_line_ending() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync(
-                "/// <summary>A</summary>\r\r↓class C { }↑\r",
-                "/// <summary>A</summary>\n\nclass C { }\n"
-            );
 }

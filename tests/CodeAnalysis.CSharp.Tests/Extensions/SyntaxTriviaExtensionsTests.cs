@@ -498,6 +498,30 @@ public sealed class SyntaxTriviaExtensionsTests
         await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n    #region R\n\n    ");
     }
 
+    // Escaped: a preserved LF after a documentation comment's own bare CR would read back as one CRLF.
+    [Test]
+    public async Task ReformatBoundaryTrivia_replaces_documentation_comment_bare_cr_before_preserved_blank_line()
+    {
+        BlockSyntax body =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                "class C\n{\n    void M()\n    {\n        A();\n        /// <summary>B</summary>\r\r        B();\n    }\n}"
+            ).Body!;
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
+                body.Statements[1],
+                BoundaryLayout.BetweenStatements(indentCount: 2),
+                new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
+                SyntaxFactory.LineFeed,
+                CancellationToken.None
+            );
+
+        // Shown escaped so a failure names the exact line endings.
+        string escaped = (trailing.ToFullString() + leading.ToFullString()).Replace("\r", "\\r").Replace("\n", "\\n");
+
+        await Assert.That(escaped).IsEqualTo("\\n        /// <summary>B</summary>\\n\\n        ");
+    }
+
     [Test]
     public async Task ReformatLeadingTrivia_moves_multiline_documentation_comment_as_one_block()
     {
