@@ -16,3 +16,14 @@ Performance work is planned; these are known and not new findings:
 - A document-wide Fix All is slow, and spacing checks are quadratic on large collections.
 - Context rebuilds in `StructuralHonestyIndentationWalker.ReplaceInContext` cost about the tree depth per lookup.
 - A chain of about 1,000 or more binary operands overflows Roslyn's recursive rewriter. Its test is skipped.
+
+## Test coverage
+
+- **The Roslyn 5.9 build is compiled, not tested.** CI builds the LTS package against Roslyn 5.9, but the test suite runs only against Roslyn 5.12.
+
+## Not reproduced
+
+Reported by an audit and dropped because no minimal input reproduced it:
+
+- A conversion operator `=> new(value);` at `max_line_length = 25` that needs two passes.
+- A different chop of a three-operand binary pattern after a break following a unary `-`.
