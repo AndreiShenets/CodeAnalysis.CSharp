@@ -293,8 +293,16 @@ internal static class ClassDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList,
-                    baseListStaysMultiline == false ? result.BaseList : null
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterJoins(
+                                result.ParameterList,
+                                result.ConstraintClauses,
+                                result.SyntaxTree,
+                                cancellationToken,
+                                baseListStaysMultiline == false ? result.BaseList : null
+                            )
+                        : null
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);

@@ -370,7 +370,9 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 indentCount,
                 newLine,
                 cancellationToken,
-                node.ParameterList
+                node.AttributeLists.Count > 0
+                    ? node.HasMultilineHeaderOrBody(cancellationToken)
+                    : null
             );
 
         /// <summary>

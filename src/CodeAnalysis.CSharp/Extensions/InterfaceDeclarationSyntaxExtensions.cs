@@ -244,7 +244,16 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    singleLineBaseList: baseListStaysMultiline == false ? result.BaseList : null
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterJoins(
+                                null,
+                                result.ConstraintClauses,
+                                result.SyntaxTree,
+                                cancellationToken,
+                                baseListStaysMultiline == false ? result.BaseList : null
+                            )
+                        : null
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);

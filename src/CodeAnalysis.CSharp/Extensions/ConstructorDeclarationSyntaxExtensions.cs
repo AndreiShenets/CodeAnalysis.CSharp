@@ -215,7 +215,10 @@ internal static class ConstructorDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.AttributeLists.Count > 0
+                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
+                            .IsMultilineAfterEmptyJoin(result.ParameterList, result.SyntaxTree, cancellationToken)
+                        : null
                 );
 
             return (
