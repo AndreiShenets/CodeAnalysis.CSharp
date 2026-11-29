@@ -492,11 +492,11 @@ public class LayoutTests
                 {
                     void M()
                     {
-                        System.Func<int, int[], int> f ↓= static (int a, int
-                            [] b) => a↑;
+                        System.Func<int, int[], int> f = static (int a, ↓int
+                            []↑ b) => a;
 
-                        var g ↓= int
-                            [] (int a) => [a]↑;
+                        var g = ↓int
+                            []↑ (int a) => [a];
                     }
                 }
                 """,

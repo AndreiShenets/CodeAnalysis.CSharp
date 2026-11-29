@@ -183,7 +183,11 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
         )
         {
             TNode result = node;
-            bool multilineReturnType = shape.GetReturnType(result).IsMultilineReturnType(cancellationToken);
+            // Read on the original function: a return type whose only breaks its owners will join keeps the header
+            // together.
+            bool multilineReturnType =
+                shape.GetReturnType(original).ReturnTypeStaysMultiline(options, indentationWalker, cancellationToken)
+                && shape.GetReturnType(result).IsMultilineReturnType(cancellationToken);
 
             if (join && !multilineReturnType)
             {
@@ -199,7 +203,10 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                     cancellationToken
                 );
 
-            result = result.ReformatMultilineReturnType(shape, indentCount, options, newLine, cancellationToken);
+            result =
+                multilineReturnType
+                    ? result.ReformatMultilineReturnType(shape, indentCount, options, newLine, cancellationToken)
+                    : result;
             result = result.ReformatFunctionAttributes(original, indentCount, options, indentationWalker, newLine, cancellationToken);
             result = result.ReformatFunctionBody(original, shape, indentCount, options, indentationWalker, newLine, cancellationToken);
 
@@ -245,7 +252,8 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
 
         /// <summary>
         /// Separates a multiline return type from the preceding modifier at B + 1 and from the following parameter
-        /// list, which starts at the type's own level. The type interior is unchanged.
+        /// list, which starts at the type's own level. The type interior is unchanged. The caller applies it only
+        /// to a return type that stays multiline after its own formatting.
         /// </summary>
         /// <example>At B = 0:
         /// <code><![CDATA[
@@ -427,7 +435,10 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                         !arrowLeading
                         && compact
                         && (
-                            result.HasMultilineSignature(cancellationToken)
+                            (
+                                original.SignatureStaysMultiline(options, indentationWalker, cancellationToken)
+                                && result.HasMultilineSignature(cancellationToken)
+                            )
                             || (
                                 lineExceeded
                                 && !indentationWalker.FollowsNarrowLeftPart(original, result, arrow, options)
@@ -616,6 +627,25 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
         internal bool IsMultilineReturnType(CancellationToken cancellationToken) =>
             (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
             && type.Span.IsMultiline(type.SyntaxTree, cancellationToken);
+
+        /// <summary>
+        /// Predicts, without a maximum width, whether a return type stays multiline after its own formatting,
+        /// counting a ref type only through its underlying type as <see cref="IsMultilineReturnType"/> does. Call on
+        /// the original return type; read-only.
+        /// </summary>
+        /// <example><c>int</c> / <c>[]</c> returns false: the rank break joins. <c>List&lt;</c> / <c>int</c> /
+        /// <c>&gt;</c> returns true.</example>
+        internal bool ReturnTypeStaysMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
+            && type.StaysMultiline(
+                new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                indentationWalker,
+                cancellationToken
+            );
     }
 
     extension(SyntaxNode node)

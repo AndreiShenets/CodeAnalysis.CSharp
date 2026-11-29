@@ -69,7 +69,6 @@ internal static class MultilineSignatureExtensions
         {
             FormattingOptions unbounded =
                 new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
-            (TypeSyntax? returnType, SyntaxNode? list) = host.GetSignatureParts();
 
             return new HeaderPrediction(
                 host.HasPartThatWillBeMultiline(
@@ -79,9 +78,34 @@ internal static class MultilineSignatureExtensions
                     indentationWalker,
                     cancellationToken
                 ),
-                returnType?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true
-                || list?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true
+                host.SignatureStaysMultiline(options, indentationWalker, cancellationToken)
             );
+        }
+
+        /// <summary>
+        /// Predicts, without a maximum width, whether a method-like host's return type or parameter list stays
+        /// multiline after its own formatting; false for other hosts. Gates <see cref="HasMultilineSignature"/> so
+        /// a break the part's owner will join does not count. Call on the original host; read-only.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// static (int a, int
+        ///     [] b) => a       // false: the array type's break joins
+        /// (
+        ///     int a
+        /// ) => a               // true
+        /// ]]></code></example>
+        internal bool SignatureStaysMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            FormattingOptions unbounded =
+                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+            (TypeSyntax? returnType, SyntaxNode? list) = host.GetSignatureParts();
+
+            return returnType?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true
+                || list?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true;
         }
 
         /// <summary>
