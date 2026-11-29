@@ -378,11 +378,11 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Tests whether a part breaks an access chain: a member-access or conditional-access operator in it leads its
-    /// line.
+    /// Tests whether a part breaks an access chain: a member-access or conditional-access operator in it, or a
+    /// <c>!</c> before one, leads its line.
     /// </summary>
-    /// <example><c>items.Where(x)</c> / <c>.Select(x)</c>: true. <c>Create&lt;</c> / <c>int</c> / <c>&gt;</c>:
-    /// false.</example>
+    /// <example><c>items.Where(x)</c> / <c>.Select(x)</c> and <c>items</c> / <c>!.Count</c>: true.
+    /// <c>Create&lt;</c> / <c>int</c> / <c>&gt;</c>: false.</example>
     private bool BreaksChainHop(SyntaxNodeOrToken part)
     {
         if (part.AsNode() is not { } node || node.SyntaxTree is not { } tree)
@@ -394,8 +394,19 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            if (token.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax or MemberBindingExpressionSyntax
-                && token.Kind() is SyntaxKind.DotToken or SyntaxKind.QuestionToken or SyntaxKind.MinusGreaterThanToken
+            // A '!' before a hop's operator leads the hop line, as in items / !.Count.
+            bool leadsHop =
+                (
+                    token.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax or MemberBindingExpressionSyntax
+                    && token.Kind() is SyntaxKind.DotToken or SyntaxKind.QuestionToken or SyntaxKind.MinusGreaterThanToken
+                )
+                || (
+                    token.IsKind(SyntaxKind.ExclamationToken)
+                    && token.Parent is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } bang
+                    && bang.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax
+                );
+
+            if (leadsHop
                 && token.GetPreviousToken() is { RawKind: not 0 } previous
                 && !previous.Span.ConnectsOnTheSameLineWith(token.Span, tree, _cancellationToken)
             )
