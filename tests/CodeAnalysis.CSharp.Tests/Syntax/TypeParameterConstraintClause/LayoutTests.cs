@@ -510,8 +510,8 @@ public class LayoutTests
                 void N<T>() where T : ↓Base
                     <int>↑, new() { }
 
-                ↓void O<T>() where T : System
-                    .IDisposable { }↑
+                void O<T>() where T : ↓System
+                    .IDisposable↑ { }
 
                 class Base<T> { }
             }
