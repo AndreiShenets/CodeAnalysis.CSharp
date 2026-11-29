@@ -32,7 +32,7 @@ internal static class BaseListSyntaxExtensions
         /// { }
         /// // Before and after (unchanged: the local span is exactly 50 characters):
         /// interface J
-        ///     : System.Collections.ICollection,System.ICloneable
+        ///     : System.Collections.IList, System.IEquatable&lt;int&gt;
         /// { }
         /// </code></example>
         internal (BaseListSyntax Node, bool Changed) ReformatLayout(

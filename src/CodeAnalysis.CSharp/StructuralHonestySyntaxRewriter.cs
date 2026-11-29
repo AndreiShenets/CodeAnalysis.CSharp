@@ -267,7 +267,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     ]
     ///     void M() { }
     /// </code>
-    /// Supported descendants are visited separately; attribute-argument interiors have no list formatter.</example>
+    /// Supported descendants, including each attribute's argument list, are visited separately.</example>
     /// <example>At baseline 0 and max_line_length = 32, after exterior placement:
     /// <code>
     /// // Before:
@@ -394,7 +394,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         {
     ///             M();
     ///         }
-    ///         catch { }
+    ///         catch
+    ///         { }
     /// </code></example>
     public override SyntaxNode VisitTryStatement(TryStatementSyntax node) =>
         VisitTwice(
