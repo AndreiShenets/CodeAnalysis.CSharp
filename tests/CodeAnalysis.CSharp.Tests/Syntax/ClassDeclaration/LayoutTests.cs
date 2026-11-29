@@ -657,4 +657,34 @@ public class LayoutTests
             [A][B(true)] class D;
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_unary_break_adds_no_blank_line_between_members() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int A = ↓-
+                    1↑;
+                int B = 2;
+            }
+            """,
+            """
+            class C
+            {
+                int A = -1;
+                int B = 2;
+            }
+            """
+        );
 }
