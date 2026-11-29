@@ -975,9 +975,15 @@ internal sealed class StructuralHonestyIndentationWalker
                 ),
 
             // A type-argument list starts at the level of the code leading its name's line, one level in when
-            // protective trivia keeps the opener on its own line.
+            // protective trivia keeps the opener on its own line; a whitespace-only break before it joins.
             (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
-                => (GetNameLineLeadingToken(name), isFirstCodeOnLine ? 1u : 0u),
+                => (
+                    GetNameLineLeadingToken(name),
+                    isFirstCodeOnLine
+                    && ((SyntaxNodeOrToken)name.Identifier).StaysSeparatedFrom(name.TypeArgumentList, _cancellationToken)
+                        ? 1u
+                        : 0u
+                ),
 
             // A qualified name's separator and following part continue the level of the code leading the line
             // where the name starts, one level in when protective trivia keeps them on their own line. Nested
@@ -1651,16 +1657,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <c>.Generic.List&lt;int&gt;</c> leads from <c>System</c>, not from the original <c>.</c> line.</example>
     private SyntaxToken GetNameLineLeadingToken(GenericNameSyntax name)
     {
-        if (name.Parent is QualifiedNameSyntax qualified
-            && qualified.Right == name
-            && !IsFirstCodeOnLine(qualified.DotToken)
-            && qualified.DotToken.Span.ConnectsOnTheSameLineWith(name.Identifier.Span, name.SyntaxTree, _cancellationToken)
-        )
-        {
-            return GetLineLeadingToken(GetLastToken(GetPartWithParent(qualified.Left)));
-        }
+        GenericNameSyntax contextual = (GenericNameSyntax)Contextualize(name, name, ContextMode.Layout).AsNode()!;
 
-        return GetLineLeadingToken(name.Identifier);
+        return GetLineLeadingToken(contextual.Identifier);
     }
 
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
