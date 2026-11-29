@@ -312,21 +312,21 @@ public class LayoutTests
         typeof(ArrayCreationExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_joined_omitted_rank_places_initializer_at_array_level_in_one_pass() =>
+    public Task Fix_joined_omitted_rank_keeps_compact_initializer_on_the_value_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M()
                 {
-                    var values ↓= new int[
-                    ] { 1 }↑;
+                    var values = new int↓[
+                    ]↑ { 1 };
                 }
             }
             """,
@@ -335,11 +335,7 @@ public class LayoutTests
             {
                 void M()
                 {
-                    var values =
-                        new int[]
-                        {
-                            1
-                        };
+                    var values = new int[] { 1 };
                 }
             }
             """
