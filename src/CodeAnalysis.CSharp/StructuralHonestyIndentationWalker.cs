@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -21,6 +22,10 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// </remarks>
 internal sealed class StructuralHonestyIndentationWalker
 {
+    // Header joins are predicted without width: width reductions are their owners' later steps.
+    private static readonly FormattingOptions UnboundedOptions =
+        new(uint.MaxValue, FormattingOptions.DefaultIndentStyle, FormattingOptions.DefaultIndentSize, default);
+
     private readonly CancellationToken _cancellationToken;
 
     /// <summary>
@@ -1330,16 +1335,7 @@ internal sealed class StructuralHonestyIndentationWalker
             or (SyntaxKind.IdentifierToken, BaseTypeDeclarationSyntax)
                 => (
                     Source: parent,
-                    Offset:
-                        GetFirstHeaderToken(parent)
-                            .Span
-                            .ConnectsOnTheSameLineWith(
-                                GetFirstToken(part).Span,
-                                parent.SyntaxTree,
-                                _cancellationToken
-                            )
-                                ? 0u
-                                : 1u
+                    Offset: ConnectsAfterPartJoins(parent, GetFirstHeaderToken(parent), GetFirstToken(part)) ? 0u : 1u
                 ),
 
             // A binary's operator and separated right operand sit at the unit's operator level.
@@ -1751,6 +1747,45 @@ internal sealed class StructuralHonestyIndentationWalker
     /// class D
     ///     : object { }     // true for the colon
     /// </code></example>
+    /// <summary>
+    /// Tests whether two tokens of a declaration's header will share a line once the header's parts join their own
+    /// breaks: every break between them sits inside a part whose owner will join it. A break between the
+    /// declaration's own parts, or inside a part that stays multiline, keeps them apart. Read-only; asks parts
+    /// through the multiline prediction dispatcher without a maximum width.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// int
+    ///     [] M()       // int and M: true, the array type joins its rank break
+    /// int
+    ///     M()          // false: the method keeps its own break
+    /// </code></example>
+    private bool ConnectsAfterPartJoins(SyntaxNode declaration, SyntaxToken first, SyntaxToken last)
+    {
+        SyntaxToken token = first;
+
+        while (token.SpanStart < last.SpanStart)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxToken next = token.GetNextToken();
+
+            if (!token.Span.ConnectsOnTheSameLineWith(next.Span, declaration.SyntaxTree, _cancellationToken))
+            {
+                SyntaxNode owner = token.Parent!.AncestorsAndSelf().First(node => node.Span.Contains(next.Span));
+
+                if (owner == declaration || owner.WillBeMultiline(UnboundedOptions, this, _cancellationToken))
+                {
+                    return false;
+                }
+            }
+
+            token = next;
+        }
+
+        return true;
+    }
+
     private bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
     {
         SyntaxToken first = GetFirstToken(part);
