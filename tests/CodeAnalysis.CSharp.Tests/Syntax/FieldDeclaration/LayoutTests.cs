@@ -215,8 +215,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] int
-                        [] f = [];↑
+                    [System.Obsolete] ↓int
+                        []↑ f = [];
                 }
                 """,
                 """
