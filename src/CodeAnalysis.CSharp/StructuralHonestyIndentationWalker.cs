@@ -66,6 +66,37 @@ internal sealed class StructuralHonestyIndentationWalker
         State state = _stateCache[oldPart];
         state.Latest = newPart;
         _stateCache[newPart] = state;
+
+        // A read-only prediction may have cached an attached argument list before its receiver broke onto a new line.
+        SyntaxNode? dependentList =
+            state.Original.Parent switch
+            {
+                InvocationExpressionSyntax invocation when invocation.Expression == state.Original
+                    => invocation.ArgumentList,
+                ElementAccessExpressionSyntax access when access.Expression == state.Original
+                    => access.ArgumentList,
+                _ => null
+            };
+
+        if (dependentList is not null && _stateCache.ContainsKey(dependentList))
+        {
+            InvalidateUnupdatedSubtree(dependentList);
+        }
+    }
+
+    private void InvalidateUnupdatedSubtree(SyntaxNode root)
+    {
+        foreach (SyntaxNodeOrToken descendant in root.DescendantNodesAndTokensAndSelf())
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (_stateCache.TryGetValue(descendant, out State? entry)
+                && SyntaxPartComparer.Instance.Equals(entry.Original, entry.Latest)
+            )
+            {
+                _stateCache.Remove(descendant);
+            }
+        }
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
