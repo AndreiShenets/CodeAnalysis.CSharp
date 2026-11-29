@@ -1049,29 +1049,29 @@ internal sealed class StructuralHonestyIndentationWalker
             // Tuple-type elements and commas use one level beyond the code leading the opener's line; the closer
             // returns to that level.
             (SyntaxKind.CloseParenToken, TupleTypeSyntax tuple)
-                => (GetLineLeadingToken(tuple.OpenParenToken), 0),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(tuple, tuple, ContextMode.Layout))), 0),
 
             (_, TupleTypeSyntax tuple)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
-                => (GetLineLeadingToken(tuple.OpenParenToken), 1),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(tuple, tuple, ContextMode.Layout))), 1),
 
             // Function-pointer signature entries and commas use one level beyond the code leading the opener's
             // line; the closer returns to that level.
             (SyntaxKind.GreaterThanToken, FunctionPointerParameterListSyntax list)
-                => (GetLineLeadingToken(list.LessThanToken), 0),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 0),
 
             (_, FunctionPointerParameterListSyntax list)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
-                => (GetLineLeadingToken(list.LessThanToken), 1),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 1),
 
             // Unmanaged calling conventions and commas use one level beyond the code leading the opener's line;
             // the closer returns to that level.
             (SyntaxKind.CloseBracketToken, FunctionPointerUnmanagedCallingConventionListSyntax list)
-                => (GetLineLeadingToken(list.OpenBracketToken), 0),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 0),
 
             (_, FunctionPointerUnmanagedCallingConventionListSyntax list)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
-                => (GetLineLeadingToken(list.OpenBracketToken), 1),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 1),
 
             // Rank sizes and commas use one level beyond the rank; the closer returns to it.
             (SyntaxKind.CloseBracketToken, ArrayRankSpecifierSyntax) => (parent, 0),
