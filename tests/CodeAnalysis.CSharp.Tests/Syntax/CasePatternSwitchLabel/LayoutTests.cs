@@ -432,11 +432,10 @@ public class LayoutTests
         typeof(CasePatternSwitchLabelSyntax),
         typeof(SwitchSectionSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_pattern_break_keeps_label_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -476,4 +475,69 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CasePatternSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above
+    )]
+    public Task Fix_joinable_name_colon_break_places_property_pattern_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class P
+                {
+                    public string Name = "";
+
+                    public long Age;
+                }
+
+                class C
+                {
+                    int M(object o)
+                    {
+                        switch (o)
+                        {
+                            ↓case P { Name: "Alexander the Great", Age
+                                : 1000000000000000000 }:↑
+                                return 1;
+                        }
+
+                        return 0;
+                    }
+                }
+                """,
+                """
+                class P
+                {
+                    public string Name = "";
+
+                    public long Age;
+                }
+
+                class C
+                {
+                    int M(object o)
+                    {
+                        switch (o)
+                        {
+                            case
+                                P {
+                                    Name: "Alexander the Great",
+                                    Age: 1000000000000000000
+                                }
+                            :
+                                return 1;
+                        }
+
+                        return 0;
+                    }
+                }
+                """
+            );
 }

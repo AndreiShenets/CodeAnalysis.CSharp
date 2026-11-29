@@ -267,11 +267,10 @@ public class LayoutTests
         typeof(SimpleLambdaExpressionSyntax),
         typeof(CastExpressionSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_body_break_keeps_body_after_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

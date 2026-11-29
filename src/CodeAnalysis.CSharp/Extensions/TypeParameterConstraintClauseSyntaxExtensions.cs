@@ -82,7 +82,8 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// where /* name */ T  : /* first */ class, IA,  new() // true (51)
         /// </code></example>
         private bool ExceedsCompactWidth(FormattingOptions options, CancellationToken cancellationToken) =>
-            node.WhereKeyword.IsSyntaxWidthExceeded(node.GetLastToken(), 50, options.IndentSize, cancellationToken);
+            // Breaks that stay are caught by the multiline prediction, so the range measures as joined.
+            node.WhereKeyword.IsJoinedSyntaxWidthExceeded(node.GetLastToken(), 50, options.IndentSize, cancellationToken);
 
         /// <summary>
         /// Normalizes direct prefix boundaries one level beyond where, and constraint/comma boundaries one level beyond
@@ -374,14 +375,39 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 ClassOrStructConstraintSyntax keyword => keyword.WillBeMultiline(cancellationToken),
                 ConstructorConstraintSyntax constructor => constructor.WillBeMultiline(cancellationToken),
                 AllowsConstraintClauseSyntax allows => allows.WillBeMultiline(cancellationToken),
-                // A whitespace-only break before a generic type's opener joins.
-                TypeConstraintSyntax { Type: GenericNameSyntax generic }
+                TypeConstraintSyntax { Type: NameSyntax name } => StaysMultiline(name, cancellationToken),
+                _ => constraint.HasMultilineSpan(cancellationToken)
+            };
+
+        /// <summary>
+        /// Predicts from its own tokens whether a constraint's type name stays multiline after its owners' joins: a
+        /// whitespace-only break before a generic name's opener or around a qualified name's dot joins; other breaks
+        /// and other names keep their breaks. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// Base
+        ///     &lt;int&gt;          // false: the opener break joins
+        /// System
+        ///     .IDisposable    // false: the dot break joins
+        /// System // keep
+        ///     .IDisposable    // true
+        /// </code></example>
+        private static bool StaysMultiline(NameSyntax name, CancellationToken cancellationToken) =>
+            name switch
+            {
+                GenericNameSyntax generic
                     => ((SyntaxNodeOrToken)generic.Identifier).StaysSeparatedFrom(
                         generic.TypeArgumentList,
                         cancellationToken
                     )
                     || generic.TypeArgumentList.HasMultilineSpan(cancellationToken),
-                _ => constraint.HasMultilineSpan(cancellationToken)
+                QualifiedNameSyntax qualified
+                    => qualified.Left.GetLastToken().KeepsSeparatedFrom(qualified.DotToken, cancellationToken)
+                    || qualified.DotToken.KeepsSeparatedFrom(qualified.Right.Identifier, cancellationToken)
+                    || StaysMultiline(qualified.Left, cancellationToken)
+                    || StaysMultiline(qualified.Right, cancellationToken),
+                _ => name.HasMultilineSpan(cancellationToken)
             };
     }
 

@@ -157,4 +157,39 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TupleTypeSyntax),
+        typeof(DefaultExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_type_break_in_compact_threshold_places_elements_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    object M() ↓=> default((System.Collections.Generic.List<int
+                        []>, System.DateTimeOffset))↑;
+                }
+                """,
+                """
+                class C
+                {
+                    object M() =>
+                        default(
+                            (
+                                System.Collections.Generic.List<int[]>,
+                                System.DateTimeOffset
+                            )
+                        );
+                }
+                """
+            );
 }

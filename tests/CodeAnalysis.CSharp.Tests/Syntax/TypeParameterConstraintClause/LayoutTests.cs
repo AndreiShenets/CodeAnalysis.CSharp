@@ -497,19 +497,21 @@ public class LayoutTests
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_joinable_constraint_type_break_keeps_clause_on_one_line() =>
+    public Task Fix_joinable_constraint_type_breaks_keep_clauses_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void N<T>() where T : ↓Base
                     <int>↑, new() { }
+
+                void O<T>() where T : ↓System
+                    .IDisposable↑ { }
 
                 class Base<T> { }
             }
@@ -519,8 +521,46 @@ public class LayoutTests
             {
                 void N<T>() where T : Base<int>, new() { }
 
+                void O<T>() where T : System.IDisposable { }
+
                 class Base<T> { }
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Type declaration host"
+    )]
+    public Task Fix_constraint_type_arguments_in_type_declaration_place_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓class K<T> where T : I
+                <T
+                >
+                {
+                }↑
+
+                interface I<T> { }
+                """,
+                """
+                class K<T>
+                    where T
+                        : I<
+                            T
+                        >
+                {
+                }
+
+                interface I<T> { }
+                """
+            );
 }

@@ -35,12 +35,28 @@ internal static class ConstructorDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+            HeaderPrediction prediction =
+                node.PredictHeader(node.GetFirstHeaderToken(), options, indentationWalker, cancellationToken);
+            // A break inside the initializer's arguments that their owners will join keeps the initializer inline.
+            bool initializerStaysMultiline =
+                node.Initializer?.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                ) == true;
 
             (ConstructorDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(
+                    options,
+                    indentCount,
+                    prediction,
+                    initializerStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
-                result.ReformatBodyPlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                result.ReformatBodyPlacement(options, indentCount, prediction, newLine, cancellationToken, forWidth: true);
 
             bool initializerChanged = false;
 
@@ -50,7 +66,15 @@ internal static class ConstructorDeclarationSyntaxExtensions
             )
             {
                 (result, initializerChanged) =
-                    result.ReformatInitializerPlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                    result.ReformatInitializerPlacement(
+                        options,
+                        indentCount,
+                        prediction,
+                        initializerStaysMultiline,
+                        newLine,
+                        cancellationToken,
+                        forWidth: true
+                    );
             }
 
             bool structureChanged = false;
@@ -58,7 +82,14 @@ internal static class ConstructorDeclarationSyntaxExtensions
             if (bodyChanged || initializerChanged)
             {
                 (result, structureChanged) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        prediction,
+                        initializerStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             (result, bool nameChanged) =
@@ -69,11 +100,25 @@ internal static class ConstructorDeclarationSyntaxExtensions
             if (nameChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        prediction,
+                        initializerStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             (result, bool modifiersChanged) =
-                result.ReformatModifiersForWidth(options, indentCount, newLine, cancellationToken);
+                result.ReformatModifiersForWidth(
+                    options,
+                    indentCount,
+                    prediction,
+                    initializerStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             return (
                 result,
@@ -106,6 +151,8 @@ internal static class ConstructorDeclarationSyntaxExtensions
         private (ConstructorDeclarationSyntax Node, bool Changed) ReformatModifiersForWidth(
             FormattingOptions options,
             uint indentCount,
+            HeaderPrediction prediction,
+            bool initializerStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -140,7 +187,15 @@ internal static class ConstructorDeclarationSyntaxExtensions
                         cancellationToken
                     );
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        prediction,
+                        initializerStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
                 changed = true;
             }
 
@@ -173,6 +228,8 @@ internal static class ConstructorDeclarationSyntaxExtensions
         private (ConstructorDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            HeaderPrediction prediction,
+            bool initializerStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -190,10 +247,17 @@ internal static class ConstructorDeclarationSyntaxExtensions
                 );
 
             (result, bool initializerChanged) =
-                result.ReformatInitializerPlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatInitializerPlacement(
+                    options,
+                    indentCount,
+                    prediction,
+                    initializerStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
-                result.ReformatBodyPlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatBodyPlacement(options, indentCount, prediction, newLine, cancellationToken);
 
             bool semicolonChanged = false;
 
@@ -216,8 +280,12 @@ internal static class ConstructorDeclarationSyntaxExtensions
                     newLine,
                     cancellationToken,
                     result.AttributeLists.Count > 0
-                        ? TextSpan.FromBounds(result.GetFirstHeaderToken().SpanStart, result.Span.End)
-                            .IsMultilineAfterEmptyJoin(result.ParameterList, result.SyntaxTree, cancellationToken)
+                        ? prediction.HeaderPartStaysMultiline
+                            || result.HasBreakBetweenDirectParts(
+                                result.GetFirstHeaderToken(),
+                                result.GetLastToken(),
+                                cancellationToken
+                            )
                         : null
                 );
 
@@ -270,7 +338,9 @@ internal static class ConstructorDeclarationSyntaxExtensions
         /// <summary>
         /// Places the whole initializer at the flat declaration continuation after a multiline signature/initializer
         /// or the caller's selected width step. An authored trailing colon retains its attachment to the signature.
-        /// Observes only the child's span and first-token boundary trivia, not its keyword or argument structure.
+        /// The signature and initializer count as multiline from predictions read on the original constructor
+        /// (<paramref name="prediction"/>, <paramref name="initializerStaysMultiline"/>) or a break between the
+        /// header's own parts, so a break inside an argument that its owner joins keeps the initializer inline.
         /// </summary>
         /// <example>At declaration baseline 1:
         /// <code>
@@ -288,6 +358,8 @@ internal static class ConstructorDeclarationSyntaxExtensions
         private (ConstructorDeclarationSyntax Node, bool Changed) ReformatInitializerPlacement(
             FormattingOptions options,
             uint indentCount,
+            HeaderPrediction prediction,
+            bool initializerStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
             bool forWidth = false
@@ -302,9 +374,13 @@ internal static class ConstructorDeclarationSyntaxExtensions
                 !node.HasTrailingInitializerColon(cancellationToken)
                 && (
                     forWidth
-                    || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
-                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
-                    || initializer.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                    || prediction.SignatureStaysMultiline
+                    || node.HasBreakBetweenDirectParts(
+                        node.GetFirstHeaderToken(),
+                        node.ParameterList.GetLastToken(),
+                        cancellationToken
+                    )
+                    || initializerStaysMultiline
                 );
 
             return node.ReformatBoundaries(
@@ -343,7 +419,9 @@ internal static class ConstructorDeclarationSyntaxExtensions
             );
 
         /// <summary>
-        /// Places a whole block below a multiline declaration, or as the selected width reduction.
+        /// Places a whole block below a multiline declaration, or as the selected width reduction. The declaration
+        /// counts as multiline when a part stays multiline (<paramref name="prediction"/>, read on the original
+        /// constructor) or a break separates its own parts.
         /// Places a whole arrow clause after a separated initializer or boundary comment, or moves a compact clause
         /// intact as the selected width reduction, retaining its interior.
         /// Does not split a trailing arrow/expression boundary or reformat block braces/statements.
@@ -361,6 +439,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
         private (ConstructorDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
             FormattingOptions options,
             uint indentCount,
+            HeaderPrediction prediction,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
             bool forWidth = false
@@ -371,8 +450,8 @@ internal static class ConstructorDeclarationSyntaxExtensions
             if (node.Body is { } body)
             {
                 bool required =
-                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End)
-                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
+                    prediction.HeaderPartStaysMultiline
+                    || node.HasBreakBetweenDirectParts(node.GetFirstHeaderToken(), body.GetLastToken(), cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken));
 
                 return node.ReformatBoundaries(

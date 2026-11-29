@@ -852,9 +852,30 @@ internal static class SyntaxTriviaExtensions
             SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
             SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
 
+            SyntaxToken followingToken = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
+
             // A gap beside a frozen node or token stays as written, at the start of the file too.
-            if (token.IsFrozenGap(following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken()))
+            // When a pragma restore ends the disabled region inside the following token's leading trivia,
+            // keep everything through that restore verbatim and format only the restored leading trivia after it.
+            if (token.IsFrozenGap(followingToken))
             {
+                if (!followingToken.IsFrozenToken()
+                    && leadingTrivia.GetLastPragmaRestoreIndex() >= 0
+                )
+                {
+                    (SyntaxTriviaList restoredLeading, bool restoredChanged) =
+                        following.ReformatLeadingTrivia(
+                            options.GetIndentation(layout.CommentIndent),
+                            options.GetIndentation(layout.CodeIndent),
+                            options.IndentStyle,
+                            options.IndentSize,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    return (trailingTrivia, false, restoredLeading, restoredChanged);
+                }
+
                 return (trailingTrivia, false, leadingTrivia, false);
             }
 
@@ -1495,6 +1516,13 @@ internal static class SyntaxTriviaExtensions
         )
         {
             SyntaxTriviaList triviaList = nodeOrToken.GetLeadingTrivia();
+            SyntaxToken firstToken = nodeOrToken.IsNode ? nodeOrToken.AsNode()!.GetFirstToken() : nodeOrToken.AsToken();
+
+            if (firstToken.IsFrozenToken())
+            {
+                return (triviaList, false);
+            }
+
             // An absent inline prefix is not missing indentation. Keep this distinction shared
             // so absorbing a declaration under a new formatting root cannot add inline spaces.
             if (!nodeOrToken.IsLeading(cancellationToken)
@@ -1516,6 +1544,7 @@ internal static class SyntaxTriviaExtensions
 
             bool changesExist = false;
             int? commentIndentationDelta = null;
+            int frozenPrefixEnd = triviaList.GetLastPragmaRestoreIndex();
 
             List<SyntaxTrivia> newTrivia = new(triviaList.Count + 2);
 
@@ -1523,6 +1552,12 @@ internal static class SyntaxTriviaExtensions
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 SyntaxTrivia trivia = triviaList[index];
+
+                if (index <= frozenPrefixEnd)
+                {
+                    newTrivia.Add(trivia);
+                    continue;
+                }
 
                 // Roslyn stores directive indentation outside its structured trivia.
                 // Keep that prefix with the directive rather than treating it as owned indentation.

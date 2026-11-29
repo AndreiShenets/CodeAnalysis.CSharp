@@ -476,7 +476,7 @@ public class LayoutTests
         typeof(SwitchExpressionSyntax),
         typeof(ArrowExpressionClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,

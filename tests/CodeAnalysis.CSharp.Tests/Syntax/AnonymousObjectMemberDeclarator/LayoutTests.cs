@@ -265,11 +265,10 @@ public class LayoutTests
         typeof(AnonymousObjectMemberDeclaratorSyntax),
         typeof(AnonymousObjectCreationExpressionSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_value_break_keeps_member_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

@@ -40,13 +40,26 @@ internal static class EnumDeclarationSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool preserveMultiline =
-                TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastToken().Span.End)
-                    .IsMultiline(node.SyntaxTree, cancellationToken);
+                node.WillBeMultilineByDirectParts(
+                    node.GetFirstHeaderToken(),
+                    node.GetLastToken(),
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+            bool? baseListStaysMultiline = node.BaseList?.StaysMultiline(options, indentationWalker, cancellationToken);
 
             (EnumDeclarationSyntax result, bool changed) = node.JoinMemberCommas(cancellationToken);
 
             (result, bool structureChanged) =
-                result.ReformatStructure(options, indentCount, newLine, cancellationToken, preserveMultiline);
+                result.ReformatStructure(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    preserveMultiline,
+                    baseListStaysMultiline
+                );
 
             bool expandForWidth =
                 result.ExceedsCompactThreshold(options, cancellationToken)
@@ -56,7 +69,14 @@ internal static class EnumDeclarationSyntaxExtensions
                 result.ReformatBody(options, indentCount, newLine, cancellationToken, expandForWidth);
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                result.ReformatBasePlacement(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    forWidth: true,
+                    baseListStaysMultiline
+                );
 
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
@@ -69,7 +89,13 @@ internal static class EnumDeclarationSyntaxExtensions
             if (bodyChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        newLine,
+                        cancellationToken,
+                        baseListStaysMultiline: baseListStaysMultiline
+                    );
             }
 
             return (
@@ -140,7 +166,8 @@ internal static class EnumDeclarationSyntaxExtensions
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
-            bool preserveMultiline = false
+            bool preserveMultiline = false,
+            bool? baseListStaysMultiline = null
         )
         {
             (EnumDeclarationSyntax result, bool headerChanged) =
@@ -153,7 +180,13 @@ internal static class EnumDeclarationSyntaxExtensions
                 );
 
             (result, bool baseChanged) =
-                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatBasePlacement(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    baseListStaysMultiline: baseListStaysMultiline
+                );
 
             (result, bool bodyChanged) =
                 result.ReformatBody(options, indentCount, newLine, cancellationToken, preserveMultiline);
@@ -238,9 +271,8 @@ internal static class EnumDeclarationSyntaxExtensions
             SyntaxToken first = node.GetFirstHeaderToken();
             SyntaxToken last = node.SemicolonToken.RawKind != 0 ? node.SemicolonToken : node.CloseBraceToken;
 
-            if (node.Members.Count == 0
-                || !first.Span.ConnectsOnTheSameLineWith(last.Span, node.SyntaxTree, cancellationToken)
-            )
+            // A break inside a part that its owner keeps expands the body before this trigger runs.
+            if (node.Members.Count == 0 || node.HasBreakBetweenDirectParts(first, last, cancellationToken))
             {
                 return false;
             }
@@ -259,7 +291,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 }
             }
 
-            return first.IsSyntaxWidthExceeded(last, 50, options.IndentSize, cancellationToken);
+            return first.IsJoinedSyntaxWidthExceeded(last, 50, options.IndentSize, cancellationToken);
         }
 
         /// <summary>
@@ -287,7 +319,8 @@ internal static class EnumDeclarationSyntaxExtensions
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
-            bool forWidth = false
+            bool forWidth = false,
+            bool? baseListStaysMultiline = null
         )
         {
             if (node.BaseList is not { } baseList)
@@ -305,7 +338,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Identifier.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
-                    || baseList.RequiresChopping(options, cancellationToken)
+                    || baseList.RequiresChopping(options, cancellationToken, baseListStaysMultiline)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
 
@@ -366,11 +399,10 @@ internal static class EnumDeclarationSyntaxExtensions
                 TextSpan.FromBounds(node.OpenBraceToken.SpanStart, node.CloseBraceToken.Span.End)
                     .IsMultiline(node.SyntaxTree, cancellationToken);
 
-            bool declarationMultiline =
-                TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastToken().Span.End)
-                    .IsMultiline(node.SyntaxTree, cancellationToken);
-
-            bool expanded = declarationMultiline || forceExpansion;
+            // A break inside a part belongs to the part's owner; the caller predicts the parts that stay multiline.
+            bool expanded =
+                forceExpansion
+                || node.HasBreakBetweenDirectParts(node.GetFirstHeaderToken(), node.GetLastToken(), cancellationToken);
 
             (EnumDeclarationSyntax result, bool placementChanged) =
                 node.ReformatBoundaries(

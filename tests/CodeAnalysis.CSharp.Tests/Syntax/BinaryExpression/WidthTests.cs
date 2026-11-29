@@ -169,4 +169,49 @@ public class WidthTests
         );
 
     private static string Operands(string separator) => string.Join(separator, Enumerable.Repeat("a", 1500));
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(WhenClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_unary_break_in_compact_threshold_places_operands_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M(int x, bool alphaBetaGamma, bool deltaEpsilonZeta, bool etaThetaIotaXY) =>
+                        ↓x switch
+                        {
+                            1 when !
+                                alphaBetaGamma && deltaEpsilonZeta && etaThetaIotaXY => 1,
+                            _ => 0
+                        }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    int M(int x, bool alphaBetaGamma, bool deltaEpsilonZeta, bool etaThetaIotaXY) =>
+                        x switch
+                        {
+                            1
+                                when
+                                    !alphaBetaGamma
+                                    && deltaEpsilonZeta
+                                    && etaThetaIotaXY
+                                => 1,
+
+                            _ => 0
+                        };
+                }
+                """
+            );
 }

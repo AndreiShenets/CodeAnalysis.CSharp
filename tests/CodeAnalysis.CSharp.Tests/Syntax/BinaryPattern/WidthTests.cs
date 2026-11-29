@@ -83,4 +83,43 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_unary_break_in_compact_threshold_places_operands_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    const ↓int AlphaBetaGamma = 1, DeltaEpsilonZeta = 2, EtaThetaIota = 3↑;
+
+                    bool M(int value) ↓=> value is -
+                        AlphaBetaGamma or DeltaEpsilonZeta or EtaThetaIota↑;
+                }
+                """,
+                """
+                class C
+                {
+                    const int AlphaBetaGamma = 1,
+                        DeltaEpsilonZeta = 2,
+                        EtaThetaIota = 3;
+
+                    bool M(int value) =>
+                        value
+                            is -AlphaBetaGamma
+                            or DeltaEpsilonZeta
+                            or EtaThetaIota;
+                }
+                """
+            );
 }

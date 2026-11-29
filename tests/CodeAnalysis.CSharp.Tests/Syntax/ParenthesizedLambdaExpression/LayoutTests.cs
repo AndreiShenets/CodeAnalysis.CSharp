@@ -473,4 +473,43 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_header_breaks_keep_lambdas_on_the_value_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<int, int[], int> f = static (int a, ↓int
+                            []↑ b) => a;
+
+                        var g = ↓int
+                            []↑ (int a) => [a];
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<int, int[], int> f = static (int a, int[] b) => a;
+
+                        var g = int[] (int a) => [a];
+                    }
+                }
+                """
+            );
 }

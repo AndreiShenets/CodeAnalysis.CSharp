@@ -567,7 +567,7 @@ public class LayoutTests
         typeof(ArrayTypeSyntax),
         typeof(PropertyDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

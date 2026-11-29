@@ -153,4 +153,45 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_unary_break_in_compact_threshold_places_members_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int alphaBetaGamma, int deltaEpsilonZeta, int etaThetaIota)
+                    {
+                        var obj ↓= new { A = -
+                            alphaBetaGamma, B = deltaEpsilonZeta, C = etaThetaIota }↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(int alphaBetaGamma, int deltaEpsilonZeta, int etaThetaIota)
+                    {
+                        var obj =
+                            new
+                            {
+                                A = -alphaBetaGamma,
+                                B = deltaEpsilonZeta,
+                                C = etaThetaIota
+                            };
+                    }
+                }
+                """
+            );
 }

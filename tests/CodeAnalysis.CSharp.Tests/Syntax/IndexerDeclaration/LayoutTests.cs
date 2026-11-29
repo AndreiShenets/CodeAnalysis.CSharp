@@ -376,4 +376,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IndexerDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_type_breaks_keep_compact_accessors_and_arrow_on_the_header_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int
+                        []↑ this[int i] { get => []; }
+
+                    int this[↓int
+                        []↑ i] => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    int[] this[int i] { get => []; }
+
+                    int this[int[] i] => 0;
+                }
+                """
+            );
 }

@@ -277,4 +277,38 @@ public class WidthTests
                 { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_type_break_in_compact_threshold_places_entries_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface ILongInterfaceNameOne<T> { }
+
+                interface ILongInterfaceNameTwo { }
+
+                ↓class C : ILongInterfaceNameOne<int
+                    []>, ILongInterfaceNameTwo { }↑
+                """,
+                """
+                interface ILongInterfaceNameOne<T> { }
+
+                interface ILongInterfaceNameTwo { }
+
+                class C
+                    : ILongInterfaceNameOne<int[]>,
+                        ILongInterfaceNameTwo
+                { }
+                """
+            );
 }

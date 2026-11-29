@@ -309,4 +309,32 @@ public class LayoutTests
             [A][B(false)] enum F { }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(EnumDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_base_type_and_member_value_breaks_keep_compact_enums_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                enum E : ↓System
+                    .Byte↑ { A }
+
+                enum F { A = ↓-
+                    1↑, B }
+                """,
+                """
+                enum E : System.Byte { A }
+
+                enum F { A = -1, B }
+                """
+            );
 }

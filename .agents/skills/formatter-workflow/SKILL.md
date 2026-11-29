@@ -9,6 +9,8 @@ Reviewed tests are the behavioral contract. [Common rules](references/common-rul
 
 A **rule change** is any new or changed trigger, threshold, exception, baseline, or term, whatever its source: a human answer, a review comment, or a failing test. A rule change at any step re-enters step 2.
 
+A **defect class** is the root shape behind a found defect, such as a parent deciding from a child's current span instead of its prediction. Handle every defect as its class, whatever its source (an audit, a review comment, a failing test): name the shape, find every site with it in `src/`, and probe each with a minimal input. Each site that reproduces gets a regression in step 3 and a fix in step 4 of the same delivery; each site that does not stays unchanged and is listed in the PR as probed clean. The class is done when every site is accounted for.
+
 ## 1. Select the next unfinished step
 
 Read the issue, dependencies, diff, review history, and human-referenced threads. Recover approved behavior and architecture before proposing changes. Identify this delivery's hosts/interactions and the last human-reviewed commit.
@@ -48,6 +50,7 @@ Retain useful cases, consolidate duplicates, correct wrong expectations explicit
 - Group by behavioral claim: `LayoutTests.cs`, `WidthTests.cs`, optional `HostTests.cs`. Create only populated categories. `TriviaTests.cs` requires syntax-specific trivia behavior beyond shared mechanics. Width boundaries belong under Width even when settings expose them.
 - Use complete literal fixtures, separate parameterless cases, and existing analyzer/fixer/configuration helpers. Use Verify for syntax-kind behavior and unit tests for shared utilities. Defaults are one incremental fix and one Fix All iteration; use `WithFixIterations` only for explicit overrides.
 - Every Verify test carries a typed `[TestArea]`; use `NoAction` for unchanged cases. Investigate metadata collisions rather than add arbitrary tags or delete cases.
+- A metadata collision first means the tests likely make the same claim: merge them into one fixture. `ExplicitUniqueAttribute` is forbidden without a collision, and allowed only when the colliding tests make different behavioral claims the typed dimensions cannot express; its text names that difference. A variant that recurs across suites gets a typed dimension instead.
 
 ### Coverage
 
@@ -77,4 +80,4 @@ Run behavior and metadata checks, covering affected helpers and consumers, with 
 
 Use normal Git/PR delivery with human-controlled merge. For a cross-session handoff, record the current step, reviewed commit/PR, checks, open decisions, and next action in the existing issue/PR.
 
-**Done when:** every in-scope requirement and retired test claim has delivery evidence, surviving coverage, approved retirement, or a concrete blocker; and common rules, `GLOSSARY.md`, and reviewed tests match the delivered behavior, including conversation-only agreements. Blocked or uninvestigated scope is unfinished; a follow-up ticket does not complete its investigation.
+**Done when:** every in-scope requirement and retired test claim has delivery evidence, surviving coverage, approved retirement, or a concrete blocker; every site of each found defect class is fixed with a regression or listed as probed clean; and common rules, `GLOSSARY.md`, and reviewed tests match the delivered behavior, including conversation-only agreements. Blocked or uninvestigated scope is unfinished; a follow-up ticket does not complete its investigation.

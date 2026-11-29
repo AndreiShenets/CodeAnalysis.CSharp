@@ -198,4 +198,32 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(FieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_type_break_keeps_attribute_on_the_field_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    [System.Obsolete] ↓int
+                        []↑ f = [];
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete] int[] f = [];
+                }
+                """
+            );
 }

@@ -585,7 +585,7 @@ public class LayoutTests
         typeof(ForStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

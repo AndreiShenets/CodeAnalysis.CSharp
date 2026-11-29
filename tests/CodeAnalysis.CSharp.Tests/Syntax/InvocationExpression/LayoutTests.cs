@@ -169,7 +169,7 @@ public class LayoutTests
         typeof(InvocationExpressionSyntax),
         typeof(ExpressionStatementSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
@@ -202,6 +202,46 @@ public class LayoutTests
                     C FilterBy(bool f) => this;
 
                     C OrderBy(int x) => this;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_suppressed_nested_call_chain_argument_expands_outer_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class Box
+                {
+                    Box? FilterBy(Box? other) => this;
+
+                    Box? OrderBy(int value) => this;
+
+                    Box? M(Box items, Box other, int value) ↓=> items.FilterBy(other.FilterBy(other).OrderBy(value)!).OrderBy(value)↑;
+                }
+                """,
+                """
+                class Box
+                {
+                    Box? FilterBy(Box? other) => this;
+
+                    Box? OrderBy(int value) => this;
+
+                    Box? M(Box items, Box other, int value) =>
+                        items
+                            .FilterBy(
+                                other.FilterBy(other).OrderBy(value)!
+                            )
+                            .OrderBy(value);
                 }
                 """
             );

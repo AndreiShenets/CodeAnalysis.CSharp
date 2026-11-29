@@ -389,4 +389,53 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchSectionSyntax),
+        typeof(SwitchStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_unary_break_adds_no_blank_line_between_statements() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M(int x)
+                    {
+                        ↓switch (x)
+                        {
+                            case 1:
+                                int a = -
+                                    1;
+                                return a;
+                            default:
+                                return 0;
+                        }↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int M(int x)
+                    {
+                        switch (x)
+                        {
+                            case 1:
+                                int a = -1;
+                                return a;
+
+                            default:
+                                return 0;
+                        }
+                    }
+                }
+                """
+            );
 }

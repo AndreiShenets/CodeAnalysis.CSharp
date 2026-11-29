@@ -1,4 +1,5 @@
 using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -46,6 +47,68 @@ internal static class MultilineSignatureExtensions
         }
 
         /// <summary>
+        /// Predicts a method-like host's header before its parts are formatted, without a maximum width: whether a
+        /// part from <paramref name="firstHeaderToken"/> through the host's end stays multiline, and whether the
+        /// signature's return type or parameter list stays multiline. A break a part's owner will join does not
+        /// count, so the host keeps its header together; breaks between the parts are the host's own and are read
+        /// on its result. Call on the original host; read-only.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// int operator +(C a, int
+        ///     [] b) => 0;     // neither: the array type's break joins
+        /// int M(
+        ///     int value
+        /// ) => value;          // both: the parameter list stays multiline
+        /// ]]></code></example>
+        internal HeaderPrediction PredictHeader(
+            SyntaxToken firstHeaderToken,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            FormattingOptions unbounded =
+                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+
+            return new HeaderPrediction(
+                host.HasPartThatWillBeMultiline(
+                    firstHeaderToken,
+                    host.GetLastToken(),
+                    unbounded,
+                    indentationWalker,
+                    cancellationToken
+                ),
+                host.SignatureStaysMultiline(options, indentationWalker, cancellationToken)
+            );
+        }
+
+        /// <summary>
+        /// Predicts, without a maximum width, whether a method-like host's return type or parameter list stays
+        /// multiline after its own formatting; false for other hosts. Gates <see cref="HasMultilineSignature"/> so
+        /// a break the part's owner will join does not count. Call on the original host; read-only.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// static (int a, int
+        ///     [] b) => a       // false: the array type's break joins
+        /// (
+        ///     int a
+        /// ) => a               // true
+        /// ]]></code></example>
+        internal bool SignatureStaysMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            FormattingOptions unbounded =
+                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+            (TypeSyntax? returnType, SyntaxNode? list) = host.GetSignatureParts();
+
+            return returnType?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true
+                || list?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true;
+        }
+
+        /// <summary>
         /// Returns a method-like host's parameter list, or an indexer's bracket list; null for other hosts.
         /// </summary>
         /// <example><c>int M(int value) =&gt; value;</c> returns <c>(int value)</c>;
@@ -72,3 +135,11 @@ internal static class MultilineSignatureExtensions
             };
     }
 }
+
+/// <summary>
+/// Multiline predictions read on an original method-like host before its parts are formatted: a part from the
+/// first header token through the host's end, and the signature's return type or parameter list.
+/// </summary>
+/// <example><c>int this[int
+///     [] i] =&gt; 0;</c> predicts neither: the array type's break joins.</example>
+internal readonly record struct HeaderPrediction(bool HeaderPartStaysMultiline, bool SignatureStaysMultiline);

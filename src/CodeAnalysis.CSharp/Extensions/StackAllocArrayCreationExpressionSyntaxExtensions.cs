@@ -42,7 +42,8 @@ internal static class StackAllocArrayCreationExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool initializerMultiline =
-                node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false;
+                (node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false)
+                || node.HasHeaderPartThatWillBeMultiline(node.Initializer, options, indentationWalker, cancellationToken);
 
             (StackAllocArrayCreationExpressionSyntax result, bool typeChanged) =
                 node.ReformatHeaderBoundary(

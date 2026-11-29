@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -21,6 +22,10 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// </remarks>
 internal sealed class StructuralHonestyIndentationWalker
 {
+    // Header joins are predicted without width: width reductions are their owners' later steps.
+    private static readonly FormattingOptions UnboundedOptions =
+        new(uint.MaxValue, FormattingOptions.DefaultIndentStyle, FormattingOptions.DefaultIndentSize, default);
+
     private readonly CancellationToken _cancellationToken;
 
     /// <summary>
@@ -61,6 +66,37 @@ internal sealed class StructuralHonestyIndentationWalker
         State state = _stateCache[oldPart];
         state.Latest = newPart;
         _stateCache[newPart] = state;
+
+        // A read-only prediction may have cached an attached argument list before its receiver broke onto a new line.
+        SyntaxNode? dependentList =
+            state.Original.Parent switch
+            {
+                InvocationExpressionSyntax invocation when invocation.Expression == state.Original
+                    => invocation.ArgumentList,
+                ElementAccessExpressionSyntax access when access.Expression == state.Original
+                    => access.ArgumentList,
+                _ => null
+            };
+
+        if (dependentList is not null && _stateCache.ContainsKey(dependentList))
+        {
+            InvalidateUnupdatedSubtree(dependentList);
+        }
+    }
+
+    private void InvalidateUnupdatedSubtree(SyntaxNode root)
+    {
+        foreach (SyntaxNodeOrToken descendant in root.DescendantNodesAndTokensAndSelf())
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (_stateCache.TryGetValue(descendant, out State? entry)
+                && SyntaxPartComparer.Instance.Equals(entry.Original, entry.Latest)
+            )
+            {
+                _stateCache.Remove(descendant);
+            }
+        }
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -378,11 +414,11 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Tests whether a part breaks an access chain: a member-access or conditional-access operator in it leads its
-    /// line.
+    /// Tests whether a part breaks an access chain: a member-access or conditional-access operator in it, or a
+    /// <c>!</c> before one, leads its line.
     /// </summary>
-    /// <example><c>items.Where(x)</c> / <c>.Select(x)</c>: true. <c>Create&lt;</c> / <c>int</c> / <c>&gt;</c>:
-    /// false.</example>
+    /// <example><c>items.Where(x)</c> / <c>.Select(x)</c> and <c>items</c> / <c>!.Count</c>: true.
+    /// <c>Create&lt;</c> / <c>int</c> / <c>&gt;</c>: false.</example>
     private bool BreaksChainHop(SyntaxNodeOrToken part)
     {
         if (part.AsNode() is not { } node || node.SyntaxTree is not { } tree)
@@ -394,8 +430,19 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            if (token.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax or MemberBindingExpressionSyntax
-                && token.Kind() is SyntaxKind.DotToken or SyntaxKind.QuestionToken or SyntaxKind.MinusGreaterThanToken
+            // A '!' before a hop's operator leads the hop line, as in items / !.Count.
+            bool leadsHop =
+                (
+                    token.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax or MemberBindingExpressionSyntax
+                    && token.Kind() is SyntaxKind.DotToken or SyntaxKind.QuestionToken or SyntaxKind.MinusGreaterThanToken
+                )
+                || (
+                    token.IsKind(SyntaxKind.ExclamationToken)
+                    && token.Parent is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } bang
+                    && bang.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax
+                );
+
+            if (leadsHop
                 && token.GetPreviousToken() is { RawKind: not 0 } previous
                 && !previous.Span.ConnectsOnTheSameLineWith(token.Span, tree, _cancellationToken)
             )
@@ -840,7 +887,15 @@ internal sealed class StructuralHonestyIndentationWalker
             // A protected invocation opener on its own line continues the line where the callee ends.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when isFirstCodeOnLine
-                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(invocation.Expression))), 1),
+                => (
+                    GetLineLeadingToken(
+                        GetLastToken(
+                            ((InvocationExpressionSyntax)Contextualize(invocation, invocation, ContextMode.Layout).AsNode()!)
+                                .Expression
+                        )
+                    ),
+                    1
+                ),
 
             // A protected creation opener on its own line continues the line where the preceding header part ends.
             (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
@@ -959,9 +1014,15 @@ internal sealed class StructuralHonestyIndentationWalker
                 ),
 
             // A type-argument list starts at the level of the code leading its name's line, one level in when
-            // protective trivia keeps the opener on its own line.
+            // protective trivia keeps the opener on its own line; a whitespace-only break before it joins.
             (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
-                => (GetNameLineLeadingToken(name), isFirstCodeOnLine ? 1u : 0u),
+                => (
+                    GetNameLineLeadingToken(name),
+                    isFirstCodeOnLine
+                    && ((SyntaxNodeOrToken)name.Identifier).StaysSeparatedFrom(name.TypeArgumentList, _cancellationToken)
+                        ? 1u
+                        : 0u
+                ),
 
             // A qualified name's separator and following part continue the level of the code leading the line
             // where the name starts, one level in when protective trivia keeps them on their own line. Nested
@@ -988,29 +1049,29 @@ internal sealed class StructuralHonestyIndentationWalker
             // Tuple-type elements and commas use one level beyond the code leading the opener's line; the closer
             // returns to that level.
             (SyntaxKind.CloseParenToken, TupleTypeSyntax tuple)
-                => (GetLineLeadingToken(tuple.OpenParenToken), 0),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(tuple, tuple, ContextMode.Layout))), 0),
 
             (_, TupleTypeSyntax tuple)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
-                => (GetLineLeadingToken(tuple.OpenParenToken), 1),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(tuple, tuple, ContextMode.Layout))), 1),
 
             // Function-pointer signature entries and commas use one level beyond the code leading the opener's
             // line; the closer returns to that level.
             (SyntaxKind.GreaterThanToken, FunctionPointerParameterListSyntax list)
-                => (GetLineLeadingToken(list.LessThanToken), 0),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 0),
 
             (_, FunctionPointerParameterListSyntax list)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
-                => (GetLineLeadingToken(list.LessThanToken), 1),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 1),
 
             // Unmanaged calling conventions and commas use one level beyond the code leading the opener's line;
             // the closer returns to that level.
             (SyntaxKind.CloseBracketToken, FunctionPointerUnmanagedCallingConventionListSyntax list)
-                => (GetLineLeadingToken(list.OpenBracketToken), 0),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 0),
 
             (_, FunctionPointerUnmanagedCallingConventionListSyntax list)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
-                => (GetLineLeadingToken(list.OpenBracketToken), 1),
+                => (GetLineLeadingToken(GetFirstToken(Contextualize(list, list, ContextMode.Layout))), 1),
 
             // Rank sizes and commas use one level beyond the rank; the closer returns to it.
             (SyntaxKind.CloseBracketToken, ArrayRankSpecifierSyntax) => (parent, 0),
@@ -1232,12 +1293,11 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.SwitchExpressionArm or SyntaxKind.CommaToken, SwitchExpressionSyntax switchExpression)
                 => (switchExpression.OpenBraceToken, 1),
 
-            // A separated arm result below a leading arrow continues the arrow's line.
+            // An arm result after a leading arrow follows the arrow's line, one level in when separated.
             (_, SwitchExpressionArmSyntax arm)
-                when isFirstCodeOnLine
-                    && part == arm.Expression
+                when part == arm.Expression
                     && IsFirstCodeOnLine(arm.EqualsGreaterThanToken)
-                => (arm.EqualsGreaterThanToken, 1),
+                => (arm.EqualsGreaterThanToken, isFirstCodeOnLine ? 1u : 0u),
 
             // A separated label colon and when clause stay at the label baseline.
             (SyntaxKind.ColonToken, SwitchLabelSyntax)
@@ -1319,16 +1379,7 @@ internal sealed class StructuralHonestyIndentationWalker
             or (SyntaxKind.IdentifierToken, BaseTypeDeclarationSyntax)
                 => (
                     Source: parent,
-                    Offset:
-                        GetFirstHeaderToken(parent)
-                            .Span
-                            .ConnectsOnTheSameLineWith(
-                                GetFirstToken(part).Span,
-                                parent.SyntaxTree,
-                                _cancellationToken
-                            )
-                                ? 0u
-                                : 1u
+                    Offset: ConnectsAfterPartJoins(parent, GetFirstHeaderToken(parent), GetFirstToken(part)) ? 0u : 1u
                 ),
 
             // A binary's operator and separated right operand sit at the unit's operator level.
@@ -1414,12 +1465,12 @@ internal sealed class StructuralHonestyIndentationWalker
                     && IsChainedAssignmentTarget(assignment)
                 => (parent, 0),
 
-            // A separated value below a leading operator continues the operator's line.
+            // A non-chained value after a leading operator follows the operator's line, one level in when separated.
             (_, AssignmentExpressionSyntax assignment)
-                when isFirstCodeOnLine
-                    && part == assignment.Right
+                when part == assignment.Right
                     && IsFirstCodeOnLine(assignment.OperatorToken)
-                => (assignment.OperatorToken, 1),
+                    && (isFirstCodeOnLine || part.AsNode() is not AssignmentExpressionSyntax)
+                => (assignment.OperatorToken, isFirstCodeOnLine ? 1u : 0u),
 
             // An inline access chain with hops takes the level of the line it starts on, so its hops lead their
             // lines one level beyond that line, such as after a foreach header's in.
@@ -1644,16 +1695,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <c>.Generic.List&lt;int&gt;</c> leads from <c>System</c>, not from the original <c>.</c> line.</example>
     private SyntaxToken GetNameLineLeadingToken(GenericNameSyntax name)
     {
-        if (name.Parent is QualifiedNameSyntax qualified
-            && qualified.Right == name
-            && !IsFirstCodeOnLine(qualified.DotToken)
-            && qualified.DotToken.Span.ConnectsOnTheSameLineWith(name.Identifier.Span, name.SyntaxTree, _cancellationToken)
-        )
-        {
-            return GetLineLeadingToken(GetLastToken(GetPartWithParent(qualified.Left)));
-        }
+        GenericNameSyntax contextual = (GenericNameSyntax)Contextualize(name, name, ContextMode.Layout).AsNode()!;
 
-        return GetLineLeadingToken(name.Identifier);
+        return GetLineLeadingToken(contextual.Identifier);
     }
 
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
@@ -1740,6 +1784,45 @@ internal sealed class StructuralHonestyIndentationWalker
     /// class D
     ///     : object { }     // true for the colon
     /// </code></example>
+    /// <summary>
+    /// Tests whether two tokens of a declaration's header will share a line once the header's parts join their own
+    /// breaks: every break between them sits inside a part whose owner will join it. A break between the
+    /// declaration's own parts, or inside a part that stays multiline, keeps them apart. Read-only; asks parts
+    /// through the multiline prediction dispatcher without a maximum width.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// int
+    ///     [] M()       // int and M: true, the array type joins its rank break
+    /// int
+    ///     M()          // false: the method keeps its own break
+    /// </code></example>
+    private bool ConnectsAfterPartJoins(SyntaxNode declaration, SyntaxToken first, SyntaxToken last)
+    {
+        SyntaxToken token = first;
+
+        while (token.SpanStart < last.SpanStart)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxToken next = token.GetNextToken();
+
+            if (!token.Span.ConnectsOnTheSameLineWith(next.Span, declaration.SyntaxTree, _cancellationToken))
+            {
+                SyntaxNode owner = token.Parent!.AncestorsAndSelf().First(node => node.Span.Contains(next.Span));
+
+                if (owner == declaration || owner.WillBeMultiline(UnboundedOptions, this, _cancellationToken))
+                {
+                    return false;
+                }
+            }
+
+            token = next;
+        }
+
+        return true;
+    }
+
     private bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
     {
         SyntaxToken first = GetFirstToken(part);

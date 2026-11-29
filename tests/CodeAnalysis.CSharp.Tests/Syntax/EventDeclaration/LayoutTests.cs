@@ -298,4 +298,32 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(EventDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_type_break_keeps_compact_accessors_on_the_header_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    event System.↓Action
+                        <int>↑ E { add { } remove { } }
+                }
+                """,
+                """
+                class C
+                {
+                    event System.Action<int> E { add { } remove { } }
+                }
+                """
+            );
 }

@@ -86,13 +86,14 @@ internal static class AccessChainExtensions
         /// Counts the chain segments of an expression that invoke a method; <c>nameof(...)</c> is not a call.
         /// A non-chain expression has none.
         /// </summary>
-        /// <example><c>other.FilterBy(value).OrderBy(value)</c>: 2. <c>other.Settings.OrderBy(value)</c>: 1.
-        /// <c>nameof(value)</c>: 0.</example>
+        /// <example><c>other.FilterBy(value).OrderBy(value)</c> and <c>other.FilterBy(value).OrderBy(value)!</c>: 2.
+        /// <c>other.Settings.OrderBy(value)</c>: 1. <c>nameof(value)</c>: 0.</example>
         internal int CountCallSegments() =>
             node is InvocationExpressionSyntax
                 or MemberAccessExpressionSyntax
                 or ConditionalAccessExpressionSyntax
                 or ElementAccessExpressionSyntax
+                or PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression }
                 ? AccessChain.Create(node).CallSegmentCount
                 : 0;
     }

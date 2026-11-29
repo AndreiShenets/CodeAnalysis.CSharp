@@ -434,7 +434,7 @@ public class LayoutTests
         typeof(WithExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
@@ -470,4 +470,40 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_receiver_break_keeps_compact_initializer_on_the_value_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                record R(int A);
+
+                class C
+                {
+                    static R Create() => new(1);
+
+                    R copy = ↓Create
+                        ()↑ with { A = 2 };
+                }
+                """,
+                """
+                record R(int A);
+
+                class C
+                {
+                    static R Create() => new(1);
+
+                    R copy = Create() with { A = 2 };
+                }
+                """
+            );
 }

@@ -608,11 +608,10 @@ public class LayoutTests
         typeof(StructDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_base_type_break_keeps_base_list_on_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

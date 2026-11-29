@@ -3,7 +3,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -78,13 +77,23 @@ internal static class PropertyDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
+            // A break inside a header part or the accessor list that its owners will join keeps the list inline.
+            bool headerPartWillBeMultiline =
+                node.HasPartThatWillBeMultiline(
+                    node.GetFirstHeaderToken(),
+                    node.AccessorList?.GetLastToken() ?? node.Identifier,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (PropertyDeclarationSyntax joinedNode, bool equalsJoined) =
                 node.Initializer is { } initializer
                     ? node.JoinLoneEquals(initializer, cancellationToken)
                     : (node, false);
 
             (PropertyDeclarationSyntax result, bool changed) =
-                joinedNode.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
+                joinedNode.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
 
             changed |= equalsJoined;
 
@@ -103,7 +112,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -115,7 +124,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, typeChanged) =
                     result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -137,7 +146,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -150,7 +159,9 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// single-line list stays inline. An arrow clause whose expression starts on the arrow's line, or a compact
         /// initializer, moves intact to the continuation level when its starting line exceeds the limit; already
         /// separated expressions and multiline initializers keep their placement.
-        /// Attributes are reconciled after actual placement makes the declaration multiline.
+        /// Attributes are reconciled after actual placement makes the declaration multiline. The accessor list moves
+        /// below when a break remains between header parts or a part stays multiline
+        /// (<paramref name="headerPartWillBeMultiline"/>, predicted on the original declaration).
         /// </summary>
         /// <example>At declaration level 1 with max_line_length = 27:
         /// <code>
@@ -170,6 +181,7 @@ internal static class PropertyDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool typeStaysMultiline,
+            bool headerPartWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -209,7 +221,12 @@ internal static class PropertyDeclarationSyntaxExtensions
                         accessorList,
                         options,
                         indentCount,
-                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken)
+                        headerPartWillBeMultiline
+                            || result.HasBreakBetweenDirectParts(
+                                result.GetFirstHeaderToken(),
+                                accessorList.GetLastToken(),
+                                cancellationToken
+                            )
                             || accessorList.WillExpandForWidth(result, options, cancellationToken),
                         newLine,
                         cancellationToken
@@ -272,36 +289,6 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// </example>
         private SyntaxToken GetNameToken() =>
             node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
-
-        /// <summary>
-        /// Checks whether the actual source span from the first header token through the accessor list crosses lines.
-        /// Excludes attributes, the initializer and the terminator; does not predict future child expansion.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // true:
-        /// class C
-        /// {
-        ///     public int P
-        ///     { get; }
-        /// }
-        /// // false (the separated initializer does not count):
-        /// class C
-        /// {
-        ///     public int P { get; }
-        ///         = 1;
-        /// }
-        /// </code>
-        /// </example>
-        private bool HasMultilineHeaderOrAccessorList(
-            AccessorListSyntax accessorList,
-            CancellationToken cancellationToken
-        )
-        {
-            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, accessorList.Span.End);
-
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
-        }
 
         /// <summary>
         /// Checks whether a single-line accessor list still shares the identifier's line.

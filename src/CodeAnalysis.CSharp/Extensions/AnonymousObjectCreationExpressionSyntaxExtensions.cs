@@ -130,7 +130,8 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
             node.Initializers.Count > 0
             && (
                 node.Initializers.Count > CompactMemberLimit
-                || node.NewKeyword.IsSyntaxWidthExceeded(
+                // Breaks that stay are caught by the other triggers, so the range measures as joined.
+                || node.NewKeyword.IsJoinedSyntaxWidthExceeded(
                     node.CloseBraceToken,
                     CompactTextLimit,
                     options.IndentSize,

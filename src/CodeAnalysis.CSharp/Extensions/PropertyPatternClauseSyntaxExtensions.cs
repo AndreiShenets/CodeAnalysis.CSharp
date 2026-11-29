@@ -115,7 +115,8 @@ internal static class PropertyPatternClauseSyntaxExtensions
         ) =>
             node.Subpatterns.Count > 0
             && (
-                node.OpenBraceToken.IsSyntaxWidthExceeded(
+                // Breaks that stay are caught by the other triggers, so the range measures as joined.
+                node.OpenBraceToken.IsJoinedSyntaxWidthExceeded(
                     node.CloseBraceToken,
                     CompactTextLimit,
                     options.IndentSize,

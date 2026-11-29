@@ -654,4 +654,32 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_parameter_type_break_keeps_arrow_on_the_header_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static int operator +(C a, ↓int
+                        []↑ b) => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    public static int operator +(C a, int[] b) => 0;
+                }
+                """
+            );
 }

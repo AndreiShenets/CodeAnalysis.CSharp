@@ -156,4 +156,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeArgumentSyntax),
+        typeof(AttributeArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_unary_break_keeps_named_argument_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class MyAttrAttribute : System.Attribute
+                {
+                    public int Flag { get; set; }
+                }
+
+                [MyAttr(Flag = ↓-
+                    1↑)]
+                class C { }
+                """,
+                """
+                class MyAttrAttribute : System.Attribute
+                {
+                    public int Flag { get; set; }
+                }
+
+                [MyAttr(Flag = -1)]
+                class C { }
+                """
+            );
 }

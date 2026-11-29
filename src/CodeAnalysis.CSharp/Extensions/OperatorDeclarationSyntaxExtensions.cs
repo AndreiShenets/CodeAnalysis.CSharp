@@ -4,7 +4,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -55,9 +54,11 @@ internal static class OperatorDeclarationSyntaxExtensions
                     cancellationToken
                 );
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+            HeaderPrediction prediction =
+                node.PredictHeader(node.GetFirstHeaderToken(), options, indentationWalker, cancellationToken);
 
             (OperatorDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken);
 
             if (result.ParameterList.FitsAfterParameterChopping(
                     result,
@@ -74,7 +75,7 @@ internal static class OperatorDeclarationSyntaxExtensions
             (result, bool headerChanged) =
                 result.ReformatHeaderPartsForWidth(
                     current => current.GetHeaderParts(),
-                    current => current.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken).Node,
+                    current => current.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken).Node,
                     indentCount,
                     options,
                     newLine,
@@ -110,6 +111,7 @@ internal static class OperatorDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool typeStaysMultiline,
+            HeaderPrediction prediction,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -134,7 +136,12 @@ internal static class OperatorDeclarationSyntaxExtensions
             if (result.Body is { } body)
             {
                 bool separate =
-                    result.HasMultilineHeaderOrBody(cancellationToken)
+                    prediction.HeaderPartStaysMultiline
+                    || result.HasBreakBetweenDirectParts(
+                        result.GetFirstHeaderToken(),
+                        body.GetLastToken(),
+                        cancellationToken
+                    )
                     || result.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken);
 
                 (result, bodyChanged) =
@@ -150,7 +157,8 @@ internal static class OperatorDeclarationSyntaxExtensions
             {
                 // An already separated expression belongs to the clause's interior layout.
                 // After a multiline signature, a compact clause continues the line where the parameter list starts.
-                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
+                bool multilineSignature =
+                    prediction.SignatureStaysMultiline && result.HasMultilineSignature(cancellationToken);
 
                 bool separate =
                     expressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
@@ -459,32 +467,6 @@ internal static class OperatorDeclarationSyntaxExtensions
             parts.Add(node.ParameterList);
 
             return parts;
-        }
-
-        /// <summary>
-        /// Checks whether the actual source span from the first header token through the operator terminator crosses lines.
-        /// Excludes attributes and trivia after the terminator; does not predict future child expansion.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // true:
-        /// class C
-        /// {
-        ///     public void operator ++()
-        ///     { }
-        /// }
-        /// // false:
-        /// class C
-        /// {
-        ///     public void operator ++() { }
-        /// }
-        /// </code>
-        /// </example>
-        private bool HasMultilineHeaderOrBody(CancellationToken cancellationToken)
-        {
-            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
-
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
 
         /// <summary>

@@ -44,7 +44,8 @@ internal static class ObjectCreationExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool initializerMultiline =
-                node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false;
+                (node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false)
+                || node.HasHeaderPartThatWillBeMultiline(node.Initializer, options, indentationWalker, cancellationToken);
 
             uint argumentIndentCount =
                 node.ArgumentList is { } list

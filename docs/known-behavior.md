@@ -6,7 +6,7 @@ Behavior of ASCA0001 and its code fix that looks like a defect but is accepted. 
 
 - **Caller-information values follow the source.** A fix that changes spacing changes the text a `CallerArgumentExpression` parameter captures (`Capture(1+2)` → `"1 + 2"`). A fix that adds or removes lines shifts a `CallerLineNumber` value, including under `#line`. Every formatter does this; avoiding it would mean never formatting call arguments or the lines above a call.
 - **Raw-string indentation is layout.** Re-indenting a raw interpolated string can make the compiler emit an extra `AppendLiteral("")` for a custom interpolated-string handler. The re-indented layout is the expected output.
-- **Code that doesn't compile is best effort.** Layout next to a node with a compile error is not a defect, including spacing changes beside it (`M(a:unknown)` → `M(a: unknown)` under CS0103).
+- **Code that doesn't compile is best effort.** Whatever the analyzer and fix do next to a node with a compile error is not a defect: layout and spacing changes beside it (`M(a:unknown)` → `M(a: unknown)` under CS0103), and a diagnostic the fix cannot remove (a width move next to an unknown type under CS0246). It works as it works until the code compiles.
 - **Only the supported language versions are targeted.** The formatter targets the C# versions of the supported .NET releases (.NET 10 and .NET 11). Output may use newer syntax, such as line breaks inside a non-verbatim interpolation, that fails under an older pinned `LangVersion` (CS8967 below C# 11).
 
 ## Known limitations
@@ -27,4 +27,3 @@ Performance work is planned; these are known and not new findings:
 Reported by an audit and dropped because no minimal input reproduced it:
 
 - A conversion operator `=> new(value);` at `max_line_length = 25` that needs two passes.
-- A different chop of a three-operand binary pattern after a break following a unary `-`.

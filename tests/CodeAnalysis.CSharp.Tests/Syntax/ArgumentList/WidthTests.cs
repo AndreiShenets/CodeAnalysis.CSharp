@@ -293,4 +293,48 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 34
+    )]
+    public Task Fix_suppression_hop_line_keeps_fitting_arguments_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(34)
+            .VerifyAsync(
+                """
+                class Box
+                {
+                    Box? Step(int v) => this;
+
+                    Box? M↓(Box items, int a, int b)↑
+                    {
+                        return ↓items.Step(1)!.Step↑↓(a + b)↑;
+                    }
+                }
+                """,
+                """
+                class Box
+                {
+                    Box? Step(int v) => this;
+
+                    Box? M(
+                        Box items,
+                        int a,
+                        int b
+                    )
+                    {
+                        return items.Step(1)
+                            !.Step(a + b);
+                    }
+                }
+                """
+            );
 }

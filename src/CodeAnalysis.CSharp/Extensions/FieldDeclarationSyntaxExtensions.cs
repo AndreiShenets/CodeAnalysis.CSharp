@@ -44,9 +44,10 @@ internal static class FieldDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+            bool declarationWillBeMultiline = node.Declaration.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (FieldDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, newLine, declarationWillBeMultiline, cancellationToken);
 
             // Declarator chopping and initializer splits belong to their own owners; when they suffice, header moves wait.
             if (result.Modifiers.Count == 0
@@ -70,7 +71,8 @@ internal static class FieldDeclarationSyntaxExtensions
                         cancellationToken
                     );
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(options, indentCount, newLine, declarationWillBeMultiline, cancellationToken);
                 widthChanged = true;
             }
 
@@ -91,7 +93,8 @@ internal static class FieldDeclarationSyntaxExtensions
                         cancellationToken
                     );
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(options, indentCount, newLine, declarationWillBeMultiline, cancellationToken);
                 widthChanged = true;
             }
 
@@ -101,7 +104,9 @@ internal static class FieldDeclarationSyntaxExtensions
         /// <summary>
         /// Formats modifier and whole-declaration start boundaries at one flat continuation level,
         /// standalone terminators at the field baseline, and exterior attribute-sequence placement.
-        /// Preserves authored code-line separation and inline spacing.
+        /// Preserves authored code-line separation and inline spacing. Attributes take their own line when a break
+        /// remains between the field's parts or <paramref name="declarationWillBeMultiline"/>, predicted on the
+        /// original field, so a break the declaration's owners join keeps them inline.
         /// </summary>
         /// <example>At field baseline 1 with default options:
         /// <code>
@@ -123,11 +128,18 @@ internal static class FieldDeclarationSyntaxExtensions
         ///         int Value
         ///     ;
         /// }
+        /// // Before and After (the type's rank break joins, declarationWillBeMultiline = false):
+        /// class C
+        /// {
+        ///     [System.Obsolete] int
+        ///         [] f = [];
+        /// }
         /// </code></example>
         private (FieldDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
+            bool declarationWillBeMultiline,
             CancellationToken cancellationToken
         )
         {
@@ -150,7 +162,20 @@ internal static class FieldDeclarationSyntaxExtensions
                 );
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    declarationWillBeMultiline
+                    || result.HasBreakBetweenDirectParts(
+                        result.Modifiers.Count > 0
+                            ? result.Modifiers[0]
+                            : result.Declaration.GetFirstToken(),
+                        result.SemicolonToken,
+                        cancellationToken
+                    )
+                );
 
             return (result, headerChanged || terminatorChanged || attributesChanged);
         }
