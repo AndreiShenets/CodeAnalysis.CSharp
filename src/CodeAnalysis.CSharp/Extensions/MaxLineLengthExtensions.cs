@@ -292,7 +292,8 @@ internal static class MaxLineLengthExtensions
             FormattingOptions options,
             SyntaxToken token,
             SyntaxToken last,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool includeRetainedBoundaryTrivia = false
         ) =>
             MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             + MeasureLineWidth(
@@ -302,6 +303,11 @@ internal static class MaxLineLengthExtensions
                 options.IndentSize,
                 includeBoundaryTrivia: last.RawKind == 0,
                 cancellationToken
+            )
+            + (
+                includeRetainedBoundaryTrivia && last.RawKind != 0
+                    ? GetRetainedBoundaryTriviaWidth(last, options.IndentSize, cancellationToken)
+                    : 0
             )
             > options.MaxLineLength;
 
@@ -358,7 +364,8 @@ internal static class MaxLineLengthExtensions
             SyntaxToken token,
             uint lineIndentCount,
             SyntaxToken last,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool includeRetainedBoundaryTrivia = false
         )
         {
             bool boundedPrefix = last.RawKind != 0;
@@ -382,7 +389,8 @@ internal static class MaxLineLengthExtensions
                         options,
                         token,
                         boundedPrefix ? last : default,
-                        cancellationToken
+                        cancellationToken,
+                        includeRetainedBoundaryTrivia
                     );
                 }
 
@@ -398,8 +406,78 @@ internal static class MaxLineLengthExtensions
                     includeBoundaryTrivia: !boundedPrefix,
                     cancellationToken
                 )
+                + (
+                    includeRetainedBoundaryTrivia && boundedPrefix
+                        ? GetRetainedBoundaryTriviaWidth(last, options.IndentSize, cancellationToken)
+                        : 0
+                )
                 > options.MaxLineLength;
         }
+    }
+
+    /// <summary>
+    /// Returns the width of inline boundary trivia that remains on <paramref name="token"/>'s line when a break is
+    /// inserted after it: trivia in the gap to the next token up to the last non-whitespace trivia before any line
+    /// break, stopping at an embedded break. Pure whitespace returns 0.
+    /// </summary>
+    /// <example>For <c>= /* note */ 1234567890</c> at <c>=</c>: 11, for <c>" /* note */"</c>. For <c>= 1</c>: 0.</example>
+    private static long GetRetainedBoundaryTriviaWidth(
+        SyntaxToken token,
+        uint indentSize,
+        CancellationToken cancellationToken
+    )
+    {
+        SyntaxToken next = token.GetNextToken(includeZeroWidth: true);
+        List<SyntaxTrivia> gap = [];
+
+        foreach (SyntaxTrivia trivia in token.TrailingTrivia)
+        {
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                break;
+            }
+
+            gap.Add(trivia);
+        }
+
+        if (next.RawKind != 0 && !token.TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            foreach (SyntaxTrivia trivia in next.LeadingTrivia)
+            {
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    break;
+                }
+
+                gap.Add(trivia);
+            }
+        }
+
+        int lastNonWhitespace = gap.Count - 1;
+
+        while (lastNonWhitespace >= 0 && gap[lastNonWhitespace].IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            lastNonWhitespace--;
+        }
+
+        if (lastNonWhitespace < 0)
+        {
+            return 0;
+        }
+
+        long width = 0;
+
+        for (int index = 0; index <= lastNonWhitespace; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (AddTextWidth(gap[index].ToFullString(), backwards: false, indentSize, ref width, cancellationToken))
+            {
+                break;
+            }
+        }
+
+        return width;
     }
 
     /// <summary>
