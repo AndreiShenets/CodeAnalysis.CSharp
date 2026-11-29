@@ -394,9 +394,34 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
 
                 if (lambda.ExpressionBody is { } expression)
                 {
+                    bool singleLineExpression = expression.Span.IsSingleLine(result.SyntaxTree, cancellationToken);
+
+                    // A body that spans lines only through breaks its owners will join still counts as compact and
+                    // measures its line as joined.
                     bool compact =
                         arrow.Span.ConnectsOnTheSameLineWith(expression.GetFirstToken().Span, result.SyntaxTree, cancellationToken)
-                        && expression.Span.IsSingleLine(result.SyntaxTree, cancellationToken);
+                        && (
+                            singleLineExpression
+                            || (
+                                original is LambdaExpressionSyntax { ExpressionBody: { } originalBody }
+                                && !originalBody.WillBeMultiline(
+                                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                                    indentationWalker,
+                                    cancellationToken
+                                )
+                            )
+                        );
+
+                    bool lineExceeded =
+                        singleLineExpression
+                            ? indentationWalker.IsMaxLineLengthExceeded(original, result, arrow, options)
+                            : indentationWalker.IsJoinedMaxLineLengthExceeded(
+                                original,
+                                result,
+                                arrow,
+                                expression.GetLastToken(),
+                                options
+                            );
 
                     bool moveArrow =
                         !arrowLeading
@@ -404,7 +429,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                         && (
                             result.HasMultilineSignature(cancellationToken)
                             || (
-                                indentationWalker.IsMaxLineLengthExceeded(original, result, arrow, options)
+                                lineExceeded
                                 && !indentationWalker.FollowsNarrowLeftPart(original, result, arrow, options)
                             )
                         );

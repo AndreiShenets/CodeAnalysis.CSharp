@@ -111,20 +111,38 @@ internal static class ConstraintSectionExtensions
             }
 
             SyntaxToken firstWhere = clauses[0].WhereKeyword;
+            SyntaxToken lastClauseToken = clauses[clauses.Count - 1].GetLastToken();
             SyntaxToken preceding = firstWhere.GetPreviousToken();
 
-            if (
-                !preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken)
-                || !(
-                    node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
-                    || node.IsSyntaxLineWidthExceeded(
-                        firstWhere,
-                        TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
-                        options.IndentSize,
-                        cancellationToken
-                    )
-                )
-            )
+            if (!preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken))
+            {
+                return (node, false);
+            }
+
+            // Clauses kept inline by ReformatConstraintSection span lines only through breaks their constraints will
+            // join, so their width measures as joined.
+            bool clausesSpanLines =
+                !firstWhere.Span.ConnectsOnTheSameLineWith(lastClauseToken.Span, node.SyntaxTree, cancellationToken);
+
+            bool exceeded =
+                clausesSpanLines
+                    ? node.IsJoinedMaxLineLengthExceeded(options, firstWhere, lastClauseToken, cancellationToken)
+                        || node.IsJoinedSyntaxLineWidthExceeded(
+                            firstWhere,
+                            lastClauseToken,
+                            TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        )
+                    : node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
+                        || node.IsSyntaxLineWidthExceeded(
+                            firstWhere,
+                            TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        );
+
+            if (!exceeded)
             {
                 return (node, false);
             }

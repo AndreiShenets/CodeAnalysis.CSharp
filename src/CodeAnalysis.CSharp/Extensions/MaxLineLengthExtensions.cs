@@ -166,6 +166,95 @@ internal static class MaxLineLengthExtensions
             return first.IsSyntaxWidthExceeded(last, limit, indentSize, cancellationToken);
         }
 
+        /// <summary>
+        /// Tests the syntax width this node's tokens will have on the line formed once whitespace-only breaks between
+        /// <paramref name="first"/> and <paramref name="last"/> join, against <paramref name="limit"/>. Selects the
+        /// first node token on <paramref name="first"/>'s line through the last node token on <paramref name="last"/>'s
+        /// line; equality fits.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// class C
+        /// {
+        ///     void N<T>() where T : Base
+        ///         <int>, new() { }
+        /// }
+        /// // Targeting "where" through ")": measures "void N<T>() where T : Base<int>, new() { }" (42 units).
+        /// ]]></code></example>
+        internal bool IsJoinedSyntaxLineWidthExceeded(
+            SyntaxToken first,
+            SyntaxToken last,
+            uint limit,
+            uint indentSize,
+            CancellationToken cancellationToken
+        )
+        {
+            TextLineCollection lines = node.SyntaxTree.GetText(cancellationToken).Lines;
+            TextLine firstLine = lines.GetLineFromPosition(first.SpanStart);
+            TextLine lastLine = lines.GetLineFromPosition(last.SpanStart);
+            SyntaxToken lineFirst = first;
+            SyntaxToken lineLast = last;
+
+            for (
+                SyntaxToken previous = lineFirst.GetPreviousToken();
+                previous.RawKind != 0 && previous.SpanStart >= node.SpanStart && previous.SpanStart >= firstLine.Start;
+                previous = previous.GetPreviousToken()
+            )
+            {
+                lineFirst = previous;
+            }
+
+            for (
+                SyntaxToken next = lineLast.GetNextToken();
+                next.RawKind != 0 && next.Span.End <= node.Span.End && next.SpanStart < lastLine.End;
+                next = next.GetNextToken()
+            )
+            {
+                lineLast = next;
+            }
+
+            return lineFirst.IsJoinedSyntaxWidthExceeded(lineLast, limit, indentSize, cancellationToken);
+        }
+
+        /// <summary>
+        /// Tests the full line this node will occupy once whitespace-only breaks between <paramref name="first"/> and
+        /// <paramref name="last"/> join, bounded to this node's first/last tokens and including their trivia.
+        /// Equality fits.
+        /// </summary>
+        /// <example><code><![CDATA[
+        ///     void N<T>() where T : Base
+        ///         <int>, new() { }
+        /// // Targeting "where" through ")": measures "    void N<T>() where T : Base<int>, new() { }" (46 columns).
+        /// ]]></code></example>
+        internal bool IsJoinedMaxLineLengthExceeded(
+            FormattingOptions options,
+            SyntaxToken first,
+            SyntaxToken last,
+            CancellationToken cancellationToken
+        )
+        {
+            long lastTextWidth = 0;
+            _ = AddTextWidth(last.Text, backwards: false, options.IndentSize, ref lastTextWidth, cancellationToken);
+
+            return MeasureLineWidth(
+                    first,
+                    backwards: true,
+                    node.GetFirstToken(includeZeroWidth: true),
+                    options.IndentSize,
+                    cancellationToken
+                )
+                + GetJoinedSyntaxWidth(first, last, long.MaxValue, options.IndentSize, cancellationToken)
+                + MeasureLineWidth(
+                    last,
+                    backwards: false,
+                    node.GetLastToken(includeZeroWidth: true),
+                    options.IndentSize,
+                    includeBoundaryTrivia: true,
+                    cancellationToken
+                )
+                - lastTextWidth
+                > options.MaxLineLength;
+        }
+
         /// <inheritdoc cref="extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, SyntaxToken, CancellationToken)"/>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
