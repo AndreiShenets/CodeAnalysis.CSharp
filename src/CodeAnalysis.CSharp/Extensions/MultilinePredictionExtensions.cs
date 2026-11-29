@@ -255,6 +255,8 @@ internal static class MultilinePredictionExtensions
                     => expressionColon.WillBeMultiline(cancellationToken),
                 AttributeTargetSpecifierSyntax target
                     => target.WillBeMultiline(cancellationToken),
+                AttributeSyntax attribute
+                    => attribute.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AttributeArgumentListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AttributeArgumentSyntax argument

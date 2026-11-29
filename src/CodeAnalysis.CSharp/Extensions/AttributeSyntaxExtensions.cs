@@ -74,6 +74,24 @@ internal static class AttributeSyntaxExtensions
                 cancellationToken
             );
         }
+
+        /// <summary>
+        /// Predicts whether this attribute will be multiline after formatting: protective trivia keeps a break
+        /// between its name and argument list, or either will be multiline. A whitespace-only name / list break
+        /// joins. The attribute has no width step of its own. Read-only.
+        /// </summary>
+        /// <example><c>System.Obsolete</c> / <c>("x")</c> and <c>System.Obsolete("x")</c> return false;
+        /// <c>System.Obsolete // keep</c> / <c>("x")</c> returns true.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.ArgumentList is { } argumentList
+                ? ((SyntaxNodeOrToken)node.Name).StaysSeparatedFrom(argumentList, cancellationToken)
+                    || node.Name.WillBeMultiline(options, indentationWalker, cancellationToken)
+                    || argumentList.WillBeMultiline(options, indentationWalker, cancellationToken)
+                : node.Name.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 
     extension(AttributeSyntax node)
