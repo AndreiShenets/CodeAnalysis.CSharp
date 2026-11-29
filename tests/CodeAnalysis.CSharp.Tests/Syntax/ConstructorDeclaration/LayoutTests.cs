@@ -897,8 +897,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓C() : this(-
-                        1) { }↑
+                    C() : this(↓-
+                        1↑) { }
 
                     C(int a) { }
                 }
