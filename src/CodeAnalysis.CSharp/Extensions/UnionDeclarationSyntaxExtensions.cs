@@ -39,6 +39,8 @@ internal static class UnionDeclarationSyntaxExtensions
         internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
             (left, right) switch
             {
+                // Before the base list and constraint arms, which would space the gap after them.
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
                 _ when left.Is(node.Keyword) => InlineSeparator.Space,
                 _ when left.Is(node.TypeParameterList) => InlineSeparator.None,
@@ -49,7 +51,6 @@ internal static class UnionDeclarationSyntaxExtensions
                 _ when right.Is(node.TypeParameterList) => InlineSeparator.None,
                 _ when right.Is(node.BaseList) => InlineSeparator.Space,
                 _ when right.Is(node.ParameterList) => InlineSeparator.None,
-                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
                 _ when right.Is(node.Keyword) => InlineSeparator.Space,
                 _ when right.IsIn(node.ConstraintClauses) => InlineSeparator.Space,

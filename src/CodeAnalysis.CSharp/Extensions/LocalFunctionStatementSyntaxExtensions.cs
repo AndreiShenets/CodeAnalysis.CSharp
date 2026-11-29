@@ -812,6 +812,8 @@ internal static class LocalFunctionStatementSyntaxExtensions
         internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
             (left, right) switch
             {
+                // Before the base list and constraint arms, which would space the gap after them.
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
                 _ when left.Is(node.ReturnType) => InlineSeparator.Space,
                 _ when left.Is(node.Identifier) => InlineSeparator.None,
@@ -824,7 +826,6 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 _ when right.Is(node.Body) => InlineSeparator.Space,
                 _ when right.IsIn(node.ConstraintClauses) => InlineSeparator.Space,
                 _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
-                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ => null
             };
     }
