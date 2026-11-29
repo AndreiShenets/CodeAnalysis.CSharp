@@ -113,4 +113,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(JoinClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        MaxLineLength = 30
+    )]
+    public Task No_diagnostic_for_chopped_equals_operand_after_multiline_on_key() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                using System.Linq;
+
+                class C
+                {
+                    void M(int[] a, int[] b)
+                    {
+                        var q =
+                            from x in a
+                            join y in b
+                                on x
+                                    + 1
+                                    equals
+                                        y
+                                        + 2
+                            select y;
+                    }
+                }
+                """
+            );
 }

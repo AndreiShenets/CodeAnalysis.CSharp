@@ -109,4 +109,27 @@ public class TriviaTests
 
             """
         );
+
+    // Escaped: the directive's own bare CR and the final bare CR are the subject.
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.LineEndingMismatch,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Trivia = TriviaKind.Directive,
+        InputEndOfLine = InputLineEnding.Cr,
+        FinalNewline = FinalNewline.Present
+    )]
+    public Task Fix_bare_cr_after_final_directive_takes_configured_line_ending() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "#nullable enable\r\r↓↑",
+                "#nullable enable\n\n"
+            );
 }

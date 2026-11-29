@@ -229,4 +229,71 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_joinable_parameter_type_break_chops_overwidth_list_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(System.Func
+                        <int, int> callback) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        System.Func<int, int> callback
+                    )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "ArrowValueFirst"
+    )]
+    public Task Fix_arrow_value_move_that_fits_keeps_parameters_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int Total(int value) => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);↑
+
+                int Compute(params int[] values) => 0;
+            }
+            """,
+            """
+            class C
+            {
+                int Total(int value)
+                    => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);
+
+                int Compute(params int[] values) => 0;
+            }
+            """
+        );
 }

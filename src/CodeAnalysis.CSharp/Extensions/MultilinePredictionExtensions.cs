@@ -46,6 +46,8 @@ internal static class MultilinePredictionExtensions
                     => access.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ElementAccessExpressionSyntax access
                     => access.WillBeMultiline(options, indentationWalker, cancellationToken),
+                MemberBindingExpressionSyntax binding
+                    => binding.WillBeMultiline(options, indentationWalker, cancellationToken),
                 // An element binding is an invisible wrapper: its bracket list answers for it.
                 ElementBindingExpressionSyntax binding
                     => binding.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken),
@@ -212,8 +214,7 @@ internal static class MultilinePredictionExtensions
                 VarPatternSyntax pattern
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ConstantPatternSyntax pattern
-                    => pattern.HasMultilineSpan(cancellationToken)
-                    || pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 RelationalPatternSyntax pattern
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 DeclarationPatternSyntax pattern
@@ -250,11 +251,11 @@ internal static class MultilinePredictionExtensions
                 // Several declarators always chop, one per line after the first.
                 VariableDeclarationSyntax { Variables.Count: > 1 }
                     => true,
-                // Syntax without layout rules of its own keeps its breaks, so any direct child that will be
-                // multiline makes it multiline, as for a cast or ! over an expanding chain.
-                _ => node.HasMultilineSpan(cancellationToken)
-                    || node.ChildNodes()
-                        .Any(child => child.WillBeMultiline(options, indentationWalker, cancellationToken))
+                // Syntax without layout rules of its own keeps its own breaks and multiline tokens, and any direct
+                // child that will be multiline makes it multiline, as for a cast or ! over an expanding chain. A
+                // break inside a child that the child's owner will join does not count.
+                _ => node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+                    || node.ChildTokens().Any(token => token.Span.IsMultiline(node.SyntaxTree, cancellationToken))
             };
 
         /// <summary>
@@ -310,6 +311,47 @@ internal static class MultilinePredictionExtensions
             }
 
             return !previous.Span.ConnectsOnTheSameLineWith(closer.Span, node.SyntaxTree, cancellationToken);
+        }
+
+        /// <summary>
+        /// Tests whether a line break separates two adjacent direct parts of this node, from their tokens alone.
+        /// Breaks inside a part do not count, and no part is asked to predict, so it also suits detached
+        /// candidates. Read-only.
+        /// </summary>
+        /// <example><c>x =&gt; !</c> / <c>x</c>: false, since the break is inside the body. <c>x =&gt;</c> /
+        /// <c>!x</c>: true.</example>
+        internal bool HasBreakBetweenDirectParts(CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = default;
+
+            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (part.FullSpan.IsEmpty)
+                {
+                    continue;
+                }
+
+                SyntaxToken first =
+                    part.IsNode
+                        ? part.AsNode()!.GetFirstToken()
+                        : part.AsToken();
+
+                if (previous.RawKind != 0
+                    && !previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return true;
+                }
+
+                previous =
+                    part.IsNode
+                        ? part.AsNode()!.GetLastToken()
+                        : part.AsToken();
+            }
+
+            return false;
         }
 
         /// <summary>

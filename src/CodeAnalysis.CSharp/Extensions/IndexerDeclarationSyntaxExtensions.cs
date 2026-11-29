@@ -79,6 +79,12 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
+                // The parameter list now continues the moved name's line, one level in.
+                if (nameChanged)
+                {
+                    parameterListIndentCount = indentCount + 1;
+                }
+
                 (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
@@ -192,6 +198,27 @@ internal static class IndexerDeclarationSyntaxExtensions
                         newLine,
                         cancellationToken
                     );
+
+                // A parameter list whose line still exceeds once the arrow moves will chop as a child, so the arrow
+                // already continues the line where the list starts.
+                if (!multilineSignature
+                    && result.ParameterList.Parameters.Count > 0
+                    && result.ParameterList.OpenBracketToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                    && result.ExpressionBody is { } placed
+                )
+                {
+                    (result, bool predictedChanged) =
+                        result.ReformatChildStart(
+                            placed,
+                            parameterListIndentCount + 1,
+                            placed.Span.IsSingleLine(result.SyntaxTree, cancellationToken),
+                            options,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    bodyChanged |= predictedChanged;
+                }
             }
 
             (result, bool attributesReconciled) =

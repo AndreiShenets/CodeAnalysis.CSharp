@@ -91,18 +91,25 @@ internal static class MemberAccessExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this access will be multiline after formatting: it already spans lines, its own hop
-        /// breaks under the chain's decision, or its receiver will be multiline. Read-only.
+        /// Predicts whether this access will be multiline after formatting: an authored hop break remains before
+        /// the operator, protective trivia keeps the name below the operator, its own hop breaks under the chain's
+        /// decision, or its receiver or name will be multiline. A whitespace-only operator / name break joins.
+        /// Read-only.
         /// </summary>
-        /// <example>For <c>items.FilterBy(value).OrderBy(value).ThenBy</c>: true. For <c>items.Count</c>:
-        /// false.</example>
+        /// <example>For <c>items.FilterBy(value).OrderBy(value).ThenBy</c>: true. For <c>items.Count</c> and
+        /// <c>s.</c> / <c>Length</c>: false.</example>
         internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         )
         {
-            if (node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken))
+            SyntaxToken receiverEnd = node.Expression.GetLastToken();
+
+            if (!receiverEnd.Span.ConnectsOnTheSameLineWith(node.OperatorToken.Span, node.SyntaxTree, cancellationToken)
+                || ((SyntaxNodeOrToken)node.OperatorToken).StaysSeparatedFrom(node.Name, cancellationToken)
+                || node.Name.WillBeMultiline(options, indentationWalker, cancellationToken)
+            )
             {
                 return true;
             }

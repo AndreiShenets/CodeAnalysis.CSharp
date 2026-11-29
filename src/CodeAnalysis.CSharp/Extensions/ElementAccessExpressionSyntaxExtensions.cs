@@ -60,9 +60,20 @@ internal static class ElementAccessExpressionSyntaxExtensions
                 return (node, false);
             }
 
+            // A protected opener continues one level beyond the line where the receiver ends, resolved in the
+            // access's current context so a reconciled snapshot sees the receiver's line as it now stands.
+            SyntaxToken receiverLineStart = indentationWalker.GetInContext(node).Expression.GetLastToken();
+
+            while (receiverLineStart.GetPreviousToken() is { RawKind: not 0 } previous
+                && previous.Span.ConnectsOnTheSameLineWith(receiverLineStart.Span, previous.SyntaxTree!, cancellationToken)
+            )
+            {
+                receiverLineStart = previous;
+            }
+
             return node.ReformatBoundaries(
                 [node.Expression, node.ArgumentList],
-                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node.ArgumentList), breakRequired: false),
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(receiverLineStart) + 1, breakRequired: false),
                 options,
                 newLine,
                 cancellationToken
@@ -70,17 +81,18 @@ internal static class ElementAccessExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this element access will be multiline after formatting: it already spans lines, or its
-        /// receiver or bracket list will. It has no width step of its own. Read-only.
+        /// Predicts whether this element access will be multiline after formatting: protective trivia keeps <c>[</c>
+        /// below the receiver, or the receiver or bracket list will be multiline. A whitespace-only receiver /
+        /// <c>[</c> break joins. It has no width step of its own. Read-only.
         /// </summary>
-        /// <example><c>items.FilterBy(value).OrderBy(value).ThenBy(value)[0]</c>: true. <c>items[0]</c>:
-        /// false.</example>
+        /// <example><c>items.FilterBy(value).OrderBy(value).ThenBy(value)[0]</c>: true. <c>items[0]</c> and
+        /// <c>items</c> / <c>[0]</c>: false.</example>
         internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+            ((SyntaxNodeOrToken)node.Expression).StaysSeparatedFrom(node.ArgumentList, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken);
     }

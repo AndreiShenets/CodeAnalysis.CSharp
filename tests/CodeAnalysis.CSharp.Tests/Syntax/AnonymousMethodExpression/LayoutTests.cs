@@ -215,4 +215,42 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousMethodExpressionSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_parameter_list_break_keeps_host_arguments_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void Use(System.Action<int> x) { }
+
+                void M()
+                {
+                    Use(↓delegate
+                        (int x) { }↑);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void Use(System.Action<int> x) { }
+
+                void M()
+                {
+                    Use(delegate (int x) { });
+                }
+            }
+            """
+        );
 }

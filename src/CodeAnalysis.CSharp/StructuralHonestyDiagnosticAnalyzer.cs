@@ -44,7 +44,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
             context.CancellationToken.ThrowIfCancellationRequested();
 
             context.ReportDiagnostic(
-                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, owner.Span))
+                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, owner.GetReportedSpan()))
             );
         }
     }

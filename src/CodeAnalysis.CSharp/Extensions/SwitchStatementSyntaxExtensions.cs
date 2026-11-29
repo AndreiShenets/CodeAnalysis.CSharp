@@ -138,7 +138,8 @@ internal static class SwitchStatementSyntaxExtensions
         /// a separated expression uses the parentheses baseline + 1 and a separated <c>)</c> that baseline. A multiline expression puts <c>)</c> on its own line and also starts below
         /// <c>(</c> unless it starts exactly one indentation level after a line-leading <c>switch</c>.
         /// <paramref name="forWidth"/> requests both breaks. A tuple expression owns its parentheses: it joins
-        /// <c>switch</c>, or moves intact to baseline + 1 when multiline.
+        /// <c>switch</c>, or moves intact to baseline + 1 when multiline or kept below <c>switch</c> by protective
+        /// trivia.
         /// </summary>
         /// <example>With statement level 2 and default options:
         /// <code>
@@ -172,7 +173,7 @@ internal static class SwitchStatementSyntaxExtensions
         )
         {
             bool hasParens = node.OpenParenToken.RawKind != 0;
-            bool multilineExpression = expressionWillBeMultiline || node.Expression.HasMultilineSpan(cancellationToken);
+            bool multilineExpression = expressionWillBeMultiline;
             SyntaxNodeOrToken afterKeyword = hasParens ? node.OpenParenToken : node.Expression;
 
             (SwitchStatementSyntax result, bool joined) =
@@ -182,11 +183,20 @@ internal static class SwitchStatementSyntaxExtensions
 
             if (!hasParens)
             {
+                // A tuple kept below the keyword by protective trivia continues one level in.
+                bool tupleSeparated =
+                    multilineExpression
+                    || !result.SwitchKeyword.Span.ConnectsOnTheSameLineWith(
+                        result.Expression.Span,
+                        result.SyntaxTree,
+                        cancellationToken
+                    );
+
                 (result, bool tupleChanged) =
                     result.ReformatBoundaries(
                         [result.SwitchKeyword, result.Expression],
                         BoundaryLayout.Structural(
-                            multilineExpression ? indentCount + 1 : indentCount,
+                            tupleSeparated ? indentCount + 1 : indentCount,
                             breakRequired: multilineExpression
                         ),
                         options,

@@ -76,6 +76,21 @@ public class MaxLineLengthExtensionsTests
     }
 
     [Test]
+    public async Task Joined_syntax_width_counts_a_tab_inside_a_comment_as_configured_size()
+    {
+        CollectionExpressionSyntax collection =
+            (CollectionExpressionSyntax)SyntaxFactory.ParseExpression("[12345, /*\t*/1, -\n    2]");
+
+        SyntaxToken first = collection.GetFirstToken();
+        SyntaxToken last = collection.GetLastToken();
+
+        // Joined: "[12345, /*", the tab at the configured size 4, "*/1, -2]". A tab inside a comment counts as it
+        // does on one line.
+        await Assert.That(first.IsJoinedSyntaxWidthExceeded(last, 22, 4, CancellationToken.None)).IsFalse();
+        await Assert.That(first.IsJoinedSyntaxWidthExceeded(last, 21, 4, CancellationToken.None)).IsTrue();
+    }
+
+    [Test]
     public async Task Syntax_width_counts_whitespace_only_gaps_at_their_inline_spacing_width()
     {
         BinaryExpressionSyntax binary = (BinaryExpressionSyntax)SyntaxFactory.ParseExpression("a\t&&   b");

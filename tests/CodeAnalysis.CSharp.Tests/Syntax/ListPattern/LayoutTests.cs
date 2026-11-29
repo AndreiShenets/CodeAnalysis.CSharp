@@ -289,4 +289,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_entry_break_keeps_pattern_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] a = [1];
+
+                void Use(bool x) { }
+
+                void M()
+                {
+                    Use(a is [↓-
+                        1↑]);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int[] a = [1];
+
+                void Use(bool x) { }
+
+                void M()
+                {
+                    Use(a is [-1]);
+                }
+            }
+            """
+        );
 }

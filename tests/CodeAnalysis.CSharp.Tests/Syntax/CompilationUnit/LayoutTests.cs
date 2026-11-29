@@ -222,4 +222,43 @@ public partial class LayoutTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task Fix_after_pragma_restore_leaves_suppressed_region_and_its_boundaries()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            #pragma warning disable ASCA0001
+            class A { }
+            #pragma warning restore ASCA0001
+            ↓class B{} class C{}↑
+            """,
+            """
+            #pragma warning disable ASCA0001
+            class A { }
+            #pragma warning restore ASCA0001
+            class B { }
+
+            class C { }
+            """
+        );
+    }
 }

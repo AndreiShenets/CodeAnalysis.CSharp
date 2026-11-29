@@ -124,7 +124,7 @@ internal static class VariableDeclarationSyntaxExtensions
                 );
 
             if (!indentationWalker.IsLeading(node)
-                || !result.CanMoveDeclaratorsForWidth(options, typeJoins, cancellationToken)
+                || !result.CanMoveDeclaratorsForWidth(options, continuationIndentCount - 1, typeJoins, cancellationToken)
                 || !(
                     typeJoins
                         ? indentationWalker.IsJoinedMaxLineLengthExceeded(
@@ -267,7 +267,8 @@ internal static class VariableDeclarationSyntaxExtensions
         /// Tests whether moving the declarators below the type is an eligible width reduction: the first declarator
         /// still shares the type's line, the single-line type is wider than one indentation level, and the first
         /// initializer's own split after a trailing equals would not already make the line fit.
-        /// Measures the current line text, which the host has already placed.
+        /// Measures the current line text, which the host has already placed; a type that will join is measured as
+        /// one line from the declaration baseline <paramref name="indentCount"/> through the equals.
         /// </summary>
         /// <example>With four-space indentation and max_line_length = 30:
         /// <code>
@@ -280,6 +281,7 @@ internal static class VariableDeclarationSyntaxExtensions
         /// </code></example>
         private bool CanMoveDeclaratorsForWidth(
             FormattingOptions options,
+            uint indentCount,
             bool typeJoins,
             CancellationToken cancellationToken
         )
@@ -311,8 +313,32 @@ internal static class VariableDeclarationSyntaxExtensions
                 return false;
             }
 
-            return first.Initializer is not { } initializer
-                || !initializer.FitsAfterValueSplit(node, node.GetFirstToken(), options, cancellationToken);
+            if (first.Initializer is not { } initializer)
+            {
+                return true;
+            }
+
+            // A type that will join is measured as one line from the declaration's baseline through the trailing
+            // equals.
+            if (typeJoins)
+            {
+                long indentWidth = (long)indentCount * options.IndentSize;
+
+                return !initializer.EqualsToken.Span.ConnectsOnTheSameLineWith(
+                        initializer.Value.GetFirstToken().Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    )
+                    || indentWidth >= options.MaxLineLength
+                    || node.GetFirstToken().IsJoinedSyntaxWidthExceeded(
+                        initializer.EqualsToken,
+                        (uint)(options.MaxLineLength - indentWidth),
+                        options.IndentSize,
+                        cancellationToken
+                    );
+            }
+
+            return !initializer.FitsAfterValueSplit(node, node.GetFirstToken(), options, cancellationToken);
         }
     }
 

@@ -40,6 +40,19 @@ internal static class MemberBindingExpressionSyntaxExtensions
                 newLine,
                 cancellationToken
             );
+
+        /// <summary>
+        /// Predicts whether this binding will be multiline after formatting: protective trivia keeps its name below
+        /// the dot, or the name will be multiline. A whitespace-only dot / name break joins. Read-only.
+        /// </summary>
+        /// <example><c>.</c> / <c>Length</c>: false. <c>. // keep</c> / <c>Length</c>: true.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            ((SyntaxNodeOrToken)node.OperatorToken).StaysSeparatedFrom(node.Name, cancellationToken)
+            || node.Name.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 
     extension(MemberBindingExpressionSyntax node)

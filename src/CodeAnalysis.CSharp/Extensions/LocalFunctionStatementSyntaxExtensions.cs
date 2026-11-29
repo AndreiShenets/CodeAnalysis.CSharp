@@ -94,6 +94,12 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
+                // The parameter list now continues the moved name's line, one level in.
+                if (nameChanged)
+                {
+                    parameterListIndentCount = indentCount + 1;
+                }
+
                 (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
@@ -221,6 +227,25 @@ internal static class LocalFunctionStatementSyntaxExtensions
                         newLine,
                         cancellationToken
                     );
+
+                // A parameter list whose line still exceeds once the arrow moves will chop as a child, so the arrow
+                // already continues the line where the list starts.
+                if (!multilineSignature
+                    && result.ParameterList.Parameters.Count > 0
+                    && result.ParameterList.OpenParenToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                )
+                {
+                    (result, bool predictedChanged) =
+                        result.ReformatExpressionBodyPlacement(
+                            options,
+                            parameterListIndentCount,
+                            result.ExpressionBody!.Span.IsSingleLine(result.SyntaxTree, cancellationToken),
+                            newLine,
+                            cancellationToken
+                        );
+
+                    bodyChanged |= predictedChanged;
+                }
             }
 
             (result, bool attributesReconciled) =

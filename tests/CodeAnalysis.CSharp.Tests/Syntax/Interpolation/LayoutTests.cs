@@ -296,4 +296,33 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(InterpolationSyntax),
+        typeof(InterpolatedStringExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task No_diagnostic_for_multiline_interpolation_in_raw_string_at_content_level() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """"
+            class C
+            {
+                string M(int a, int b)
+                {
+                    return $"""
+                        {
+                            a
+                            + b
+                        }
+                        """;
+                }
+            }
+            """"
+        );
 }

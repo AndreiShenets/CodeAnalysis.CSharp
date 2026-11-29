@@ -79,7 +79,7 @@ internal static class QueryExpressionSyntaxExtensions
             || node.WillChop(options, indentationWalker, cancellationToken);
 
         /// <summary>
-        /// Tests the chop triggers: a multiline query, more than two query clauses, a from clause or body that will
+        /// Tests the chop triggers: a break between the from clause and body that stays, more than two query clauses, a from clause or body that will
         /// be multiline (an <c>into</c> continuation or a join always is), single-line text longer than fifty
         /// characters, or an overlong line.
         /// </summary>
@@ -97,7 +97,7 @@ internal static class QueryExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || 1 + node.Body.CountParts() > ChopClauseLimit
             || node.FromClause.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.Body.WillBeMultiline(options, indentationWalker, cancellationToken)

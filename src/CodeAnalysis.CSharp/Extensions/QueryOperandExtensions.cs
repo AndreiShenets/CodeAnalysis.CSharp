@@ -13,8 +13,9 @@ internal static class QueryOperandExtensions
     extension<TClause>(TClause node) where TClause : SyntaxNode
     {
         /// <summary>
-        /// Tests whether the operand after a clause keyword is multiline, or will be after its own formatting while
-        /// the keyword's line fits. On an overlong line the operand's prediction may only reflect that width, which
+        /// Tests whether the operand after a clause keyword will be multiline without its width steps, or will be
+        /// after its own formatting while the keyword's line fits. A break the operand's owner will join does not
+        /// count. On an overlong line the operand's prediction may only reflect that width, which
         /// moving the keyword's part resolves first; a still-multiline operand is seen when the clause reconciles.
         /// </summary>
         /// <example>With max_line_length = 38 at baseline 3, for <c>by item % 100000</c> in
@@ -27,7 +28,11 @@ internal static class QueryOperandExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            operand.HasMultilineSpan(cancellationToken)
+            operand.WillBeMultiline(
+                new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                indentationWalker,
+                cancellationToken
+            )
             || (
                 !indentationWalker.IsMaxLineLengthExceeded(node, node, keyword, options)
                 && operand.WillBeMultiline(options, indentationWalker, cancellationToken)

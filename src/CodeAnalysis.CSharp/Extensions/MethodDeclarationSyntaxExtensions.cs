@@ -46,12 +46,34 @@ internal static class MethodDeclarationSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
-            // Predicted on the original clause: a clause whose expression will become multiline is not compact.
+            // Predicted on the original clause: a clause whose expression will become multiline is not compact. Width
+            // only makes it multiline when the clause, moved intact to the header baseline + 1, still does not fit.
             bool expressionBodyWillBeMultiline =
-                node.ExpressionBody?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
+                node.ExpressionBody is { } clause
+                && (
+                    clause.WillBeMultiline(
+                        new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                        indentationWalker,
+                        cancellationToken
+                    )
+                    || (
+                        !node.FitsIntactClause(clause, options, indentCount + 1, cancellationToken)
+                        && clause.WillBeMultiline(options, indentationWalker, cancellationToken)
+                    )
+                );
+
+            // A return type its own rules will expand, such as a tuple over the compact threshold, separates before its
+            // interior is placed, so the interior starts at the separated level. Asked without a maximum width, the
+            // type's width reductions stay right to left after the header's.
+            bool returnTypeWillBeMultiline =
+                node.ReturnType.WillBeMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
 
             (MethodDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -64,7 +86,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
             if (sectionChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
             }
 
             if (result.ParameterList.FitsAfterParameterChopping(
@@ -108,7 +130,13 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                // The parameter list now continues the moved name's line, one level in.
+                if (nameChanged)
+                {
+                    parameterListIndentCount = indentCount + 1;
+                }
+
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
             }
 
             bool returnTypeChanged = false;
@@ -120,7 +148,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, returnTypeChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -142,7 +170,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -176,12 +204,13 @@ internal static class MethodDeclarationSyntaxExtensions
             uint indentCount,
             uint parameterListIndentCount,
             bool expressionBodyWillBeMultiline,
+            bool returnTypeWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (MethodDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, newLine, cancellationToken, returnTypeWillBeMultiline);
 
             bool terminatorChanged = false;
 
@@ -231,6 +260,26 @@ internal static class MethodDeclarationSyntaxExtensions
                         newLine,
                         cancellationToken
                     );
+
+                // A parameter list whose line still exceeds once the arrow moves will chop as a child, so the arrow
+                // already continues the line where the list starts.
+                if (!multilineSignature
+                    && result.ParameterList.Parameters.Count > 0
+                    && result.ParameterList.OpenParenToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                )
+                {
+                    (result, bool predictedChanged) =
+                        result.ReformatExpressionBodyPlacement(
+                            options,
+                            parameterListIndentCount,
+                            result.ExpressionBody!.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
+                                && !expressionBodyWillBeMultiline,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    bodyChanged |= predictedChanged;
+                }
             }
 
             (result, bool attributesReconciled) =
@@ -493,7 +542,8 @@ internal static class MethodDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool returnTypeWillBeMultiline = false
         )
         {
             bool headerStartChanged = false;
@@ -548,7 +598,7 @@ internal static class MethodDeclarationSyntaxExtensions
             changed |= headerStartChanged;
 
             if (node.ReturnType is not RefTypeSyntax
-                && node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                && (returnTypeWillBeMultiline || node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken))
             )
             {
                 List<SyntaxNodeOrToken> typeComponents = [];
@@ -873,6 +923,33 @@ internal static class MethodDeclarationSyntaxExtensions
                 newLine,
                 cancellationToken
             );
+
+        /// <summary>
+        /// Tests whether a single-line arrow clause, moved intact to <paramref name="indentCount"/>, fits with the
+        /// declaration's semicolon. Equality fits.
+        /// </summary>
+        /// <example>With max_line_length = 120 at declaration level 1, for a clause of 100 columns with its
+        /// semicolon: true at level 2 (108 columns). With max_line_length = 35, for <c>=&gt; -await
+        /// Task.FromResult(1);</c> (29 columns): false at level 2 (37 columns).</example>
+        private bool FitsIntactClause(
+            ArrowExpressionClauseSyntax clause,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            long indentWidth = (long)indentCount * options.IndentSize;
+            SyntaxToken last = node.SemicolonToken.RawKind != 0 ? node.SemicolonToken : clause.GetLastToken();
+
+            return clause.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                && indentWidth < options.MaxLineLength
+                && !clause.ArrowToken.IsSyntaxWidthExceeded(
+                    last,
+                    (uint)(options.MaxLineLength - indentWidth),
+                    options.IndentSize,
+                    cancellationToken
+                );
+        }
 
         /// <summary>
         /// Places the immediate arrow-clause child and applies both exterior edges of the header/body boundary.

@@ -112,8 +112,7 @@ internal static class UsingStatementSyntaxExtensions
                     : result.UsingKeyword;
 
             bool multilineResource =
-                result.GetResource().HasMultilineSpan(cancellationToken)
-                || node.GetResource().WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.GetResource().WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A resource one level after its line-leading keyword aligns with its continuation lines.
             bool resourceAligned =

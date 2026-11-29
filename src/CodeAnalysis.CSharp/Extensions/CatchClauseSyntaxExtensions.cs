@@ -230,12 +230,11 @@ internal static class CatchClauseSyntaxExtensions
             CatchFilterClauseSyntax filter = node.Filter!;
 
             bool multilineHeader =
-                filter.HasMultilineSpan(cancellationToken)
-                || filter.FilterExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                filter.WillBeMultiline(options, indentationWalker, cancellationToken)
                 || (
                     node.Declaration is { } declaration
                     && (
-                        declaration.HasMultilineSpan(cancellationToken)
+                        declaration.WillBeMultiline(options, indentationWalker, cancellationToken)
                         || !node.CatchKeyword.Span.ConnectsOnTheSameLineWith(
                             declaration.OpenParenToken.Span,
                             node.SyntaxTree,

@@ -8,6 +8,8 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - **Line endings:** inserted breaks use the configured `end_of_line`, or the inferred document ending; authored breaks keep their ending unless `end_of_line` is configured. When an inserted break would join an adjacent bare CR into one CRLF, both breaks take the configured or inferred ending.
 - **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments) and the [shared trivia operations](implementation-notes.md#shared-operations); raw-string indentation follows [raw-string alignment](#structural-layout). A documentation comment moves as one block: every line takes the same new indentation, and the text after it stays verbatim.
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
+- **Invalid code:** a file with a parser error is not reported or fixed. A node a compile error is reported on stays as written, with the gaps on both sides of it; everything else is formatted.
+- **Suppression:** a region where ASCA0001 is disabled by `#pragma warning` stays unchanged, including its boundaries with the code around it; code after the restore is reported and fixed.
 
 ## Structural layout
 
@@ -41,6 +43,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - Remove only permitted structural gaps; preserve protected content, code/comment order, and contract-defined grouping.
 - **Comma-separated lists:** remove blank/whitespace-only lines at owned interior boundaries, including around boundary comments/directives. [Join](#joining) preceding-entry/comma boundaries with no separator. Preserve trailing commas, child interiors, and exterior grouping between lists. Keep authored multiline nonempty lists multiline, one entry per line; empty lists follow their contract. A list is authored multiline when a break remains after its entries' own formatting: at an owned boundary, or inside an entry that will be multiline. A break that an entry's owner will join does not count.
 - **Statement/declaration spacing:** adjacent entries need at least one blank line when either is multiline or a class declaration—even a single-line class. Other consecutive single-line entries need only a line break; preserve larger authored gaps. Using directives need no surrounding blank lines, even if multiline. Add no file/container-edge gaps; section boundaries keep their own rules.
+- **Attribute gaps:** remove blank and whitespace-only lines between a declaration's attribute lists and between the last list and the declaration. Comments between them stay, with no blank lines around them.
 - **Spacing through trivia:** required gaps precede leading-comment groups and follow trailing comments; gaps inside comment groups do not count. For region/conditional groups, retain required gaps outside groups and between active entries and bordering directives. Preserve disabled branches exactly.
 
 ## Comments

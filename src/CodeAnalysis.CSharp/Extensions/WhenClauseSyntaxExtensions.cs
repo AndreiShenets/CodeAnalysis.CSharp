@@ -37,9 +37,7 @@ internal static class WhenClauseSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
-            bool conditionMultiline =
-                node.Condition.HasMultilineSpan(cancellationToken)
-                || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+            bool conditionMultiline = node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             return node.ReformatBoundaries(
                 [node.WhenKeyword, node.Condition],

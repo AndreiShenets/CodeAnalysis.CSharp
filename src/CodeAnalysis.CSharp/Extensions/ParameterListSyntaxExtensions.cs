@@ -63,9 +63,22 @@ internal static class ParameterListSyntaxExtensions
 
             bool widthChanged = false;
 
+            // A compact list that spans lines has only breaks its parameters will join, so it measures as joined.
             if (result.Parameters.Count > 0
                 && !authoredMultiline
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                    || (
+                        result.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                    )
+                )
             )
             {
                 (result, widthChanged) =

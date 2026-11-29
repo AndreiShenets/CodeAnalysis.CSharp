@@ -727,4 +727,75 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_moved_tuple_return_type_places_elements_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓internal (string FirstNodeName, string SecondNodeName, bool Changed) Normalize() => default;↑
+            }
+            """,
+            """
+            class C
+            {
+                internal
+                    (
+                        string FirstNodeName,
+                        string SecondNodeName,
+                        bool Changed
+                    )
+                    Normalize()
+                        => default;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 20
+    )]
+    public Task Fix_moved_name_and_parameters_place_binary_body_that_exceeds_after_the_arrow_moves_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static int F23(int a, int b) => a + b;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        int
+                        F23(
+                            int a,
+                            int b
+                        )
+                            => a
+                                + b;
+                }
+                """
+            );
 }

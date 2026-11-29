@@ -426,4 +426,54 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CasePatternSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_pattern_break_keeps_label_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object o = new();
+
+                class Box<T> { }
+
+                void M()
+                {
+                    switch (o)
+                    {
+                        case ↓Box
+                            <int>↑ b:
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                object o = new();
+
+                class Box<T> { }
+
+                void M()
+                {
+                    switch (o)
+                    {
+                        case Box<int> b:
+                            break;
+                    }
+                }
+            }
+            """
+        );
 }

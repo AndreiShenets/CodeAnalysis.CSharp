@@ -102,7 +102,8 @@ internal static class TupleExpressionSyntaxExtensions
 
         /// <summary>
         /// Decides expansion of a compact tuple: the local <c>(…)</c> is longer than 50 characters, or an element
-        /// will become multiline. Neither element count nor line width alone expands it.
+        /// will become multiline. Neither element count nor line width alone expands it. A compact tuple that spans
+        /// lines has only breaks that join, so it measures as joined.
         /// </summary>
         /// <example>
         /// <code>
@@ -116,11 +117,20 @@ internal static class TupleExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.OpenParenToken.IsSyntaxWidthExceeded(
-                node.CloseParenToken,
-                CompactTextLimit,
-                options.IndentSize,
-                cancellationToken
+            (
+                node.HasMultilineSpan(cancellationToken)
+                    ? node.OpenParenToken.IsJoinedSyntaxWidthExceeded(
+                        node.CloseParenToken,
+                        CompactTextLimit,
+                        options.IndentSize,
+                        cancellationToken
+                    )
+                    : node.OpenParenToken.IsSyntaxWidthExceeded(
+                        node.CloseParenToken,
+                        CompactTextLimit,
+                        options.IndentSize,
+                        cancellationToken
+                    )
             )
             || node.Arguments.Any(
                 argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken)

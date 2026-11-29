@@ -48,7 +48,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (node is null || node.ContainsParserErrors())
+        // A frozen node, at a compile error or in a suppressed region, is kept as written.
+        if (node is null || node.ContainsParserErrors() || node.IsFrozen())
         {
             return node;
         }

@@ -15,11 +15,12 @@ internal static class SwitchExpressionSyntaxExtensions
         /// Formats the <c>switch</c> keyword, braces, arm starts and commas at the expression baseline B. A nonempty
         /// body always chops: <c>{</c> and <c>}</c> start their own lines at B and each arm at B + 1. Whitespace-only
         /// breaks before commas join; a trailing comma is kept. A blank line separates a multiline arm from its
-        /// neighbors; other authored gaps between arms are preserved, brace-edge gaps removed. After a multiline
-        /// governing expression, <c>switch</c> and <c>{</c> start their own lines at B. A <c>switch</c> separated
-        /// from a single-line governing expression stays on its own line at B + 1, and the braces and arms follow
-        /// it one level in, as <c>with</c> does; a separated empty body loses its gaps. An empty body otherwise
-        /// keeps its shape. Governing-expression and arm interiors stay with their owners.
+        /// neighbors; other authored gaps between arms are preserved, brace-edge gaps removed. After a governing
+        /// expression that will be multiline, <c>switch</c> and <c>{</c> start their own lines at B + 1. A
+        /// <c>switch</c> separated from a single-line governing expression also stays on its own line at B + 1. In
+        /// both cases the braces and arms follow it one level in, as <c>with</c> does; a separated empty body loses
+        /// its gaps. An empty body otherwise keeps its shape. Governing-expression and arm interiors stay with their
+        /// owners.
         /// </summary>
         /// <example>At baseline 2:
         /// <code>
@@ -53,7 +54,8 @@ internal static class SwitchExpressionSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
-            bool governingMultiline = node.GoverningExpression.HasMultilineSpan(cancellationToken);
+            bool governingMultiline =
+                node.GoverningExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.
             bool[] armsWillBeMultiline =
@@ -61,15 +63,15 @@ internal static class SwitchExpressionSyntaxExtensions
                     .Select(arm => arm.WillBeMultiline(options, indentationWalker, cancellationToken))
                     .ToArray();
 
-            // A keyword separated from a single-line governing expression continues one level in, and the body
-            // follows its line, as with does.
+            // A keyword on its own line, after a separating break or a multiline governing expression, continues
+            // one level in, and the body follows its line, as with does.
             bool keywordSeparated =
                 !governingMultiline
                 && !node.GoverningExpression.GetLastToken()
                     .Span
                     .ConnectsOnTheSameLineWith(node.SwitchKeyword.Span, node.SyntaxTree, cancellationToken);
 
-            uint bodyIndentCount = keywordSeparated ? indentCount + 1 : indentCount;
+            uint bodyIndentCount = governingMultiline || keywordSeparated ? indentCount + 1 : indentCount;
 
             (SwitchExpressionSyntax result, bool keywordChanged) =
                 governingMultiline || keywordSeparated
@@ -99,11 +101,13 @@ internal static class SwitchExpressionSyntaxExtensions
 
             if (result.Arms.Count == 0)
             {
-                // A separated empty body loses its gaps; its closer keeps its line.
+                // A separated empty body loses its gaps; its closer keeps its line, and a standalone comment
+                // before it uses the arm level.
                 (result, bool closerChanged) =
                     result.ReformatBoundaries(
                         [result.OpenBraceToken, result.CloseBraceToken],
-                        BoundaryLayout.Structural(bodyIndentCount, breakRequired: false),
+                        BoundaryLayout.Structural(bodyIndentCount, breakRequired: false)
+                            .WithCommentIndent(bodyIndentCount + 1),
                         options,
                         newLine,
                         cancellationToken

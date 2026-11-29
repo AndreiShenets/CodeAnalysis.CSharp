@@ -116,11 +116,12 @@ internal static class EqualsValueClauseSyntaxExtensions
 
         /// <summary>
         /// Tests whether this clause can supply a split after an inline trailing equals on the token's line.
-        /// A leading equals, an already separated value or protected equals trivia cannot.
+        /// A leading equals or an already separated value cannot; a block comment after the equals stays with it.
         /// </summary>
         /// <example>
         /// <code>
         /// // Input: int Value = 1; Result: true.
+        /// // Input: int Value = /* note */ 1; Result: true; the value moves below the comment.
         /// // Input: int Value =
         /// //            1;
         /// // Result: false; the value is already separated.
@@ -139,8 +140,7 @@ internal static class EqualsValueClauseSyntaxExtensions
                     clause.SyntaxTree,
                     cancellationToken
                 )
-                && tokenOnLine.Span.ConnectsOnTheSameLineWith(equalsToken.Span, clause.SyntaxTree, cancellationToken)
-                && equalsToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
+                && tokenOnLine.Span.ConnectsOnTheSameLineWith(equalsToken.Span, clause.SyntaxTree, cancellationToken);
         }
 
         /// <summary>
@@ -261,7 +261,6 @@ internal static class EqualsValueClauseSyntaxExtensions
             clause.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || (
                 !indentationWalker.IsLeading(clause)
-                && clause.EqualsToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 && (
                     indentationWalker.IsMaxLineLengthExceeded(clause, clause, options)
                     || (

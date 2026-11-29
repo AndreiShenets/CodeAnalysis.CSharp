@@ -341,7 +341,7 @@ internal static class MaxLineLengthExtensions
 
             SyntaxToken next = current.GetNextToken(includeZeroWidth: true);
 
-            width += current.JoinedGapWidth(next);
+            width += current.JoinedGapWidth(next, indentSize);
             current = next;
         }
 
@@ -464,10 +464,12 @@ internal static class MaxLineLengthExtensions
 
     /// <summary>
     /// Returns a gap's width once a whitespace-only break in it joins: the separator inline spacing will set, or
-    /// one space when the owner keeps the gap. A gap holding other trivia counts its text without line breaks.
+    /// one space when the owner keeps the gap. A gap holding other trivia counts its text without line breaks, each
+    /// tab at <paramref name="indentSize"/>.
     /// </summary>
-    /// <example><c>..⏎    var</c> in a slice: 1. <c>[⏎    1</c> in a list: 0.</example>
-    private static long JoinedGapWidth(this SyntaxToken left, SyntaxToken right)
+    /// <example><c>..⏎    var</c> in a slice: 1. <c>[⏎    1</c> in a list: 0. <c>, /*⇥*/1</c> with indent size 4:
+    /// 8 for <c> /*⇥*/</c>.</example>
+    private static long JoinedGapWidth(this SyntaxToken left, SyntaxToken right, uint indentSize)
     {
         IEnumerable<SyntaxTrivia> gap = left.TrailingTrivia.Concat(right.LeadingTrivia);
 
@@ -476,8 +478,22 @@ internal static class MaxLineLengthExtensions
             return left.PredictInlineSeparator(right) is InlineSeparator.None ? 0 : 1;
         }
 
-        return gap.Where(static trivia => !trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-            .Sum(static trivia => (long)trivia.ToFullString().Length);
+        long width = 0;
+
+        foreach (SyntaxTrivia trivia in gap.Where(static trivia => !trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            foreach (char character in trivia.ToFullString())
+            {
+                width += character switch
+                {
+                    '\r' or '\n' or '\u0085' or '\u2028' or '\u2029' => 0,
+                    '\t' => indentSize,
+                    _ => 1
+                };
+            }
+        }
+
+        return width;
     }
 
     /// <summary>

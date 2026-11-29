@@ -123,7 +123,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool multilinePattern = patternWillBeMultiline || node.Pattern.HasMultilineSpan(cancellationToken);
+            bool multilinePattern = patternWillBeMultiline;
 
             bool patternSeparated =
                 multilinePattern
@@ -147,7 +147,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
 
             if (result.WhenClause is { } whenClause)
             {
-                bool multilineWhen = whenWillBeMultiline || whenClause.HasMultilineSpan(cancellationToken);
+                bool multilineWhen = whenWillBeMultiline;
 
                 (result, whenChanged) =
                     result.ReformatBoundaries(

@@ -233,4 +233,32 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 26
+    )]
+    public Task Fix_spacing_fix_keeps_trailing_semicolon_in_constraint_width_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(26)
+            .VerifyAsync(
+                """
+                delegate void D<T>()
+                    ↓where  T : class, new()↑;
+                """,
+                """
+                delegate void D<T>()
+                    where T
+                        : class,
+                            new();
+                """
+            );
 }

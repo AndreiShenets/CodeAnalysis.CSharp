@@ -280,4 +280,98 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_expanding_parenthesized_value_places_contents_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int x)
+                {
+                    switch (x)
+                    {
+                        ↓case (1 + 2 + 3 + 4):↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int x)
+                {
+                    switch (x)
+                    {
+                        case
+                            (
+                                1
+                                + 2
+                                + 3
+                                + 4
+                            )
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_value_break_keeps_label_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int x;
+
+                void M()
+                {
+                    switch (x)
+                    {
+                        case ↓-
+                            1↑:
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int x;
+
+                void M()
+                {
+                    switch (x)
+                    {
+                        case -1:
+                            break;
+                    }
+                }
+            }
+            """
+        );
 }

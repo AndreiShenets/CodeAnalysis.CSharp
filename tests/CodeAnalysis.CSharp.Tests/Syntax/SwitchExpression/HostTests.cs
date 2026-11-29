@@ -126,4 +126,51 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_expanding_governing_expression_places_arm_values_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                int M(int[] items) =>
+                    ↓items.Where(x => x > 0).Select(x => x).OrderBy(x => x)
+                        switch
+                        { { } => 1 + 2 + 3 + 4, _ => 0 }↑;
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                int M(int[] items) =>
+                    items.Where(x => x > 0)
+                        .Select(x => x)
+                        .OrderBy(x => x)
+                        switch
+                        {
+                            { } =>
+                                1
+                                + 2
+                                + 3
+                                + 4,
+
+                            _ => 0
+                        };
+            }
+            """
+        );
 }

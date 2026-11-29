@@ -46,7 +46,7 @@ internal static class CaseSwitchLabelSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
-            bool multilineValue = node.Value.HasMultilineSpan(cancellationToken);
+            bool multilineValue = node.Value.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             bool valueSeparated =
                 multilineValue

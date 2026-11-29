@@ -183,7 +183,7 @@ _Avoid_: Assignment chain (a chain is an access sequence), nested assignment
 ### Binary expressions and patterns
 
 **Binary unit**:
-A topmost binary expression together with every binary expression reachable through its direct left and right operands, of any operator kind. It is chopped as a whole. A parenthesized operand starts a separate unit. Binary patterns form units the same way: `and` and `or` share one unit, and a parenthesized or `not` pattern is a single operand.
+A topmost binary expression together with every binary expression of the same precedence level reachable through its direct left and right operands; `&&` and `||` share one level. It is chopped as a whole. A parenthesized operand starts a separate unit. Binary patterns form units the same way: `and` and `or` share one unit, and a parenthesized or `not` pattern is a single operand.
 _Avoid_: Operator chain (a chain is an access sequence), flattened expression
 
 **Operand**:

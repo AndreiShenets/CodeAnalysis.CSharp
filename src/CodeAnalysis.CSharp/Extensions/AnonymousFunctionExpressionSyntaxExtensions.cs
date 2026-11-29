@@ -78,10 +78,14 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                     cancellationToken
                 );
 
+            // Measured in context: the line holding the opener may start before the function, as after return.
+            TNode contextual = (TNode)indentationWalker.GetInContext(node, result);
+
             if (shape.GetParameterList(result) is { } list
-                && list.FitsAfterParameterChopping(
-                    result,
-                    list.OpenParenToken,
+                && shape.GetParameterList(contextual) is { } contextualList
+                && contextualList.FitsAfterParameterChopping(
+                    contextual.AncestorsAndSelf().Last(),
+                    contextualList.OpenParenToken,
                     options,
                     result.GetHeaderLineIndentCount(shape, list.OpenParenToken, indentCount, cancellationToken),
                     cancellationToken
@@ -136,13 +140,18 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this function will be multiline after its own layout and its body's predicted layout,
-        /// at its current position. Read-only: computes the function's own layout without registering it, and asks
-        /// only its direct body child through the shared prediction dispatcher.
+        /// Predicts whether this function will be multiline after its own layout and its children's predicted
+        /// layout, at its current position: a direct child will be multiline, or a break remains between its direct
+        /// parts after its own layout. A break inside a child that the child's owner will join does not count.
+        /// Read-only: computes the function's own layout without registering it, and asks only its direct children
+        /// through the shared prediction dispatcher.
         /// </summary>
         /// <example><code><![CDATA[
         /// // true: the block body will expand
         /// () => { return 0; }
+        /// // false: the operand break joins
+        /// x => !
+        ///     x
         /// // false at default width:
         /// () => 0
         /// ]]></code></example>
@@ -152,11 +161,10 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
-            || node.Body.WillBeMultiline(options, indentationWalker, cancellationToken)
+            node.ChildNodes().Any(child => child.WillBeMultiline(options, indentationWalker, cancellationToken))
             || node.ReformatFunctionLayout(shape, options, indentationWalker, SyntaxFactory.LineFeed, cancellationToken)
                 .Node
-                .HasMultilineSpan(cancellationToken);
+                .HasBreakBetweenDirectParts(cancellationToken);
 
         /// <summary>
         /// Establishes owned header, attribute, arrow and body boundaries for one pass of the function layout.
@@ -435,12 +443,11 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                             result.SyntaxTree,
                             cancellationToken
                         )
+                        // A break inside the body that its owner will join does not count.
                         && (
-                            current.ExpressionBody.Span.IsMultiline(result.SyntaxTree, cancellationToken)
-                            || (
-                                original is LambdaExpressionSyntax { ExpressionBody: { } originalExpression }
-                                && originalExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
-                            )
+                            original is LambdaExpressionSyntax { ExpressionBody: { } originalExpression }
+                                ? originalExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                                : current.ExpressionBody.Span.IsMultiline(result.SyntaxTree, cancellationToken)
                         );
 
                     (result, _) =

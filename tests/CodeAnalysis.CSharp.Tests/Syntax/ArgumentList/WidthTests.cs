@@ -245,4 +245,52 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_argument_break_keeps_fitting_nested_call_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int value)
+                    {
+                        Call↓(-
+                            value, Inner(value, value))↑;
+                    }
+
+                    void Call(int a, int b) { }
+
+                    int Inner(int a, int b) => a;
+                }
+                """,
+                """
+                class C
+                {
+                    void M(int value)
+                    {
+                        Call(
+                            -value,
+                            Inner(value, value)
+                        );
+                    }
+
+                    void Call(int a, int b) { }
+
+                    int Inner(int a, int b) => a;
+                }
+                """
+            );
 }

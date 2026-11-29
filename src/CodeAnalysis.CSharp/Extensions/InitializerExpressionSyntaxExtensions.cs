@@ -140,7 +140,8 @@ internal static class InitializerExpressionSyntaxExtensions
             );
 
         /// <summary>
-        /// Applies the kind's compact threshold to the local <c>{…}</c> text, excluding exterior trivia.
+        /// Applies the kind's compact threshold to the local <c>{…}</c> text, excluding exterior trivia. A compact
+        /// initializer that spans lines has only breaks that join, so it measures as joined.
         /// </summary>
         /// <example>
         /// <code>
@@ -155,11 +156,20 @@ internal static class InitializerExpressionSyntaxExtensions
                     or SyntaxKind.ComplexElementInitializerExpression
                 && node.Expressions.Count > CompactEntryLimit
             )
-            || node.OpenBraceToken.IsSyntaxWidthExceeded(
-                node.CloseBraceToken,
-                CompactTextLimit,
-                options.IndentSize,
-                cancellationToken
+            || (
+                node.HasMultilineSpan(cancellationToken)
+                    ? node.OpenBraceToken.IsJoinedSyntaxWidthExceeded(
+                        node.CloseBraceToken,
+                        CompactTextLimit,
+                        options.IndentSize,
+                        cancellationToken
+                    )
+                    : node.OpenBraceToken.IsSyntaxWidthExceeded(
+                        node.CloseBraceToken,
+                        CompactTextLimit,
+                        options.IndentSize,
+                        cancellationToken
+                    )
             );
 
         /// <summary>
