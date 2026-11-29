@@ -471,22 +471,24 @@ internal sealed class AccessChain
     ) =>
         block switch
         {
-            ArgumentListSyntax list => list.IsAuthoredMultiline(
-                list.OpenParenToken,
-                list.Arguments.GetWithSeparators(),
-                list.CloseParenToken,
-                options,
-                indentationWalker,
-                cancellationToken
-            ),
-            BracketedArgumentListSyntax list => list.IsAuthoredMultiline(
-                list.OpenBracketToken,
-                list.Arguments.GetWithSeparators(),
-                list.CloseBracketToken,
-                options,
-                indentationWalker,
-                cancellationToken
-            ),
+            ArgumentListSyntax list =>
+                list.IsAuthoredMultiline(
+                    list.OpenParenToken,
+                    list.Arguments.GetWithSeparators(),
+                    list.CloseParenToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                ),
+            BracketedArgumentListSyntax list =>
+                list.IsAuthoredMultiline(
+                    list.OpenBracketToken,
+                    list.Arguments.GetWithSeparators(),
+                    list.CloseBracketToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                ),
             _ => block.HasMultilineSpan(cancellationToken)
         };
 
