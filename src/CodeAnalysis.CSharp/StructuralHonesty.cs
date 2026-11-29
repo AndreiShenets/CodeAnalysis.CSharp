@@ -396,7 +396,9 @@ internal static class StructuralHonesty
             return [];
         }
 
-        root = root.AnnotateStaticPaths(semanticModel, cancellationToken).AnnotateFrozen(semanticModel, cancellationToken);
+        root =
+            root.AnnotateStaticPaths(semanticModel, cancellationToken)
+                .AnnotateFrozen(semanticModel, cancellationToken);
 
         StructuralHonestySyntaxRewriter rewriter =
             new(root, options.ToFormattingOptions(), cancellationToken)
@@ -441,7 +443,9 @@ internal static class StructuralHonesty
     )
     {
         SyntaxNode annotated =
-            node.AnnotateStaticPaths(semanticModel, cancellationToken).AnnotateFrozen(semanticModel, cancellationToken);
+            node.AnnotateStaticPaths(semanticModel, cancellationToken)
+                .AnnotateFrozen(semanticModel, cancellationToken);
+
         StructuralHonestySyntaxRewriter rewriter = annotated.CreateRewriter(options, cancellationToken);
         SyntaxNode? result = rewriter.Visit(annotated);
 
