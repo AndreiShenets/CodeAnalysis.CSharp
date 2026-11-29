@@ -256,4 +256,52 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_lambda_argument_in_authored_multiline_chain_places_list_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M(C items)
+                    {
+                        return ↓items.Where↑↓(item =>
+                            1)↑
+                            .First();
+                    }
+
+                    C Where(System.Func<int, int> f) => this;
+
+                    int First() => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    int M(C items)
+                    {
+                        return items
+                            .Where(
+                                item =>
+                                    1
+                            )
+                            .First();
+                    }
+
+                    C Where(System.Func<int, int> f) => this;
+
+                    int First() => 0;
+                }
+                """
+            );
 }

@@ -523,4 +523,40 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Type declaration host"
+    )]
+    public Task Fix_constraint_type_arguments_in_type_declaration_place_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓class K<T> where T : I
+                <T
+                >
+                {
+                }↑
+
+                interface I<T> { }
+                """,
+                """
+                class K<T>
+                    where T
+                        : I<
+                            T
+                        >
+                {
+                }
+
+                interface I<T> { }
+                """
+            );
 }

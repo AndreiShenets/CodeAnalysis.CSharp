@@ -614,4 +614,39 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(GenericNameSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_opener_after_guarded_qualified_name_places_entries_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System // c
+                        .↓Tuple // type
+                        <
+                        int>↑ value;
+                }
+                """,
+                """
+                class C
+                {
+                    System // c
+                        .Tuple // type
+                            <
+                                int
+                            > value;
+                }
+                """
+            );
 }

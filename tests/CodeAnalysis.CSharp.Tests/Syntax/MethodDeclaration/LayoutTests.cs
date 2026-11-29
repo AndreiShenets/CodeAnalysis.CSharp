@@ -1120,4 +1120,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_return_type_break_places_parameters_and_arrow_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int
+                    [] M(int a,
+                        int b) => null;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int[] M(
+                        int a,
+                        int b
+                    )
+                        => null;
+                }
+                """
+            );
 }

@@ -788,4 +788,47 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_inline_switch_after_leading_operator_places_braces_at_the_operator_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int x)
+                    {
+                        int y;
+
+                        y
+                            = ↓x switch { 1 => 2, _ => 3 }↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(int x)
+                    {
+                        int y;
+
+                        y
+                            = x switch
+                            {
+                                1 => 2,
+                                _ => 3
+                            };
+                    }
+                }
+                """
+            );
 }

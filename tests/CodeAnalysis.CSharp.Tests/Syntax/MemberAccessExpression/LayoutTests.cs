@@ -796,4 +796,48 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_receiver_call_to_method_named_nameof_expands_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static C nameof(int x, int y) => new C();
+
+                    int M() =>
+                        ↓nameof(
+                            1,
+                            2
+                        ).N↑();
+
+                    int N() => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    static C nameof(int x, int y) => new C();
+
+                    int M() =>
+                        nameof(
+                            1,
+                            2
+                        )
+                            .N();
+
+                    int N() => 0;
+                }
+                """
+            );
 }

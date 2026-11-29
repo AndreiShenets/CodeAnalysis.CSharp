@@ -128,4 +128,40 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerUnmanagedCallingConventionListSyntax),
+        typeof(FunctionPointerCallingConventionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_chopped_conventions_after_guarded_delegate_use_the_opener_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate // c
+                        * unmanaged↓[Cdecl,
+                        SuppressGCTransition]↑<void> callback;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate // c
+                        * unmanaged[
+                            Cdecl,
+                            SuppressGCTransition
+                        ]<void> callback;
+                }
+                """
+            );
 }

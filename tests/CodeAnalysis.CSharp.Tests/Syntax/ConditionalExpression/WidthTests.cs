@@ -128,4 +128,46 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_unary_break_in_compact_threshold_places_branches_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M(bool flagAlphaBeta, int deltaEpsilonZeta, int etaThetaIotaXYZ)
+                    {
+                        int x = ↓!
+                            flagAlphaBeta↑ ? deltaEpsilonZeta : etaThetaIotaXYZ;
+
+                        return x;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int M(bool flagAlphaBeta, int deltaEpsilonZeta, int etaThetaIotaXYZ)
+                    {
+                        int x =
+                            !flagAlphaBeta
+                                ? deltaEpsilonZeta
+                                : etaThetaIotaXYZ;
+
+                        return x;
+                    }
+                }
+                """
+            );
 }

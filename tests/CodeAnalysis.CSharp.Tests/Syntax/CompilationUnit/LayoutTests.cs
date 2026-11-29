@@ -457,4 +457,141 @@ public partial class LayoutTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task No_diagnostic_for_suppressed_declaration_header_after_its_attribute()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                [System.Obsolete]
+            #pragma warning disable ASCA0001
+            void M()
+            #pragma warning restore ASCA0001
+                {
+                    int x = 1;
+                }
+            }
+            """
+        );
+    }
+
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclarationSyntax),
+        typeof(LocalDeclarationStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task Fix_after_indented_pragma_restore_spaces_the_first_statement()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    #pragma warning disable ASCA0001
+                    int   x = 1;
+                    #pragma warning restore ASCA0001
+                    ↓int   y = 2↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    #pragma warning disable ASCA0001
+                    int   x = 1;
+                    #pragma warning restore ASCA0001
+                    int y = 2;
+                }
+            }
+            """
+        );
+    }
+
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_after_pragma_restore_below_blank_line_indents_the_first_statement()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                ↓{
+            #pragma warning disable ASCA0001
+                    int   x = 1;
+
+            #pragma warning restore ASCA0001
+            int y = 2;
+                }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+            #pragma warning disable ASCA0001
+                    int   x = 1;
+
+            #pragma warning restore ASCA0001
+                    int y = 2;
+                }
+            }
+            """
+        );
+    }
 }

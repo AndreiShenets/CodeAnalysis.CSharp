@@ -344,4 +344,32 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_rank_break_keeps_compact_initializer_on_the_value_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int[] p ↓= new int
+                        [] { 1 }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    int[] p = new int[] { 1 };
+                }
+                """
+            );
 }
