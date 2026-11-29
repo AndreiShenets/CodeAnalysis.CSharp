@@ -861,8 +861,8 @@ public class LayoutTests
 
                     void M(C items)
                     {
-                        var r ↓= items.Get
-                            <int>().Get<int>()↑;
+                        var r = items.↓Get
+                            <int>↑().Get<int>();
                     }
                 }
                 """,

@@ -446,21 +446,73 @@ internal sealed class AccessChain
         CancellationToken cancellationToken
     )
     {
-        int position = segment.FirstToken.SpanStart;
+        SyntaxToken first = segment.FirstToken;
 
         foreach (SyntaxNode block in segment.Blocks)
         {
-            if (TextSpan.FromBounds(position, block.SpanStart).IsMultiline(Root.SyntaxTree, cancellationToken)
+            if (HasStayingBreak(first, block.GetFirstToken(), options, indentationWalker, cancellationToken)
                 || IsBlockMultiline(block, options, indentationWalker, cancellationToken)
             )
             {
                 return true;
             }
 
-            position = block.Span.End;
+            first = block.GetLastToken();
         }
 
-        return TextSpan.FromBounds(position, segment.LastToken.Span.End).IsMultiline(Root.SyntaxTree, cancellationToken);
+        return HasStayingBreak(first, segment.LastToken, options, indentationWalker, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tests whether a break between two adjacent tokens from <paramref name="first"/> through
+    /// <paramref name="last"/> stays: the chain owns it, or the smallest node holding both tokens will be
+    /// multiline after its own formatting. A break that a hop name's owner joins, such as <c>Get</c> / <c>&lt;int&gt;</c>,
+    /// does not count. Read-only; reads the original chain.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// items.Get
+    ///     &lt;int&gt;()       // false: the generic name joins its type argument list
+    /// items
+    ///     .Get&lt;int&gt;()    // true: the chain owns the hop break
+    /// </code></example>
+    private bool HasStayingBreak(
+        SyntaxToken first,
+        SyntaxToken last,
+        FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
+        CancellationToken cancellationToken
+    )
+    {
+        SyntaxToken token = first;
+
+        while (token.SpanStart < last.SpanStart)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxToken next = token.GetNextToken();
+
+            if (!token.Span.ConnectsOnTheSameLineWith(next.Span, Root.SyntaxTree, cancellationToken))
+            {
+                SyntaxNode owner = token.Parent!.AncestorsAndSelf().First(node => node.Span.Contains(next.Span));
+
+                if (owner is MemberAccessExpressionSyntax
+                        or ConditionalAccessExpressionSyntax
+                        or MemberBindingExpressionSyntax
+                        or InvocationExpressionSyntax
+                        or ElementAccessExpressionSyntax
+                        or PostfixUnaryExpressionSyntax
+                    || owner.WillBeMultiline(options, indentationWalker, cancellationToken)
+                )
+                {
+                    return true;
+                }
+            }
+
+            token = next;
+        }
+
+        return false;
     }
 
     private bool IsBlockMultiline(
