@@ -852,10 +852,8 @@ internal static class SyntaxTriviaExtensions
             SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
             SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
 
-            // A gap beside a frozen node stays as written.
-            if (token.RawKind != 0
-                && token.IsFrozenGap(following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken())
-            )
+            // A gap beside a frozen node or token stays as written, at the start of the file too.
+            if (token.IsFrozenGap(following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken()))
             {
                 return (trailingTrivia, false, leadingTrivia, false);
             }
