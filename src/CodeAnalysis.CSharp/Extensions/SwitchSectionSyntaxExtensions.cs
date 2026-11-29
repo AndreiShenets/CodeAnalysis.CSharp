@@ -88,7 +88,13 @@ internal static class SwitchSectionSyntaxExtensions
                     );
 
                 (result, bool spaced) =
-                    result.EnsureStatementGap(index, newLine, cancellationToken);
+                    result.EnsureStatementGap(
+                        index,
+                        node.Statements[index - 1].StaysMultiline(options, indentationWalker, cancellationToken)
+                        || node.Statements[index].StaysMultiline(options, indentationWalker, cancellationToken),
+                        newLine,
+                        cancellationToken
+                    );
 
                 statementsChanged |= placed || spaced;
             }
@@ -98,7 +104,9 @@ internal static class SwitchSectionSyntaxExtensions
 
         /// <summary>
         /// Adds a blank line before the statement at <paramref name="index"/> when it or the preceding statement
-        /// is multiline. Existing gaps, comment attachment, directives and disabled text are preserved.
+        /// stays multiline (<paramref name="multiline"/>, predicted by the caller on the original section, so a break
+        /// a statement's owners will join does not count). Existing gaps, comment attachment, directives and
+        /// disabled text are preserved.
         /// </summary>
         /// <example>
         /// <code>
@@ -116,6 +124,7 @@ internal static class SwitchSectionSyntaxExtensions
         /// </example>
         private (SwitchSectionSyntax Node, bool Changed) EnsureStatementGap(
             int index,
+            bool multiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -123,7 +132,7 @@ internal static class SwitchSectionSyntaxExtensions
             StatementSyntax previous = node.Statements[index - 1];
             StatementSyntax following = node.Statements[index];
 
-            if (!previous.HasMultilineSpan(cancellationToken) && !following.HasMultilineSpan(cancellationToken))
+            if (!multiline)
             {
                 return (node, false);
             }
