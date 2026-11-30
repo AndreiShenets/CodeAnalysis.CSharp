@@ -84,6 +84,28 @@ internal sealed class StructuralHonestyIndentationWalker
         }
     }
 
+    /// <summary>
+    /// Records that an owner has moved the token after its first part below that part because the part will chop
+    /// for width, or clears that record when <paramref name="separator"/> is null. Width queries from inside the
+    /// first part then read that break as the separator, so the part measures the line the owner's move would
+    /// otherwise hide from it and chops as predicted.
+    /// </summary>
+    /// <example>At max_line_length = 27, an assignment moves <c>=</c> below <c>flags[i + 1000000]</c> before
+    /// visiting it; the list still measures <c>flags[i + 1000000] =</c> and chops:
+    /// <code>
+    ///         flags[
+    ///             i + 1000000
+    ///         ]
+    ///             = i + 1
+    ///                 &lt; flags.Length;
+    /// </code></example>
+    internal void HideFirstPartBreakForWidth(SyntaxNode owner, SyntaxTriviaList? separator)
+    {
+        _ = GetIndentCount(owner);
+
+        _stateCache[owner].FirstPartWidthSeparator = separator;
+    }
+
     private void InvalidateUnupdatedSubtree(SyntaxNode root)
     {
         foreach (SyntaxNodeOrToken descendant in root.DescendantNodesAndTokensAndSelf())
@@ -333,7 +355,17 @@ internal sealed class StructuralHonestyIndentationWalker
 
             ordinals.Add(ordinal);
 
-            SyntaxNodeOrToken next = _stateCache.TryGetValue(parent, out State? parentState) ? parentState.Original : parent;
+            bool hasParentState = _stateCache.TryGetValue(parent, out State? parentState);
+
+            if (mode == ContextMode.Width
+                && ordinal == 0
+                && parentState?.FirstPartWidthSeparator is SyntaxTriviaList separator
+            )
+            {
+                updatedParent = JoinFirstPartBreak(updatedParent, separator);
+            }
+
+            SyntaxNodeOrToken next = hasParentState ? parentState!.Original : parent;
 
             if (next.Parent is not null)
             {
@@ -352,6 +384,35 @@ internal sealed class StructuralHonestyIndentationWalker
 
             return result;
         }
+    }
+
+    /// <summary>
+    /// Joins a whitespace-only break after a parent's first part with the separator, for width queries from inside
+    /// that part; any other trivia keeps the parent unchanged.
+    /// </summary>
+    /// <example>With one space, <c>flags[i + 1000000]</c> / <c>= value</c> reads as
+    /// <c>flags[i + 1000000] = value</c>.</example>
+    private static SyntaxNode JoinFirstPartBreak(SyntaxNode parent, SyntaxTriviaList separator)
+    {
+        SyntaxToken end = GetLastToken(parent.ChildNodesAndTokens()[0]);
+        SyntaxToken following = end.GetNextToken();
+
+        if (end.IsMissing
+            || !parent.FullSpan.Contains(following.FullSpan)
+            || !end.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            || !following.LeadingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+        )
+        {
+            return parent;
+        }
+
+        return parent.ReplaceTokens(
+            [end, following],
+            (original, _) =>
+                original == end
+                    ? original.WithTrailingTrivia(separator)
+                    : original.WithLeadingTrivia()
+        );
     }
 
     /// <summary>
@@ -1843,6 +1904,9 @@ internal sealed class StructuralHonestyIndentationWalker
         internal SyntaxNodeOrToken Original { get; } = original;
 
         internal SyntaxNodeOrToken Latest { get; set; } = latest;
+
+        /// <summary>The separator that width queries from inside the first part read the break after it as.</summary>
+        internal SyntaxTriviaList? FirstPartWidthSeparator { get; set; }
     }
 
     /// <summary>How a rebuilt context treats siblings: layout sees all latest snapshots; width skips expansions.</summary>

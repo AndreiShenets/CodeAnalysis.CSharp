@@ -378,8 +378,8 @@ public class WidthTests
                 {
                     void M↓(bool[] flags, int i)↑
                     {
-                        flags↓[i + 1000000]↑ =
-                            ↓i + 1 < flags.Length↑;
+                        ↓flags[i + 1000000] =
+                            i + 1 < flags.Length↑;
                     }
                 }
                 """,

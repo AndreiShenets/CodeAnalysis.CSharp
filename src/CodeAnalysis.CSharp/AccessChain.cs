@@ -283,6 +283,27 @@ internal sealed class AccessChain
     }
 
     /// <summary>
+    /// Predicts that the single counted hop breaks only because its receiver invocation will chop for width on the
+    /// head line it shares with that hop: the hop is not yet broken and a receiver argument list will be multiline.
+    /// </summary>
+    /// <example>At max_line_length = 20 and level 2, <c>M(a, b)?.M(a, b);</c> is 26 columns, so <c>(a, b)</c> of
+    /// <c>M</c> chops and the hop then expands: true. <c>items?.Next</c>: false, since its receiver has no
+    /// invocation.</example>
+    internal bool WillReceiverChopForWidth(
+        Hop hop,
+        FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
+        CancellationToken cancellationToken
+    ) =>
+        CountedHopCount == 1
+            && _segments[1].Hop == hop
+            && !WillBreakBefore(hop, options, indentationWalker, cancellationToken)
+            && _segments[0].Blocks.Any(
+                block => block is ArgumentListSyntax
+                    && block.WillBeMultiline(options, indentationWalker, cancellationToken)
+            );
+
+    /// <summary>
     /// Predicts whether the line holding a block's opener will exceed the maximum width once this chain takes its
     /// layout, so a hop list measures its own hop line rather than the chain's current single line, including
     /// during analysis, which never applies the hop breaks. Returns null when the chain keeps its current lines,

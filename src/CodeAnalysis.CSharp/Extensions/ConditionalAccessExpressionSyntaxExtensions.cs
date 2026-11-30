@@ -63,6 +63,18 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
                 hop is not null
                 && chain.WillBreakBefore(hop, options, indentationWalker, cancellationToken);
 
+            // A receiver invocation that chops only for the head line it shares with the hop expands the chain, so
+            // the hop moves first and its bound part is laid out on the hop line; the receiver still measures the
+            // shared line through the walker.
+            bool receiverChopsForWidth =
+                !hopBreaks
+                && hop is not null
+                && chain.WillReceiverChopForWidth(hop, options, indentationWalker, cancellationToken);
+
+            indentationWalker.HideFirstPartBreakForWidth(node, receiverChopsForWidth ? default(SyntaxTriviaList) : null);
+
+            hopBreaks |= receiverChopsForWidth;
+
             ConditionalAccessExpressionSyntax result = node;
             bool questionMoved = false;
 

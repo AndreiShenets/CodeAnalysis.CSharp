@@ -80,6 +80,18 @@ internal static class AssignmentExpressionSyntaxExtensions
 
             (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(targetMultiline, cancellationToken);
 
+            // A target that chops only for its line up to the trailing operator moves that operator below it first,
+            // so the value is laid out after it; the target still measures that line through the walker.
+            bool targetChopsForWidth =
+                !targetMultiline && node.WillTargetChopForWidth(options, indentationWalker, indentCount, newLine, cancellationToken);
+
+            indentationWalker.HideFirstPartBreakForWidth(
+                node,
+                targetChopsForWidth ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : null
+            );
+
+            targetMultiline |= targetChopsForWidth;
+
             (result, bool operatorChanged) =
                 result.ReformatBoundaries(
                     [result.Left, result.OperatorToken],
@@ -253,6 +265,42 @@ internal static class AssignmentExpressionSyntaxExtensions
                     true
                 )
                 : (node, false);
+        }
+
+        /// <summary>
+        /// Predicts that the target chops only for width: the operator trails it, the target's line up to that
+        /// operator exceeds the limit once the value is separated, and the target will be multiline at width.
+        /// </summary>
+        /// <example>At baseline 2 with max_line_length = 27, <c>flags[i + 1000000] =</c> is 28 columns: true.
+        /// <c>a[row] = "A string longer than the limit"</c>: false, since <c>a[row] =</c> fits once the value
+        /// moves below the operator.</example>
+        private bool WillTargetChopForWidth(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.Left.GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(node.OperatorToken.Span, node.SyntaxTree, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            (AssignmentExpressionSyntax separated, _) =
+                node.ReformatBoundaries(
+                    [node.OperatorToken, node.Right],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return indentationWalker.IsMaxLineLengthExceeded(node, separated, separated.OperatorToken, options)
+                && node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
         }
 
         /// <summary>

@@ -29,7 +29,7 @@ public class WidthTests
                     ↓C? M(int a, int b) => this;↑
 
                     C? N↓(int a, int b)↑ =>
-                        M↓(a, b)↑?.M↓(a, b)↑;
+                        ↓M(a, b)?.M(a, b)↑;
                 }
                 """,
                 """
