@@ -19,7 +19,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 20
     )]
-    public Task Fix_width_chopped_receiver_call_places_conditional_hop_arguments_in_one_pass() =>
+    public Task Fix_hop_moves_before_receiver_call_that_would_chop_only_for_it_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
@@ -45,10 +45,7 @@ public class WidthTests
                         int a,
                         int b
                     ) =>
-                        M(
-                            a,
-                            b
-                        )
+                        M(a, b)
                             ?.M(
                                 a,
                                 b

@@ -284,12 +284,12 @@ internal sealed class AccessChain
     }
 
     /// <summary>
-    /// Predicts that the single counted hop breaks only because its receiver invocation will chop for width on the
-    /// head line it shares with that hop: the hop is not yet broken and a receiver argument list will be multiline.
+    /// Predicts that the receiver invocation of the single counted hop would chop only for width on the head line
+    /// it shares with that hop: the hop is not yet broken and a receiver argument list will be multiline. The
+    /// caller then breaks the hop instead.
     /// </summary>
     /// <example>At max_line_length = 20 and level 2, <c>M(a, b)?.M(a, b);</c> is 26 columns, so <c>(a, b)</c> of
-    /// <c>M</c> chops and the hop then expands: true. <c>items?.Next</c>: false, since its receiver has no
-    /// invocation.</example>
+    /// <c>M</c> would chop: true. <c>items?.Next</c>: false, since its receiver has no invocation.</example>
     internal bool WillReceiverChopForWidth(
         Hop hop,
         FormattingOptions options,

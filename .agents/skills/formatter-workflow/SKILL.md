@@ -70,6 +70,8 @@ Before retaining a case as blocked, probe it on the current branch. Separate out
 
 Read the [architecture reference](references/architecture.md). Check the visitor/extension call sequence, including indirect helper calls, against approved decisions before editing and again before reporting completion. Reuse existing operations. Missing child formatting remains a dependency, not parent-owned work.
 
+Approved expectations are fallible. When one looks off, or reaching it takes machinery beyond the rules (a walker exception, extra state, a special case), stop and ask the human whether the expectation is wrong, showing the output the simple implementation gives. Keep the implementation simple; the expectation is what gets revisited.
+
 New or changed tests, including helper/ownership tests, return to step 3 for human review before dependent implementation continues. Delegated implementation briefs must preserve this checkpoint.
 
 Run behavior and metadata checks, covering affected helpers and consumers, with compilation and fix stability through existing helpers. Remove completed-scope skips; give deferred cases specific linked reasons. Fix agreed requirements rather than weaken checks.

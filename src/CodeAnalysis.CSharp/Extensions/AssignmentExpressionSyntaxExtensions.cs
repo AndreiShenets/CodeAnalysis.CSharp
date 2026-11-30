@@ -80,17 +80,15 @@ internal static class AssignmentExpressionSyntaxExtensions
 
             (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(targetMultiline, cancellationToken);
 
-            // A target that chops only for its line up to the trailing operator moves that operator below it first,
-            // so the value is laid out after it; the target still measures that line through the walker.
-            bool targetChopsForWidth =
+            // A target that would chop only for its line up to the trailing operator moves the operator below it
+            // instead, before the value is laid out; the target's own line then fits.
+            //     flags[i + 1000000]
+            //         = i + 1
+            //             < flags.Length;
+            bool operatorMovesForWidth =
                 !targetMultiline && node.WillTargetChopForWidth(options, indentationWalker, indentCount, newLine, cancellationToken);
 
-            indentationWalker.HideFirstPartBreakForWidth(
-                node,
-                targetChopsForWidth ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : null
-            );
-
-            targetMultiline |= targetChopsForWidth;
+            targetMultiline |= operatorMovesForWidth;
 
             (result, bool operatorChanged) =
                 result.ReformatBoundaries(
@@ -268,8 +266,9 @@ internal static class AssignmentExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts that the target chops only for width: the operator trails it, the target's line up to that
+        /// Predicts that the target would chop only for width: the operator trails it, the target's line up to that
         /// operator exceeds the limit once the value is separated, and the target will be multiline at width.
+        /// The caller then moves the operator below the target instead.
         /// </summary>
         /// <example>At baseline 2 with max_line_length = 27, <c>flags[i + 1000000] =</c> is 28 columns: true.
         /// <c>a[row] = "A string longer than the limit"</c>: false, since <c>a[row] =</c> fits once the value

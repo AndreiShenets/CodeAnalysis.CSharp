@@ -369,7 +369,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 27
     )]
-    public Task Fix_operator_below_width_chopped_target_continues_the_chopped_value_in_one_pass() =>
+    public Task Fix_operator_moves_below_target_that_would_chop_only_for_it_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
@@ -391,9 +391,7 @@ public class WidthTests
                         int i
                     )
                     {
-                        flags[
-                            i + 1000000
-                        ]
+                        flags[i + 1000000]
                             = i + 1
                                 < flags.Length;
                     }
