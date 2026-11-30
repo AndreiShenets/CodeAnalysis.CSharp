@@ -40,7 +40,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
             // A break inside the initializer's arguments that their owners will join keeps the initializer inline.
             bool initializerStaysMultiline =
                 node.Initializer?.StaysMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 ) == true;

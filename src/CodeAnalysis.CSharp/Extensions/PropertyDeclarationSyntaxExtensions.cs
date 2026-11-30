@@ -72,7 +72,7 @@ internal static class PropertyDeclarationSyntaxExtensions
             // keeps the header together, and width reductions stay with the header's own steps.
             bool typeStaysMultiline =
                 node.Type.StaysMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );
@@ -84,7 +84,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                 node.HasPartThatWillBeMultiline(
                     node.GetFirstHeaderToken(),
                     node.AccessorList?.GetLastToken() ?? node.Identifier,
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );

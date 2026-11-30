@@ -52,7 +52,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 node.ExpressionBody is { } clause
                 && (
                     clause.WillBeMultiline(
-                        new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                        options.WithoutLineLimit(),
                         indentationWalker,
                         cancellationToken
                     )
@@ -67,7 +67,7 @@ internal static class MethodDeclarationSyntaxExtensions
             // type's width reductions stay right to left after the header's.
             bool returnTypeWillBeMultiline =
                 node.ReturnType.WillBeMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );
@@ -76,7 +76,7 @@ internal static class MethodDeclarationSyntaxExtensions
             // parts' owners will join, such as Task / <int>, keeps its arrow or compact body.
             bool headerStaysMultiline =
                 node.IsMultilineByDirectParts(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );

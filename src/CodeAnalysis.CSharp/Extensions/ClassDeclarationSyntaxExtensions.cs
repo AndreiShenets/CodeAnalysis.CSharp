@@ -37,7 +37,7 @@ internal static class ClassDeclarationSyntaxExtensions
             // Read without a maximum width: a base list that spans lines only through breaks its entries will join
             // stays on the header; overlong lists follow the host's width order.
             bool? baseListStaysMultiline =
-                node.BaseList?.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+                node.BaseList?.StaysMultiline(options.WithoutLineLimit(), indentationWalker, cancellationToken);
 
             (ClassDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(

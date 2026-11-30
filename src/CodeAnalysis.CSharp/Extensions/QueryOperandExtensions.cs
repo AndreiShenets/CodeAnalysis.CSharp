@@ -29,7 +29,7 @@ internal static class QueryOperandExtensions
             CancellationToken cancellationToken
         ) =>
             operand.WillBeMultiline(
-                new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                options.WithoutLineLimit(),
                 indentationWalker,
                 cancellationToken
             )

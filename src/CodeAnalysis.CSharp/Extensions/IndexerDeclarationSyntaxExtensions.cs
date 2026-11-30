@@ -52,7 +52,7 @@ internal static class IndexerDeclarationSyntaxExtensions
             // keeps the header together, and width reductions stay with the header's own steps.
             bool typeStaysMultiline =
                 node.Type.StaysMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );

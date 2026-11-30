@@ -56,7 +56,7 @@ internal static class EventDeclarationSyntaxExtensions
                 node.HasPartThatWillBeMultiline(
                     node.GetFirstHeaderToken(),
                     node.GetLastToken(),
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );

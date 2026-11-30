@@ -73,7 +73,7 @@ internal static class AssignmentExpressionSyntaxExtensions
             // predict chopping from the overlong right-hand side before the value moves below the operator.
             bool targetMultiline =
                 node.Left.WillBeMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );
@@ -281,9 +281,15 @@ internal static class AssignmentExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (!node.Left.GetLastToken()
+            if (
+                !node.Left
+                    .GetLastToken()
                     .Span
-                    .ConnectsOnTheSameLineWith(node.OperatorToken.Span, node.SyntaxTree, cancellationToken)
+                    .ConnectsOnTheSameLineWith(
+                        node.OperatorToken.Span,
+                        node.SyntaxTree,
+                         cancellationToken
+                     )
             )
             {
                 return false;

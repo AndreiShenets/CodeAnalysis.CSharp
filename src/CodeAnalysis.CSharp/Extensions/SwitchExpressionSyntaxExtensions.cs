@@ -59,8 +59,7 @@ internal static class SwitchExpressionSyntaxExtensions
 
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.
             // An arm still sharing a line with sibling switch tokens measures its own width during reconciliation.
-            FormattingOptions unboundedOptions =
-                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+            FormattingOptions unboundedOptions = options.WithoutLineLimit();
             bool[] armsWillBeMultiline =
                 node.Arms
                     .Select(
