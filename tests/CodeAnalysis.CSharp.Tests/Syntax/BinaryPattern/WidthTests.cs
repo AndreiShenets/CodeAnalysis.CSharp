@@ -122,4 +122,42 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 28
+    )]
+    public Task Fix_joinable_operand_break_measures_the_unit_as_joined() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(28)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    bool M(object o) =>
+                        ↓o is Base
+                            <int> or null↑;
+
+                    class Base<T> { }
+                }
+                """,
+                """
+                class C
+                {
+                    bool M(object o) =>
+                        o
+                            is Base<int>
+                            or null;
+
+                    class Base<T> { }
+                }
+                """
+            );
 }
