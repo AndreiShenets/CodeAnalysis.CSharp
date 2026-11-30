@@ -78,11 +78,13 @@ internal static class PropertyDeclarationSyntaxExtensions
                 );
 
             // A break inside a header part or the accessor list that its owners will join keeps the list inline.
+            // Read without a maximum width, like the type: width reductions stay with the header's own steps,
+            // which move a later part, such as an initializer, before a part to its left measures its line.
             bool headerPartWillBeMultiline =
                 node.HasPartThatWillBeMultiline(
                     node.GetFirstHeaderToken(),
                     node.AccessorList?.GetLastToken() ?? node.Identifier,
-                    options,
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
                     indentationWalker,
                     cancellationToken
                 );
