@@ -49,7 +49,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
             // Read without a maximum width: a base list that spans lines only through breaks its entries will join
             // stays on the header; overlong lists follow the host's width order.
             bool? baseListStaysMultiline =
-                node.BaseList?.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+                node.BaseList?.StaysMultiline(options.WithoutLineLimit(), indentationWalker, cancellationToken);
 
             (TDeclaration result, bool changed) =
                 node.ReformatStructure(
@@ -446,7 +446,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     || baseList.RequiresChopping(options, cancellationToken, baseListStaysMultiline)
                     || (
                         forWidth
-                        && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
+                        && node.IsBasePlacementWidthExceeded(baseList, baseListStaysMultiline, options, cancellationToken)
                     )
                 );
 

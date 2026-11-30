@@ -1,6 +1,7 @@
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -28,4 +29,38 @@ internal static class TypeDeclarationWidthExtensions
     ) =>
         node.IsMaxLineLengthExceeded(options, target, cancellationToken)
         || node.IsSyntaxLineWidthExceeded(target, PlacementSyntaxWidthLimit, options.IndentSize, cancellationToken);
+
+    /// <summary>
+    /// Tests declaration width for base-list placement. A list that spans lines only through breaks its owners will
+    /// join (<paramref name="baseListStaysMultiline"/> is false) is measured on its joined line.
+    /// </summary>
+    /// <example><code><![CDATA[
+    /// class D : Base
+    ///     <int>, System.IDisposable
+    /// ]]></code>
+    /// At max_line_length = 36 and declaration level 1, the joined line <c>"    class D : Base&lt;int&gt;, System.IDisposable"</c>
+    /// is 43 columns: true, although the colon line alone fits.
+    /// </example>
+    internal static bool IsBasePlacementWidthExceeded(
+        this SyntaxNode node,
+        BaseListSyntax baseList,
+        bool? baseListStaysMultiline,
+        FormattingOptions options,
+        CancellationToken cancellationToken
+    ) =>
+        node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
+        || (
+            baseListStaysMultiline == false
+            && baseList.HasMultilineSpan(cancellationToken)
+            && (
+                node.IsJoinedMaxLineLengthExceeded(options, baseList.ColonToken, baseList.GetLastToken(), cancellationToken)
+                || node.IsJoinedSyntaxLineWidthExceeded(
+                    baseList.ColonToken,
+                    baseList.GetLastToken(),
+                    PlacementSyntaxWidthLimit,
+                    options.IndentSize,
+                    cancellationToken
+                )
+            )
+        );
 }

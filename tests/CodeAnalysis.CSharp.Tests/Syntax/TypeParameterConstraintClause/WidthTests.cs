@@ -297,4 +297,42 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30
+    )]
+    public Task Fix_joinable_type_argument_break_in_moving_clause_keeps_type_arguments_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void N<T>() where T : Base
+                        <int>, new() { }↑
+
+                    class Base<T> { }
+                }
+                """,
+                """
+                class C
+                {
+                    void N<T>()
+                        where T
+                            : Base<int>,
+                                new()
+                    { }
+
+                    class Base<T> { }
+                }
+                """
+            );
 }

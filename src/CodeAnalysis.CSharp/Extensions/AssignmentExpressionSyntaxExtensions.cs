@@ -73,12 +73,22 @@ internal static class AssignmentExpressionSyntaxExtensions
             // predict chopping from the overlong right-hand side before the value moves below the operator.
             bool targetMultiline =
                 node.Left.WillBeMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );
 
             (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(targetMultiline, cancellationToken);
+
+            // A target that would chop only for its line up to the trailing operator moves the operator below it
+            // instead, before the value is laid out; the target's own line then fits.
+            //     flags[i + 1000000]
+            //         = i + 1
+            //             < flags.Length;
+            bool operatorMovesForWidth =
+                !targetMultiline && node.WillTargetChopForWidth(options, indentationWalker, indentCount, newLine, cancellationToken);
+
+            targetMultiline |= operatorMovesForWidth;
 
             (result, bool operatorChanged) =
                 result.ReformatBoundaries(
@@ -128,7 +138,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                 && rightInline
                 && (
                     node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
-                    || node.CanSplitForWidth(result, options, indentationWalker)
+                    || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
                 );
 
             (result, bool rightChanged) =
@@ -256,6 +266,49 @@ internal static class AssignmentExpressionSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts that the target would chop only for width: the operator trails it, the target's line up to that
+        /// operator exceeds the limit once the value is separated, and the target will be multiline at width.
+        /// The caller then moves the operator below the target instead.
+        /// </summary>
+        /// <example>At baseline 2 with max_line_length = 27, <c>flags[i + 1000000] =</c> is 28 columns: true.
+        /// <c>a[row] = "A string longer than the limit"</c>: false, since <c>a[row] =</c> fits once the value
+        /// moves below the operator.</example>
+        private bool WillTargetChopForWidth(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (
+                !node.Left
+                    .GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(
+                        node.OperatorToken.Span,
+                        node.SyntaxTree,
+                         cancellationToken
+                     )
+            )
+            {
+                return false;
+            }
+
+            (AssignmentExpressionSyntax separated, _) =
+                node.ReformatBoundaries(
+                    [node.OperatorToken, node.Right],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return indentationWalker.IsMaxLineLengthExceeded(node, separated, separated.OperatorToken, options)
+                && node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
+        }
+
+        /// <summary>
         /// Resolves the value's level after a trailing operator. An already-separated value takes its structural
         /// level from the walker; an inline value about to move uses the assignment baseline + 1, or the baseline
         /// itself when the value is an assignment and this assignment is the value of its direct parent assignment.
@@ -306,12 +359,12 @@ internal static class AssignmentExpressionSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
-            || node.CanSplitForWidth(node, options, indentationWalker);
+            || node.CanSplitForWidth(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
-        /// Tests whether width allows separating an inline value from its trailing operator: the operator's line
-        /// exceeds the limit, the operator has only whitespace after it, and the code before the value is wider
-        /// than one indentation level.
+        /// Tests whether width allows separating an inline value from its trailing operator: the operator's line, with
+        /// the value's joinable breaks joined, exceeds the limit, the operator has only whitespace after it, and the
+        /// code before the value is wider than one indentation level.
         /// </summary>
         /// <example>At baseline 2 with max_line_length = 30:
         /// <code>
@@ -322,11 +375,25 @@ internal static class AssignmentExpressionSyntaxExtensions
         private bool CanSplitForWidth(
             AssignmentExpressionSyntax candidate,
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
         ) =>
             candidate.OperatorToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
             && !indentationWalker.FollowsNarrowLeftPart(node, candidate, candidate.Right.GetFirstToken(), options)
-            && indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options);
+            && (
+                indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options)
+                // Callers rule out a value that will be multiline first, so its breaks join and it measures as joined.
+                || (
+                    candidate.Right.HasMultilineSpan(cancellationToken)
+                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                        node,
+                        candidate,
+                        candidate.OperatorToken,
+                        candidate.Right.GetLastToken(),
+                        options
+                    )
+                )
+            );
     }
 
     extension(AssignmentExpressionSyntax node)

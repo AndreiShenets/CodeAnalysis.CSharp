@@ -413,7 +413,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                             || (
                                 original is LambdaExpressionSyntax { ExpressionBody: { } originalBody }
                                 && !originalBody.WillBeMultiline(
-                                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                                    options.WithoutLineLimit(),
                                     indentationWalker,
                                     cancellationToken
                                 )
@@ -642,7 +642,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
         ) =>
             (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
             && type.StaysMultiline(
-                new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                options.WithoutLineLimit(),
                 indentationWalker,
                 cancellationToken
             );

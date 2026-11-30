@@ -50,11 +50,13 @@ internal static class EventDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+            // Read without a maximum width, like the type: width reductions stay with the header's own steps,
+            // which move a later part, such as an initializer, before a part to its left measures its line.
             bool headerPartWillBeMultiline =
                 node.HasPartThatWillBeMultiline(
                     node.GetFirstHeaderToken(),
                     node.GetLastToken(),
-                    options,
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );

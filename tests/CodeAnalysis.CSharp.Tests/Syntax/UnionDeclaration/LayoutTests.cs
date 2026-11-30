@@ -201,6 +201,12 @@ public class LayoutTests
             public readonly partial union P(int, string);
             partial union P { }
             union B(int) : IFirst;
+            public partial union G<T> where T : class { }
+            public partial union G<T>(T, string);
+            public partial union H<T> : IFirst { }
+            public partial union H<T>(T, string);
+            public partial union J<T> { }
+            public partial union J<T>(T, string);
             """
         );
 

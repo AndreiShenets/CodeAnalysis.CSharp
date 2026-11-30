@@ -92,4 +92,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CastExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_whitespace_only_breaks_inside_type_parentheses_join() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(object o)
+                    {
+                        int x = ↓(
+                            int
+                        )o↑;
+                        int y = 2;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(object o)
+                    {
+                        int x = (int)o;
+                        int y = 2;
+                    }
+                }
+                """
+            );
 }

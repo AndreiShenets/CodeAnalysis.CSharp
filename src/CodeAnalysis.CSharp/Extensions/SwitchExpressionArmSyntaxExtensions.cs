@@ -52,7 +52,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
 
             FormattingOptions predictionOptions =
                 armWidthPending
-                    ? new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding)
+                    ? options.WithoutLineLimit()
                     : options;
 
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.

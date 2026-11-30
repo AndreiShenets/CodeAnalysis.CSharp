@@ -118,7 +118,7 @@ internal static class VariableDeclarationSyntaxExtensions
             bool typeJoins =
                 node.Type.HasMultilineSpan(cancellationToken)
                 && !node.Type.WillBeMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    options.WithoutLineLimit(),
                     indentationWalker,
                     cancellationToken
                 );

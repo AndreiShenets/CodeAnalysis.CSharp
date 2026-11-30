@@ -214,4 +214,47 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(IfStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 34
+    )]
+    public Task Fix_joinable_operand_break_measures_the_unit_as_joined() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(34)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(object o)
+                    {
+                        ↓if (o is Base
+                            <int> b && b != null) { }↑
+                    }
+
+                    class Base<T> { }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(object o)
+                    {
+                        if (o is Base<int> b
+                            && b != null
+                        )
+                        { }
+                    }
+
+                    class Base<T> { }
+                }
+                """
+            );
 }

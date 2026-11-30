@@ -517,4 +517,47 @@ public class WidthTests
                 struct D<T>() where T : class { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_entry_break_measures_base_placement_as_joined() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓struct D : IBase
+                        <int>, System.IDisposable
+                    {
+                        public void Dispose() { }
+                    }↑
+
+                    interface IBase<T> { }
+                }
+                """,
+                """
+                class C
+                {
+                    struct D
+                        : IBase<int>,
+                            System.IDisposable
+                    {
+                        public void Dispose() { }
+                    }
+
+                    interface IBase<T> { }
+                }
+                """
+            );
 }

@@ -217,7 +217,17 @@ internal static class BinaryPatternSyntaxExtensions
                     options.IndentSize,
                     cancellationToken
                 )
-                || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+                || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                || (
+                    node.HasMultilineSpan(cancellationToken)
+                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                        node,
+                        node,
+                        node.GetFirstToken(),
+                        node.GetLastToken(),
+                        options
+                    )
+                );
         }
 
         /// <summary>

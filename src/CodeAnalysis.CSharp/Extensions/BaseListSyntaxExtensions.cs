@@ -48,14 +48,27 @@ internal static class BaseListSyntaxExtensions
             // Read on the registered node, without a maximum width: a break an entry's owner will join does not keep
             // the list multiline.
             bool staysMultiline =
-                node.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
+                node.StaysMultiline(options.WithoutLineLimit(), indentationWalker, cancellationToken);
 
             (BaseListSyntax normalized, bool changed) =
                 node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken, staysMultiline);
 
             if (normalized.Types.Count < 2
                 || (staysMultiline && normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken))
-                || !indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+                || !(
+                    indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+                    // Breaks that stay are caught above, so a list that still spans lines measures as joined.
+                    || (
+                        normalized.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            normalized,
+                            normalized.ColonToken,
+                            normalized.GetLastToken(),
+                            options
+                        )
+                    )
+                )
             )
             {
                 return (normalized, changed);

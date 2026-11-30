@@ -174,12 +174,12 @@ internal static class TypeArgumentListSyntaxExtensions
             }
 
             if (contextual.Parent!.GetFollowingParameterList() is { Parameters.Count: > 0 } parameters
-                && first.Span.ConnectsOnTheSameLineWith(parameters.OpenParenToken.Span, contextual.SyntaxTree, cancellationToken)
+                && first.Span.ConnectsOnTheSameLineWith(parameters.GetFirstToken().Span, contextual.SyntaxTree, cancellationToken)
             )
             {
                 return contextual.AncestorsAndSelf()
                     .Last()
-                    .IsMaxLineLengthExceeded(options, first, parameters.OpenParenToken, cancellationToken);
+                    .IsMaxLineLengthExceeded(options, first, parameters.GetFirstToken(), cancellationToken);
             }
 
             if (contextual.Parent!.GetFollowingInitializer() is { } initializer

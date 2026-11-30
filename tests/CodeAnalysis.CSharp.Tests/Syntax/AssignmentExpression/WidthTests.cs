@@ -357,4 +357,85 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 27
+    )]
+    public Task Fix_operator_moves_below_target_that_would_chop_only_for_it_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(27)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M↓(bool[] flags, int i)↑
+                    {
+                        ↓flags[i + 1000000] =
+                            i + 1 < flags.Length↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        bool[] flags,
+                        int i
+                    )
+                    {
+                        flags[i + 1000000]
+                            = i + 1
+                                < flags.Length;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 21
+    )]
+    public Task Fix_joinable_value_break_splits_after_operator_when_the_joined_value_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(21)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int x)
+                    ↓{
+                        int longName;
+                        longName = -
+                            x + 1;
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(int x)
+                    {
+                        int longName;
+
+                        longName =
+                            -x + 1;
+                    }
+                }
+                """
+            );
 }

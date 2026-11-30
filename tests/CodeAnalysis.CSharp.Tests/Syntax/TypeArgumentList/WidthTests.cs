@@ -414,4 +414,94 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 42
+    )]
+    public Task Fix_lambda_return_type_arguments_stay_compact_when_the_parameter_list_chop_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                using System.Collections.Generic;
+
+                class C
+                {
+                    void M()
+                    {
+                        var f ↓= Dictionary<string, int> (int a, int b) => new()↑;
+                    }
+                }
+                """,
+                """
+                using System.Collections.Generic;
+
+                class C
+                {
+                    void M()
+                    {
+                        var f =
+                            Dictionary<string, int> (
+                                int a,
+                                int b
+                            )
+                                => new();
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(QualifiedNameSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 42
+    )]
+    public Task Fix_qualifier_type_arguments_stay_compact_when_the_declaration_split_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                class Outer<T, U>
+                {
+                    public class Inner { }
+                }
+
+                class C
+                {
+                    void M()
+                    {
+                        Outer<string, int>.Inner value ↓= new()↑;
+                    }
+                }
+                """,
+                """
+                class Outer<T, U>
+                {
+                    public class Inner { }
+                }
+
+                class C
+                {
+                    void M()
+                    {
+                        Outer<string, int>.Inner value =
+                            new();
+                    }
+                }
+                """
+            );
 }

@@ -67,8 +67,7 @@ internal static class MultilineSignatureExtensions
             CancellationToken cancellationToken
         )
         {
-            FormattingOptions unbounded =
-                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+            FormattingOptions unbounded = options.WithoutLineLimit();
 
             return new HeaderPrediction(
                 host.HasPartThatWillBeMultiline(
@@ -100,8 +99,7 @@ internal static class MultilineSignatureExtensions
             CancellationToken cancellationToken
         )
         {
-            FormattingOptions unbounded =
-                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+            FormattingOptions unbounded = options.WithoutLineLimit();
             (TypeSyntax? returnType, SyntaxNode? list) = host.GetSignatureParts();
 
             return returnType?.StaysMultiline(unbounded, indentationWalker, cancellationToken) == true

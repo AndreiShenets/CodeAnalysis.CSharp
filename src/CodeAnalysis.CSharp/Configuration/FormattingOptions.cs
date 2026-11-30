@@ -27,4 +27,12 @@ internal sealed record FormattingOptions
         IndentSize = indentSize;
         LineEnding = lineEnding;
     }
+
+    /// <summary>
+    /// Returns these options without a line length limit, for predictions that ignore width: width reductions
+    /// are their owners' later steps.
+    /// </summary>
+    /// <example>With max_line_length = 30, a header part predicted with these options counts only its structural
+    /// breaks, not a line that would exceed 30 columns.</example>
+    internal FormattingOptions WithoutLineLimit() => new(uint.MaxValue, IndentStyle, IndentSize, LineEnding);
 }

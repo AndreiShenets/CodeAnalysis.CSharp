@@ -43,7 +43,6 @@ internal static class UnionDeclarationSyntaxExtensions
                 _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
                 _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
                 _ when left.Is(node.Keyword) => InlineSeparator.Space,
-                _ when left.Is(node.TypeParameterList) => InlineSeparator.None,
                 _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
                 _ when left.Is(node.BaseList) => InlineSeparator.Space,
                 _ when left.IsIn(node.Members) => InlineSeparator.Space,

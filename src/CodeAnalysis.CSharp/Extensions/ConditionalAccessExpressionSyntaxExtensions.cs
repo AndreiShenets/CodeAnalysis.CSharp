@@ -63,6 +63,12 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
                 hop is not null
                 && chain.WillBreakBefore(hop, options, indentationWalker, cancellationToken);
 
+            // A receiver invocation that would chop only for the head line it shares with the hop moves the hop to its
+            // own line instead, before the bound part is laid out; the receiver's own line then fits.
+            hopBreaks |=
+                hop is not null
+                && chain.WillReceiverChopForWidth(hop, options, indentationWalker, cancellationToken);
+
             ConditionalAccessExpressionSyntax result = node;
             bool questionMoved = false;
 

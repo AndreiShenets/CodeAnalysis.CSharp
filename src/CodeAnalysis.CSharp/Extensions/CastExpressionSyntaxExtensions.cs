@@ -11,9 +11,10 @@ internal static class CastExpressionSyntaxExtensions
     extension(CastExpressionSyntax node)
     {
         /// <summary>
-        /// Joins a whitespace-only break between the operator and its operand with no separator; protective trivia
-        /// keeps the operand on its own line at the cast expression's baseline + 1 with structural gaps removed. No
-        /// width-driven break is selected. The containing owner places the node; both parts keep their interiors.
+        /// Joins whitespace-only breaks inside the type parentheses and between the operator and its operand with no
+        /// separator; protective trivia keeps the operand on its own line at the cast expression's baseline + 1 with
+        /// structural gaps removed, and keeps a guarded parenthesis break as authored. No width-driven break is
+        /// selected. The containing owner places the node; both parts keep their interiors.
         /// </summary>
         /// <example>At baseline 2 with default options:
         /// <code>
@@ -28,26 +29,95 @@ internal static class CastExpressionSyntaxExtensions
         /// // After (Changed = true; the comment protects the separation):
         ///         return (long) // keep
         ///             x;
+        /// // Before:
+        ///         int x = (
+        ///             int
+        ///         )o;
+        /// // After (Changed = true):
+        ///         int x = (int)o;
         /// </code></example>
         internal (CastExpressionSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        ) =>
-            node.ReformatUnaryOperandBoundary(
-                static current => (current.CloseParenToken, current.Expression),
-                InlineSeparator.None,
-                indentationWalker.GetIndentCount(node),
-                options,
-                newLine,
-                cancellationToken
-            );
+        )
+        {
+            (CastExpressionSyntax result, bool joined) = node.JoinTypeParentheses(cancellationToken);
+
+            (result, bool changed) =
+                result.ReformatUnaryOperandBoundary(
+                    static current => (current.CloseParenToken, current.Expression),
+                    InlineSeparator.None,
+                    indentationWalker.GetIndentCount(node),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || changed);
+        }
 
         /// <summary>
-        /// Predicts whether this cast expression will be multiline after formatting: protective trivia keeps its
-        /// operand separated, or the operand will be multiline through its own formatting. A whitespace-only break
-        /// joins.
+        /// Joins whitespace-only breaks after <c>(</c> and before <c>)</c> with no separator; a comment or directive
+        /// keeps its break. The type interior stays with its owner.
+        /// </summary>
+        /// <example><c>(</c> / <c>int</c> / <c>)o</c> becomes <c>(int)o</c>; <c>( // keep</c> / <c>int)o</c> is
+        /// unchanged.</example>
+        private (CastExpressionSyntax Node, bool Changed) JoinTypeParentheses(CancellationToken cancellationToken)
+        {
+            SyntaxToken typeFirst = node.Type.GetFirstToken();
+            SyntaxToken typeLast = node.Type.GetLastToken();
+
+            (SyntaxTriviaList openTrailing, SyntaxTriviaList typeLeading, bool openJoined) =
+                node.OpenParenToken.JoinWhitespaceOnlyBoundary(typeFirst, default, cancellationToken);
+
+            (SyntaxTriviaList typeTrailing, SyntaxTriviaList closeLeading, bool closeJoined) =
+                typeLast.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
+
+            if (!openJoined && !closeJoined)
+            {
+                return (node, false);
+            }
+
+            return (
+                node.ReplaceTokens(
+                    [node.OpenParenToken, typeFirst, typeLast, node.CloseParenToken],
+                    (original, _) =>
+                    {
+                        SyntaxToken token = original;
+
+                        if (openJoined && original == node.OpenParenToken)
+                        {
+                            token = token.WithTrailingTrivia(openTrailing);
+                        }
+
+                        if (openJoined && original == typeFirst)
+                        {
+                            token = token.WithLeadingTrivia(typeLeading);
+                        }
+
+                        if (closeJoined && original == typeLast)
+                        {
+                            token = token.WithTrailingTrivia(typeTrailing);
+                        }
+
+                        if (closeJoined && original == node.CloseParenToken)
+                        {
+                            token = token.WithLeadingTrivia(closeLeading);
+                        }
+
+                        return token;
+                    }
+                ),
+                true
+            );
+        }
+
+        /// <summary>
+        /// Predicts whether this cast expression will be multiline after formatting: protective trivia keeps a type
+        /// parenthesis or its operand separated, or the type or operand will be multiline through its own
+        /// formatting. A whitespace-only break joins.
         /// </summary>
         /// <example>A whitespace-separated break: false. A comment-protected break: true.</example>
         internal bool WillBeMultiline(
@@ -56,6 +126,8 @@ internal static class CastExpressionSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             ((SyntaxNodeOrToken)node.CloseParenToken).StaysSeparatedFrom(node.Expression, cancellationToken)
+            || ((SyntaxNodeOrToken)node.OpenParenToken).StaysSeparatedFrom(node.Type, cancellationToken)
+            || ((SyntaxNodeOrToken)node.Type).StaysSeparatedFrom(node.CloseParenToken, cancellationToken)
             || node.Type.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
     }

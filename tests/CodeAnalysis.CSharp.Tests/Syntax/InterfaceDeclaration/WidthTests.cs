@@ -413,4 +413,47 @@ public class WidthTests
                 { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_entry_break_measures_base_placement_as_joined() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓interface D : IBase
+                        <int>, System.IDisposable
+                    {
+                        void N();
+                    }↑
+
+                    interface IBase<T> { }
+                }
+                """,
+                """
+                class C
+                {
+                    interface D
+                        : IBase<int>,
+                            System.IDisposable
+                    {
+                        void N();
+                    }
+
+                    interface IBase<T> { }
+                }
+                """
+            );
 }

@@ -264,7 +264,7 @@ public class LayoutTests
                 void M(C items, C other, int value)
                 {
                     var plain = items.FilterBy(other.Settings.OrderBy(value));
-                    var named = items.FilterBy(nameof(other.Settings).Trim().Length);
+                    var named ↓= items.FilterBy(nameof(other.Settings).Trim().Length)↑;
 
                     var single =
                         items.FilterBy↓(other.FilterBy(value).OrderBy(value))↑;
@@ -293,7 +293,11 @@ public class LayoutTests
                 void M(C items, C other, int value)
                 {
                     var plain = items.FilterBy(other.Settings.OrderBy(value));
-                    var named = items.FilterBy(nameof(other.Settings).Trim().Length);
+
+                    var named =
+                        items.FilterBy(
+                            nameof(other.Settings).Trim().Length
+                        );
 
                     var single =
                         items.FilterBy(

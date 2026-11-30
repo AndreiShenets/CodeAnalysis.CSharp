@@ -195,4 +195,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ExpressionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_semicolon_break_adds_no_blank_line_after_statement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int x)
+                    {
+                        ↓M(1)
+                            ;↑
+                        M(0);
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(int x)
+                    {
+                        M(1);
+                        M(0);
+                    }
+                }
+                """
+            );
 }

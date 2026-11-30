@@ -51,7 +51,7 @@ internal sealed class AccessChain
     /// <summary>The chain's outermost expression.</summary>
     internal ExpressionSyntax Root { get; }
 
-    /// <summary>The number of segments that invoke a method; <c>nameof(...)</c> is not a call.</summary>
+    /// <summary>The number of segments whose first block is an argument list.</summary>
     internal int CallSegmentCount => _segments.Count(segment => segment.IsCall);
 
     /// <summary>Builds the chain model of a chain root.</summary>
@@ -110,7 +110,7 @@ internal sealed class AccessChain
             {
                 case InvocationExpressionSyntax invocation:
                     Collect(invocation.Expression, conditional);
-                    blocks.Add((invocation.ArgumentList, !IsNameOf(invocation), hops.Count));
+                    blocks.Add((invocation.ArgumentList, true, hops.Count));
                     break;
 
                 case ElementAccessExpressionSyntax access:
@@ -190,8 +190,9 @@ internal sealed class AccessChain
 
     /// <summary>
     /// Decides whether the chain takes its expanded layout: more than two counted hops; exactly two in a chain
-    /// with a separated hop, a complex segment, or an overlong line; or one counted hop after a receiver call that
-    /// is or will be multiline. Breaks inside blocks that their entries will join do not count. Read-only.
+    /// with a separated hop, a complex segment, or an overlong line; or one counted hop after a receiver invocation,
+    /// a delegate invoked after an index included, that is or will be multiline. Breaks inside blocks that their
+    /// entries will join do not count. Read-only.
     /// </summary>
     /// <example>
     /// <code><![CDATA[
@@ -201,6 +202,9 @@ internal sealed class AccessChain
     /// service.FilterBy(                                   // false: one counted hop
     ///     value
     /// );
+    /// nameof(                                             // true: one hop after a multiline receiver invocation
+    ///     value
+    /// ).Length
     /// ]]></code></example>
     internal bool WillExpand(
         FormattingOptions options,
@@ -215,7 +219,8 @@ internal sealed class AccessChain
 
         if (CountedHopCount == 1)
         {
-            return _segments[0].IsCall
+            // Any invocation counts here, even after an index: a multiline receiver invocation always expands one hop.
+            return _segments[0].Blocks.Any(block => block is ArgumentListSyntax)
                 && IsSegmentMultiline(_segments[0], options, indentationWalker, cancellationToken);
         }
 
@@ -277,6 +282,27 @@ internal sealed class AccessChain
                 .Last()
                 .IsMaxLineLengthExceeded(options, Root.GetFirstToken(), _segments[1].LastToken, cancellationToken);
     }
+
+    /// <summary>
+    /// Predicts that the receiver invocation of the single counted hop would chop only for width on the head line
+    /// it shares with that hop: the hop is not yet broken and a receiver argument list will be multiline. The
+    /// caller then breaks the hop instead.
+    /// </summary>
+    /// <example>At max_line_length = 20 and level 2, <c>M(a, b)?.M(a, b);</c> is 26 columns, so <c>(a, b)</c> of
+    /// <c>M</c> would chop: true. <c>items?.Next</c>: false, since its receiver has no invocation.</example>
+    internal bool WillReceiverChopForWidth(
+        Hop hop,
+        FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
+        CancellationToken cancellationToken
+    ) =>
+        CountedHopCount == 1
+            && _segments[1].Hop == hop
+            && !WillBreakBefore(hop, options, indentationWalker, cancellationToken)
+            && _segments[0].Blocks.Any(
+                block => block is ArgumentListSyntax
+                    && block.WillBeMultiline(options, indentationWalker, cancellationToken)
+            );
 
     /// <summary>
     /// Predicts whether the line holding a block's opener will exceed the maximum width once this chain takes its
@@ -567,16 +593,6 @@ internal sealed class AccessChain
             BracketedArgumentListSyntax list => list.Arguments,
             _ => default
         };
-
-    /// <summary>
-    /// Tests syntactically whether an invocation is the <c>nameof</c> operator: the bare <c>nameof</c> name with
-    /// exactly one argument, the only form the operator takes. A call with other arity is a method named
-    /// <c>nameof</c>.
-    /// </summary>
-    /// <example><c>nameof(value)</c> returns true; <c>nameof(1, 2)</c> returns false.</example>
-    private static bool IsNameOf(InvocationExpressionSyntax invocation) =>
-        invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }
-        && invocation.ArgumentList.Arguments.Count == 1;
 
     /// <summary>
     /// One hop: its owner (a member access, or the conditional access whose <c>?</c> leads it), the token that
