@@ -234,7 +234,7 @@ A chain segment without attached blocks, such as `.Console` or `.Libraries`.
 A chain segment with at least one attached block, such as `.Where(IsActive)` or `items[index]`.
 
 **Call segment**:
-An operation segment that invokes a method, such as `.Where(IsActive)`; `nameof(...)` names a symbol rather than calling one and is not a call.
+An operation segment that starts with an argument list, such as `.Where(IsActive)` or `nameof(value)`.
 
 **Segment complexity**:
 The count of attached blocks, a leading `?.` or `!.`, and attached blocks that contain a chain with at least two call segments in one chain segment, counted only as far as needed to tell whether it exceeds one: `.FilterBy(value)[first]`, `?.Next[second]` and `.FilterBy(other.FilterBy(value).OrderBy(value))` exceed it; `.Console`, `->Next`, `.FilterBy(other.OrderBy(value))`, `.FilterBy(other[key])` and `.FilterBy(nameof(value))` do not.
