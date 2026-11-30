@@ -484,7 +484,7 @@ public class WidthTests
                 {
                     void M()
                     {
-                        Outer↓<string, int>↑.Inner value ↓= new()↑;
+                        Outer<string, int>.Inner value ↓= new()↑;
                     }
                 }
                 """,

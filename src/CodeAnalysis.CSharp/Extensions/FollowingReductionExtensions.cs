@@ -51,13 +51,13 @@ internal static class FollowingReductionExtensions
 
             if (type.GetFollowingParameterList() is { Parameters.Count: > 0 } parameters
                 && tokenOnLine.Span.ConnectsOnTheSameLineWith(
-                    parameters.OpenParenToken.Span,
+                    parameters.GetFirstToken().Span,
                     type.SyntaxTree,
                     cancellationToken
                 )
             )
             {
-                return !root.IsMaxLineLengthExceeded(options, tokenOnLine, parameters.OpenParenToken, cancellationToken);
+                return !root.IsMaxLineLengthExceeded(options, tokenOnLine, parameters.GetFirstToken(), cancellationToken);
             }
 
             return type.GetFollowingInitializer() is { } initializer
@@ -85,16 +85,18 @@ internal static class FollowingReductionExtensions
         }
 
         /// <summary>
-        /// Finds the parameter list of the declaration whose return type is this type, possibly reached through
-        /// qualified, alias-qualified, nullable, array or <c>ref</c> wrappers. Reads ancestors only.
+        /// Finds the parameter list of the declaration or lambda whose return type is this type, an indexer's bracket
+        /// list included, possibly reached through qualified, alias-qualified, nullable, array or <c>ref</c>
+        /// wrappers. Reads ancestors only.
         /// </summary>
         /// <example>
         /// <code><![CDATA[
         /// Task<int> MAsync(string value)            // the method's (string value)
         /// (int A, int B)? N(int value)              // the method's (int value), for the tuple
+        /// Dictionary<string, int> this[int i]       // the indexer's [int i]
         /// System.Tuple<int> value;                  // null: not a return type
         /// ]]></code></example>
-        internal ParameterListSyntax? GetFollowingParameterList()
+        internal BaseParameterListSyntax? GetFollowingParameterList()
         {
             SyntaxNode outermost = type.GetOutermostTypeWrapper();
 
@@ -104,6 +106,10 @@ internal static class FollowingReductionExtensions
                 LocalFunctionStatementSyntax function when function.ReturnType == outermost => function.ParameterList,
                 DelegateDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ParameterList,
                 OperatorDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ParameterList,
+                ConversionOperatorDeclarationSyntax declaration when declaration.Type == outermost
+                    => declaration.ParameterList,
+                IndexerDeclarationSyntax indexer when indexer.Type == outermost => indexer.ParameterList,
+                ParenthesizedLambdaExpressionSyntax lambda when lambda.ReturnType == outermost => lambda.ParameterList,
                 _ => null
             };
         }
@@ -126,17 +132,21 @@ internal static class FollowingReductionExtensions
                 MethodDeclarationSyntax method when method.ReturnType == outermost => method.ExpressionBody,
                 LocalFunctionStatementSyntax function when function.ReturnType == outermost => function.ExpressionBody,
                 OperatorDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ExpressionBody,
+                ConversionOperatorDeclarationSyntax declaration when declaration.Type == outermost
+                    => declaration.ExpressionBody,
+                IndexerDeclarationSyntax indexer when indexer.Type == outermost => indexer.ExpressionBody,
                 _ => null
             };
         }
 
         /// <summary>
         /// Climbs from this type through the names, wrappers, and nested type containers that keep it inside the
-        /// declaration's type: the right part of a qualified name, an alias-qualified name, a nullable, array or
+        /// declaration's type: either part of a qualified name, an alias-qualified name, a nullable, array or
         /// pointer element, a <c>scoped</c> or <c>ref</c> type, a type argument, a tuple element, or a function
         /// pointer parameter.
         /// </summary>
         /// <example>For <c>Span&lt;int&gt;</c> in <c>scoped System.Span&lt;int&gt;</c>: the scoped type. For
+        /// <c>Outer&lt;string, int&gt;</c> in <c>Outer&lt;string, int&gt;.Inner</c>: the qualified name. For
         /// <c>(int A, int B)</c> in <c>IEnumerable&lt;(int A, int B)&gt;?</c>: the nullable type.</example>
         private SyntaxNode GetOutermostTypeWrapper()
         {
@@ -145,7 +155,7 @@ internal static class FollowingReductionExtensions
             while (current.Parent is { } parent
                 && parent switch
                 {
-                    QualifiedNameSyntax qualified => qualified.Right == current,
+                    QualifiedNameSyntax => true,
                     AliasQualifiedNameSyntax aliased => aliased.Name == current,
                     GenericNameSyntax generic => generic.TypeArgumentList == current,
                     TypeArgumentListSyntax => true,
