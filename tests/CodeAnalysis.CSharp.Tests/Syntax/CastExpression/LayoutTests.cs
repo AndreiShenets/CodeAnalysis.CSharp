@@ -111,9 +111,9 @@ public class LayoutTests
                 {
                     void M(object o)
                     {
-                        int x = (
+                        int x = ↓(
                             int
-                        )o;
+                        )o↑;
                         int y = 2;
                     }
                 }
