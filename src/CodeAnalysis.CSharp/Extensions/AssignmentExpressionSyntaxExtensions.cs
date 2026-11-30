@@ -128,7 +128,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                 && rightInline
                 && (
                     node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
-                    || node.CanSplitForWidth(result, options, indentationWalker)
+                    || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
                 );
 
             (result, bool rightChanged) =
@@ -306,12 +306,12 @@ internal static class AssignmentExpressionSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
-            || node.CanSplitForWidth(node, options, indentationWalker);
+            || node.CanSplitForWidth(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
-        /// Tests whether width allows separating an inline value from its trailing operator: the operator's line
-        /// exceeds the limit, the operator has only whitespace after it, and the code before the value is wider
-        /// than one indentation level.
+        /// Tests whether width allows separating an inline value from its trailing operator: the operator's line, with
+        /// the value's joinable breaks joined, exceeds the limit, the operator has only whitespace after it, and the
+        /// code before the value is wider than one indentation level.
         /// </summary>
         /// <example>At baseline 2 with max_line_length = 30:
         /// <code>
@@ -322,11 +322,25 @@ internal static class AssignmentExpressionSyntaxExtensions
         private bool CanSplitForWidth(
             AssignmentExpressionSyntax candidate,
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
         ) =>
             candidate.OperatorToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
             && !indentationWalker.FollowsNarrowLeftPart(node, candidate, candidate.Right.GetFirstToken(), options)
-            && indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options);
+            && (
+                indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options)
+                // Callers rule out a value that will be multiline first, so its breaks join and it measures as joined.
+                || (
+                    candidate.Right.HasMultilineSpan(cancellationToken)
+                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                        node,
+                        candidate,
+                        candidate.OperatorToken,
+                        candidate.Right.GetLastToken(),
+                        options
+                    )
+                )
+            );
     }
 
     extension(AssignmentExpressionSyntax node)
