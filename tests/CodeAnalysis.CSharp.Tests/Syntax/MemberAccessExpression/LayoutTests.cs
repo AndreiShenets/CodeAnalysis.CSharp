@@ -901,22 +901,22 @@ public class LayoutTests
                     C N() => this;
 
                     C First() =>
-                        @nameof(
+                        ↓@nameof(
                             1
-                        ).N();
+                        ).N↑();
 
                     C Second() =>
-                        nameof(
+                        ↓nameof(
                             1
-                        ).N();
+                        ).N↑();
                 }
 
                 class D
                 {
                     int Third(int value) =>
-                        nameof(
+                        ↓nameof(
                             value
-                        ).Length;
+                        ).Length↑;
                 }
                 """,
                 """
@@ -971,9 +971,9 @@ public class LayoutTests
                     C N() => this;
 
                     C M(Func<C>[] fs) =>
-                        fs[
+                        ↓fs[
                             0
-                        ]().N();
+                        ]().N↑();
                 }
                 """,
                 """
