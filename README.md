@@ -6,7 +6,7 @@ The package intentionally exposes a minimal configuration surface using `.editor
 
 ### Supported .NET versions
 
-The latest LTS and STS releases: currently .NET 10 and .NET 11.
+The latest LTS and STS releases: currently .NET 10 and .NET 11. Each release ships as its own package version built for that SDK's Roslyn, so reference the major version that matches your SDK: `10.*` for the .NET 10 SDK and `11.*` for the .NET 11 SDK. A floating `*` version resolves to the newest package, which an older SDK does not load.
 
 ### Configuration
 
