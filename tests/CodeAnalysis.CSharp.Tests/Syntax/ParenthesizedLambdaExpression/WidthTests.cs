@@ -345,4 +345,95 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 34
+    )]
+    public Task Fix_multiline_static_lambda_in_return_places_parameters_at_opener_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(34)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Func<int, int, int> M()
+                    {
+                        return ↓static (int a, int b
+                            ) => a + b↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    System.Func<int, int, int> M()
+                    {
+                        return static (
+                            int a,
+                            int b
+                        )
+                            => a + b;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        MaxLineLength = 15
+    )]
+    public Task Fix_overwidth_lambda_with_return_type_moves_predicted_multiline_parameters_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(15)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<
+                            int,
+                            int
+                        >
+                            f =
+                                ↓int (int x) => x↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<
+                            int,
+                            int
+                        >
+                            f =
+                                int
+                                    (
+                                        int x
+                                    )
+                                        => x;
+                    }
+                }
+                """
+            );
 }

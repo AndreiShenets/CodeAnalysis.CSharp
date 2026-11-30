@@ -113,4 +113,58 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(WhileStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 28
+    )]
+    public Task Fix_joinable_unary_break_in_condition_breaks_parentheses_without_chopping_call_arguments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(28)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static bool F(
+                        int a,
+                        int b
+                    )
+                        => false;
+
+                    void M(int a, int b)
+                    {
+                        while (↓!
+                            F(a + 1, b + 2)↑)
+                        {
+                        }
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    static bool F(
+                        int a,
+                        int b
+                    )
+                        => false;
+
+                    void M(int a, int b)
+                    {
+                        while (
+                            !F(a + 1, b + 2)
+                        )
+                        {
+                        }
+                    }
+                }
+                """
+            );
 }

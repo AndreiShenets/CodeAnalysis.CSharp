@@ -192,4 +192,49 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TupleTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 28,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_qualified_element_type_break_chops_tuple_and_moves_declarator_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(28)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    ↓{
+                        (int First, System.
+                            Int32 Second) t = default;
+                        _ = t;
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        (
+                            int First,
+                            System.Int32
+                                Second
+                        )
+                            t = default;
+
+                        _ = t;
+                    }
+                }
+                """
+            );
 }

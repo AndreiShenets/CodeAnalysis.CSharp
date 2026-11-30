@@ -693,4 +693,158 @@ public partial class LayoutTests
             "}\n"
         );
     }
+
+    // Escaped: bare CR next to #pragma warning disable must not merge with the directive's LF into CRLF.
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.LineEndingMismatch,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Cr,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.SingleBlankLine,
+        InputEndOfLine = InputLineEnding.Lf
+    )]
+    public Task Fix_bare_cr_next_to_pragma_disable_keeps_blank_line_in_one_pass()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("cr");
+
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            "↓class A { }\n" +
+            "\n" +
+            "#pragma warning disable ASCA0001\n" +
+            "class B { }\n" +
+            "#pragma warning restore ASCA0001\n↑",
+            "class A { }\r" +
+            "\r" +
+            "#pragma warning disable ASCA0001\n" +
+            "class B { }\n" +
+            "#pragma warning restore ASCA0001\n"
+        );
+    }
+
+    // Escaped: bare CR on #pragma warning restore must not merge with the following normalized LF into CRLF.
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.LineEndingMismatch,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.SingleBlankLine,
+        InputEndOfLine = InputLineEnding.Cr
+    )]
+    public Task Fix_bare_cr_after_pragma_restore_keeps_blank_line_under_lf()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("lf");
+
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            "#pragma warning disable ASCA0001\r" +
+            "class A { }\r" +
+            "#pragma warning restore ASCA0001\r" +
+            "\r" +
+            "↓class B { }\r↑",
+            "#pragma warning disable ASCA0001\r" +
+            "class A { }\r" +
+            "#pragma warning restore ASCA0001\n" +
+            "\n" +
+            "class B { }\n"
+        );
+    }
+
+    // Escaped: a whitespace-only line between CR and LF must stay a blank line rather than merging into CRLF.
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive | TriviaKind.LineComment,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
+    public Task Fix_whitespace_only_line_between_cr_and_lf_after_pragma_restore_keeps_blank_line()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            "class C\n" +
+            "{\n" +
+            "    void M()\n" +
+            "    ↓{\n" +
+            "#pragma warning disable ASCA0001\n" +
+            "        int a = 1;\n" +
+            "#pragma warning restore ASCA0001\n" +
+            "        // note\r  \n" +
+            "        int b = 2;\n" +
+            "    }↑\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    void M()\n" +
+            "    {\n" +
+            "#pragma warning disable ASCA0001\n" +
+            "        int a = 1;\n" +
+            "#pragma warning restore ASCA0001\n" +
+            "        // note\n" +
+            "\n" +
+            "        int b = 2;\n" +
+            "    }\n" +
+            "}\n"
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive | TriviaKind.LineComment
+    )]
+    public Task Fix_indented_trailing_comment_after_pragma_restore()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            #pragma warning disable ASCA0001
+            class C { }
+            #pragma warning restore ASCA0001
+                // trailing comment↓↑
+            """,
+            """
+            #pragma warning disable ASCA0001
+            class C { }
+            #pragma warning restore ASCA0001
+            // trailing comment
+            """
+        );
+    }
 }

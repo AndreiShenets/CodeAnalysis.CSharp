@@ -149,4 +149,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(EventDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38
+    )]
+    public Task Fix_joinable_type_argument_opener_break_chops_type_arguments_and_accessor_list_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    event System.↓Action
+                        <int>↑ E { add { } remove { } }
+                }
+                """,
+                """
+                class C
+                {
+                    event System.Action<
+                        int
+                    > E
+                    {
+                        add { }
+                        remove { }
+                    }
+                }
+                """
+            );
 }

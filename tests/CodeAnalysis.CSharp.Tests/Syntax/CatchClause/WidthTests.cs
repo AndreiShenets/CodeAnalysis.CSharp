@@ -147,4 +147,37 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CatchDeclarationSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 35,
+        IndentSize = 8
+    )]
+    public Task No_diagnostic_for_overwidth_declaration_after_narrow_catch_keyword() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithIndentSize(8)
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                        void M()
+                        {
+                                try
+                                {
+                                }
+                                catch (System.Exception e)
+                                {
+                                }
+                        }
+                }
+                """
+            );
 }

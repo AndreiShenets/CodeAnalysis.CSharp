@@ -112,4 +112,48 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(OrderByClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_member_break_in_ordering_chops_clause_without_breaking_short_second_ordering() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                using System.Linq;
+
+                class C
+                {
+                    object M(int[] xs) =>
+                        from x in xs
+                        orderby ↓x.
+                            GetHashCode() ascending↑, ↓x descending↑
+                        select x;
+                }
+                """,
+                """
+                using System.Linq;
+
+                class C
+                {
+                    object M(int[] xs) =>
+                        from x in xs
+                        orderby
+                            x.GetHashCode()
+                                ascending,
+                            x descending
+                        select x;
+                }
+                """
+            );
 }

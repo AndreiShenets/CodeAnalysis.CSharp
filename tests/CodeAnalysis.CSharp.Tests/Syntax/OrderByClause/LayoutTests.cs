@@ -225,4 +225,45 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(OrderByClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiline_ordering_chops_orderby_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                object M(int[] xs) =>
+                    from x in xs
+                    ↓orderby x
+                        ascending, x descending↑
+                    select x;
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                object M(int[] xs) =>
+                    from x in xs
+                    orderby
+                        x
+                            ascending,
+                        x descending
+                    select x;
+            }
+            """
+        );
 }

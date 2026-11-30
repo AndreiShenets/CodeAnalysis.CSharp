@@ -329,4 +329,43 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclarationSyntax),
+        typeof(LocalDeclarationStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 24
+    )]
+    public Task Fix_joinable_lone_equals_moves_declarator_and_places_value_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        string ↓formatted
+                        =
+                            "Value"↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        string
+                            formatted =
+                                "Value";
+                    }
+                }
+                """
+            );
 }

@@ -319,4 +319,39 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_joinable_qualified_type_break_places_guarded_arguments_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object d =
+                    ↓new System
+                        .Tuple<int> // keep
+                        (
+                        1)↑;
+            }
+            """,
+            """
+            class C
+            {
+                object d =
+                    new System.Tuple<int> // keep
+                        (
+                            1
+                        );
+            }
+            """
+        );
 }

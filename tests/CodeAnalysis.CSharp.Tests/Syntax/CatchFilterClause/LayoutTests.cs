@@ -379,4 +379,52 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        IndentSize = 6
+    )]
+    public Task Fix_whitespace_only_break_before_close_paren_collapses_at_indent_size_six() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(6)
+            .VerifyAsync(
+                """
+                class C
+                {
+                      void M()
+                      {
+                            try
+                            {
+                            }
+                            catch (System.Exception e)
+                                  ↓when (e != null
+                                  )↑
+                            {
+                            }
+                      }
+                }
+                """,
+                """
+                class C
+                {
+                      void M()
+                      {
+                            try
+                            {
+                            }
+                            catch (System.Exception e)
+                                  when (e != null)
+                            {
+                            }
+                      }
+                }
+                """
+            );
 }

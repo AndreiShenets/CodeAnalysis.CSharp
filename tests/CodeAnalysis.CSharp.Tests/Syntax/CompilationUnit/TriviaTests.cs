@@ -132,4 +132,35 @@ public class TriviaTests
                 "#nullable enable\r\r↓↑",
                 "#nullable enable\n\n"
             );
+
+    // Escaped: the EM SPACE (\u2003) before the middle /// line is the subject.
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Documentation,
+        ExplicitUniqueAttribute = "Unicode whitespace before ///"
+    )]
+    public Task Fix_documentation_comment_line_indented_with_em_space_aligns_with_other_lines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "↓class C\n" +
+            "{\n" +
+            "    /// <summary>\n" +
+            "\u2003/// x\n" +
+            "    /// </summary>\n" +
+            "    void M() { }\n" +
+            "}↑\n",
+            "class C\n" +
+            "{\n" +
+            "    /// <summary>\n" +
+            "    /// x\n" +
+            "    /// </summary>\n" +
+            "    void M() { }\n" +
+            "}\n"
+        );
 }
