@@ -205,12 +205,14 @@ public class LayoutTests
                 class C
                 {
                     void M(int x)
-                    ↓{
-                        start:
-                        goto start
-                            ;
+                    {
+                        ↓goto end
+                            ;↑
                         M(0);
-                    }↑
+
+                    end:
+                        M(1);
+                    }
                 }
                 """,
                 """
@@ -218,9 +220,11 @@ public class LayoutTests
                 {
                     void M(int x)
                     {
-                        start:
-                        goto start;
+                        goto end;
                         M(0);
+
+                    end:
+                        M(1);
                     }
                 }
                 """

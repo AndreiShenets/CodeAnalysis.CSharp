@@ -255,11 +255,11 @@ public class LayoutTests
                 class C
                 {
                     void M(int x)
-                    ↓{
-                        throw new System.Exception()
-                            ;
+                    {
+                        ↓throw new System.Exception()
+                            ;↑
                         M(0);
-                    }↑
+                    }
                 }
                 """,
                 """

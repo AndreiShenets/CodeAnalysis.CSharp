@@ -136,6 +136,56 @@ internal static class MultilinePredictionExtensions
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParameterListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // These statements join a whitespace-only break before their ; and keep their other breaks.
+                ExpressionStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                ReturnStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                ThrowStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                BreakStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                ContinueStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                GotoStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                YieldStatementSyntax statement
+                    => statement.WillBeMultilineWithJoinedTerminator(
+                        statement.SemicolonToken,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    ),
                 ParameterSyntax parameter
                     => parameter.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TupleTypeSyntax type
@@ -382,6 +432,56 @@ internal static class MultilinePredictionExtensions
         ) =>
             node.HasBreakBetweenDirectParts(first, last, cancellationToken)
             || node.HasPartThatWillBeMultiline(first, last, options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Predicts a statement that joins a whitespace-only break before its <paramref name="terminator"/> and keeps
+        /// its other breaks: a break remains between two parts before the terminator, protective trivia keeps the
+        /// terminator separated, or a part will be multiline. Call on the original statement; read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// return 1
+        ///     ;              // false: the terminator joins
+        /// return // keep
+        ///     ;              // true: the comment keeps it separated
+        /// return
+        ///     1;             // true: the statement keeps its keyword/value break
+        /// </code></example>
+        internal bool WillBeMultilineWithJoinedTerminator(
+            SyntaxToken terminator,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxNodeOrToken preceding = default;
+
+            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            {
+                if (part == terminator)
+                {
+                    break;
+                }
+
+                if (!part.FullSpan.IsEmpty)
+                {
+                    preceding = part;
+                }
+            }
+
+            return preceding.RawKind != 0
+                && (
+                    node.HasBreakBetweenDirectParts(node.GetFirstToken(), terminator.GetPreviousToken(), cancellationToken)
+                    || preceding.StaysSeparatedFrom(terminator, cancellationToken)
+                    || node.HasPartThatWillBeMultiline(
+                        node.GetFirstToken(),
+                        terminator,
+                        options,
+                        indentationWalker,
+                        cancellationToken
+                    )
+                );
+        }
 
         /// <summary>
         /// Tests whether a direct child node of this node from <paramref name="first"/> through

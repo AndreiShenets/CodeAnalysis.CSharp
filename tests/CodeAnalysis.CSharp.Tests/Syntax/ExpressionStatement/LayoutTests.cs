@@ -214,11 +214,11 @@ public class LayoutTests
                 class C
                 {
                     void M(int x)
-                    ↓{
-                        M(1)
-                            ;
+                    {
+                        ↓M(1)
+                            ;↑
                         M(0);
-                    }↑
+                    }
                 }
                 """,
                 """

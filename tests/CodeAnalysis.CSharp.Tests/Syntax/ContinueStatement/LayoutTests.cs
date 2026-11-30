@@ -264,11 +264,11 @@ public class LayoutTests
                     void M(int x)
                     {
                         while (true)
-                        ↓{
-                            continue
-                                ;
+                        {
+                            ↓continue
+                                ;↑
                             M(0);
-                        }↑
+                        }
                     }
                 }
                 """,

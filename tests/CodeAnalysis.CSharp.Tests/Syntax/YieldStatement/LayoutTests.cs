@@ -267,13 +267,13 @@ public class LayoutTests
                 class C
                 {
                     IEnumerable<int> M()
-                    ↓{
-                        yield return 0
-                            ;
-                        yield break
-                            ;
+                    {
+                        ↓yield return 0
+                            ;↑
+                        ↓yield break
+                            ;↑
                         yield return 1;
-                    }↑
+                    }
                 }
                 """,
                 """

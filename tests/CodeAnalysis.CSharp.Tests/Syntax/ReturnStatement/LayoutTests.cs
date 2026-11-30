@@ -269,11 +269,11 @@ public class LayoutTests
                     void M(int x)
                     {
                         if (x > 0)
-                        ↓{
-                            return
-                                ;
+                        {
+                            ↓return
+                                ;↑
                             M(0);
-                        }↑
+                        }
                     }
                 }
                 """,
