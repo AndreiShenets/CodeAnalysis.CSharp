@@ -859,9 +859,17 @@ internal static class SyntaxTriviaExtensions
             // keep everything through that restore verbatim and format only the restored leading trivia after it.
             if (token.IsFrozenGap(followingToken))
             {
-                if (!followingToken.IsFrozenToken()
-                    && leadingTrivia.GetLastPragmaRestoreIndex() >= 0
-                )
+                // A configured line ending still applies to the active trivia on either side of the frozen region.
+                bool configuredEnding = options.LineEnding != EndOfLine.Infer;
+
+                (SyntaxTriviaList activeTrailing, bool trailingChanged) =
+                    configuredEnding && !token.IsFrozenToken()
+                        ? trailingTrivia.NormalizeEndOfLineTrivia(newLine)
+                        : (trailingTrivia, false);
+
+                int restoreIndex = leadingTrivia.GetLastPragmaRestoreIndex();
+
+                if (!followingToken.IsFrozenToken() && restoreIndex >= 0)
                 {
                     (SyntaxTriviaList restoredLeading, bool restoredChanged) =
                         following.ReformatLeadingTrivia(
@@ -873,10 +881,22 @@ internal static class SyntaxTriviaExtensions
                             cancellationToken
                         );
 
-                    return (trailingTrivia, false, restoredLeading, restoredChanged);
+                    if (configuredEnding)
+                    {
+                        // Everything through the restore is kept verbatim, so the prefix keeps its trivia count.
+                        (SyntaxTriviaList restoredTail, bool tailChanged) =
+                            SyntaxFactory.TriviaList(restoredLeading.Skip(restoreIndex + 1))
+                                .NormalizeEndOfLineTrivia(newLine);
+
+                        restoredLeading =
+                            SyntaxFactory.TriviaList(restoredLeading.Take(restoreIndex + 1).Concat(restoredTail));
+                        restoredChanged |= tailChanged;
+                    }
+
+                    return (activeTrailing, trailingChanged, restoredLeading, restoredChanged);
                 }
 
-                return (trailingTrivia, false, leadingTrivia, false);
+                return (activeTrailing, trailingChanged, leadingTrivia, false);
             }
 
             // Index the original lists directly: combining them into a new SyntaxTriviaList
@@ -1567,6 +1587,17 @@ internal static class SyntaxTriviaExtensions
                 )
                 {
                     newTrivia.Add(trivia);
+                    continue;
+                }
+
+                // A whitespace-only line keeps no whitespace: it is a blank line, not indentation.
+                if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                    && (index == 0 || triviaList[index - 1].IsEndOfLine())
+                    && index + 1 < triviaList.Count
+                    && triviaList[index + 1].IsKind(SyntaxKind.EndOfLineTrivia)
+                )
+                {
+                    changesExist = true;
                     continue;
                 }
 
