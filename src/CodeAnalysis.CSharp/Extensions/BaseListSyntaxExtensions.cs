@@ -55,7 +55,20 @@ internal static class BaseListSyntaxExtensions
 
             if (normalized.Types.Count < 2
                 || (staysMultiline && normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken))
-                || !indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+                || !(
+                    indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+                    // Breaks that stay are caught above, so a list that still spans lines measures as joined.
+                    || (
+                        normalized.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            normalized,
+                            normalized.ColonToken,
+                            normalized.GetLastToken(),
+                            options
+                        )
+                    )
+                )
             )
             {
                 return (normalized, changed);

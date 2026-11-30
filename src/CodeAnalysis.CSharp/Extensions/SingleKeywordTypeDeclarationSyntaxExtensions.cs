@@ -446,7 +446,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     || baseList.RequiresChopping(options, cancellationToken, baseListStaysMultiline)
                     || (
                         forWidth
-                        && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
+                        && node.IsBasePlacementWidthExceeded(baseList, baseListStaysMultiline, options, cancellationToken)
                     )
                 );
 
