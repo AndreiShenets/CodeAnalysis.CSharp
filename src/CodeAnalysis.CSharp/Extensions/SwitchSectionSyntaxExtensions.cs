@@ -62,7 +62,7 @@ internal static class SwitchSectionSyntaxExtensions
 
             uint[] statementIndents =
                 node.Statements
-                    .Select(statement => statement.GetStartIndent(indentationWalker.GetIndentCount(statement)))
+                    .Select(statement => statement.GetStartIndent(indentCount + 1))
                     .ToArray();
 
             (result, bool firstChanged) =
