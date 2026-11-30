@@ -50,10 +50,21 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 || (
                     !normalized.ExceedsCompactWidth(options, cancellationToken)
                     // A leading clause is measured in context, since a detached one would lose the code after it on
-                    // its line; an inline clause leaves the header's width to the declaration.
+                    // its line; an inline clause leaves the header's width to the declaration. Its remaining breaks
+                    // will join, so a clause that still spans lines also measures as joined.
                     && !(
                         indentationWalker.IsLeading(node)
                             ? indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+                                || (
+                                    normalized.HasMultilineSpan(cancellationToken)
+                                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                                        node,
+                                        normalized,
+                                        normalized.WhereKeyword,
+                                        normalized.GetLastToken(),
+                                        options
+                                    )
+                                )
                             : normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
                     )
                 )
