@@ -304,4 +304,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConversionOperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 62
+    )]
+    public Task Fix_overwidth_header_chops_parameter_list_before_type_arguments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(62)
+            .VerifyAsync(
+                """
+                using System.Collections.Generic;
+
+                class C
+                {
+                    ↓public static implicit operator Dictionary<string, int>(C source) => new();↑
+                }
+                """,
+                """
+                using System.Collections.Generic;
+
+                class C
+                {
+                    public static implicit operator Dictionary<string, int>(
+                        C source
+                    )
+                        => new();
+                }
+                """
+            );
 }

@@ -594,4 +594,103 @@ public partial class LayoutTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.WhitespaceOnlyLines
+    )]
+    public Task Fix_whitespace_only_line_after_pragma_restore_becomes_empty()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            "class C\n" +
+            "{\n" +
+            "    void M()\n" +
+            "    ↓{\n" +
+            "#pragma warning disable ASCA0001\n" +
+            "        int a=1;\n" +
+            "#pragma warning restore ASCA0001\n" +
+            "   \n" +
+            "        // after\n" +
+            "        int b=2;\n" +
+            "    }↑\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    void M()\n" +
+            "    {\n" +
+            "#pragma warning disable ASCA0001\n" +
+            "        int a=1;\n" +
+            "#pragma warning restore ASCA0001\n" +
+            "\n" +
+            "        // after\n" +
+            "        int b = 2;\n" +
+            "    }\n" +
+            "}\n"
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.LineEndingMismatch,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Trivia = TriviaKind.Directive,
+        InputEndOfLine = InputLineEnding.CrLf
+    )]
+    public Task Fix_line_endings_after_pragma_restore_take_configured_line_ending()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("lf");
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            "↓class C\r\n" +
+            "{\r\n" +
+            "    void M()\r\n" +
+            "    {\r\n" +
+            "#pragma warning disable ASCA0001\r\n" +
+            "        int a=1;\r\n" +
+            "#pragma warning restore ASCA0001\r\n" +
+            "\r\n" +
+            "        // after\r\n" +
+            "        int b = 2;\r\n" +
+            "    }\r\n" +
+            "}\r\n↑",
+            "class C\n" +
+            "{\n" +
+            "    void M()\n" +
+            "    {\n" +
+            "#pragma warning disable ASCA0001\r\n" +
+            "        int a=1;\r\n" +
+            "#pragma warning restore ASCA0001\r\n" +
+            "\n" +
+            "        // after\n" +
+            "        int b = 2;\n" +
+            "    }\n" +
+            "}\n"
+        );
+    }
 }

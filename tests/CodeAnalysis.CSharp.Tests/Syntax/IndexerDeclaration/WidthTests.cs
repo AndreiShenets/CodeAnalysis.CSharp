@@ -194,4 +194,41 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(IndexerDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 42
+    )]
+    public Task Fix_overwidth_header_chops_bracket_list_before_return_type_arguments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                using System.Collections.Generic;
+
+                class C
+                {
+                    ↓Dictionary<string, int> this[int first, int second] => new();↑
+                }
+                """,
+                """
+                using System.Collections.Generic;
+
+                class C
+                {
+                    Dictionary<string, int> this[
+                        int first,
+                        int second
+                    ]
+                        => new();
+                }
+                """
+            );
 }

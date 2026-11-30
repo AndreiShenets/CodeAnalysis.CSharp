@@ -878,4 +878,117 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiline_nameof_receiver_expands_one_hop_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C @nameof(int n) => this;
+
+                    C N() => this;
+
+                    C First() =>
+                        @nameof(
+                            1
+                        ).N();
+
+                    C Second() =>
+                        nameof(
+                            1
+                        ).N();
+                }
+
+                class D
+                {
+                    int Third(int value) =>
+                        nameof(
+                            value
+                        ).Length;
+                }
+                """,
+                """
+                class C
+                {
+                    C @nameof(int n) => this;
+
+                    C N() => this;
+
+                    C First() =>
+                        @nameof(
+                            1
+                        )
+                            .N();
+
+                    C Second() =>
+                        nameof(
+                            1
+                        )
+                            .N();
+                }
+
+                class D
+                {
+                    int Third(int value) =>
+                        nameof(
+                            value
+                        )
+                            .Length;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_delegate_invocation_after_index_expands_one_hop_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    C N() => this;
+
+                    C M(Func<C>[] fs) =>
+                        fs[
+                            0
+                        ]().N();
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    C N() => this;
+
+                    C M(Func<C>[] fs) =>
+                        fs[
+                            0
+                        ]()
+                            .N();
+                }
+                """
+            );
 }
