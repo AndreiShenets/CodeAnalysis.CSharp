@@ -14,8 +14,7 @@ internal static class DiagnosticRules
             category: "Formatting",
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            description: null,
-            DiagnosticIds.Asca0001StructuralHonesty
+            description: null
         );
 
     internal static IReadOnlyList<DiagnosticDescriptor> All { get; } =
