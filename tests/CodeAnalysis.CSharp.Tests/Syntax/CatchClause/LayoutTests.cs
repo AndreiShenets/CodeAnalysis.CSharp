@@ -363,4 +363,56 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CatchDeclarationSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        IndentSize = 1,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_open_paren_with_multiline_declaration_moves_type_below_paren_at_indent_size_one() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(1)
+            .VerifyAsync(
+                """
+                class C
+                {
+                 void M()
+                 {
+                  try
+                  {
+                  }
+                  catch // keep
+                   ↓(System.Exception // keep
+                    e)↑
+                  {
+                  }
+                 }
+                }
+                """,
+                """
+                class C
+                {
+                 void M()
+                 {
+                  try
+                  {
+                  }
+                  catch // keep
+                   (
+                    System.Exception // keep
+                     e
+                   )
+                  {
+                  }
+                 }
+                }
+                """
+            );
 }

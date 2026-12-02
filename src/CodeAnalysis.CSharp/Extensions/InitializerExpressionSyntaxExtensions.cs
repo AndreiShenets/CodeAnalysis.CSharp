@@ -137,7 +137,52 @@ internal static class InitializerExpressionSyntaxExtensions
                 || (node.IsBody && node.OpenBraceStartsLine(cancellationToken))
                 || node.Expressions.Any(entry => entry.WillBeMultiline(options, indentationWalker, cancellationToken))
                 || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                || node.IsJoinedHostTypeLineExceeded(options, indentationWalker, cancellationToken)
             );
+
+        /// <summary>
+        /// Tests a body's line with its host's type joined, when that type spans lines only through breaks its
+        /// owners will join. Measured in the available enclosing context from the type through <c>}</c>.
+        /// </summary>
+        /// <example>At max_line_length = 40, with the creation already below the equals:
+        /// <code>
+        ///             stackalloc int
+        ///
+        ///                 [2] { first, second };
+        /// // Measures "            stackalloc int[2] { first, second };" (48 columns): true.
+        /// </code></example>
+        private bool IsJoinedHostTypeLineExceeded(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            if (GetHostType(node) is not { } type
+                || !type.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            InitializerExpressionSyntax contextual = indentationWalker.GetInContext(node);
+
+            return GetHostType(contextual) is { } contextualType
+                && contextualType.GetFirstToken()
+                    .IsJoinedMaxLineLengthExceeded(contextual.CloseBraceToken, options, cancellationToken);
+
+            static TypeSyntax? GetHostType(InitializerExpressionSyntax initializer) =>
+                initializer.Parent switch
+                {
+                    ObjectCreationExpressionSyntax { Initializer: var body } creation when body == initializer =>
+                        creation.Type,
+                    ArrayCreationExpressionSyntax { Initializer: var body } creation when body == initializer =>
+                        creation.Type,
+                    StackAllocArrayCreationExpressionSyntax { Initializer: var body } creation
+                        when body == initializer
+                        => creation.Type,
+                    _ => null
+                };
+        }
 
         /// <summary>
         /// Applies the kind's compact threshold to the local <c>{…}</c> text, excluding exterior trivia. A compact

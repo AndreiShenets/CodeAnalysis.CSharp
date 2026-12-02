@@ -194,4 +194,46 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 32,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_joinable_unary_break_in_member_expands_body_without_chopping_call_arguments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static bool F(int a, int b)
+                        => false;
+
+                    object M(int a, int b) =>
+                        ↓new { A = !
+                            F(a + 1, b + 2) }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    static bool F(int a, int b)
+                        => false;
+
+                    object M(int a, int b) =>
+                        new
+                        {
+                            A = !F(a + 1, b + 2)
+                        };
+                }
+                """
+            );
 }

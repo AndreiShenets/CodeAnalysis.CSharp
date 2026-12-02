@@ -125,7 +125,19 @@ internal static class PropertyPatternClauseSyntaxExtensions
                 || node.Subpatterns.Any(
                     subpattern => subpattern.WillBeMultiline(options, indentationWalker, cancellationToken)
                 )
-                || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                // A compact clause that spans lines has only breaks its entries will join, so its line measures as
+                // joined.
+                || (
+                    node.HasMultilineSpan(cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            node,
+                            node.OpenBraceToken,
+                            node.CloseBraceToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                )
             );
 
         /// <summary>

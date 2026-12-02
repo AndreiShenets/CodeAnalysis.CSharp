@@ -193,6 +193,24 @@ internal static class FrozenSyntax
     }
 
     /// <summary>
+    /// Returns the index of the first active <c>#pragma warning disable</c> for ASCA0001 (or all warnings) in
+    /// <paramref name="triviaList"/>, or <c>-1</c> when none is present.
+    /// </summary>
+    /// <example>For the leading trivia <c>"\n#pragma warning disable ASCA0001\n"</c> of a class: 1.</example>
+    internal static int GetFirstPragmaDisableIndex(this SyntaxTriviaList triviaList)
+    {
+        for (int index = 0; index < triviaList.Count; index++)
+        {
+            if (IsActivePragmaWarningForRule(triviaList[index], out bool isDisable) && isDisable)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
     /// Returns the span a diagnostic for this owner reports: the owner's span, starting at its first token outside
     /// a frozen node, so a diagnostic for code after a suppressed region is not suppressed with it.
     /// </summary>
@@ -207,10 +225,12 @@ internal static class FrozenSyntax
             && first.IsFrozenToken()
         )
         {
-            first = first.GetNextToken();
+            // The zero-width end-of-file token can be the first active one.
+            first = first.GetNextToken(includeZeroWidth: true);
         }
 
-        return first.RawKind != 0 && first.SpanStart < owner.Span.End
+        // Only end-of-file trivia may follow the region, so the span is empty at the owner's end.
+        return first.RawKind != 0 && first.SpanStart <= owner.Span.End
             ? TextSpan.FromBounds(first.SpanStart, owner.Span.End)
             : owner.Span;
     }

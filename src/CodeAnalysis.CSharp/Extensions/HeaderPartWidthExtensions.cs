@@ -82,7 +82,9 @@ internal static class HeaderPartWidthExtensions
         /// holding that part still exceeds width at its structural level; the first part never moves. Each moved part
         /// gets its own line; nothing joins a previously moved part. A single-line part after code not wider than one
         /// indentation level stays; a multiline part still moves. The caller re-establishes its structure after
-        /// every move, so later measurements see the resulting placement.
+        /// every move, so later measurements see the resulting placement. A part from
+        /// <paramref name="getJoiningPart"/>, whose breaks its owners will join, is a single-line part, and the line
+        /// it shares is measured as joined.
         /// </summary>
         /// <example>At declaration level 1 and max_line_length = 40 (the ruler marks column 40):
         /// <code><![CDATA[
@@ -103,7 +105,8 @@ internal static class HeaderPartWidthExtensions
             uint indentCount,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            Func<TNode, SyntaxNode?>? getJoiningPart = null
         )
         {
             TNode result = node;
@@ -113,13 +116,22 @@ internal static class HeaderPartWidthExtensions
             {
                 IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
                 SyntaxToken first = parts[index].GetPartFirstToken();
+                SyntaxNode? joiningPart = getJoiningPart?.Invoke(result);
 
                 // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
                 bool multiline =
                     parts[index].IsNode
+                    && parts[index].AsNode() != joiningPart
                     && parts[index].AsNode()!.Span.IsMultiline(result.SyntaxTree, cancellationToken);
 
-                if (!result.CanWrapHeaderPart(first, parts[0].GetPartFirstToken(), options, indentCount, cancellationToken)
+                if (!result.CanWrapHeaderPart(
+                        first,
+                        parts[0].GetPartFirstToken(),
+                        joiningPart,
+                        options,
+                        indentCount,
+                        cancellationToken
+                    )
                     || (!multiline && first.FollowsNarrowLeftPart(options, cancellationToken))
                 )
                 {
@@ -143,10 +155,36 @@ internal static class HeaderPartWidthExtensions
         }
 
         /// <summary>
+        /// Resolves a parameter list's baseline after header parts may have moved: a list whose opener still shares
+        /// the first header token's line keeps <paramref name="registeredIndentCount"/>; a moved one continues a
+        /// header continuation line, at least one level past <paramref name="indentCount"/>.
+        /// </summary>
+        /// <example>At declaration level 1, registered list baseline 1:
+        /// <code><![CDATA[
+        ///     public static int operator +(C a, C b) => 1 + 2;   // 1
+        ///     public static
+        ///         int
+        ///         operator
+        ///         +(C a, C b) => 1 + 2;                          // 2
+        /// ]]></code></example>
+        internal uint GetMovedListIndentCount(
+            SyntaxToken firstHeaderToken,
+            SyntaxToken opener,
+            uint indentCount,
+            uint registeredIndentCount,
+            CancellationToken cancellationToken
+        ) =>
+            firstHeaderToken.Span.ConnectsOnTheSameLineWith(opener.Span, node.SyntaxTree, cancellationToken)
+                ? registeredIndentCount
+                : Math.Max(registeredIndentCount, indentCount + 1);
+
+        /// <summary>
         /// Moves the inline parts of a leading list entry to its continuation, right to left, one part per step while
         /// the line holding that part, measured in the entry's available parent context including a following comma,
         /// still exceeds width. The first part never moves, nor does a part after code not wider than one
-        /// indentation level. Only the moved part's boundary changes; part interiors stay with their owners.
+        /// indentation level. Only the moved part's boundary changes; part interiors stay with their owners. A part
+        /// from <paramref name="getJoiningPart"/>, whose breaks its owners will join, is measured as joined on the
+        /// line it shares.
         /// </summary>
         /// <example>At entry level 2, continuation 3 and max_line_length = 48:
         /// <code><![CDATA[
@@ -165,7 +203,8 @@ internal static class HeaderPartWidthExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            Func<TNode, SyntaxNode?>? getJoiningPart = null
         )
         {
             TNode result = node;
@@ -176,8 +215,24 @@ internal static class HeaderPartWidthExtensions
                 IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
                 SyntaxToken first = parts[index].GetPartFirstToken();
 
+                (SyntaxToken First, SyntaxToken Last)? joinedRange =
+                    getJoiningPart?.Invoke(result) is { } joiningPart
+                        ? first.GetJoinedPartLineRange(joiningPart, cancellationToken)
+                        : null;
+
+                bool exceeded =
+                    joinedRange is { } range
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            original,
+                            result,
+                            range.First,
+                            range.Last,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(original, result, first, options);
+
                 if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, result.SyntaxTree, cancellationToken)
-                    || !indentationWalker.IsMaxLineLengthExceeded(original, result, first, options)
+                    || !exceeded
                     || first.FollowsNarrowLeftPart(options, cancellationToken)
                 )
                 {
@@ -202,6 +257,7 @@ internal static class HeaderPartWidthExtensions
         /// <summary>
         /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// A <paramref name="joiningPart"/> sharing that line is measured as joined.
         /// </summary>
         /// <example>At declaration level 1 and max_line_length = 30:
         /// <code><![CDATA[
@@ -216,14 +272,25 @@ internal static class HeaderPartWidthExtensions
         private bool CanWrapHeaderPart(
             SyntaxToken first,
             SyntaxToken firstHeader,
+            SyntaxNode? joiningPart,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
         )
         {
-            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken))
+            {
+                return false;
+            }
+
+            if (joiningPart is not null
+                && node.IsJoinedPartLineExceeded(options, first, joiningPart, cancellationToken) is { } joinedExceeded
             )
+            {
+                return joinedExceeded;
+            }
+
+            if (!node.IsMaxLineLengthExceeded(options, first, cancellationToken))
             {
                 return false;
             }

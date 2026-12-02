@@ -61,6 +61,9 @@ internal static class EventDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
+            // A type whose only breaks its owners will join is measured on its joined line.
+            bool typeJoins = node.Type.WillJoinToOneLine(options, indentationWalker, cancellationToken);
+
             (EventDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, headerPartWillBeMultiline, cancellationToken);
 
@@ -73,7 +76,7 @@ internal static class EventDeclarationSyntaxExtensions
 
             bool nameChanged = false;
 
-            if (result.CanWrap(result.GetNameToken(), options, indentCount, cancellationToken))
+            if (result.CanWrap(result.GetNameToken(), typeJoins, options, indentCount, cancellationToken))
             {
                 (result, nameChanged) =
                     result.ReformatBreakBefore(
@@ -91,7 +94,7 @@ internal static class EventDeclarationSyntaxExtensions
 
             bool typeChanged = false;
 
-            if (result.CanWrap(result.Type.GetFirstToken(), options, indentCount, cancellationToken))
+            if (result.CanWrap(result.Type.GetFirstToken(), typeJoins, options, indentCount, cancellationToken))
             {
                 (result, typeChanged) =
                     result.ReformatBreakBefore(
@@ -270,6 +273,7 @@ internal static class EventDeclarationSyntaxExtensions
         /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
         /// A component after code not wider than one indentation level stays, since moving it gains no width.
+        /// When <paramref name="typeJoins"/>, a line the type shares is measured with the type joined.
         /// </summary>
         /// <example>At event baseline 1 with max_line_length = 30:
         /// <code>
@@ -280,15 +284,27 @@ internal static class EventDeclarationSyntaxExtensions
         /// </code></example>
         private bool CanWrap(
             SyntaxToken first,
+            bool typeJoins,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
         )
         {
             if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
                 || first.FollowsNarrowLeftPart(options, cancellationToken)
             )
+            {
+                return false;
+            }
+
+            if (typeJoins
+                && node.IsJoinedPartLineExceeded(options, first, node.Type, cancellationToken) is { } joinedExceeded
+            )
+            {
+                return joinedExceeded;
+            }
+
+            if (!node.IsMaxLineLengthExceeded(options, first, cancellationToken))
             {
                 return false;
             }

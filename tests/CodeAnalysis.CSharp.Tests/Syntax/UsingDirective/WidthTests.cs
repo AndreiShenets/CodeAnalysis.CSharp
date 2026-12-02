@@ -211,4 +211,31 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(UsingDirectiveSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 60
+    )]
+    public Task Fix_joinable_alias_qualified_break_places_overlong_target_and_type_arguments_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(60)
+            .VerifyAsync(
+                """
+                ↓using Route = global
+                    ::System.Collections.Generic.IReadOnlyList<global::System.String>;↑
+                """,
+                """
+                using Route =
+                    global::System.Collections.Generic.IReadOnlyList<
+                        global::System.String
+                    >;
+                """
+            );
 }

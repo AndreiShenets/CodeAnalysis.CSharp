@@ -19,10 +19,10 @@ internal static class CatchDeclarationSyntaxExtensions
         /// The parentheses use the declaration baseline: the clause baseline, or its + 1 below a guarded <c>catch</c>.
         /// Authored breaks after <c>(</c> are preserved at baseline + 1 and put <c>)</c> on its own line at the
         /// baseline. A multiline header (a type that will be multiline, protective trivia after the type, or a break before
-        /// <c>)</c>) also starts the type on its own line, unless it already starts exactly one indentation level after
-        /// a line-leading <c>(</c>; a name kept apart by protective trivia continues the type at + 1. Finally, an
-        /// over-width line breaks after an inline <c>(</c> and before <c>)</c>; a guarded <c>(</c> never breaks for
-        /// width. The containing catch clause places <c>(</c>; type and name interiors remain unchanged.
+        /// <c>)</c>) also starts the type on its own line, a guarded <c>(</c> included; a name kept apart by protective
+        /// trivia continues the type at + 1. Finally, an over-width line breaks after an inline <c>(</c> and before
+        /// <c>)</c>, unless <c>catch (</c> is not wider than one indentation level; a guarded <c>(</c> never breaks
+        /// for width. The containing catch clause places <c>(</c>; type and name interiors remain unchanged.
         /// </remarks>
         /// <example>With clause level 2 and default options:
         /// <code>
@@ -70,21 +70,12 @@ internal static class CatchDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
-            // A type one level after a line-leading '(' aligns with its continuation lines.
-            bool headerAligned =
-                leading
-                && result.Type.GetFirstToken().StartsOneIndentLevelAfter(
-                    result.OpenParenToken,
-                    options,
-                    cancellationToken
-                );
-
             (result, bool headerChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Type],
                     BoundaryLayout.Structural(
                         indentCount + 1,
-                        breakRequired: (contentMultiline || closerKeptApart) && !headerAligned
+                        breakRequired: contentMultiline || closerKeptApart
                     ),
                     options,
                     newLine,
@@ -122,8 +113,10 @@ internal static class CatchDeclarationSyntaxExtensions
 
             bool widthChanged = false;
 
+            // After a narrow 'catch (' (not wider than one level) breaking gains no width.
             if (!leading
                 && result.IsHeaderInline(cancellationToken)
+                && !indentationWalker.FollowsNarrowLeftPart(node, result, result.Type.GetFirstToken(), options)
                 && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
             )
             {

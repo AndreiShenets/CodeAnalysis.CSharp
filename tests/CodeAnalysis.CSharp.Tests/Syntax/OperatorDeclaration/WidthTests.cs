@@ -499,4 +499,43 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_moved_header_and_multiline_parameters_chop_overlong_expression_body_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static int operator +(
+                        C a, C b) => 1 + 2;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        int
+                        operator
+                        +(
+                            C a,
+                            C b
+                        )
+                            => 1
+                                + 2;
+                }
+                """
+            );
 }

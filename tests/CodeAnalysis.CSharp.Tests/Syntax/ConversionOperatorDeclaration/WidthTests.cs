@@ -340,4 +340,73 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConversionOperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_joinable_array_rank_break_moves_type_instead_of_chopping_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static implicit operator int
+                        [](C c) => [];↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static implicit operator
+                        int[](C c)
+                        => [];
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ConversionOperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20
+    )]
+    public Task Fix_moved_header_and_multiline_parameters_chop_overlong_expression_body_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static implicit operator int(
+                        C a) => 1 + 2;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        implicit
+                        operator
+                        int(
+                            C a
+                        )
+                            => 1
+                                + 2;
+                }
+                """
+            );
 }

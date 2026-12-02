@@ -89,9 +89,11 @@ internal static class CatchFilterClauseSyntaxExtensions
                     cancellationToken
                 );
 
-            // An expression one level after a line-leading 'when' aligns with its continuation lines.
+            // An expression one level after a line-leading 'when' aligns with its continuation lines, unless an
+            // authored break keeps ')' apart and expands the parentheses.
             bool expressionAligned =
                 leading
+                && !closerKeptApart
                 && result.FilterExpression.GetFirstToken().StartsOneIndentLevelAfter(
                     result.WhenKeyword,
                     options,
@@ -128,7 +130,18 @@ internal static class CatchFilterClauseSyntaxExtensions
             bool widthChanged = false;
 
             if (result.CanBreakExpressionForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    // A header part that will join its breaks is measured on its joined line.
+                    node.FilterExpression.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 (result, bool expressionBroken) =

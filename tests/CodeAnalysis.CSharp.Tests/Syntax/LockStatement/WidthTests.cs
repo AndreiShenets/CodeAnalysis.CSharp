@@ -111,4 +111,48 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(LockStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_open_paren_with_overwidth_expression_places_chopped_operands_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(object oooooooo, object p)
+                    {
+                        ↓lock // keep
+                        (oooooooo ?? p ?? oooooooo)
+                            M(p, p);↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(object oooooooo, object p)
+                    {
+                        lock // keep
+                            (
+                                oooooooo
+                                ?? p
+                                ?? oooooooo
+                            )
+                            M(p, p);
+                    }
+                }
+                """
+            );
 }

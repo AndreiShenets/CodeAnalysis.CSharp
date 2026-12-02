@@ -113,28 +113,27 @@ internal static class VariableDeclarationSyntaxExtensions
                 node.ReformatStructure(options, continuationIndentCount, newLine, cancellationToken);
 
             // A type that spans lines only through breaks its owners will join counts as one line: moving the
-            // declarators is the rightmost width reduction, so it is measured on the joined line. Asked without a
-            // maximum width, the type's prediction leaves out its own width reductions, which apply later.
-            bool typeJoins =
-                node.Type.HasMultilineSpan(cancellationToken)
-                && !node.Type.WillBeMultiline(
-                    options.WithoutLineLimit(),
-                    indentationWalker,
-                    cancellationToken
-                );
+            // declarators is the rightmost width reduction, so it is measured on the joined line.
+            bool typeJoins = node.Type.WillJoinToOneLine(options, indentationWalker, cancellationToken);
+
+            // The first declarator joins a lone equals to its name, so the line is measured with that equals joined.
+            VariableDeclarationSyntax measured =
+                result.Variables[0].Initializer is { } initializer
+                    ? result.JoinLoneEquals(initializer, cancellationToken).Node
+                    : result;
 
             if (!indentationWalker.IsLeading(node)
-                || !result.CanMoveDeclaratorsForWidth(options, continuationIndentCount - 1, typeJoins, cancellationToken)
+                || !measured.CanMoveDeclaratorsForWidth(options, continuationIndentCount - 1, typeJoins, cancellationToken)
                 || !(
                     typeJoins
                         ? indentationWalker.IsJoinedMaxLineLengthExceeded(
                             node,
-                            result,
-                            result.Type.GetFirstToken(),
-                            result.Variables[0].GetFirstToken(),
+                            measured,
+                            measured.Type.GetFirstToken(),
+                            measured.Variables[0].GetFirstToken(),
                             options
                         )
-                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                        : indentationWalker.IsMaxLineLengthExceeded(node, measured, options)
                 )
             )
             {

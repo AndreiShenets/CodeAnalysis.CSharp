@@ -56,6 +56,9 @@ internal static class TupleElementSyntaxExtensions
             uint continuationIndentCount = indentationWalker.GetIndentCount(indentationWalker.GetInContext(node)) + 1;
             bool typeMultiline = node.Type.WillBeMultiline(options, indentationWalker, cancellationToken);
 
+            // A type whose only breaks its owners will join is measured on its joined line.
+            bool typeJoins = node.Type.WillJoinToOneLine(options, indentationWalker, cancellationToken);
+
             (TupleElementSyntax result, bool changed) =
                 node.ReformatBoundaries(
                     [node.Type, node.Identifier],
@@ -78,7 +81,8 @@ internal static class TupleElementSyntaxExtensions
                     indentationWalker,
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    element => typeJoins ? element.Type : null
                 );
 
             return (result, changed || moved);

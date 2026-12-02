@@ -115,4 +115,48 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(FixedStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_open_paren_with_overwidth_declaration_places_split_value_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    unsafe void M(int[] longValues)
+                    {
+                        ↓fixed // keep
+                        (int* pointer = longValues)
+                            *pointer = 0;↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    unsafe void M(int[] longValues)
+                    {
+                        fixed // keep
+                            (
+                                int* pointer =
+                                    longValues
+                            )
+                            *pointer = 0;
+                    }
+                }
+                """
+            );
 }

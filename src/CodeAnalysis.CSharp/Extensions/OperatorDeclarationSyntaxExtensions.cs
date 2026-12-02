@@ -75,7 +75,24 @@ internal static class OperatorDeclarationSyntaxExtensions
             (result, bool headerChanged) =
                 result.ReformatHeaderPartsForWidth(
                     current => current.GetHeaderParts(),
-                    current => current.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken).Node,
+                    // Moved header parts move the parameter list's line, so the arrow follows its new baseline.
+                    current =>
+                        current.ReformatStructure(
+                                options,
+                                indentCount,
+                                typeStaysMultiline,
+                                prediction,
+                                current.GetMovedListIndentCount(
+                                    current.GetFirstHeaderToken(),
+                                    current.ParameterList.OpenParenToken,
+                                    indentCount,
+                                    parameterListIndentCount,
+                                    cancellationToken
+                                ),
+                                newLine,
+                                cancellationToken
+                            )
+                            .Node,
                     indentCount,
                     options,
                     newLine,

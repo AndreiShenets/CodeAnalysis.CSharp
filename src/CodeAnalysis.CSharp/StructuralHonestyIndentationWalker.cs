@@ -897,10 +897,11 @@ internal sealed class StructuralHonestyIndentationWalker
                     1
                 ),
 
-            // A protected creation opener on its own line continues the line where the preceding header part ends.
-            (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
+            // A protected creation opener on its own line continues the line where the preceding header part ends; a
+            // type whose breaks its owners will join ends on its first line.
+            (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax creation)
                 when isFirstCodeOnLine
-                => (GetLineLeadingToken(GetFirstToken(part).GetPreviousToken()), 1),
+                => (GetLineLeadingToken(GetJoinedHeaderEnd(creation, GetFirstToken(part).GetPreviousToken())), 1),
 
             // After a line-leading with keyword, the initializer shares the with line's baseline.
             (_, WithExpressionSyntax with)
@@ -1776,6 +1777,23 @@ internal sealed class StructuralHonestyIndentationWalker
 
     private static SyntaxToken GetLastToken(SyntaxNodeOrToken part)
         => part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
+
+    /// <summary>
+    /// Returns the token that ends a creation's header line once its type joins: the type's first token when every
+    /// break through <paramref name="previous"/> is one the type's owners will join, otherwise
+    /// <paramref name="previous"/>.
+    /// </summary>
+    /// <example><code>
+    /// new System
+    ///     .Tuple&lt;int&gt; // keep
+    ///     (1)
+    /// // previous = '&gt;': returns System, so '(' continues the "new System.Tuple&lt;int&gt;" line.
+    /// </code></example>
+    private SyntaxToken GetJoinedHeaderEnd(BaseObjectCreationExpressionSyntax creation, SyntaxToken previous) =>
+        creation is ObjectCreationExpressionSyntax { Type: { } type }
+        && ConnectsAfterPartJoins(creation, type.GetFirstToken(), previous)
+            ? type.GetFirstToken()
+            : previous;
 
     /// <summary>Reports code-line placement independently of indentation columns and comment prefixes.</summary>
     /// <example>

@@ -161,9 +161,20 @@ internal static class WhileStatementSyntaxExtensions
 
             bool widthChanged = false;
 
-            // Measured last: the body always starts its own line, so only the header line remains.
+            // Measured last: the body always starts its own line, so only the header line remains. A condition that
+            // will join its breaks is measured on its joined line.
             if (result.CanBreakConditionForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    node.Condition.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.WhileKeyword,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 (result, bool conditionBroken) =

@@ -820,4 +820,72 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 24
+    )]
+    public Task Fix_joinable_qualified_return_type_break_moves_name_instead_of_chopping_type_arguments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓System.
+                    Func<int> M() =>
+                        () => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    System.Func<int>
+                        M() =>
+                            () => 0;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 16,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_multiline_parameter_list_chops_overlong_expression_body_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M(
+                        int a) => a + 1;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M(
+                        int a
+                    )
+                        => a
+                            + 1;
+                }
+                """
+            );
 }

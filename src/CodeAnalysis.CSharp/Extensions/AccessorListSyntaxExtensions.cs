@@ -83,10 +83,21 @@ internal static class AccessorListSyntaxExtensions
 
             bool widthChanged = false;
 
-            // A compact list that spans lines has only breaks its accessors will join, so it measures as joined.
+            // A compact list that spans lines has only breaks its accessors will join, so it measures as joined; a
+            // declaration type whose only breaks its owners will join is measured joined on the opener's line.
             if (!expanded
                 && (
                     indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                    || (
+                        node.Parent is BasePropertyDeclarationSyntax { Type: { } type } declaration
+                        && type.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        && declaration.IsJoinedPartLineExceeded(
+                            options,
+                            node.OpenBraceToken,
+                            type,
+                            cancellationToken
+                        ) == true
+                    )
                     || (
                         result.HasMultilineSpan(cancellationToken)
                         && indentationWalker.IsJoinedMaxLineLengthExceeded(

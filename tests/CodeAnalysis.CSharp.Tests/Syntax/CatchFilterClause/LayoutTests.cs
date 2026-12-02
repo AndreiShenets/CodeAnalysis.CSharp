@@ -379,4 +379,54 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        IndentSize = 6
+    )]
+    public Task Fix_authored_break_before_close_paren_expands_filter_with_expression_one_level_after_when() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(6)
+            .VerifyAsync(
+                """
+                class C
+                {
+                      void M()
+                      {
+                            try
+                            {
+                            }
+                            catch (System.Exception e)
+                                  ↓when (e != null
+                                  )↑
+                            {
+                            }
+                      }
+                }
+                """,
+                """
+                class C
+                {
+                      void M()
+                      {
+                            try
+                            {
+                            }
+                            catch (System.Exception e)
+                                  when (
+                                        e != null
+                                  )
+                            {
+                            }
+                      }
+                }
+                """
+            );
 }

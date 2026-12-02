@@ -48,6 +48,9 @@ internal static class UsingDirectiveSyntaxExtensions
             bool aliasWillBeMultiline =
                 node.Alias?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
 
+            // A target whose only breaks its owners will join is measured on its joined line.
+            bool targetJoins = node.NamespaceOrType.WillJoinToOneLine(options, indentationWalker, cancellationToken);
+
             SyntaxToken lastTargetToken = node.NamespaceOrType.GetLastToken();
             SyntaxToken semicolon = node.SemicolonToken;
 
@@ -100,6 +103,7 @@ internal static class UsingDirectiveSyntaxExtensions
                     options,
                     indentCount,
                     aliasWillBeMultiline,
+                    targetJoins,
                     newLine,
                     cancellationToken
                 );
@@ -175,7 +179,8 @@ internal static class UsingDirectiveSyntaxExtensions
         /// Moves only an inline alias target's start when its current directive-bounded line exceeds the limit.
         /// Measures after required joins and indentation, including inline spacing and boundary/trailing comments.
         /// Does not split the alias header or target interiors, or move an already-separated target again.
-        /// An alias that stays multiline (an authored leading equals with its target) is left unchanged.
+        /// An alias that stays multiline (an authored leading equals with its target) is left unchanged. A target that
+        /// <paramref name="targetJoins"/> is measured on its joined line.
         /// </summary>
         /// <example>At directive baseline 0 and max_line_length = 43:
         /// <code>
@@ -197,14 +202,22 @@ internal static class UsingDirectiveSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool aliasWillBeMultiline,
+            bool targetJoins,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            SyntaxToken targetStart = node.NamespaceOrType.GetFirstToken();
+
             if (node.Alias is not { } alias
                 || aliasWillBeMultiline
                 || !alias.Span.ConnectsOnTheSameLineWith(node.NamespaceOrType.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, node.NamespaceOrType.GetFirstToken(), cancellationToken)
+                || !(
+                    (targetJoins
+                        ? node.IsJoinedPartLineExceeded(options, targetStart, node.NamespaceOrType, cancellationToken)
+                        : null)
+                    ?? node.IsMaxLineLengthExceeded(options, targetStart, cancellationToken)
+                )
             )
             {
                 return (node, false);

@@ -111,8 +111,7 @@ internal static class UsingStatementSyntaxExtensions
                     ? result.GetFirstToken()
                     : result.UsingKeyword;
 
-            bool multilineResource =
-                node.GetResource().WillBeMultiline(options, indentationWalker, cancellationToken);
+            bool multilineResource = node.GetResource().WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A resource one level after its line-leading keyword aligns with its continuation lines.
             bool resourceAligned =
@@ -141,6 +140,16 @@ internal static class UsingStatementSyntaxExtensions
                     newLine,
                     cancellationToken
                 );
+
+            // A guarded '(' moved one level in can push its inline resource over the limit, which then breaks.
+            multilineResource |=
+                parenIndentCount != keywordIndentCount
+                && result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    result.GetResource().GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options);
 
             // An authored break before ')' keeps the parentheses separated, so a single-line resource starts its own
             // line too.
@@ -205,7 +214,18 @@ internal static class UsingStatementSyntaxExtensions
             // Measured last: the body always starts its own line, so only the header line remains. The ( line is
             // measured, which a guard can keep below await.
             if (result.CanBreakResourceForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options)
+                && (
+                    // A header part that will join its breaks is measured on its joined line.
+                    node.GetResource().WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options)
+                )
             )
             {
                 (result, bool resourceBroken) =

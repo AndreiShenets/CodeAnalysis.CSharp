@@ -145,7 +145,19 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
                 || node.Initializers.Any(
                     member => member.WillBeMultiline(options, indentationWalker, cancellationToken)
                 )
-                || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                // Without those triggers, any break that remains is one a member's owner will join, so the line
+                // measures as joined.
+                || (
+                    node.HasMultilineSpan(cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            node,
+                            node.NewKeyword,
+                            node.CloseBraceToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                )
             );
 
         /// <summary>

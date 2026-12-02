@@ -100,7 +100,8 @@ internal static class TupleTypeSyntaxExtensions
 
         /// <summary>
         /// Tests whether the candidate's line exceeds the maximum width in the tuple's parent context while the
-        /// reduction to its right, the following parameter chop or value split, does not make it fit. Read-only.
+        /// reduction to its right, the following parameter chop or value split, does not make it fit. Read-only. A
+        /// compact tuple that spans lines has only breaks its elements will join, so it measures as joined.
         /// </summary>
         /// <example>At max_line_length = 40 and declaration level 1:
         /// <code>
@@ -114,14 +115,32 @@ internal static class TupleTypeSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (!indentationWalker.IsMaxLineLengthExceeded(node, candidate, options))
+            bool joined = candidate.HasMultilineSpan(cancellationToken);
+
+            if (!(
+                    joined
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            candidate,
+                            candidate.OpenParenToken,
+                            candidate.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, candidate, options)
+                )
+            )
             {
                 return false;
             }
 
             TupleTypeSyntax contextual = (TupleTypeSyntax)indentationWalker.GetInContext(node, candidate);
 
-            return !contextual.FitsAfterFollowingReduction(contextual.OpenParenToken, options, cancellationToken);
+            return !contextual.FitsAfterFollowingReduction(
+                contextual.OpenParenToken,
+                options,
+                cancellationToken,
+                joined
+            );
         }
 
         /// <summary>

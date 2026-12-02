@@ -89,13 +89,25 @@ internal static class PropertyDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
+            // An arrow expression whose only breaks its owners will join measures its line as joined.
+            bool expressionJoins =
+                node.ExpressionBody?.Expression.WillJoinToOneLine(options, indentationWalker, cancellationToken) == true;
+
             (PropertyDeclarationSyntax joinedNode, bool equalsJoined) =
                 node.Initializer is { } initializer
                     ? node.JoinLoneEquals(initializer, cancellationToken)
                     : (node, false);
 
             (PropertyDeclarationSyntax result, bool changed) =
-                joinedNode.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
+                joinedNode.ReformatStructure(
+                    options,
+                    indentCount,
+                    typeStaysMultiline,
+                    headerPartWillBeMultiline,
+                    expressionJoins,
+                    newLine,
+                    cancellationToken
+                );
 
             changed |= equalsJoined;
 
@@ -114,7 +126,16 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        typeStaysMultiline,
+                        headerPartWillBeMultiline,
+                        expressionJoins,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             bool typeChanged = false;
@@ -126,7 +147,16 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, typeChanged) =
                     result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        typeStaysMultiline,
+                        headerPartWillBeMultiline,
+                        expressionJoins,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             bool modifiersChanged = false;
@@ -148,7 +178,17 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, headerPartWillBeMultiline, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        options,
+                        indentCount,
+                        typeStaysMultiline,
+                        headerPartWillBeMultiline,
+                        expressionJoins,
+                        newLine,
+                        cancellationToken
+                    );
+
                 modifiersChanged = true;
             }
 
@@ -163,7 +203,8 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// separated expressions and multiline initializers keep their placement.
         /// Attributes are reconciled after actual placement makes the declaration multiline. The accessor list moves
         /// below when a break remains between header parts or a part stays multiline
-        /// (<paramref name="headerPartWillBeMultiline"/>, predicted on the original declaration).
+        /// (<paramref name="headerPartWillBeMultiline"/>, predicted on the original declaration). An arrow expression
+        /// that <paramref name="expressionJoins"/> measures its line as joined.
         /// </summary>
         /// <example>At declaration level 1 with max_line_length = 27:
         /// <code>
@@ -184,6 +225,7 @@ internal static class PropertyDeclarationSyntaxExtensions
             uint indentCount,
             bool typeStaysMultiline,
             bool headerPartWillBeMultiline,
+            bool expressionJoins,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -241,7 +283,12 @@ internal static class PropertyDeclarationSyntaxExtensions
                         expressionBody,
                         options,
                         indentCount,
-                        result.IsJoinedArrowClauseOverWidth(expressionBody, options, cancellationToken),
+                        result.IsJoinedArrowClauseOverWidth(
+                            expressionBody,
+                            expressionJoins,
+                            options,
+                            cancellationToken
+                        ),
                         newLine,
                         cancellationToken
                     );
@@ -322,7 +369,9 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// Checks whether an arrow clause whose expression starts on the arrow's line begins on a line exceeding
         /// the limit within the property's measurement bounds, including trailing comments after the terminator.
         /// The expression may continue on later lines; an expression already separated from the arrow belongs to
-        /// the clause's interior layout and is never moved by the property.
+        /// the clause's interior layout and is never moved by the property. An expression that
+        /// <paramref name="expressionJoins"/> (spans lines only through breaks its owners will join) measures its
+        /// line as joined.
         /// </summary>
         /// <example>With max_line_length = 27 at declaration level 1:
         /// <code>
@@ -334,10 +383,14 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// // false (separated expression):
         ///     string Text =&gt;
         ///         "An indivisible string longer than the configured limit";
+        /// // true at max_line_length = 26 (the joined line "    bool P =&gt; !F(1 + 1, 2 + 2);" is 32 columns):
+        ///     bool P =&gt; !
+        ///         F(1 + 1, 2 + 2);
         /// </code>
         /// </example>
         private bool IsJoinedArrowClauseOverWidth(
             ArrowExpressionClauseSyntax clause,
+            bool expressionJoins,
             FormattingOptions options,
             CancellationToken cancellationToken
         ) =>
@@ -346,7 +399,16 @@ internal static class PropertyDeclarationSyntaxExtensions
                 node.SyntaxTree,
                 cancellationToken
             )
-            && node.IsMaxLineLengthExceeded(options, clause.ArrowToken, cancellationToken);
+            && (
+                expressionJoins
+                    ? node.IsJoinedMaxLineLengthExceeded(
+                        options,
+                        clause.ArrowToken,
+                        clause.Expression.GetLastToken(),
+                        cancellationToken
+                    )
+                    : node.IsMaxLineLengthExceeded(options, clause.ArrowToken, cancellationToken)
+            );
 
         /// <summary>
         /// Checks whether a single-line initializer starts on a line exceeding the limit within the property's

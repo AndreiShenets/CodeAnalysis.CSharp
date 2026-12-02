@@ -229,4 +229,43 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_joinable_nested_subpattern_colon_break_keeps_inner_clause_compact_when_joined_line_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                record R(string Note);
+
+                class C
+                {
+                    bool M(R r) =>
+                        r is ↓{ Note: { Length
+                            : > 0 } }↑;
+                }
+                """,
+                """
+                record R(string Note);
+
+                class C
+                {
+                    bool M(R r) =>
+                        r is {
+                            Note: { Length: > 0 }
+                        };
+                }
+                """
+            );
 }

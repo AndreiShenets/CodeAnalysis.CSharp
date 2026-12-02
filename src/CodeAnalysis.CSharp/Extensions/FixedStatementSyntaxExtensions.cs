@@ -79,8 +79,7 @@ internal static class FixedStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineDeclaration =
-                node.Declaration.WillBeMultiline(options, indentationWalker, cancellationToken);
+            bool multilineDeclaration = node.Declaration.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A declaration one level after a line-leading 'fixed' aligns with its continuation lines.
             bool declarationAligned =
@@ -109,6 +108,16 @@ internal static class FixedStatementSyntaxExtensions
                     newLine,
                     cancellationToken
                 );
+
+            // A guarded '(' moved one level in can push its inline declaration over the limit, which then breaks.
+            multilineDeclaration |=
+                parenIndentCount != indentCount
+                && result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    result.Declaration.GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options);
 
             // An authored break before ')' keeps the parentheses separated, so a single-line declaration starts its own
             // line too.
@@ -172,7 +181,18 @@ internal static class FixedStatementSyntaxExtensions
 
             // Measured last: the body always starts its own line, so only the header line remains.
             if (result.CanBreakDeclarationForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    // A header part that will join its breaks is measured on its joined line.
+                    node.Declaration.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 (result, bool declarationBroken) =
