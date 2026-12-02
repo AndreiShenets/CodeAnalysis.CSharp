@@ -94,6 +94,28 @@ internal static class MaxLineLengthExtensions
         }
 
         /// <summary>
+        /// Tests the line from its start through <paramref name="last"/>, inclusive, once the whitespace-only breaks
+        /// from this token through <paramref name="last"/> join, measured as
+        /// <see cref="IsJoinedSyntaxWidthExceeded"/> measures them. Text after <paramref name="last"/> does not count;
+        /// equality fits.
+        /// </summary>
+        /// <remarks>Use it only when the caller knows the range's breaks will join.</remarks>
+        /// <example><code>
+        ///         (int First, System.
+        ///             Int32 Second) t = default;
+        /// // From ( through =: "        (int First, System.Int32 Second) t =", 46 columns.
+        /// // max_line_length = 45: true; max_line_length = 46: false.
+        /// </code></example>
+        internal bool IsJoinedPrefixMaxLineLengthExceeded(
+            SyntaxToken last,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
+            + GetJoinedSyntaxWidth(token, last, long.MaxValue, options.IndentSize, cancellationToken)
+            > options.MaxLineLength;
+
+        /// <summary>
         /// Tests the full physical line containing the token's start in the current syntax snapshot.
         /// Scans to line breaks or the available tree edges; equality with the limit fits.
         /// </summary>
@@ -116,6 +138,40 @@ internal static class MaxLineLengthExtensions
             MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
             + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
             > options.MaxLineLength;
+    }
+
+    extension(SyntaxToken token)
+    {
+        /// <summary>
+        /// Selects the token range to measure as joined for the line holding this token, when
+        /// <paramref name="joiningPart"/>, whose breaks will join, shares that line: from the earlier of this token
+        /// and the part's first token through the later of this token and the part's last token. Returns
+        /// <see langword="null"/> when the part does not share the line.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// System.
+        ///     Int32 Second
+        /// // Token Second, part System. / Int32: System through Second.
+        /// // Token Second, part on an earlier separate line: null.
+        /// ]]></code></example>
+        internal (SyntaxToken First, SyntaxToken Last)? GetJoinedPartLineRange(
+            SyntaxNode joiningPart,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken partFirst = joiningPart.GetFirstToken();
+            SyntaxToken partLast = joiningPart.GetLastToken();
+
+            return token.SpanStart < partFirst.SpanStart
+                ? token.Span.ConnectsOnTheSameLineWith(partFirst.Span, joiningPart.SyntaxTree, cancellationToken)
+                    ? (token, partLast)
+                    : null
+                : token.SpanStart <= partLast.SpanStart
+                    ? (partFirst, partLast)
+                    : partLast.Span.ConnectsOnTheSameLineWith(token.Span, joiningPart.SyntaxTree, cancellationToken)
+                        ? (partFirst, token)
+                        : null;
+        }
     }
 
     extension(SyntaxNode node)
@@ -282,21 +338,7 @@ internal static class MaxLineLengthExtensions
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken partFirst = joiningPart.GetFirstToken();
-            SyntaxToken partLast = joiningPart.GetLastToken();
-
-            (SyntaxToken First, SyntaxToken Last)? range =
-                token.SpanStart < partFirst.SpanStart
-                    ? token.Span.ConnectsOnTheSameLineWith(partFirst.Span, node.SyntaxTree, cancellationToken)
-                        ? (token, partLast)
-                        : null
-                    : token.SpanStart <= partLast.SpanStart
-                        ? (partFirst, partLast)
-                        : partLast.Span.ConnectsOnTheSameLineWith(token.Span, node.SyntaxTree, cancellationToken)
-                            ? (partFirst, token)
-                            : null;
-
-            return range is { } joined
+            return token.GetJoinedPartLineRange(joiningPart, cancellationToken) is { } joined
                 ? node.IsJoinedMaxLineLengthExceeded(options, joined.First, joined.Last, cancellationToken)
                 : null;
         }

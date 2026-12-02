@@ -337,9 +337,9 @@ public class LayoutTests
             class C
             {
                 object d =
-                    ↓new System
-                        .Tuple<int> // keep
-                        (
+                    new ↓System
+                        .Tuple<int>↑ // keep
+                        ↓(
                         1)↑;
             }
             """,

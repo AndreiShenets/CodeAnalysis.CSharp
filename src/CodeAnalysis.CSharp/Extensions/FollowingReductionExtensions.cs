@@ -20,7 +20,9 @@ internal static class FollowingReductionExtensions
         /// Tests whether the reduction right of this type, placed in its enclosing context, leaves the line holding
         /// <paramref name="tokenOnLine"/> fitting: the line through an inline arrow, which moves its value first, then
         /// the line through an inline nonempty parameter list's opener, or the line through the first declarator's
-        /// <c>=</c> when its value can split. Equality fits; false without such a reduction.
+        /// <c>=</c> when its value can split. Equality fits; false without such a reduction. When
+        /// <paramref name="joined"/>, the type's breaks will join, so each line is measured as joined from
+        /// <paramref name="tokenOnLine"/> through the reduction point.
         /// </summary>
         /// <example>With max_line_length = 40 and statement level 2:
         /// <code><![CDATA[
@@ -32,36 +34,47 @@ internal static class FollowingReductionExtensions
         internal bool FitsAfterFollowingReduction(
             SyntaxToken tokenOnLine,
             FormattingOptions options,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool joined = false
         )
         {
             SyntaxNode root = type.AncestorsAndSelf().Last();
 
             if (type.GetFollowingExpressionBody() is { } expressionBody
-                && tokenOnLine.Span.ConnectsOnTheSameLineWith(
-                    expressionBody.ArrowToken.Span,
-                    type.SyntaxTree,
-                    cancellationToken
-                )
-                && !root.IsMaxLineLengthExceeded(options, tokenOnLine, expressionBody.ArrowToken, cancellationToken)
+                && SharesLine(expressionBody.ArrowToken)
+                && !Exceeds(expressionBody.ArrowToken)
             )
             {
                 return true;
             }
 
             if (type.GetFollowingParameterList() is { Parameters.Count: > 0 } parameters
-                && tokenOnLine.Span.ConnectsOnTheSameLineWith(
-                    parameters.GetFirstToken().Span,
-                    type.SyntaxTree,
-                    cancellationToken
-                )
+                && SharesLine(parameters.GetFirstToken())
             )
             {
-                return !root.IsMaxLineLengthExceeded(options, tokenOnLine, parameters.GetFirstToken(), cancellationToken);
+                return !Exceeds(parameters.GetFirstToken());
             }
 
             return type.GetFollowingInitializer() is { } initializer
-                && initializer.FitsAfterValueSplit(root, tokenOnLine, options, cancellationToken);
+                && (
+                    joined
+                        ? SharesLine(initializer.EqualsToken)
+                            && initializer.FitsAfterJoinedValueSplit(tokenOnLine, options, cancellationToken)
+                        : initializer.FitsAfterValueSplit(root, tokenOnLine, options, cancellationToken)
+                );
+
+            // Joined, the type's last line holds the reduction point once the type's breaks join.
+            bool SharesLine(SyntaxToken token) =>
+                (joined ? type.GetLastToken() : tokenOnLine).Span.ConnectsOnTheSameLineWith(
+                    token.Span,
+                    type.SyntaxTree,
+                    cancellationToken
+                );
+
+            bool Exceeds(SyntaxToken last) =>
+                joined
+                    ? tokenOnLine.IsJoinedPrefixMaxLineLengthExceeded(last, options, cancellationToken)
+                    : root.IsMaxLineLengthExceeded(options, tokenOnLine, last, cancellationToken);
         }
 
         /// <summary>

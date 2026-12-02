@@ -228,8 +228,8 @@ public class WidthTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                using Route = ↓global
-                    ::System↑.Collections.Generic.IReadOnlyList↓<global::System.String>↑;
+                ↓using Route = global
+                    ::System.Collections.Generic.IReadOnlyList<global::System.String>;↑
                 """,
                 """
                 using Route =

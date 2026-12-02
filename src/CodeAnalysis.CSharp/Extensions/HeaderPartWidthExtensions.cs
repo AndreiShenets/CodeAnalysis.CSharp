@@ -158,7 +158,9 @@ internal static class HeaderPartWidthExtensions
         /// Moves the inline parts of a leading list entry to its continuation, right to left, one part per step while
         /// the line holding that part, measured in the entry's available parent context including a following comma,
         /// still exceeds width. The first part never moves, nor does a part after code not wider than one
-        /// indentation level. Only the moved part's boundary changes; part interiors stay with their owners.
+        /// indentation level. Only the moved part's boundary changes; part interiors stay with their owners. A part
+        /// from <paramref name="getJoiningPart"/>, whose breaks its owners will join, is measured as joined on the
+        /// line it shares.
         /// </summary>
         /// <example>At entry level 2, continuation 3 and max_line_length = 48:
         /// <code><![CDATA[
@@ -177,7 +179,8 @@ internal static class HeaderPartWidthExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            Func<TNode, SyntaxNode?>? getJoiningPart = null
         )
         {
             TNode result = node;
@@ -188,8 +191,18 @@ internal static class HeaderPartWidthExtensions
                 IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
                 SyntaxToken first = parts[index].GetPartFirstToken();
 
+                (SyntaxToken First, SyntaxToken Last)? joinedRange =
+                    getJoiningPart?.Invoke(result) is { } joiningPart
+                        ? first.GetJoinedPartLineRange(joiningPart, cancellationToken)
+                        : null;
+
+                bool exceeded =
+                    joinedRange is { } range
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(original, result, range.First, range.Last, options)
+                        : indentationWalker.IsMaxLineLengthExceeded(original, result, first, options);
+
                 if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, result.SyntaxTree, cancellationToken)
-                    || !indentationWalker.IsMaxLineLengthExceeded(original, result, first, options)
+                    || !exceeded
                     || first.FollowsNarrowLeftPart(options, cancellationToken)
                 )
                 {

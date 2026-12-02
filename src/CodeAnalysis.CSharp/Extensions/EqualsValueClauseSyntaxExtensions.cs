@@ -128,6 +128,39 @@ internal static class EqualsValueClauseSyntaxExtensions
             );
 
         /// <summary>
+        /// Predicts the same split as <see cref="FitsAfterValueSplit(SyntaxNode, SyntaxToken, FormattingOptions, CancellationToken)"/>
+        /// when the breaks from <paramref name="lineStart"/> through '=' will join: the line from
+        /// <paramref name="lineStart"/>'s line start through '=' is measured as joined.
+        /// </summary>
+        /// <example>At max_line_length = 28 and statement level 2:
+        /// <code>
+        /// // Input:
+        /// //         (int First, System.
+        /// //             Int32 Second) t = default;
+        /// // Result: false; "        (int First, System.Int32 Second) t =" is 46 columns.
+        /// </code></example>
+        internal bool FitsAfterJoinedValueSplit(
+            SyntaxToken lineStart,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken equalsToken = clause.EqualsToken;
+
+            return equalsToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
+                    equalsToken.Span,
+                    clause.SyntaxTree,
+                    cancellationToken
+                )
+                && equalsToken.Span.ConnectsOnTheSameLineWith(
+                    clause.Value.GetFirstToken().Span,
+                    clause.SyntaxTree,
+                    cancellationToken
+                )
+                && !lineStart.IsJoinedPrefixMaxLineLengthExceeded(equalsToken, options, cancellationToken);
+        }
+
+        /// <summary>
         /// Tests whether this clause can supply a split after an inline trailing equals on the token's line.
         /// A leading equals or an already separated value cannot; a block comment after the equals stays with it.
         /// </summary>
