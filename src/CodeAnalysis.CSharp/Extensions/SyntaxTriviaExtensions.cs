@@ -167,6 +167,44 @@ internal static class SyntaxTriviaExtensions
     private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second) =>
         first.EndsWithBareCarriageReturn() && second.IsEquivalentTo(SyntaxFactory.LineFeed);
 
+    /// <summary>
+    /// Separates each adjacent pair from <paramref name="start"/> on that would read back as one CRLF: under a CR
+    /// ending the LF takes it, otherwise the bare CR, a directive's own final break included, takes the ending.
+    /// </summary>
+    /// <example>With LF, <c>#pragma warning restore ASCA0001</c> + CR, then LF becomes the directive + LF, then
+    /// LF. With CR, CR then LF becomes CR then CR.</example>
+    private static (SyntaxTriviaList TriviaList, bool Changed) SeparateJoiningBreaks(
+        SyntaxTriviaList triviaList,
+        int start,
+        SyntaxTrivia newLine
+    )
+    {
+        List<SyntaxTrivia> result = [.. triviaList];
+        bool changed = false;
+        bool carriageReturnEnding = newLine.IsEquivalentTo(SyntaxFactory.CarriageReturn);
+
+        for (int index = Math.Max(0, start); index + 1 < result.Count; index++)
+        {
+            if (!JoinsIntoOneBreak(result[index], result[index + 1]))
+            {
+                continue;
+            }
+
+            if (carriageReturnEnding)
+            {
+                result[index + 1] = newLine;
+            }
+            else
+            {
+                result[index] = result[index].WithFinalBreak(newLine);
+            }
+
+            changed = true;
+        }
+
+        return changed ? (SyntaxFactory.TriviaList(result), true) : (triviaList, false);
+    }
+
     extension(SyntaxTrivia trivia)
     {
         /// <summary>
@@ -893,7 +931,53 @@ internal static class SyntaxTriviaExtensions
                         restoredChanged |= tailChanged;
                     }
 
-                    return (activeTrailing, trailingChanged, restoredLeading, restoredChanged);
+                    // The file end keeps the presence of a final newline, so no break is added before it.
+                    if (!layout.HasFollowingCode
+                        && leadingTrivia.Count > 0
+                        && !leadingTrivia.Last().IsKind(SyntaxKind.EndOfLineTrivia)
+                        && !leadingTrivia.Last().IsKind(SyntaxKind.WhitespaceTrivia)
+                    )
+                    {
+                        int end = restoredLeading.Count;
+
+                        while (end > restoreIndex + 1
+                            && restoredLeading[end - 1].Kind()
+                                is SyntaxKind.EndOfLineTrivia
+                                or SyntaxKind.WhitespaceTrivia
+                        )
+                        {
+                            end--;
+                        }
+
+                        restoredLeading = SyntaxFactory.TriviaList(restoredLeading.Take(end));
+                        restoredChanged = restoredLeading.ToFullString() != leadingTrivia.ToFullString();
+                    }
+
+                    // A bare CR from the restore on, its own included, must not read back as one CRLF with the
+                    // formatted break after it.
+                    (restoredLeading, bool separated) =
+                        SeparateJoiningBreaks(restoredLeading, restoreIndex, newLine);
+
+                    return (activeTrailing, trailingChanged, restoredLeading, restoredChanged || separated);
+                }
+
+                // Active trivia before a disabling pragma takes the configured ending too, so it cannot read back
+                // as one CRLF with the active trailing break before it.
+                int disableIndex = leadingTrivia.GetFirstPragmaDisableIndex();
+
+                if (configuredEnding && disableIndex > 0)
+                {
+                    (SyntaxTriviaList activePrefix, bool prefixChanged) =
+                        SyntaxFactory.TriviaList(leadingTrivia.Take(disableIndex)).NormalizeEndOfLineTrivia(newLine);
+
+                    return (
+                        activeTrailing,
+                        trailingChanged,
+                        prefixChanged
+                            ? SyntaxFactory.TriviaList(activePrefix.Concat(leadingTrivia.Skip(disableIndex)))
+                            : leadingTrivia,
+                        prefixChanged
+                    );
                 }
 
                 return (activeTrailing, trailingChanged, leadingTrivia, false);
