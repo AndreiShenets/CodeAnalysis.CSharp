@@ -79,8 +79,7 @@ internal static class LockStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineExpression =
-                node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+            bool multilineExpression = node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A expression one level after a line-leading 'lock' aligns with its continuation lines.
             bool expressionAligned =
@@ -109,6 +108,16 @@ internal static class LockStatementSyntaxExtensions
                     newLine,
                     cancellationToken
                 );
+
+            // A guarded '(' moved one level in can push its inline expression over the limit, which then breaks.
+            multilineExpression |=
+                parenIndentCount != indentCount
+                && result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    result.Expression.GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options);
 
             // An authored break before ')' keeps the parentheses separated, so a single-line expression starts its own
             // line too.

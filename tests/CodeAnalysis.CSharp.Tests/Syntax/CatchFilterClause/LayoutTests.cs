@@ -385,13 +385,13 @@ public class LayoutTests
         typeof(CatchFilterClauseSyntax),
         typeof(CatchClauseSyntax),
         AssertionKind.Fix,
-        Trigger.JoinableBreak,
+        Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.Normalize,
+        ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         IndentSize = 6
     )]
-    public Task Fix_whitespace_only_break_before_close_paren_collapses_at_indent_size_six() =>
+    public Task Fix_authored_break_before_close_paren_expands_filter_at_indent_size_six() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentSize(6)
             .VerifyAsync(
@@ -420,7 +420,9 @@ public class LayoutTests
                             {
                             }
                             catch (System.Exception e)
-                                  when (e != null)
+                                  when (
+                                        e != null
+                                  )
                             {
                             }
                       }

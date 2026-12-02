@@ -89,9 +89,11 @@ internal static class CatchFilterClauseSyntaxExtensions
                     cancellationToken
                 );
 
-            // An expression one level after a line-leading 'when' aligns with its continuation lines.
+            // An expression one level after a line-leading 'when' aligns with its continuation lines, unless an
+            // authored break keeps ')' apart and expands the parentheses.
             bool expressionAligned =
                 leading
+                && !closerKeptApart
                 && result.FilterExpression.GetFirstToken().StartsOneIndentLevelAfter(
                     result.WhenKeyword,
                     options,
