@@ -86,6 +86,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             (result, bool headerChanged) =
                 result.ReformatHeaderPartsForWidth(
                     current => current.GetHeaderParts(),
+                    // Moved header parts move the parameter list's line, so the arrow follows its new baseline.
                     current =>
                         current.ReformatStructure(
                                 options,
@@ -93,7 +94,13 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
                                 typeStaysMultiline,
                                 typeJoins,
                                 prediction,
-                                parameterListIndentCount,
+                                current.GetMovedListIndentCount(
+                                    current.GetFirstHeaderToken(),
+                                    current.ParameterList.OpenParenToken,
+                                    indentCount,
+                                    parameterListIndentCount,
+                                    cancellationToken
+                                ),
                                 newLine,
                                 cancellationToken
                             )

@@ -128,8 +128,9 @@ internal static class EqualsValueClauseSyntaxExtensions
             );
 
         /// <summary>
-        /// Predicts the same split as <see cref="FitsAfterValueSplit(SyntaxNode, SyntaxToken, FormattingOptions, CancellationToken)"/>
-        /// when the breaks from <paramref name="lineStart"/> through '=' will join: the line from
+        /// Predicts the same split as the placed-line
+        /// <see cref="FitsAfterValueSplit(SyntaxNode, SyntaxToken, FormattingOptions, CancellationToken)"/> when the
+        /// breaks from <paramref name="lineStart"/> through '=' will join: the line from
         /// <paramref name="lineStart"/>'s line start through '=' is measured as joined.
         /// </summary>
         /// <example>At max_line_length = 28 and statement level 2:

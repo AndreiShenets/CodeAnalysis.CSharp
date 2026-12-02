@@ -46,8 +46,19 @@ internal static class MethodDeclarationSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
+            // Read on the registered node, without a maximum width: a header that spans lines only through breaks its
+            // parts' owners will join, such as Task / <int>, keeps its arrow or compact body.
+            bool headerStaysMultiline =
+                node.IsMultilineByDirectParts(
+                    options.WithoutLineLimit(),
+                    indentationWalker,
+                    cancellationToken
+                );
+
             // Predicted on the original clause: a clause whose expression will become multiline is not compact. Width
             // only makes it multiline when the clause, moved intact to the header baseline + 1, still does not fit.
+            // After a multiline signature the clause moves intact to its own line, where the clause's own width
+            // reductions apply, so its current line does not decide.
             bool expressionBodyWillBeMultiline =
                 node.ExpressionBody is { } clause
                 && (
@@ -57,7 +68,8 @@ internal static class MethodDeclarationSyntaxExtensions
                         cancellationToken
                     )
                     || (
-                        !node.FitsIntactClause(clause, options, indentCount + 1, cancellationToken)
+                        !(headerStaysMultiline && node.HasMultilineSignature(cancellationToken))
+                        && !node.FitsIntactClause(clause, options, indentCount + 1, cancellationToken)
                         && clause.WillBeMultiline(options, indentationWalker, cancellationToken)
                     )
                 );
@@ -72,14 +84,6 @@ internal static class MethodDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
-            // Read on the registered node, without a maximum width: a header that spans lines only through breaks its
-            // parts' owners will join, such as Task / <int>, keeps its arrow or compact body.
-            bool headerStaysMultiline =
-                node.IsMultilineByDirectParts(
-                    options.WithoutLineLimit(),
-                    indentationWalker,
-                    cancellationToken
-                );
 
             // A return type whose only breaks its owners will join is measured on its joined line.
             bool returnTypeJoins = node.ReturnType.WillJoinToOneLine(options, indentationWalker, cancellationToken);

@@ -873,8 +873,8 @@ public partial class WidthTests
                 """
                 class C
                 {
-                    int M↓(
-                        int a)↑ ↓=> a + 1↑;
+                    ↓int M(
+                        int a) => a + 1;↑
                 }
                 """,
                 """
