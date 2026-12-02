@@ -169,7 +169,7 @@ public class WidthTests
                 class C
                 {
                     event System.↓Action
-                        <int>↑ E { add { } remove { } }
+                        <int>↑ E ↓{ add { } remove { } }↑
                 }
                 """,
                 """
