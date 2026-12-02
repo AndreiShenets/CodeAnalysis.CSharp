@@ -82,7 +82,7 @@ public class WidthTests
 
                     object M(int[] xs) =>
                         from x in xs
-                        where ↓!
+                        ↓where !
                             F(x + 1, x + 2)↑
                         select x;
                 }

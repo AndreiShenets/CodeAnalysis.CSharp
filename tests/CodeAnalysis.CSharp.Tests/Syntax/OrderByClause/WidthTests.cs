@@ -136,8 +136,8 @@ public class WidthTests
                 {
                     object M(int[] xs) =>
                         from x in xs
-                        orderby ↓x.
-                            GetHashCode() ascending↑, ↓x descending↑
+                        ↓orderby x.
+                            GetHashCode() ascending, x descending↑
                         select x;
                 }
                 """,

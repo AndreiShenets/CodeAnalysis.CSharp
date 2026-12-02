@@ -218,8 +218,8 @@ public class WidthTests
                         => false;
 
                     object M(int a, int b) =>
-                        new { A = ↓!
-                            F(a + 1, b + 2)↑ };
+                        ↓new { A = !
+                            F(a + 1, b + 2) }↑;
                 }
                 """,
                 """

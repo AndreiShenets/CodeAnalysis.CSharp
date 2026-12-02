@@ -205,7 +205,18 @@ internal static class UsingStatementSyntaxExtensions
             // Measured last: the body always starts its own line, so only the header line remains. The ( line is
             // measured, which a guard can keep below await.
             if (result.CanBreakResourceForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options)
+                && (
+                    // A header part that will join its breaks is measured on its joined line.
+                    node.GetResource().WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options)
+                )
             )
             {
                 (result, bool resourceBroken) =

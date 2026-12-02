@@ -252,8 +252,8 @@ public class WidthTests
                 class C
                 {
                     bool M(R r) =>
-                        r is { Note: { ↓Length
-                            :↑ > 0 } };
+                        r is ↓{ Note: { Length
+                            : > 0 } }↑;
                 }
                 """,
                 """

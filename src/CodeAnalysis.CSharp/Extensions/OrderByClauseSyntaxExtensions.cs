@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -85,47 +86,76 @@ internal static class OrderByClauseSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this clause will be multiline after formatting: it is multiline now, or its syntax
-        /// width chops it.
+        /// Predicts whether this clause will be multiline after formatting: exactly when it chops. Read-only.
         /// </summary>
-        /// <example><c>orderby item % 2, item descending</c>: false.</example>
-        internal bool WillBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
-            node.HasMultilineSpan(cancellationToken)
-            || node.GetFirstToken().IsSyntaxWidthExceeded(
-                node.GetLastToken(),
-                ChopTextLimit,
-                options.IndentSize,
-                cancellationToken
-            );
+        /// <example><c>orderby item % 2, item descending</c>: false at default width.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.WillChop(indentationWalker, options, cancellationToken);
 
         /// <summary>
-        /// Tests the chop triggers: an authored break after <c>orderby</c> or around a comma, single-line text
-        /// longer than fifty characters, or an overlong line. A break inside one ordering does not chop.
+        /// Tests the chop triggers: an authored break after <c>orderby</c> or around a comma, one of several orderings
+        /// that will be multiline, single-line text longer than fifty characters, or an overlong line. A break an
+        /// ordering's owner will join does not count; the line is then measured as joined. A single ordering keeps
+        /// its own breaks without chopping.
         /// </summary>
         /// <example>
         /// <code>
         /// // false: short and inline
         /// orderby item % 2, item descending
-        /// // false: the break is inside the ordering
+        /// // false: a single ordering keeps its break
         /// orderby item
         ///     descending
+        /// // true: one of several orderings keeps its break
+        /// orderby item
+        ///     ascending, other descending
         /// // true: a break after a comma
         /// orderby item % 2,
         ///     item descending
+        /// // true at max_line_length = 30 and baseline 2: the joined line is 55 columns
+        /// orderby x.
+        ///     GetHashCode() ascending, x descending
         /// </code></example>
         private bool WillChop(
             StructuralHonestyIndentationWalker indentationWalker,
             FormattingOptions options,
             CancellationToken cancellationToken
-        ) =>
-            node.HasListBreak(cancellationToken)
-            || node.GetFirstToken().IsSyntaxWidthExceeded(
-                node.GetLastToken(),
-                ChopTextLimit,
-                options.IndentSize,
-                cancellationToken
+        )
+        {
+            if (node.HasListBreak(cancellationToken)
+                || node.GetFirstToken().IsSyntaxWidthExceeded(
+                    node.GetLastToken(),
+                    ChopTextLimit,
+                    options.IndentSize,
+                    cancellationToken
+                )
             )
-            || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+            {
+                return true;
+            }
+
+            bool orderingMultiline =
+                node.Orderings.Any(ordering => ordering.WillBeMultiline(options, indentationWalker, cancellationToken));
+
+            if (orderingMultiline && node.Orderings.Count > 1)
+            {
+                return true;
+            }
+
+            // Without a list break or a multiline ordering, any remaining break joins, so the line measures as joined.
+            return node.HasMultilineSpan(cancellationToken) && !orderingMultiline
+                ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                    node,
+                    node,
+                    node.OrderByKeyword,
+                    node.GetLastToken(),
+                    options
+                )
+                : indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+        }
 
         /// <summary>
         /// Tests whether a line break separates <c>orderby</c> from its first ordering, or a comma from either

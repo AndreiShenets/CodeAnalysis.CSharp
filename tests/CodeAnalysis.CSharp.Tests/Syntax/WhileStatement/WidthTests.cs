@@ -140,10 +140,10 @@ public class WidthTests
 
                     void M(int a, int b)
                     {
-                        while (↓!
-                            F(a + 1, b + 2)↑)
+                        ↓while (!
+                            F(a + 1, b + 2))
                         {
-                        }
+                        }↑
                     }
                 }
                 """,

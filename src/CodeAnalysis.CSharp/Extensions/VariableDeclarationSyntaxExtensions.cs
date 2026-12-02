@@ -113,15 +113,8 @@ internal static class VariableDeclarationSyntaxExtensions
                 node.ReformatStructure(options, continuationIndentCount, newLine, cancellationToken);
 
             // A type that spans lines only through breaks its owners will join counts as one line: moving the
-            // declarators is the rightmost width reduction, so it is measured on the joined line. Asked without a
-            // maximum width, the type's prediction leaves out its own width reductions, which apply later.
-            bool typeJoins =
-                node.Type.HasMultilineSpan(cancellationToken)
-                && !node.Type.WillBeMultiline(
-                    options.WithoutLineLimit(),
-                    indentationWalker,
-                    cancellationToken
-                );
+            // declarators is the rightmost width reduction, so it is measured on the joined line.
+            bool typeJoins = node.Type.WillJoinToOneLine(options, indentationWalker, cancellationToken);
 
             if (!indentationWalker.IsLeading(node)
                 || !result.CanMoveDeclaratorsForWidth(options, continuationIndentCount - 1, typeJoins, cancellationToken)

@@ -34,9 +34,30 @@ internal static class QueryOperandExtensions
                 cancellationToken
             )
             || (
-                !indentationWalker.IsMaxLineLengthExceeded(node, node, keyword, options)
+                !node.IsKeywordLineExceeded(keyword, operand, options, indentationWalker, cancellationToken)
                 && operand.WillBeMultiline(options, indentationWalker, cancellationToken)
             );
+
+        /// <summary>
+        /// Tests whether the keyword's line exceeds the maximum width, measured as joined when the operand spans
+        /// lines only through breaks its owners will join. Read-only; call on the original clause.
+        /// </summary>
+        /// <example>With max_line_length = 28 at baseline 3:
+        /// <code>
+        /// where !
+        ///     F(x + 1, x + 2)   // true: the joined line "where !F(x + 1, x + 2)" is 30 columns
+        /// where x > 0           // false
+        /// </code></example>
+        private bool IsKeywordLineExceeded(
+            SyntaxToken keyword,
+            ExpressionSyntax operand,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            operand.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                ? indentationWalker.IsJoinedMaxLineLengthExceeded(node, node, keyword, operand.GetLastToken(), options)
+                : indentationWalker.IsMaxLineLengthExceeded(node, node, keyword, options);
 
         /// <summary>
         /// Places the operand after a clause keyword one level past the keyword's line. A multiline operand, or an
@@ -71,7 +92,7 @@ internal static class QueryOperandExtensions
         {
             bool breakRequired =
                 operand.WillBeMultiline(options, indentationWalker, cancellationToken)
-                || indentationWalker.IsMaxLineLengthExceeded(node, node, keyword, options);
+                || node.IsKeywordLineExceeded(keyword, operand, options, indentationWalker, cancellationToken);
 
             return node.ReformatBoundaries(
                 [keyword, operand],

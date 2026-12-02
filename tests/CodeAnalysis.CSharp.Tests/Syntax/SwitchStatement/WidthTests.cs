@@ -150,12 +150,12 @@ public class WidthTests
 
                     void M(int a, int b)
                     {
-                        switch (↓-
-                            G(a + 1, b + 2)↑)
+                        ↓switch (-
+                            G(a + 1, b + 2))
                         {
                             default:
                                 break;
-                        }
+                        }↑
                     }
                 }
                 """,

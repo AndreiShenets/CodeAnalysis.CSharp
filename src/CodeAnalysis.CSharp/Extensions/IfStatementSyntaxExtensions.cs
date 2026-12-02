@@ -180,7 +180,18 @@ internal static class IfStatementSyntaxExtensions
 
             // Measured last: the body and else always start their own lines, so only the header line remains.
             if (result.CanBreakConditionForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    // A header part that will join its breaks is measured on its joined line.
+                    node.Condition.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 (result, bool conditionBroken) =

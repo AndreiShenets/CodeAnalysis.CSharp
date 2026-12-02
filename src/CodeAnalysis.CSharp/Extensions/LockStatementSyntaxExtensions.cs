@@ -172,7 +172,18 @@ internal static class LockStatementSyntaxExtensions
 
             // Measured last: the body always starts its own line, so only the header line remains.
             if (result.CanBreakExpressionForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    // A header part that will join its breaks is measured on its joined line.
+                    node.Expression.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenParenToken,
+                            result.CloseParenToken,
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 (result, bool expressionBroken) =

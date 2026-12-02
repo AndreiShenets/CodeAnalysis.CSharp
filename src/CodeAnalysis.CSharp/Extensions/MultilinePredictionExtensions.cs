@@ -251,7 +251,7 @@ internal static class MultilinePredictionExtensions
                 WhereClauseSyntax clause
                     => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
                 OrderByClauseSyntax clause
-                    => clause.WillBeMultiline(options, cancellationToken),
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SelectClauseSyntax clause
                     => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
                 GroupClauseSyntax clause
@@ -313,6 +313,27 @@ internal static class MultilinePredictionExtensions
                 _ => node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
                     || node.ChildTokens().Any(token => token.Span.IsMultiline(node.SyntaxTree, cancellationToken))
             };
+
+        /// <summary>
+        /// Predicts that this node spans lines now only through breaks its owners will join, so an enclosing owner
+        /// measures its line as joined. Asked without a maximum width: the node's own width reductions apply later,
+        /// at the position the enclosing owner gives it. Call on the original node; read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// !
+        ///     F(a + 1, b + 2)   // true: the unary break joins
+        /// F(a,
+        ///     b)                // false: the list stays multiline
+        /// F(a, b)               // false: already one line
+        /// </code></example>
+        internal bool WillJoinToOneLine(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            && !node.WillBeMultiline(options.WithoutLineLimit(), indentationWalker, cancellationToken);
 
         /// <summary>
         /// Decides whether a delimited comma list is authored multiline: a break remains after its entries' own

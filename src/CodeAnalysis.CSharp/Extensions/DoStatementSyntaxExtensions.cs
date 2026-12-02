@@ -190,7 +190,17 @@ internal static class DoStatementSyntaxExtensions
 
             // Measured last: the body and 'while' always start their own lines, so only the 'while' line remains.
             if (result.CanBreakConditionForWidth(options, cancellationToken)
-                && result.IsMaxLineLengthExceeded(options, result.WhileKeyword, cancellationToken)
+                && (
+                    // A condition that will join its breaks is measured on its joined line.
+                    node.Condition.WillJoinToOneLine(options, indentationWalker, cancellationToken)
+                        ? result.IsJoinedMaxLineLengthExceeded(
+                            options,
+                            result.WhileKeyword,
+                            result.SemicolonToken,
+                            cancellationToken
+                        )
+                        : result.IsMaxLineLengthExceeded(options, result.WhileKeyword, cancellationToken)
+                )
             )
             {
                 (result, bool conditionBroken) =

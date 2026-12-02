@@ -546,8 +546,8 @@ public class WidthTests
                     )
                         => false;
 
-                    bool P => ↓!
-                        F(1 + 1, 2 + 2)↑;
+                    ↓bool P => !
+                        F(1 + 1, 2 + 2);↑
                 }
                 """,
                 """
