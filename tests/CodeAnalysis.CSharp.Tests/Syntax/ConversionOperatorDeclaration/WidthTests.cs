@@ -359,8 +359,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    public static implicit operator ↓int
-                        []↑(C c) => [];
+                    ↓public static implicit operator int
+                        [](C c) => [];↑
                 }
                 """,
                 """

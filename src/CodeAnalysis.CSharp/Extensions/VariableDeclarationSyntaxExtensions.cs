@@ -116,18 +116,24 @@ internal static class VariableDeclarationSyntaxExtensions
             // declarators is the rightmost width reduction, so it is measured on the joined line.
             bool typeJoins = node.Type.WillJoinToOneLine(options, indentationWalker, cancellationToken);
 
+            // The first declarator joins a lone equals to its name, so the line is measured with that equals joined.
+            VariableDeclarationSyntax measured =
+                result.Variables[0].Initializer is { } initializer
+                    ? result.JoinLoneEquals(initializer, cancellationToken).Node
+                    : result;
+
             if (!indentationWalker.IsLeading(node)
-                || !result.CanMoveDeclaratorsForWidth(options, continuationIndentCount - 1, typeJoins, cancellationToken)
+                || !measured.CanMoveDeclaratorsForWidth(options, continuationIndentCount - 1, typeJoins, cancellationToken)
                 || !(
                     typeJoins
                         ? indentationWalker.IsJoinedMaxLineLengthExceeded(
                             node,
-                            result,
-                            result.Type.GetFirstToken(),
-                            result.Variables[0].GetFirstToken(),
+                            measured,
+                            measured.Type.GetFirstToken(),
+                            measured.Variables[0].GetFirstToken(),
                             options
                         )
-                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                        : indentationWalker.IsMaxLineLengthExceeded(node, measured, options)
                 )
             )
             {

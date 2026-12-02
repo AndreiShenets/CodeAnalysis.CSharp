@@ -264,6 +264,44 @@ internal static class MaxLineLengthExtensions
             node.IsMaxLineLengthExceeded(options, token, default(SyntaxToken), cancellationToken);
 
         /// <summary>
+        /// Tests the line holding <paramref name="token"/> with <paramref name="joiningPart"/>, whose breaks will
+        /// join, measured as one line. Returns <see langword="null"/> when the part does not share that line, so the
+        /// caller keeps its ordinary measurement. Equality fits.
+        /// </summary>
+        /// <example>At max_line_length = 40:
+        /// <code><![CDATA[
+        ///     public static implicit operator int
+        ///         [](C c) => [];
+        /// // Target: int, joining part: int / []. Measures "    public static implicit operator int[](C c) => [];"
+        /// // (51 columns): true.
+        /// ]]></code></example>
+        internal bool? IsJoinedPartLineExceeded(
+            FormattingOptions options,
+            SyntaxToken token,
+            SyntaxNode joiningPart,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken partFirst = joiningPart.GetFirstToken();
+            SyntaxToken partLast = joiningPart.GetLastToken();
+
+            (SyntaxToken First, SyntaxToken Last)? range =
+                token.SpanStart < partFirst.SpanStart
+                    ? token.Span.ConnectsOnTheSameLineWith(partFirst.Span, node.SyntaxTree, cancellationToken)
+                        ? (token, partLast)
+                        : null
+                    : token.SpanStart <= partLast.SpanStart
+                        ? (partFirst, partLast)
+                        : partLast.Span.ConnectsOnTheSameLineWith(token.Span, node.SyntaxTree, cancellationToken)
+                            ? (partFirst, token)
+                            : null;
+
+            return range is { } joined
+                ? node.IsJoinedMaxLineLengthExceeded(options, joined.First, joined.Last, cancellationToken)
+                : null;
+        }
+
+        /// <summary>
         /// Tests the line containing the target token's start within the supplied measurement context.
         /// Includes this node's first/last-token trivia; equality with the limit fits.
         /// </summary>

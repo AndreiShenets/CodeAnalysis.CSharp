@@ -56,11 +56,15 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             HeaderPrediction prediction =
                 node.PredictHeader(node.GetFirstHeaderToken(), options, indentationWalker, cancellationToken);
 
+            // A type whose only breaks its owners will join is measured on its joined line.
+            bool typeJoins = node.Type.WillJoinToOneLine(options, indentationWalker, cancellationToken);
+
             (ConversionOperatorDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(
                     options,
                     indentCount,
                     typeStaysMultiline,
+                    typeJoins,
                     prediction,
                     parameterListIndentCount,
                     newLine,
@@ -87,6 +91,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
                                 options,
                                 indentCount,
                                 typeStaysMultiline,
+                                typeJoins,
                                 prediction,
                                 parameterListIndentCount,
                                 newLine,
@@ -96,7 +101,8 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
                     indentCount,
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    current => typeJoins ? current.Type : null
                 );
 
             return (result, changed || headerChanged);
@@ -107,6 +113,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         /// Places the whole block or arrow clause without formatting its interior; attributes are reconciled
         /// after actual body placement makes the declaration multiline. A compact arrow clause moves intact
         /// when its current line exceeds the limit; an already separated expression keeps its clause placement.
+        /// When <paramref name="typeJoins"/>, the body line is measured with the type joined.
         /// </summary>
         /// <example>At declaration level 1 with default options:
         /// <code><![CDATA[
@@ -132,6 +139,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool typeStaysMultiline,
+            bool typeJoins,
             HeaderPrediction prediction,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
@@ -163,7 +171,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
                         body.GetLastToken(),
                         cancellationToken
                     )
-                    || result.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken);
+                    || result.IsBodyLineExceeded(body.GetFirstToken(), typeJoins, options, cancellationToken);
 
                 (result, bodyChanged) =
                     result.ReformatBoundaries(
@@ -185,7 +193,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
                     expressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
                     && (
                         multilineSignature
-                        || result.IsMaxLineLengthExceeded(options, expressionBody.GetFirstToken(), cancellationToken)
+                        || result.IsBodyLineExceeded(expressionBody.GetFirstToken(), typeJoins, options, cancellationToken)
                     );
 
                 (result, bodyChanged) =
@@ -422,6 +430,26 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         /// // Result: the public keyword token.
         /// ]]></code>
         /// </example>
+        /// <summary>
+        /// Tests the line holding the body start; a type whose breaks will join is measured as joined when it shares
+        /// that line.
+        /// </summary>
+        /// <example>At max_line_length = 40:
+        /// <code><![CDATA[
+        ///     public static implicit operator int
+        ///         [](C c) => [];
+        /// // Body start =>, typeJoins = true: measures "    public static implicit operator int[](C c) => [];"
+        /// // (51 columns): true.
+        /// ]]></code></example>
+        private bool IsBodyLineExceeded(
+            SyntaxToken bodyStart,
+            bool typeJoins,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            (typeJoins ? node.IsJoinedPartLineExceeded(options, bodyStart, node.Type, cancellationToken) : null)
+            ?? node.IsMaxLineLengthExceeded(options, bodyStart, cancellationToken);
+
         private SyntaxToken GetFirstHeaderToken() =>
             node.Modifiers.Count > 0
                 ? node.Modifiers[0]

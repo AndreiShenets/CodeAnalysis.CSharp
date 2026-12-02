@@ -82,7 +82,9 @@ internal static class HeaderPartWidthExtensions
         /// holding that part still exceeds width at its structural level; the first part never moves. Each moved part
         /// gets its own line; nothing joins a previously moved part. A single-line part after code not wider than one
         /// indentation level stays; a multiline part still moves. The caller re-establishes its structure after
-        /// every move, so later measurements see the resulting placement.
+        /// every move, so later measurements see the resulting placement. A part from
+        /// <paramref name="getJoiningPart"/>, whose breaks its owners will join, is a single-line part, and the line
+        /// it shares is measured as joined.
         /// </summary>
         /// <example>At declaration level 1 and max_line_length = 40 (the ruler marks column 40):
         /// <code><![CDATA[
@@ -103,7 +105,8 @@ internal static class HeaderPartWidthExtensions
             uint indentCount,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            Func<TNode, SyntaxNode?>? getJoiningPart = null
         )
         {
             TNode result = node;
@@ -113,13 +116,22 @@ internal static class HeaderPartWidthExtensions
             {
                 IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
                 SyntaxToken first = parts[index].GetPartFirstToken();
+                SyntaxNode? joiningPart = getJoiningPart?.Invoke(result);
 
                 // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
                 bool multiline =
                     parts[index].IsNode
+                    && parts[index].AsNode() != joiningPart
                     && parts[index].AsNode()!.Span.IsMultiline(result.SyntaxTree, cancellationToken);
 
-                if (!result.CanWrapHeaderPart(first, parts[0].GetPartFirstToken(), options, indentCount, cancellationToken)
+                if (!result.CanWrapHeaderPart(
+                        first,
+                        parts[0].GetPartFirstToken(),
+                        joiningPart,
+                        options,
+                        indentCount,
+                        cancellationToken
+                    )
                     || (!multiline && first.FollowsNarrowLeftPart(options, cancellationToken))
                 )
                 {
@@ -202,6 +214,7 @@ internal static class HeaderPartWidthExtensions
         /// <summary>
         /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// A <paramref name="joiningPart"/> sharing that line is measured as joined.
         /// </summary>
         /// <example>At declaration level 1 and max_line_length = 30:
         /// <code><![CDATA[
@@ -216,14 +229,25 @@ internal static class HeaderPartWidthExtensions
         private bool CanWrapHeaderPart(
             SyntaxToken first,
             SyntaxToken firstHeader,
+            SyntaxNode? joiningPart,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
         )
         {
-            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken))
+            {
+                return false;
+            }
+
+            if (joiningPart is not null
+                && node.IsJoinedPartLineExceeded(options, first, joiningPart, cancellationToken) is { } joinedExceeded
             )
+            {
+                return joinedExceeded;
+            }
+
+            if (!node.IsMaxLineLengthExceeded(options, first, cancellationToken))
             {
                 return false;
             }

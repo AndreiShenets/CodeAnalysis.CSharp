@@ -350,7 +350,7 @@ public class WidthTests
                 {
                     void M()
                     {
-                        string ↓formatted
+                        ↓string formatted
                         =
                             "Value"↑;
                     }

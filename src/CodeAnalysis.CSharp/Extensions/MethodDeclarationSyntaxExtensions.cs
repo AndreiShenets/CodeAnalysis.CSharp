@@ -81,6 +81,9 @@ internal static class MethodDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
+            // A return type whose only breaks its owners will join is measured on its joined line.
+            bool returnTypeJoins = node.ReturnType.WillJoinToOneLine(options, indentationWalker, cancellationToken);
+
             (MethodDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken, headerStaysMultiline);
 
@@ -134,7 +137,7 @@ internal static class MethodDeclarationSyntaxExtensions
             bool nameChanged = false;
             SyntaxToken name = result.ExplicitInterfaceSpecifier?.GetFirstToken() ?? result.Identifier;
 
-            if (result.CanWrap(name, options, indentCount, cancellationToken))
+            if (result.CanWrap(name, returnTypeJoins, options, indentCount, cancellationToken))
             {
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
@@ -151,7 +154,7 @@ internal static class MethodDeclarationSyntaxExtensions
             bool returnTypeChanged = false;
 
             if (result.Modifiers.Count > 0
-                && result.CanWrap(result.ReturnType.GetFirstToken(), options, indentCount, cancellationToken)
+                && result.CanWrap(result.ReturnType.GetFirstToken(), returnTypeJoins, options, indentCount, cancellationToken)
             )
             {
                 (result, returnTypeChanged) =
@@ -171,7 +174,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
             for (int index = result.Modifiers.Count - 1; returnTypeSeparated && index > 0; index--)
             {
-                if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
+                if (!result.CanWrap(result.Modifiers[index], returnTypeJoins, options, indentCount, cancellationToken))
                 {
                     continue;
                 }
@@ -388,19 +391,34 @@ internal static class MethodDeclarationSyntaxExtensions
         /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
         /// A component after code not wider than one indentation level stays, since moving it gains no width.
+        /// When <paramref name="returnTypeJoins"/>, a line the return type shares is measured with the type joined.
         /// </summary>
-        /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.</example>
+        /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.
+        /// At max_line_length = 24, the name in <c>System.⏎Func&lt;int&gt; M() =&gt;</c> returns true: the joined
+        /// line <c>    System.Func&lt;int&gt; M() =&gt;</c> is 26 columns.</example>
         private bool CanWrap(
             SyntaxToken first,
+            bool returnTypeJoins,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
         )
         {
             if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
                 || first.FollowsNarrowLeftPart(options, cancellationToken)
             )
+            {
+                return false;
+            }
+
+            if (returnTypeJoins
+                && node.IsJoinedPartLineExceeded(options, first, node.ReturnType, cancellationToken) is { } joinedExceeded
+            )
+            {
+                return joinedExceeded;
+            }
+
+            if (!node.IsMaxLineLengthExceeded(options, first, cancellationToken))
             {
                 return false;
             }

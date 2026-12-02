@@ -840,8 +840,8 @@ public partial class WidthTests
                 class C
                 {
                     ↓System.
-                    Func<int>↑ M() =>
-                        () => 0;
+                    Func<int> M() =>
+                        () => 0;↑
                 }
                 """,
                 """
