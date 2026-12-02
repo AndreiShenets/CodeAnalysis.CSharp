@@ -391,7 +391,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         IndentSize = 6
     )]
-    public Task Fix_authored_break_before_close_paren_expands_filter_at_indent_size_six() =>
+    public Task Fix_authored_break_before_close_paren_expands_filter_with_expression_one_level_after_when() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentSize(6)
             .VerifyAsync(
