@@ -212,7 +212,8 @@ internal static class ParameterListSyntaxExtensions
         /// Predicts whether this inline nonempty list's independent chopping leaves a fitting header.
         /// Measures the current line's prefix through '(' with structural indentation, using the supplied
         /// context and any token on that line. The line must start within that context's FullSpan.
-        /// Empty, multiline or detached lists and protected opener trivia cannot supply this reduction.
+        /// Empty, multiline or detached lists and protected opener trivia cannot supply this reduction, except that a
+        /// list that <paramref name="willChop"/> (it is or will be multiline) chops regardless of its current span.
         /// No parameter layout is generated, applied or requested.
         /// </summary>
         /// <example>At baseline 0 with max_line_length = 30:
@@ -227,11 +228,12 @@ internal static class ParameterListSyntaxExtensions
             SyntaxToken tokenOnLine,
             FormattingOptions options,
             uint indentCount,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool willChop = false
         )
         {
             if (node.Parameters.Count == 0
-                || !node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                || (!willChop && !node.Span.IsSingleLine(node.SyntaxTree, cancellationToken))
                 || !tokenOnLine.Span.ConnectsOnTheSameLineWith(
                     node.OpenParenToken.Span,
                     node.SyntaxTree,

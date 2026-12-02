@@ -81,6 +81,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
             // Measured in context: the line holding the opener may start before the function, as after return.
             TNode contextual = (TNode)indentationWalker.GetInContext(node, result);
 
+            // A list that will be multiline chops as a child, so its line ends at the opener.
             if (shape.GetParameterList(result) is { } list
                 && shape.GetParameterList(contextual) is { } contextualList
                 && contextualList.FitsAfterParameterChopping(
@@ -88,7 +89,8 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                     contextualList.OpenParenToken,
                     options,
                     result.GetHeaderLineIndentCount(shape, list.OpenParenToken, indentCount, cancellationToken),
-                    cancellationToken
+                    cancellationToken,
+                    shape.GetParameterList(node)?.WillBeMultiline(options, indentationWalker, cancellationToken) == true
                 )
             )
             {
@@ -101,10 +103,17 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                 SyntaxNodeOrToken part = parts[index];
                 SyntaxToken first = part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
 
-                // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
+                // A part that is or will be multiline moves even after a narrow left part, so its continuation lines
+                // align with its start. The prediction reads the registered part at the same position.
                 bool multiline =
                     part.IsNode
-                    && part.AsNode()!.Span.IsMultiline(result.SyntaxTree, cancellationToken);
+                    && (
+                        part.AsNode()!.Span.IsMultiline(result.SyntaxTree, cancellationToken)
+                        || (
+                            shape.GetWidthParts(node)[index].AsNode() is { } originalPart
+                            && originalPart.WillBeMultiline(options, indentationWalker, cancellationToken)
+                        )
+                    );
 
                 if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, result.SyntaxTree, cancellationToken)
                     || !indentationWalker.IsMaxLineLengthExceeded(node, result, first, options)

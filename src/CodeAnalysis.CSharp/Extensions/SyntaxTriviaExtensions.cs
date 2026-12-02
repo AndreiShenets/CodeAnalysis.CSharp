@@ -788,8 +788,8 @@ internal static class SyntaxTriviaExtensions
         /// <paramref name="layout"/> supplies the owner's target placement and named trivia contract,
         /// including statement grouping, protected directive partitions, and comment indentation.
         /// Changed flags compare the resulting trivia, including line-ending-only changes.
-        /// When a preserved CR terminator precedes an empty blank line normalized to LF, one space
-        /// keeps those endings separate; otherwise reparsing would consume the blank line as CRLF.
+        /// When a bare CR terminator precedes a blank line normalized to LF, that CR takes the configured
+        /// ending too; otherwise reparsing would consume the blank line as CRLF.
         /// </para>
         /// </remarks>
         /// <example>
@@ -1823,7 +1823,8 @@ internal static class SyntaxTriviaExtensions
 
             int contentStart = nextLine;
 
-            while (contentStart < text.Length && text[contentStart] is ' ' or '\t')
+            // Any C# whitespace, such as an em space, belongs to the line's indentation.
+            while (contentStart < text.Length && SyntaxFacts.IsWhitespace(text[contentStart]))
             {
                 contentStart++;
             }
