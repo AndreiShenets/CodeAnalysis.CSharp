@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;
@@ -54,9 +53,9 @@ public class FormatterRegistryTests
     /// <summary>
     /// Parses every string literal in the syntax test sources as C# and maps each node kind to its syntax class.
     /// </summary>
-    private static Dictionary<SyntaxKind, Type> CollectFixtureNodeTypes([CallerFilePath] string sourcePath = "")
+    private static Dictionary<SyntaxKind, Type> CollectFixtureNodeTypes()
     {
-        string syntaxTests = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(sourcePath))!, "Syntax");
+        string syntaxTests = Path.Combine(FindTestProjectDirectory(), "Syntax");
         CSharpParseOptions options = new(LanguageVersion.Preview);
         Dictionary<SyntaxKind, Type> nodeTypes = [];
 
@@ -94,6 +93,19 @@ public class FormatterRegistryTests
         }
 
         return nodeTypes;
+    }
+
+    // Deterministic CI builds map CallerFilePath to /_/, so locate the sources from the test output directory.
+    private static string FindTestProjectDirectory()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "CodeAnalysis.CSharp.Tests.csproj")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new DirectoryNotFoundException("Test project directory not found.");
     }
 
     private static void AddNodeTypes(Dictionary<SyntaxKind, Type> nodeTypes, SyntaxNode root)
