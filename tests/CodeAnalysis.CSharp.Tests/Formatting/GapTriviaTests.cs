@@ -1675,7 +1675,7 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.CloseBraceToken.AsSyntaxNodeOrToken()
+            ((SyntaxNodeOrToken)node.CloseBraceToken)
                 .ReformatLeadingTrivia(
                     expectedIndentation: "        ",
                     expectedLastIndentation: "    ",
@@ -1711,7 +1711,7 @@ public sealed class GapTriviaTests
             );
 
         (_, bool changed) =
-            node.Body!.CloseBraceToken.AsSyntaxNodeOrToken()
+            ((SyntaxNodeOrToken)node.Body!.CloseBraceToken)
                 .ReformatLeadingTrivia(
                     expectedIndentation: "        ",
                     expectedLastIndentation: "    ",
@@ -1739,7 +1739,7 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.CloseBraceToken.AsSyntaxNodeOrToken()
+            ((SyntaxNodeOrToken)node.CloseBraceToken)
                 .ReformatLeadingTrivia(
                     expectedIndentation: "        ",
                     expectedLastIndentation: "    ",

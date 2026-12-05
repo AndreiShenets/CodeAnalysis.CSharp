@@ -86,7 +86,7 @@ Show the operation's own effect: complete Before/After examples for transformati
 
 ## Enforcement
 
-- **Automated checks:** a registry-completeness test asserts that `FormatterRegistry` matches `StructuralHonesty.SupportedKinds` 1:1 with matching `TNode` types. Debug assertions verify gap writes match their owning node's boundary.
+- **Automated checks:** a registry-completeness test asserts that `FormatterRegistry` matches the test-only `SupportedKinds.All` list 1:1 with matching `TNode` types. Debug assertions verify gap writes match their owning node's boundary.
 - **Review enforcement:** behavioral ownership, stage ordering, and inspection exceptions are enforced by review. Output tests neither establish ownership nor grant exceptions. Before changing a principle or adding an exception, present the conflict to the human and record approved scope.
 - For each claimed architectural exception, quote the human's approval, cite its source, and state its scope. Reviewers verify the source rather than the implementer's interpretation. Test approval or "implement it" alone grants no exception.
 - Review the full formatter call sequence across all contract methods and shared helpers against agreed ownership and stage order. Hiding a pipeline in a helper or parent formatter does not establish ownership. Keep kind-specific decisions and deferred work in the owning issue/PR.

@@ -448,21 +448,6 @@ internal sealed class GapTable
         return Prefix(last * 2 + 1) - Prefix(first * 2) > 0;
     }
 
-    /// <summary>Returns the current text of the whole tree.</summary>
-    internal string GetText()
-    {
-        System.Text.StringBuilder builder = new();
-
-        for (int index = 0; index < _tokens.Length; index++)
-        {
-            builder.Append(_leading[index].ToFullString());
-            builder.Append(GetTokenText(index));
-            builder.Append(_trailing[index].ToFullString());
-        }
-
-        return builder.ToString();
-    }
-
     /// <summary>
     /// Returns one sorted, non-overlapping text change per gap or token whose final text differs from the source.
     /// </summary>

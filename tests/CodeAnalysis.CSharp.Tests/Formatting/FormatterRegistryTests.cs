@@ -16,13 +16,15 @@ public class FormatterRegistryTests
     public async Task Registered_kinds_match_supported_kinds()
     {
         SyntaxKind[] registered =
-            FormatterRegistry.Registrations
-                .Select(static registration => registration.Kind)
+            Enum.GetValues(typeof(SyntaxKind))
+                .Cast<SyntaxKind>()
+                .Distinct()
+                .Where(static kind => FormatterRegistry.Get(kind) is not null)
                 .OrderBy(static kind => kind)
                 .ToArray();
 
         SyntaxKind[] supported =
-            StructuralHonesty.SupportedKinds
+            SupportedKinds.All
                 .OrderBy(static kind => kind)
                 .ToArray();
 
@@ -35,19 +37,35 @@ public class FormatterRegistryTests
         Dictionary<SyntaxKind, Type> nodeTypes = CollectFixtureNodeTypes();
         List<string> mismatches = [];
 
-        foreach ((SyntaxKind kind, ISyntaxFormatter formatter) in FormatterRegistry.Registrations)
+        foreach (SyntaxKind kind in SupportedKinds.All)
         {
+            Type? formatterNodeType = GetFormatterNodeType(FormatterRegistry.Get(kind));
+
             if (!nodeTypes.TryGetValue(kind, out Type? nodeType))
             {
                 mismatches.Add($"{kind}: no fixture contains this kind");
             }
-            else if (formatter.NodeType != nodeType)
+            else if (formatterNodeType != nodeType)
             {
-                mismatches.Add($"{kind}: {formatter.NodeType.Name} registered, {nodeType.Name} parsed");
+                mismatches.Add($"{kind}: {formatterNodeType?.Name ?? "no formatter"} registered, {nodeType.Name} parsed");
             }
         }
 
         await Assert.That(mismatches).IsEmpty();
+    }
+
+    /// <summary>Returns the <c>TNode</c> of the formatter's <see cref="SyntaxFormatter{TNode}"/> base.</summary>
+    private static Type? GetFormatterNodeType(ISyntaxFormatter? formatter)
+    {
+        for (Type? type = formatter?.GetType(); type is not null; type = type.BaseType)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SyntaxFormatter<>))
+            {
+                return type.GetGenericArguments()[0];
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

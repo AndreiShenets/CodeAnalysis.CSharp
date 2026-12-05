@@ -3,6 +3,10 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
+/// <summary>
+/// Line queries over the current layout: whether parts share a line, span lines or lead their line, and whether the
+/// gap between two parts is whitespace only, holds a comment, or keeps them apart.
+/// </summary>
 internal sealed partial class FormatContext
 {
     /// <summary>

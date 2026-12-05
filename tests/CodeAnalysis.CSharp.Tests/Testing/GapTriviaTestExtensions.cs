@@ -127,7 +127,7 @@ internal static class GapTriviaTestExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            previous.AsSyntaxNodeOrToken().ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
+            ((SyntaxNodeOrToken)previous).ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
 
         internal (SyntaxTriviaList Trivia, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
@@ -136,7 +136,7 @@ internal static class GapTriviaTestExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            previous.AsSyntaxNodeOrToken()
+            ((SyntaxNodeOrToken)previous)
                 .ReformatLeadingTrivia(
                     options,
                     indentCount,

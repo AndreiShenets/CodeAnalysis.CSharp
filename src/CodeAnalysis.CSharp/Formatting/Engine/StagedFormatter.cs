@@ -3,6 +3,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
@@ -111,7 +112,7 @@ internal static class StagedFormatter
                 continue;
             }
 
-            if (FormatterRegistry.Get(node) is { } formatter)
+            if (FormatterRegistry.Get(node.Kind()) is { } formatter)
             {
                 int checkpoint = gaps.Checkpoint();
 
@@ -197,7 +198,7 @@ internal static class StagedFormatter
             cancellationToken.ThrowIfCancellationRequested();
 
             (SyntaxNode node, bool exit) = stack.Pop();
-            ISyntaxFormatter? formatter = FormatterRegistry.Get(node);
+            ISyntaxFormatter? formatter = FormatterRegistry.Get(node.Kind());
 
             context.CurrentOwner = node;
 
@@ -250,7 +251,7 @@ internal static class StagedFormatter
                 continue;
             }
 
-            if (FormatterRegistry.Get(node) is { } formatter)
+            if (FormatterRegistry.Get(node.Kind()) is { } formatter)
             {
                 nodes.Add((node, formatter));
             }

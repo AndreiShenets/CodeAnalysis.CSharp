@@ -25,7 +25,7 @@ public class GapTableTests
         await Assert.That(before).IsFalse();
         await Assert.That(written).IsTrue();
         await Assert.That(after).IsTrue();
-        await Assert.That(gaps.GetText()).IsEqualTo("int a = 1;");
+        await Assert.That(GetText(gaps)).IsEqualTo("int a = 1;");
     }
 
     [Test]
@@ -56,7 +56,7 @@ public class GapTableTests
         bool written = gaps.WriteGap(equals, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
 
         await Assert.That(written).IsFalse();
-        await Assert.That(gaps.GetText()).IsEqualTo("int a  =  1;");
+        await Assert.That(GetText(gaps)).IsEqualTo("int a  =  1;");
     }
 
     [Test]
@@ -125,6 +125,9 @@ public class GapTableTests
             CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(kind: SourceCodeKind.Script)).GetRoot(),
             CancellationToken.None
         );
+
+    private static string GetText(GapTable gaps) =>
+        SourceText.From(gaps.Root.ToFullString()).WithChanges(gaps.GetChanges()).ToString();
 
     private static int IndexOf(GapTable gaps, string text)
     {

@@ -6,6 +6,11 @@ using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
+/// <summary>
+/// Gap and token writes: boundary layouts, separated-list chopping, whitespace-only joins, blank lines,
+/// leading-trivia reindentation, inline separators and token text. Frozen gaps keep their suppressed text, and each
+/// real change bumps <see cref="GapTable.Version"/>, which invalidates the width and multiline memos.
+/// </summary>
 internal sealed partial class FormatContext
 {
     /// <summary>

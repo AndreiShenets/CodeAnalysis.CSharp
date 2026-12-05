@@ -55,9 +55,4 @@ internal static class SyntaxNodeOrTokenExtensions
     {
         internal SyntaxNodeOrToken AsSyntaxNodeOrToken() => node;
     }
-
-    extension(SyntaxToken token)
-    {
-        internal SyntaxNodeOrToken AsSyntaxNodeOrToken() => token;
-    }
 }

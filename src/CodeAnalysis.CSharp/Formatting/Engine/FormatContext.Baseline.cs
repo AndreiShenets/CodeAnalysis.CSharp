@@ -145,7 +145,7 @@ internal sealed partial class FormatContext
             return (parent, headerSection ? 1u : 0u);
         }
 
-        return FormatterRegistry.Get(parent) is { } formatter
+        return FormatterRegistry.Get(parent.Kind()) is { } formatter
             ? formatter.GetChildBaseline(parent, part, this)
             : this.GetDefaultChildBaseline(parent, part);
     }

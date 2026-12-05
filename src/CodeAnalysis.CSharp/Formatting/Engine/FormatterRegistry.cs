@@ -13,28 +13,11 @@ internal static partial class FormatterRegistry
     private static readonly ISyntaxFormatter?[] Formatters = Build();
 
     /// <summary>Returns the formatter registered for a kind, or null for an unsupported kind.</summary>
-    private static ISyntaxFormatter? Get(SyntaxKind kind)
+    internal static ISyntaxFormatter? Get(SyntaxKind kind)
     {
         int index = (int)kind;
 
         return index < Formatters.Length ? Formatters[index] : null;
-    }
-
-    internal static ISyntaxFormatter? Get(SyntaxNode node) => Get(node.Kind());
-
-    /// <summary>Lists every registered kind with its formatter, for completeness checks.</summary>
-    internal static IEnumerable<(SyntaxKind Kind, ISyntaxFormatter Formatter)> Registrations
-    {
-        get
-        {
-            for (int index = 0; index < Formatters.Length; index++)
-            {
-                if (Formatters[index] is { } formatter)
-                {
-                    yield return ((SyntaxKind)index, formatter);
-                }
-            }
-        }
     }
 
     private static ISyntaxFormatter?[] Build()

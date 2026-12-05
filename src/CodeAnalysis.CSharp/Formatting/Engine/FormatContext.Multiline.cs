@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
@@ -33,7 +34,7 @@ internal sealed partial class FormatContext
         CurrentOwner = node;
 
         bool result =
-            FormatterRegistry.Get(node) is { } formatter
+            FormatterRegistry.Get(node.Kind()) is { } formatter
                 ? formatter.WillBeMultiline(node, this, includeWidth)
                 : WillUnsupportedBeMultiline(node, includeWidth);
 
