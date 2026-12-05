@@ -37,12 +37,14 @@ internal sealed class VarPatternFormatter : SyntaxFormatter<VarPatternSyntax>
                 }
         );
 
+    protected override void Join(VarPatternSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.VarKeyword, node.Designation, InlineSeparator.Space);
+
     protected override void ReformatLayout(VarPatternSyntax node, FormatContext context)
     {
         _ = context.ReformatUnaryOperandBoundary(
             node.VarKeyword,
             node.Designation,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
     }

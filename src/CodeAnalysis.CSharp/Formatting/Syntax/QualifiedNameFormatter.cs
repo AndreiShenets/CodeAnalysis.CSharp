@@ -36,13 +36,14 @@ internal sealed class QualifiedNameFormatter : SyntaxFormatter<QualifiedNameSynt
                 }
         );
 
+    protected override void Join(QualifiedNameSyntax node, FormatContext context) =>
+        _ = context.JoinSeparatorBoundaries(node.Left, node.DotToken, node.Right);
+
     protected override void ReformatLayout(QualifiedNameSyntax node, FormatContext context)
     {
         uint indentCount =
             context.GetBaseline(node.DotToken)
             + (context.IsLeading(node.DotToken) ? 0u : 1u);
-
-        _ = context.JoinSeparatorBoundaries(node.Left, node.DotToken, node.Right);
 
         _ = context.ReformatBoundaries(
             [node.Left, node.DotToken, node.Right],

@@ -45,11 +45,13 @@ internal sealed class PrefixUnaryExpressionFormatter : SyntaxFormatter<PrefixUna
             _ => null
         };
 
+    protected override void Join(PrefixUnaryExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Operand, GetOperatorSeparator(node));
+
     protected override void ReformatLayout(PrefixUnaryExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.OperatorToken,
             node.Operand,
-            GetOperatorSeparator(node),
             context.GetBaseline(node)
         );
 

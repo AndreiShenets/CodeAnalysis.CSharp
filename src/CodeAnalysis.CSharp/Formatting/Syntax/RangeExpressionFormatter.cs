@@ -49,6 +49,27 @@ internal sealed class RangeExpressionFormatter : SyntaxFormatter<RangeExpression
             _ => null
         };
 
+    protected override void Join(RangeExpressionSyntax node, FormatContext context)
+    {
+        if (node.LeftOperand is { } leftOperand)
+        {
+            _ = context.JoinWhitespaceOnly(
+                leftOperand,
+                node.OperatorToken,
+                leftOperand.GetLastToken().SeparatorKeepingTokens(node.OperatorToken)
+            );
+        }
+
+        if (node.RightOperand is { } rightOperand)
+        {
+            _ = context.JoinWhitespaceOnly(
+                node.OperatorToken,
+                rightOperand,
+                node.OperatorToken.SeparatorKeepingTokens(rightOperand.GetFirstToken())
+            );
+        }
+    }
+
     protected override void ReformatLayout(RangeExpressionSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -58,7 +79,6 @@ internal sealed class RangeExpressionFormatter : SyntaxFormatter<RangeExpression
             _ = context.ReformatUnaryOperandBoundary(
                 leftOperand,
                 node.OperatorToken,
-                leftOperand.GetLastToken().SeparatorKeepingTokens(node.OperatorToken),
                 indentCount
             );
         }
@@ -68,7 +88,6 @@ internal sealed class RangeExpressionFormatter : SyntaxFormatter<RangeExpression
             _ = context.ReformatUnaryOperandBoundary(
                 node.OperatorToken,
                 rightOperand,
-                node.OperatorToken.SeparatorKeepingTokens(rightOperand.GetFirstToken()),
                 indentCount
             );
         }

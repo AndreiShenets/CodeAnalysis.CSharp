@@ -9,30 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 internal static class OperandLayout
 {
     /// <summary>
-    /// Joins a whitespace-only break between an operator and its operand with <paramref name="separator"/>; a
-    /// protected break keeps the operand on its own line one level beyond <paramref name="indentCount"/>.
+    /// Places an operand its owner's Join stage could not join: a protected break keeps it on its own line one level
+    /// beyond <paramref name="indentCount"/>.
     /// </summary>
-    /// <example><c>!</c> / <c>a</c> becomes <c>!a</c>; <c>! // keep</c> / <c>a</c> keeps <c>a</c> one level in.
-    /// </example>
+    /// <example><c>! // keep</c> / <c>a</c> keeps <c>a</c> one level in.</example>
     internal static bool ReformatUnaryOperandBoundary(
         this FormatContext context,
         SyntaxNodeOrToken first,
         SyntaxNodeOrToken second,
-        InlineSeparator separator,
         uint indentCount
-    )
-    {
-        bool joined = context.JoinWhitespaceOnly(first, second, separator);
-
-        bool separated =
-            context.ReformatBoundary(
-                first,
-                second,
-                BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
-            );
-
-        return joined || separated;
-    }
+    ) =>
+        context.ReformatBoundary(
+            first,
+            second,
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
 
     /// <summary>
     /// Predicts a node that is multiline only through protected separations of its unary boundary or through

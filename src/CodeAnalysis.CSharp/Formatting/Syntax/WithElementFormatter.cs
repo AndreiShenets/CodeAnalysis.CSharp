@@ -34,11 +34,13 @@ internal sealed class WithElementFormatter : SyntaxFormatter<WithElementSyntax>
     protected override void NormalizeInlineSpacing(WithElementSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(WithElementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.WithKeyword, node.ArgumentList, InlineSeparator.None);
+
     protected override void ReformatLayout(WithElementSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.WithKeyword,
             node.ArgumentList,
-            InlineSeparator.None,
             context.GetBaseline(node)
         );
 

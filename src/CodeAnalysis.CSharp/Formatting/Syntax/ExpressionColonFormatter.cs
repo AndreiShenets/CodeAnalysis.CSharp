@@ -23,11 +23,13 @@ internal sealed class ExpressionColonFormatter : SyntaxFormatter<ExpressionColon
     protected override void NormalizeInlineSpacing(ExpressionColonSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ExpressionColonSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Expression, node.ColonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(ExpressionColonSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.Expression,
             node.ColonToken,
-            InlineSeparator.None,
             context.GetBaseline(node)
         );
 

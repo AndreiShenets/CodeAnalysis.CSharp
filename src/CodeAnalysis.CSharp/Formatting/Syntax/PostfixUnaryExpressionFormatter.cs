@@ -48,6 +48,14 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
             _ => null
         };
 
+    protected override void Join(PostfixUnaryExpressionSyntax node, FormatContext context)
+    {
+        if (!StartsAccessChainHop(node))
+        {
+            _ = context.JoinWhitespaceOnly(node.Operand, node.OperatorToken, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(PostfixUnaryExpressionSyntax node, FormatContext context)
     {
         if (!StartsAccessChainHop(node))
@@ -55,7 +63,6 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
             _ = context.ReformatUnaryOperandBoundary(
                 node.Operand,
                 node.OperatorToken,
-                InlineSeparator.None,
                 context.GetBaseline(node)
             );
         }

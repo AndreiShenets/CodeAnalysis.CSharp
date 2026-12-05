@@ -32,8 +32,11 @@ internal sealed class AttributeTargetSpecifierFormatter : SyntaxFormatter<Attrib
             _ => null
         };
 
+    protected override void Join(AttributeTargetSpecifierSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Identifier, node.ColonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(AttributeTargetSpecifierSyntax node, FormatContext context) =>
-        _ = context.ReformatUnaryOperandBoundary(node.Identifier, node.ColonToken, InlineSeparator.None, context.GetBaseline(node));
+        _ = context.ReformatUnaryOperandBoundary(node.Identifier, node.ColonToken, context.GetBaseline(node));
 
     protected override bool WillBeMultiline(AttributeTargetSpecifierSyntax node, FormatContext context, bool includeWidth) =>
         context.StaysSeparated(node.Identifier, node.ColonToken);

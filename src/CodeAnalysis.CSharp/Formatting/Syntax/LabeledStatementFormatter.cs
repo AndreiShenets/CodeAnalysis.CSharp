@@ -39,12 +39,15 @@ internal sealed class LabeledStatementFormatter : SyntaxFormatter<LabeledStateme
                 }
         );
 
+    protected override void Join(LabeledStatementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Identifier, node.ColonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(LabeledStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         uint labelIndent = StatementLayout.ToLabelIndent(indent);
 
-        _ = context.ReformatUnaryOperandBoundary(node.Identifier, node.ColonToken, InlineSeparator.None, labelIndent);
+        _ = context.ReformatUnaryOperandBoundary(node.Identifier, node.ColonToken, labelIndent);
 
         _ = context.ReformatBoundary(
             node.ColonToken,

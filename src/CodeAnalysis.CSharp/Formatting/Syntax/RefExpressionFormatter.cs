@@ -44,11 +44,13 @@ internal sealed class RefExpressionFormatter : SyntaxFormatter<RefExpressionSynt
             _ => null
         };
 
+    protected override void Join(RefExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.RefKeyword, node.Expression, InlineSeparator.Space);
+
     protected override void ReformatLayout(RefExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.RefKeyword,
             node.Expression,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
 

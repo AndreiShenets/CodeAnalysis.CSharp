@@ -46,11 +46,13 @@ internal sealed class AwaitExpressionFormatter : SyntaxFormatter<AwaitExpression
             _ => null
         };
 
+    protected override void Join(AwaitExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.AwaitKeyword, node.Expression, InlineSeparator.Space);
+
     protected override void ReformatLayout(AwaitExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.AwaitKeyword,
             node.Expression,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
 

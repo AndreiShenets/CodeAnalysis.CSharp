@@ -37,12 +37,14 @@ internal sealed class RelationalPatternFormatter : SyntaxFormatter<RelationalPat
                 }
         );
 
+    protected override void Join(RelationalPatternSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Expression, InlineSeparator.Space);
+
     protected override void ReformatLayout(RelationalPatternSyntax node, FormatContext context)
     {
         _ = context.ReformatUnaryOperandBoundary(
             node.OperatorToken,
             node.Expression,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
     }

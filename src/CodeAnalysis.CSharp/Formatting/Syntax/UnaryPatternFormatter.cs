@@ -37,12 +37,14 @@ internal sealed class UnaryPatternFormatter : SyntaxFormatter<UnaryPatternSyntax
                 }
         );
 
+    protected override void Join(UnaryPatternSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Pattern, InlineSeparator.Space);
+
     protected override void ReformatLayout(UnaryPatternSyntax node, FormatContext context)
     {
         _ = context.ReformatUnaryOperandBoundary(
             node.OperatorToken,
             node.Pattern,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
     }

@@ -29,11 +29,13 @@ internal sealed class DeclarationExpressionFormatter : SyntaxFormatter<Declarati
     protected override void NormalizeInlineSpacing(DeclarationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(DeclarationExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Type, node.Designation, InlineSeparator.Space);
+
     protected override void ReformatLayout(DeclarationExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.Type,
             node.Designation,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
 

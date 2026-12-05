@@ -31,6 +31,14 @@ internal sealed class SlicePatternFormatter : SyntaxFormatter<SlicePatternSyntax
                 }
         );
 
+    protected override void Join(SlicePatternSyntax node, FormatContext context)
+    {
+        if (node.Pattern is { } pattern)
+        {
+            _ = context.JoinWhitespaceOnly(node.DotDotToken, pattern, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(SlicePatternSyntax node, FormatContext context)
     {
         if (node.Pattern is not { } pattern)
@@ -41,7 +49,6 @@ internal sealed class SlicePatternFormatter : SyntaxFormatter<SlicePatternSyntax
         _ = context.ReformatUnaryOperandBoundary(
             node.DotDotToken,
             pattern,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
     }

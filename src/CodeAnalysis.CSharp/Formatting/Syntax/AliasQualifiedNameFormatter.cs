@@ -36,13 +36,14 @@ internal sealed class AliasQualifiedNameFormatter : SyntaxFormatter<AliasQualifi
                 }
         );
 
+    protected override void Join(AliasQualifiedNameSyntax node, FormatContext context) =>
+        _ = context.JoinSeparatorBoundaries(node.Alias, node.ColonColonToken, node.Name);
+
     protected override void ReformatLayout(AliasQualifiedNameSyntax node, FormatContext context)
     {
         uint indentCount =
             context.GetBaseline(node.ColonColonToken)
             + (context.IsLeading(node.ColonColonToken) ? 0u : 1u);
-
-        _ = context.JoinSeparatorBoundaries(node.Alias, node.ColonColonToken, node.Name);
 
         _ = context.ReformatBoundaries(
             [node.Alias, node.ColonColonToken, node.Name],

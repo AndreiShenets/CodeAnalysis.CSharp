@@ -37,11 +37,13 @@ internal sealed class SpreadElementFormatter : SyntaxFormatter<SpreadElementSynt
     protected override void NormalizeInlineSpacing(SpreadElementSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(SpreadElementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Expression, InlineSeparator.Space);
+
     protected override void ReformatLayout(SpreadElementSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
             node.OperatorToken,
             node.Expression,
-            InlineSeparator.Space,
             context.GetBaseline(node)
         );
 
