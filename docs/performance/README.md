@@ -21,9 +21,9 @@ Every performance report covers four layers:
 1. **End-to-End Solution & CLI**
    - Full test suite: `dotnet test -c Release --no-build` (wall-clock duration + pass/skip counts).
    - `dotnet format analyzers` on `tests/Sample.Project` (reset `tests/Sample.Project` via `git checkout -- tests/Sample.Project` before each run).
-2. **`tests/Sample.Project` In-Process Breakdown** (`27` files, `123` diagnostics across `22` files)
+2. **`tests/Sample.Project` In-Process Breakdown** (`27` files, `100` diagnostics across `22` files)
    - Analysis — already formatted (`0` diagnostics, IDE steady state).
-   - Analysis — unformatted (`123` diagnostics).
+   - Analysis — unformatted (`100` diagnostics).
    - Single fix across all 27 files.
    - Fix All — per document.
    - Fix All — whole project (verify output matches single fix on 27/27 files and converges in 1 pass).
