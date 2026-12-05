@@ -261,7 +261,6 @@ internal static class DeclarationLayout
     /// </summary>
     internal static bool IsOperandMultiline(
         this FormatContext context,
-        SyntaxNode clause,
         SyntaxToken keyword,
         ExpressionSyntax operand
     ) =>
