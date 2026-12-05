@@ -10,49 +10,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// <summary>Connected-layout queries for member headers and their child reductions.</summary>
 internal static class MembersQueries
 {
-    internal static bool FitsAfterParameterChopping(
-        FormatContext context,
-        BaseParameterListSyntax list,
-        SyntaxNode host,
-        SyntaxToken tokenOnLine,
-        uint indentCount,
-        bool willChop = false
-    )
-    {
-        SyntaxToken opener = list.GetFirstToken();
-
-        return list.Parameters.Count != 0
-            && (willChop || !context.IsMultiline(list))
-            && context.OnSameLine(tokenOnLine, opener)
-            && context.GetTrailingTrivia(opener).All(static trivia =>
-                trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-            )
-            && !context.IsMaxLineLengthExceeded(tokenOnLine, host, indentCount, opener);
-    }
-
-    internal static bool FitsAfterDeclaratorSplits(
-        FormatContext context,
-        VariableDeclarationSyntax declaration,
-        SyntaxNode host,
-        uint indentCount
-    )
-    {
-        if (declaration.Variables.Count > 1)
-        {
-            SyntaxToken comma = declaration.Variables.GetSeparator(0);
-
-            if (context.OnSameLine(context.PreviousToken(comma), comma)
-                && !context.IsMaxLineLengthExceeded(comma, host, indentCount, comma))
-            {
-                return true;
-            }
-        }
-
-        return declaration.Variables.Count > 0
-            && declaration.Variables[0].Initializer is { } initializer
-            && context.FitsAfterValueSplit(initializer, host, declaration.GetFirstToken(), indentCount);
-    }
-
     internal static bool JoinLoneEquals(FormatContext context, SyntaxNode host, EqualsValueClauseSyntax clause)
     {
         SyntaxToken equals = clause.EqualsToken;

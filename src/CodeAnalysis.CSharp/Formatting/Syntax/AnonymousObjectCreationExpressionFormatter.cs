@@ -36,7 +36,7 @@ internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatt
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Initializers);
+        context.JoinListCommas(node.Initializers);
 
         if (expanded)
         {

@@ -12,15 +12,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// <summary>Connected-layout queries and owned boundary operations shared by access and creation formatters.</summary>
 internal static class AccessAndCreationQueries
 {
-    internal static void JoinCommas<TNode>(FormatContext context, SeparatedSyntaxList<TNode> entries)
-        where TNode : SyntaxNode
-    {
-        for (int index = 0; index < entries.SeparatorCount; index++)
-        {
-            _ = context.JoinWhitespaceOnly(entries[index], entries.GetSeparator(index), InlineSeparator.None);
-        }
-    }
-
     internal static bool CanJoinLoneEquals(FormatContext context, EqualsValueClauseSyntax clause) =>
         !context.OnSameLine(clause.EqualsToken, clause.Value) && context.CanJoin(clause.EqualsToken);
 

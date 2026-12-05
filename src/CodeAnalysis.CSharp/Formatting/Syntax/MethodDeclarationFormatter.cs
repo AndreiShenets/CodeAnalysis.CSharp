@@ -81,7 +81,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
             ReformatStructure(node, context, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline);
         }
 
-        if (MembersQueries.FitsAfterParameterChopping(context, node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
+        if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
         )
         {
             return;

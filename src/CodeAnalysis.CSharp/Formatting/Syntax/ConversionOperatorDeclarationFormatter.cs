@@ -55,7 +55,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
 
         ReformatStructure(node, context, indentCount, typeStaysMultiline, typeJoins, prediction, parameterListIndentCount);
 
-        if (MembersQueries.FitsAfterParameterChopping(context, node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
+        if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
         )
         {
             return;

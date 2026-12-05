@@ -46,7 +46,7 @@ internal sealed class FieldDeclarationFormatter : SyntaxFormatter<FieldDeclarati
 
         // Declarator chopping and initializer splits belong to their own owners; when they suffice, header moves wait.
         if (node.Modifiers.Count == 0
-            || MembersQueries.FitsAfterDeclaratorSplits(context, node.Declaration, node, indentCount)
+            || context.FitsAfterDeclaratorSplits(node.Declaration, node, indentCount)
         )
         {
             return;

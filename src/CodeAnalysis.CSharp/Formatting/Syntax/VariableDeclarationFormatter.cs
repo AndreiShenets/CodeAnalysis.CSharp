@@ -90,30 +90,6 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
             ? (parent, 1u)
             : context.GetDefaultChildBaseline(parent, child);
 
-    internal static bool FitsAfterDeclaratorSplits(
-        VariableDeclarationSyntax node,
-        FormatContext context,
-        SyntaxNode bound,
-        uint indent
-    )
-    {
-        if (node.Variables.Count > 1)
-        {
-            SyntaxToken comma = node.Variables.GetSeparator(0);
-
-            if (context.OnSameLine(context.PreviousToken(comma), comma)
-                && !context.IsMaxLineLengthExceeded(comma, bound, indent, comma)
-            )
-            {
-                return true;
-            }
-        }
-
-        return node.Variables.Count > 0
-            && node.Variables[0].Initializer is { } initializer
-            && context.FitsAfterValueSplit(initializer, bound, node.GetFirstToken(), indent);
-    }
-
     private static bool CanMoveDeclaratorsForWidth(
         VariableDeclarationSyntax node,
         FormatContext context,

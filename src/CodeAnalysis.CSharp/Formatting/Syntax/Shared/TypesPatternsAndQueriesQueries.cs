@@ -55,22 +55,6 @@ internal static class TypesPatternsAndQueriesQueries
         return false;
     }
 
-    /// <summary>Tests the retained prefix after the following parameter list chops.</summary>
-    internal static bool FitsAfterParameterChopping(
-        this FormatContext context,
-        ParameterListSyntax list,
-        SyntaxNode host,
-        SyntaxToken tokenOnLine,
-        uint indentCount
-    ) =>
-        list.Parameters.Count > 0
-        && !context.IsMultiline(list)
-        && context.OnSameLine(tokenOnLine, list.OpenParenToken)
-        && context.GetTrailingTrivia(list.OpenParenToken).All(
-            static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-        )
-        && !context.IsMaxLineLengthExceeded(tokenOnLine, host, indentCount, list.OpenParenToken);
-
     /// <summary>Tests a joined prefix using its structural indentation.</summary>
     internal static bool IsJoinedPrefixExceeded(
         this FormatContext context,

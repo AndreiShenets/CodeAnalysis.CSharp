@@ -67,7 +67,7 @@ internal sealed class LocalDeclarationStatementFormatter : SyntaxFormatter<Local
             BoundaryLayout.Structural(indent, breakRequired: false)
         );
 
-        if (parts.Count > 1 && !StatementsQueries.FitsAfterDeclaratorSplits(context, node, indent))
+        if (parts.Count > 1 && !context.FitsAfterDeclaratorSplits(node.Declaration, node, indent))
         {
             _ = context.ReformatHeaderPartsForWidth(node, () => parts, indent);
         }

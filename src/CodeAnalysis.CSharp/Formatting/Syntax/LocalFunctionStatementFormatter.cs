@@ -74,7 +74,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             ReformatStructure(node, context, indent, multilineType, parameterIndent);
         }
 
-        if (StatementsQueries.FitsAfterParameterChopping(context, node, firstHeader, indent))
+        if (context.FitsAfterParameterChopping(node.ParameterList, node, firstHeader, indent))
         {
             return;
         }

@@ -36,7 +36,7 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Arguments);
+        context.JoinListCommas(node.Arguments);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,

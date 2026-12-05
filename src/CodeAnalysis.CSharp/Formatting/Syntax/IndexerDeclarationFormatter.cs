@@ -63,7 +63,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             return;
         }
 
-        if (MembersQueries.FitsAfterParameterChopping(context, node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
+        if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
         )
         {
             return;

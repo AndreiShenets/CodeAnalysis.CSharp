@@ -44,7 +44,7 @@ internal sealed class EventFieldDeclarationFormatter : SyntaxFormatter<EventFiel
         ReformatStructure(node, context, indentCount);
 
         // Declarator chopping and initializer splits belong to their own owners; when they suffice, header moves wait.
-        if (MembersQueries.FitsAfterDeclaratorSplits(context, node.Declaration, node, indentCount))
+        if (context.FitsAfterDeclaratorSplits(node.Declaration, node, indentCount))
         {
             return;
         }

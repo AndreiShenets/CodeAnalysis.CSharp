@@ -44,7 +44,7 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
         bool expanded =
             context.IsAuthoredMultiline(node.OpenBracketToken, node.Parameters.GetWithSeparators(), node.CloseBracketToken);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Parameters);
+        context.JoinListCommas(node.Parameters);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,
@@ -82,21 +82,6 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
     private static bool WillChop(BracketedParameterListSyntax node, FormatContext context, bool includeWidth) =>
         includeWidth
         && context.IsMaxLineLengthExceeded(node.OpenBracketToken);
-
-    internal static bool FitsAfterParameterChopping(
-        BracketedParameterListSyntax node,
-        FormatContext context,
-        SyntaxNode bound,
-        SyntaxToken tokenOnLine,
-        uint indent
-    ) =>
-        node.Parameters.Count > 0
-        && !context.IsMultiline(node)
-        && context.OnSameLine(tokenOnLine, node.OpenBracketToken)
-        && !context.GetTrailingTrivia(node.OpenBracketToken).Any(
-            static trivia => trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)
-        )
-        && !context.IsMaxLineLengthExceeded(tokenOnLine, bound, indent, node.OpenBracketToken);
 
     private static InlineSeparator? InlineSeparatorFor(
         BracketedParameterListSyntax node,

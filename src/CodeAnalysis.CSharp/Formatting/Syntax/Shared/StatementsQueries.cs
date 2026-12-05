@@ -11,53 +11,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// <summary>Shares the foreach header layout between the named and deconstructing forms.</summary>
 internal static class StatementsQueries
 {
-    internal static bool FitsAfterDeclaratorSplits(
-        FormatContext context,
-        LocalDeclarationStatementSyntax node,
-        uint indent
-    )
-    {
-        VariableDeclarationSyntax declaration = node.Declaration;
-        SeparatedSyntaxList<VariableDeclaratorSyntax> variables = declaration.Variables;
-
-        if (variables.Count == 0)
-        {
-            return false;
-        }
-
-        if (variables.Count > 1)
-        {
-            SyntaxToken comma = variables.GetSeparator(0);
-
-            if (context.OnSameLine(context.PreviousToken(comma), comma)
-                && !context.IsMaxLineLengthExceeded(comma, node, indent, comma))
-            {
-                return true;
-            }
-        }
-
-        return variables[0].Initializer is { } initializer
-            && context.FitsAfterValueSplit(initializer, node, declaration.GetFirstToken(), indent);
-    }
-
-    internal static bool FitsAfterParameterChopping(
-        FormatContext context,
-        LocalFunctionStatementSyntax node,
-        SyntaxToken firstHeader,
-        uint indent
-    )
-    {
-        ParameterListSyntax list = node.ParameterList;
-        SyntaxToken opener = list.OpenParenToken;
-
-        return list.Parameters.Count > 0
-            && !context.IsMultiline(list)
-            && context.OnSameLine(firstHeader, opener)
-            && context.GetTrailingTrivia(opener).All(static trivia =>
-                trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-            && !context.IsMaxLineLengthExceeded(firstHeader, node, indent, opener);
-    }
-
     internal static void ReformatForEach(
         CommonForEachStatementSyntax node,
         FormatContext context,

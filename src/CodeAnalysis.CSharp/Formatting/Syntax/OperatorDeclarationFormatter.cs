@@ -53,7 +53,7 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
 
         ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, parameterListIndentCount);
 
-        if (MembersQueries.FitsAfterParameterChopping(context, node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
+        if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
         )
         {
             return;

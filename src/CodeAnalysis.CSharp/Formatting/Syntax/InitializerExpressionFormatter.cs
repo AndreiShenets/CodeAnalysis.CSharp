@@ -38,7 +38,7 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Expressions);
+        context.JoinListCommas(node.Expressions);
 
         _ = context.ReformatSeparatedList(
             node.OpenBraceToken,

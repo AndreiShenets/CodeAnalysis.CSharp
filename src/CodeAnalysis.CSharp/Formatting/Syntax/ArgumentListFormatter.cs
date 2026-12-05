@@ -38,7 +38,7 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
         }
         else
         {
-            AccessAndCreationQueries.JoinCommas(context, node.Arguments);
+            context.JoinListCommas(node.Arguments);
         }
 
         _ = context.ReformatSeparatedList(

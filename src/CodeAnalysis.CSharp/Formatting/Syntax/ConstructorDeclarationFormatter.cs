@@ -211,7 +211,7 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
         if (!context.OnSameLine(preceding, node.Identifier)
             || !context.IsMaxLineLengthExceeded(node.Identifier, node)
             || context.FollowsNarrowLeftPart(node.Identifier)
-            || MembersQueries.FitsAfterParameterChopping(context, node.ParameterList, node, node.Identifier, headerIndentCount)
+            || context.FitsAfterParameterChopping(node.ParameterList, node, node.Identifier, headerIndentCount)
         )
         {
             return false;

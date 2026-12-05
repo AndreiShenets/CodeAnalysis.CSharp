@@ -32,7 +32,7 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
         bool expanded =
             context.IsAuthoredMultiline(node.OpenBracketToken, node.Arguments.GetWithSeparators(), node.CloseBracketToken);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Arguments);
+        context.JoinListCommas(node.Arguments);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

@@ -36,7 +36,7 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Elements);
+        context.JoinListCommas(node.Elements);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

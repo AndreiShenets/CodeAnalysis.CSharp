@@ -35,7 +35,7 @@ internal sealed class ParenthesizedVariableDesignationFormatter : SyntaxFormatte
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
 
-        AccessAndCreationQueries.JoinCommas(context, node.Variables);
+        context.JoinListCommas(node.Variables);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,

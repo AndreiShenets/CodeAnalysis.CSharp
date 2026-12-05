@@ -48,7 +48,7 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
         }
         else
         {
-            AccessAndCreationQueries.JoinCommas(context, node.Parameters);
+            context.JoinListCommas(node.Parameters);
         }
 
         _ = context.ReformatSeparatedList(
@@ -102,22 +102,6 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
                 context.IsMultiline(node)
                 && context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
             ));
-
-    internal static bool FitsAfterParameterChopping(
-        ParameterListSyntax node,
-        FormatContext context,
-        SyntaxNode bound,
-        SyntaxToken tokenOnLine,
-        uint indent,
-        bool willChop = false
-    ) =>
-        node.Parameters.Count > 0
-        && (willChop || !context.IsMultiline(node))
-        && context.OnSameLine(tokenOnLine, node.OpenParenToken)
-        && !context.GetTrailingTrivia(node.OpenParenToken).Any(
-            static trivia => trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)
-        )
-        && !context.IsMaxLineLengthExceeded(tokenOnLine, bound, indent, node.OpenParenToken);
 
     private static InlineSeparator? InlineSeparatorFor(
         ParameterListSyntax node,
