@@ -236,9 +236,11 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        SyntaxToken lineStart = GetLineLeadingToken(previous);
+        int previousIndex = Gaps.IndexOf(previous);
+        int lineStart = GetWidthLineStartIndex(previousIndex);
 
-        return !IsSyntaxWidthExceeded(lineStart, previous, Options.IndentSize);
+        return MeasureLineWidth(lineStart, backwards: false, previousIndex, includeBoundaryTrivia: false)
+            <= Options.IndentSize;
     }
 
     /// <summary>
@@ -249,6 +251,43 @@ internal sealed partial class FormatContext
     internal bool StartsOneIndentLevelAfter(SyntaxToken token, SyntaxToken lineStart) =>
         OnSameLine(lineStart, token)
         && GetSyntaxWidth(lineStart, token) - GetSyntaxWidth(token, token) == Options.IndentSize;
+
+    /// <summary>
+    /// Returns the index of the first token on the line of the token at <paramref name="index"/>, with reduced
+    /// siblings as written.
+    /// </summary>
+    private int GetWidthLineStartIndex(int index)
+    {
+        List<(int First, int Last)>? hidden = GetReducedSiblings();
+
+        while (index > 0 && !Gaps.TokenHasBreak(index - 1) && !HasWidthBreak(index, hidden))
+        {
+            index--;
+        }
+
+        return index;
+    }
+
+    private bool HasWidthBreak(int gapIndex, List<(int First, int Last)>? hidden)
+    {
+        if (hidden is null)
+        {
+            return Gaps.GapHasBreak(gapIndex);
+        }
+
+        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthTrailing(gapIndex - 1, hidden), GetWidthLeading(gapIndex, hidden)])
+        {
+            foreach (SyntaxTrivia trivia in side)
+            {
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia) || GapTable.ContainsLineBreak(trivia))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Returns the index of the first token starting on the line of the token at <paramref name="index"/>.</summary>
     private int LineStartIndex(int index)
