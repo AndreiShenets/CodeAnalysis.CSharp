@@ -12,8 +12,30 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 internal static class KeywordParenthesesLayout
 {
     /// <summary>
-    /// Joins a whitespace-only keyword/<c>(</c> break with <paramref name="keywordSeparator"/>; protective trivia
-    /// keeps <c>(</c> below the keyword one level in. Multiline parentheses put each content node on its own line one
+    /// Joins a whitespace-only keyword/<c>(</c> break with <paramref name="keywordSeparator"/> and each comma to its
+    /// preceding content.
+    /// </summary>
+    internal static void JoinKeywordOperandParentheses(
+        this FormatContext context,
+        SyntaxToken keyword,
+        SyntaxToken openParen,
+        IReadOnlyList<SyntaxNodeOrToken> contents,
+        InlineSeparator keywordSeparator = InlineSeparator.None
+    )
+    {
+        _ = context.JoinWhitespaceOnly(keyword, openParen, keywordSeparator);
+
+        for (int index = 1; index < contents.Count; index++)
+        {
+            if (contents[index].IsToken)
+            {
+                _ = context.JoinWhitespaceOnly(contents[index - 1], contents[index], InlineSeparator.None);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Places parentheses the Join stage left: protective trivia keeps <c>(</c> below the keyword one level in. Multiline parentheses put each content node on its own line one
     /// level beyond their baseline and <c>)</c> at it; commas join their preceding content.
     /// </summary>
     /// <example>At expression level 2:
@@ -32,23 +54,18 @@ internal static class KeywordParenthesesLayout
         SyntaxToken keyword,
         SyntaxToken openParen,
         IReadOnlyList<SyntaxNodeOrToken> contents,
-        SyntaxToken closeParen,
-        InlineSeparator keywordSeparator = InlineSeparator.None
+        SyntaxToken closeParen
     )
     {
         uint indentCount = context.GetBaseline(node);
-        bool changed = context.JoinWhitespaceOnly(keyword, openParen, keywordSeparator);
-        bool guarded = !changed && !context.OnSameLine(keyword, openParen);
+        bool guarded = !context.OnSameLine(keyword, openParen);
 
-        if (!changed)
-        {
-            changed =
-                context.ReformatBoundary(
-                    keyword,
-                    openParen,
-                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
-                );
-        }
+        bool changed =
+            context.ReformatBoundary(
+                keyword,
+                openParen,
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+            );
 
         if (!AreParenthesesMultiline(context, openParen, contents, closeParen))
         {
@@ -66,21 +83,7 @@ internal static class KeywordParenthesesLayout
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            if (content.IsToken)
-            {
-                if (!context.JoinWhitespaceOnly(previous, content, InlineSeparator.None))
-                {
-                    changed |= context.ReformatBoundary(previous, content, EntryLayout(baseline, breakRequired: false));
-                }
-                else
-                {
-                    changed = true;
-                }
-            }
-            else
-            {
-                changed |= context.ReformatBoundary(previous, content, EntryLayout(baseline, breakRequired: true));
-            }
+            changed |= context.ReformatBoundary(previous, content, EntryLayout(baseline, breakRequired: !content.IsToken));
 
             previous = content;
         }

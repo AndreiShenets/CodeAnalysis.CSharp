@@ -39,6 +39,9 @@ internal sealed class AttributeArgumentListFormatter : SyntaxFormatter<Attribute
             _ => null
         };
 
+    protected override void Join(AttributeArgumentListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Arguments);
+
     protected override void ReformatLayout(AttributeArgumentListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -67,11 +70,6 @@ internal sealed class AttributeArgumentListFormatter : SyntaxFormatter<Attribute
 
     private static void Normalize(AttributeArgumentListSyntax node, FormatContext context, uint indent, bool expanded)
     {
-        for (int index = 0; index < node.Arguments.SeparatorCount; index++)
-        {
-            _ = context.JoinWhitespaceOnly(node.Arguments[index], node.Arguments.GetSeparator(index), InlineSeparator.None);
-        }
-
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,
             node.Arguments.GetWithSeparators(),

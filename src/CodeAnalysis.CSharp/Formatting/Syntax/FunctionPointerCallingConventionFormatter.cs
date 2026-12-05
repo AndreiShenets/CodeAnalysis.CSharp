@@ -38,6 +38,14 @@ internal sealed class FunctionPointerCallingConventionFormatter : SyntaxFormatte
                 }
         );
 
+    protected override void Join(FunctionPointerCallingConventionSyntax node, FormatContext context)
+    {
+        if (node.UnmanagedCallingConventionList is { } list)
+        {
+            _ = context.JoinWhitespaceOnly(node.ManagedOrUnmanagedKeyword, list, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(FunctionPointerCallingConventionSyntax node, FormatContext context)
     {
         if (node.UnmanagedCallingConventionList is not { } list)
@@ -45,10 +53,9 @@ internal sealed class FunctionPointerCallingConventionFormatter : SyntaxFormatte
             return;
         }
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.ManagedOrUnmanagedKeyword,
             list,
-            InlineSeparator.None,
             context.GetBaseline(node) + 1
         );
     }

@@ -29,6 +29,11 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
 {
     internal static ConstructorDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(ConstructorDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.Identifier, node.ParameterList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(ConstructorDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -107,8 +112,6 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
 
     private static void ReformatStructure(ConstructorDeclarationSyntax node, FormatContext context, uint indentCount, HeaderPrediction prediction, bool initializerStaysMultiline)
     {
-        _ = JoinParameterOpener(node, context);
-
         _ = context.ReformatBoundaries([.. node.Modifiers, node.Identifier, node.ParameterList], BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
 
         _ = ReformatInitializerPlacement(node, context, indentCount, prediction, initializerStaysMultiline);
@@ -126,9 +129,6 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
                     : null);
 
     }
-
-    private static bool JoinParameterOpener(ConstructorDeclarationSyntax node, FormatContext context) =>
-            context.JoinWhitespaceOnly(node.Identifier, node.ParameterList, InlineSeparator.None);
 
     private static bool ReformatInitializerPlacement(ConstructorDeclarationSyntax node, FormatContext context, uint indentCount, HeaderPrediction prediction, bool initializerStaysMultiline, bool forWidth = false)
     {

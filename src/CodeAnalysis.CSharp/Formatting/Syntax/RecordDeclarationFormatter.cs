@@ -47,6 +47,9 @@ internal sealed class RecordDeclarationFormatter : SyntaxFormatter<RecordDeclara
             _ => null
         };
 
+    protected override void Join(RecordDeclarationSyntax node, FormatContext context) =>
+        TypeDeclarationLayout.Join(node, context);
+
     protected override void ReformatLayout(RecordDeclarationSyntax node, FormatContext context) =>
         TypeDeclarationLayout.Reformat(node, context);
 

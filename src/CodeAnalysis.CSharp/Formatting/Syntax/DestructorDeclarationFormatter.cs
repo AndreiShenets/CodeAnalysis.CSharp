@@ -28,6 +28,12 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
 {
     internal static DestructorDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(DestructorDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.TildeToken, node.Identifier, InlineSeparator.None);
+        _ = context.JoinWhitespaceOnly(node.Identifier, node.ParameterList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(DestructorDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -88,8 +94,6 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
 
     private static void ReformatStructure(DestructorDeclarationSyntax node, FormatContext context, uint indentCount)
     {
-        _ = JoinAttachmentBoundaries(node, context);
-
         _ = context.ReformatBoundaries([.. node.Modifiers, node.TildeToken, node.Identifier, node.ParameterList], BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
 
         _ = ReformatBodyPlacement(node, context, indentCount);
@@ -104,10 +108,6 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
                     : null);
 
     }
-
-    private static bool JoinAttachmentBoundaries(DestructorDeclarationSyntax node, FormatContext context) =>
-            context.JoinWhitespaceOnly(node.TildeToken, node.Identifier, InlineSeparator.None)
-            | context.JoinWhitespaceOnly(node.Identifier, node.ParameterList, InlineSeparator.None);
 
     private static bool ReformatBodyPlacement(DestructorDeclarationSyntax node, FormatContext context, uint indentCount, bool forWidth = false)
     {

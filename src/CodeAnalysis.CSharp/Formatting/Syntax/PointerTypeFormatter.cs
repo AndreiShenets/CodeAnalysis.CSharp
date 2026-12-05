@@ -39,12 +39,16 @@ internal sealed class PointerTypeFormatter : SyntaxFormatter<PointerTypeSyntax>
                 }
         );
 
+    protected override void Join(PointerTypeSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.ElementType, node.AsteriskToken, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(PointerTypeSyntax node, FormatContext context)
     {
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.ElementType,
             node.AsteriskToken,
-            InlineSeparator.None,
             context.GetBaseline(node) + 1
         );
     }

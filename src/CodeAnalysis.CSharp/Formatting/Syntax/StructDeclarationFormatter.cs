@@ -45,6 +45,9 @@ internal sealed class StructDeclarationFormatter : SyntaxFormatter<StructDeclara
             _ => null
         };
 
+    protected override void Join(StructDeclarationSyntax node, FormatContext context) =>
+        TypeDeclarationLayout.Join(node, context);
+
     protected override void ReformatLayout(StructDeclarationSyntax node, FormatContext context) =>
         TypeDeclarationLayout.Reformat(node, context);
 

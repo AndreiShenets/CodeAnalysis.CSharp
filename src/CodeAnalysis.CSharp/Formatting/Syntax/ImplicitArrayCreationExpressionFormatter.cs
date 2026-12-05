@@ -33,6 +33,21 @@ internal sealed class ImplicitArrayCreationExpressionFormatter : SyntaxFormatter
     protected override void NormalizeInlineSpacing(ImplicitArrayCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ImplicitArrayCreationExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.NewKeyword, node.OpenBracketToken, InlineSeparator.None);
+
+        SyntaxToken previous = node.OpenBracketToken;
+
+        foreach (SyntaxToken comma in node.Commas)
+        {
+            _ = context.JoinWhitespaceOnly(previous, comma, InlineSeparator.None);
+            previous = comma;
+        }
+
+        _ = context.JoinWhitespaceOnly(previous, node.CloseBracketToken, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(ImplicitArrayCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -41,20 +56,19 @@ internal sealed class ImplicitArrayCreationExpressionFormatter : SyntaxFormatter
             context.WillBeMultiline(node.Initializer)
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
-        _ = context.ReformatHeaderBoundary(node.NewKeyword, node.OpenBracketToken, InlineSeparator.None, indent + 1);
+        _ = context.PlaceHeaderBoundary(node.NewKeyword, node.OpenBracketToken, indent + 1);
 
         SyntaxToken previous = node.OpenBracketToken;
 
         foreach (SyntaxToken comma in node.Commas)
         {
-            _ = context.ReformatHeaderBoundary(previous, comma, InlineSeparator.None, indent + 1);
+            _ = context.PlaceHeaderBoundary(previous, comma, indent + 1);
             previous = comma;
         }
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             previous,
             node.CloseBracketToken,
-            InlineSeparator.None,
             indent,
             commentIndentCount: indent + 1
         );

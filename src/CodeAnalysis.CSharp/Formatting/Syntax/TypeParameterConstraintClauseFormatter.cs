@@ -45,6 +45,9 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
                 }
         );
 
+    protected override void Join(TypeParameterConstraintClauseSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Constraints);
+
     protected override void ReformatLayout(TypeParameterConstraintClauseSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -123,14 +126,11 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
         foreach (SyntaxNodeOrToken part in node.Constraints.GetWithSeparators())
         {
-            if (!part.IsToken || !context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
-            {
-                _ = context.ReformatBoundary(
-                    previous,
-                    part,
-                    BoundaryLayout.Structural(constraintIndentCount, expanded && part.IsNode && previous != node.ColonToken)
-                );
-            }
+            _ = context.ReformatBoundary(
+                previous,
+                part,
+                BoundaryLayout.Structural(constraintIndentCount, expanded && part.IsNode && previous != node.ColonToken)
+            );
 
             previous = part;
         }
@@ -145,7 +145,7 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
         foreach (SyntaxNodeOrToken part in parts)
         {
-            if (!context.OnSameLine(previous, part)
+            if (!context.StayedOnSameLine(context.LastToken(previous), context.FirstToken(part))
                 || (part.AsNode() is TypeParameterConstraintSyntax constraint && ConstraintStaysMultiline(constraint, context))
             )
             {

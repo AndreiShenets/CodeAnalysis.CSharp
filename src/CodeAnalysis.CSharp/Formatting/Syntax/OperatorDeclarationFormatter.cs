@@ -39,6 +39,11 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
 {
     internal static OperatorDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(OperatorDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.ParameterList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(OperatorDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -122,8 +127,6 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
             headerStartChanged |= leadingChanged;
         }
 
-        bool joined = context.JoinWhitespaceOnly(node.OperatorToken, node.ParameterList, InlineSeparator.None);
-
         List<SyntaxNodeOrToken> parts =
             [
                 .. node.Modifiers,
@@ -167,7 +170,6 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         }
 
         return headerStartChanged
-                || joined
                 || boundariesChanged
                 || specifierChanged
                 || returnTypeChanged

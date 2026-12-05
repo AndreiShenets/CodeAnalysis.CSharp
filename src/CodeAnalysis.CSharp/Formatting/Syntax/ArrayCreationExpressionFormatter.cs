@@ -31,6 +31,11 @@ internal sealed class ArrayCreationExpressionFormatter : SyntaxFormatter<ArrayCr
     protected override void NormalizeInlineSpacing(ArrayCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ArrayCreationExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.NewKeyword, node.Type, InlineSeparator.Space);
+    }
+
     protected override void ReformatLayout(ArrayCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -39,7 +44,7 @@ internal sealed class ArrayCreationExpressionFormatter : SyntaxFormatter<ArrayCr
             (node.Initializer is { } initializer && context.WillBeMultiline(initializer))
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
-        _ = context.ReformatHeaderBoundary(node.NewKeyword, node.Type, InlineSeparator.Space, indent + 1);
+        _ = context.PlaceHeaderBoundary(node.NewKeyword, node.Type, indent + 1);
 
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }

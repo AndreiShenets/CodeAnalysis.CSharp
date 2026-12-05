@@ -32,6 +32,11 @@ internal sealed class ImplicitObjectCreationExpressionFormatter : SyntaxFormatte
     protected override void NormalizeInlineSpacing(ImplicitObjectCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ImplicitObjectCreationExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.NewKeyword, node.ArgumentList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(ImplicitObjectCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -40,10 +45,9 @@ internal sealed class ImplicitObjectCreationExpressionFormatter : SyntaxFormatte
             (node.Initializer is not null && context.WillBeMultiline(node.Initializer))
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.NewKeyword,
             node.ArgumentList,
-            InlineSeparator.None,
             context.GetBaseline(node.ArgumentList)
         );
 

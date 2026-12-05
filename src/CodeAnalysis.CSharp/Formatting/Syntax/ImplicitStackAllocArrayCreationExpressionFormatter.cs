@@ -29,6 +29,12 @@ internal sealed class ImplicitStackAllocArrayCreationExpressionFormatter : Synta
     protected override void NormalizeInlineSpacing(ImplicitStackAllocArrayCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ImplicitStackAllocArrayCreationExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.StackAllocKeyword, node.OpenBracketToken, InlineSeparator.None);
+        _ = context.JoinWhitespaceOnly(node.OpenBracketToken, node.CloseBracketToken, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(ImplicitStackAllocArrayCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -37,14 +43,13 @@ internal sealed class ImplicitStackAllocArrayCreationExpressionFormatter : Synta
             context.WillBeMultiline(node.Initializer)
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
-        _ = context.ReformatHeaderBoundary(node.StackAllocKeyword, node.OpenBracketToken, InlineSeparator.None, indent + 1);
+        _ = context.PlaceHeaderBoundary(node.StackAllocKeyword, node.OpenBracketToken, indent + 1);
 
         SyntaxToken previous = node.OpenBracketToken;
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             previous,
             node.CloseBracketToken,
-            InlineSeparator.None,
             indent,
             commentIndentCount: indent + 1
         );

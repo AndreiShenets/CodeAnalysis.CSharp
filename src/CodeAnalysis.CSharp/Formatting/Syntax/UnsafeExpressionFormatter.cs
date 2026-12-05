@@ -47,14 +47,16 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
             _ => null
         };
 
+    protected override void Join(UnsafeExpressionSyntax node, FormatContext context) =>
+        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression], InlineSeparator.Space);
+
     protected override void ReformatLayout(UnsafeExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
             node,
             node.Keyword,
             node.OpenParenToken,
             [node.Expression],
-            node.CloseParenToken,
-            keywordSeparator: InlineSeparator.Space
+            node.CloseParenToken
         );
 
     protected override bool WillBeMultiline(UnsafeExpressionSyntax node, FormatContext context, bool includeWidth) =>

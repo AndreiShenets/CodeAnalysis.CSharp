@@ -42,32 +42,50 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
             _ => null
         };
 
+    protected override void Join(BaseListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Types);
+
     protected override void ReformatLayout(BaseListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node) + 1;
-        bool staysMultiline = context.StaysMultiline(node, includeWidth: false);
+        bool chopped = RequiresChopping(node, context);
 
         if (context.IsLeading(node) && node.Types.Count > 0)
         {
             _ = context.JoinWhitespaceOnly(node.ColonToken, node.Types[0], InlineSeparator.Space);
         }
 
-        Normalize(node, context, indent, RequiresChopping(node, context, staysMultiline));
+        Normalize(node, context, indent, chopped);
 
-        if (node.Types.Count >= 2
-            && !(staysMultiline && context.IsMultiline(node))
-            && (context.IsMaxLineLengthExceeded(node.ColonToken)
-                || (context.IsMultiline(node)
-                    && context.IsJoinedMaxLineLengthExceeded(node.ColonToken, node.GetLastToken()))))
+        if (!chopped && ExceedsWidth(node, context))
         {
             Normalize(node, context, indent, expanded: true);
         }
     }
 
-    internal static bool RequiresChopping(BaseListSyntax node, FormatContext context, bool? staysMultiline) =>
-        node.Types.Count > 2
-        || (node.Types.Count > 1 && context.IsJoinedSyntaxWidthExceeded(node.ColonToken, node.GetLastToken(), 50))
-        || (staysMultiline != false && context.IsMultiline(node));
+    protected override bool WillBeMultiline(BaseListSyntax node, FormatContext context, bool includeWidth) =>
+        RequiresChopping(node, context)
+        || (includeWidth && ExceedsWidth(node, context));
+
+    /// <summary>
+    /// Tests the width-free chop triggers: more than two entries, a joined syntax width over 50, or an authored
+    /// break at an owned boundary or inside an entry that will be multiline. A leading colon joins its first entry,
+    /// so its break does not count.
+    /// </summary>
+    private static bool RequiresChopping(BaseListSyntax node, FormatContext context)
+    {
+        SyntaxToken opener =
+            context.IsLeading(node)
+                ? default
+                : node.ColonToken;
+
+        return node.Types.Count > 2
+            || (node.Types.Count > 1 && context.IsJoinedSyntaxWidthExceeded(node.ColonToken, node.GetLastToken(), 50))
+            || context.IsAuthoredMultiline(opener, node.Types.GetWithSeparators(), default, includeWidth: false);
+    }
+
+    private static bool ExceedsWidth(BaseListSyntax node, FormatContext context) =>
+        node.Types.Count >= 2 && context.IsMaxLineLengthExceeded(node.ColonToken);
 
     private static void Normalize(BaseListSyntax node, FormatContext context, uint indent, bool expanded)
     {
@@ -77,14 +95,11 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            if (!part.IsToken || !context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
-            {
-                _ = context.ReformatBoundary(
-                    previous,
-                    part,
-                    BoundaryLayout.Structural(indent, expanded && part.IsNode && previous != node.ColonToken)
-                );
-            }
+            _ = context.ReformatBoundary(
+                previous,
+                part,
+                BoundaryLayout.Structural(indent, expanded && part.IsNode && previous != node.ColonToken)
+            );
 
             previous = part;
         }

@@ -48,8 +48,27 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
                 }
         );
 
-    protected override void Join(TypeArgumentListSyntax node, FormatContext context) =>
-        context.JoinListCommas(node.Arguments);
+    protected override void Join(TypeArgumentListSyntax node, FormatContext context)
+    {
+        if (!IsOmittedOnly(node))
+        {
+            context.JoinListCommas(node.Arguments);
+
+            return;
+        }
+
+        if (!HasWhitespaceOnlyInterior(node, context))
+        {
+            return;
+        }
+
+        List<SyntaxToken> tokens = GetOmittedTokens(node);
+
+        for (int index = 1; index < tokens.Count; index++)
+        {
+            _ = context.JoinWhitespaceOnly(tokens[index - 1], tokens[index], InlineSeparator.None);
+        }
+    }
 
     protected override void ReformatLayout(TypeArgumentListSyntax node, FormatContext context)
     {
@@ -60,24 +79,16 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
             if (!context.OnSameLine(node.LessThanToken, node.GreaterThanToken))
             {
                 List<SyntaxToken> tokens = GetOmittedTokens(node);
-                bool collapse = HasWhitespaceOnlyInterior(node, context);
 
                 for (int index = 1; index < tokens.Count; index++)
                 {
-                    if (collapse)
-                    {
-                        _ = context.JoinWhitespaceOnly(tokens[index - 1], tokens[index], InlineSeparator.None);
-                    }
-                    else
-                    {
-                        uint indentation = index == tokens.Count - 1 ? indentCount : indentCount + 1;
+                    uint indentation = index == tokens.Count - 1 ? indentCount : indentCount + 1;
 
-                        _ = context.ReformatBoundary(
-                            tokens[index - 1],
-                            tokens[index],
-                            BoundaryLayout.Attached(indentation, breakRequired: true).WithCommentIndent(indentCount + 1)
-                        );
-                    }
+                    _ = context.ReformatBoundary(
+                        tokens[index - 1],
+                        tokens[index],
+                        BoundaryLayout.Attached(indentation, breakRequired: true).WithCommentIndent(indentCount + 1)
+                    );
                 }
             }
 

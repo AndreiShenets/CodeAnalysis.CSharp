@@ -11,6 +11,31 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// <summary>Shares the foreach header layout between the named and deconstructing forms.</summary>
 internal static class StatementsQueries
 {
+    /// <summary>
+    /// Joins the whitespace-only foreach header breaks that never depend on layout: <c>await</c>/<c>foreach</c>,
+    /// <c>foreach</c>/<c>(</c>, between variable parts, and <c>in</c>/expression.
+    /// </summary>
+    internal static void JoinForEach(
+        CommonForEachStatementSyntax node,
+        FormatContext context,
+        IReadOnlyList<SyntaxNodeOrToken> variableParts
+    )
+    {
+        if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
+        {
+            _ = context.JoinWhitespaceOnly(node.AwaitKeyword, node.ForEachKeyword, InlineSeparator.Space);
+        }
+
+        _ = context.JoinWhitespaceOnly(node.ForEachKeyword, node.OpenParenToken, InlineSeparator.Space);
+
+        for (int index = 1; index < variableParts.Count; index++)
+        {
+            _ = context.JoinWhitespaceOnly(variableParts[index - 1], variableParts[index], InlineSeparator.Space);
+        }
+
+        _ = context.JoinWhitespaceOnly(node.InKeyword, node.Expression, InlineSeparator.Space);
+    }
+
     internal static void ReformatForEach(
         CommonForEachStatementSyntax node,
         FormatContext context,
@@ -27,7 +52,6 @@ internal static class StatementsQueries
 
         if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
         {
-            _ = context.JoinWhitespaceOnly(node.AwaitKeyword, node.ForEachKeyword, InlineSeparator.Space);
             keywordIndent += context.OnSameLine(node.AwaitKeyword, node.ForEachKeyword) ? 0u : 1u;
 
             _ = context.ReformatBoundary(
@@ -36,8 +60,6 @@ internal static class StatementsQueries
                 BoundaryLayout.Structural(keywordIndent, breakRequired: false)
             );
         }
-
-        _ = context.JoinWhitespaceOnly(node.ForEachKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         bool openerInline = context.OnSameLine(node.ForEachKeyword, node.OpenParenToken);
         uint parenIndent = keywordIndent + (openerInline ? 0u : 1u);
@@ -55,12 +77,21 @@ internal static class StatementsQueries
             BoundaryLayout.Structural(bodyIndent, breakRequired: true)
         );
 
-        SyntaxToken last = context.PreviousToken(node.CloseParenToken);
+        // A break the header's own Join removed still counts as authored.
+        List<SyntaxNodeOrToken> headerParts = [node.OpenParenToken, .. variableParts, node.InKeyword, node.Expression];
 
         bool expanded =
-            context.HasBreakBetweenDirectParts(node, node.OpenParenToken, last)
-            || !context.OnSameLine(last, node.CloseParenToken)
+            !context.OnSameLine(node.Expression, node.CloseParenToken)
             || multilinePart;
+
+        for (int index = 1; index < headerParts.Count; index++)
+        {
+            expanded |=
+                !context.StayedOnSameLine(
+                    context.LastToken(headerParts[index - 1]),
+                    context.FirstToken(headerParts[index])
+                );
+        }
 
         ReformatHeader(expanded);
 
@@ -84,13 +115,12 @@ internal static class StatementsQueries
                     variableParts[index - 1],
                     variableParts[index],
                     parenIndent + 2,
-                    required: false,
-                    join: InlineSeparator.Space
+                    required: false
                 );
             }
 
             Place(variableParts[variableParts.Count - 1], node.InKeyword, parenIndent + 1, expanded);
-            Place(node.InKeyword, node.Expression, parenIndent + 1, required: false, join: InlineSeparator.Space);
+            Place(node.InKeyword, node.Expression, parenIndent + 1, required: false);
 
             Place(
                 node.Expression,

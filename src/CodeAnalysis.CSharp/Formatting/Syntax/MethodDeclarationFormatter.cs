@@ -37,6 +37,12 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
 {
     internal static MethodDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(MethodDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
+        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Identifier, node.ParameterList);
+    }
+
     protected override void ReformatLayout(MethodDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -307,9 +313,6 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
             headerStartChanged |= leadingChanged;
         }
 
-        bool openerJoined = JoinListOpeners(node, context);
-        headerStartChanged |= openerJoined;
-
         List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
 
         if (node.ExplicitInterfaceSpecifier is not null)
@@ -374,17 +377,6 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
             context.ReformatConstraintSection(node.ConstraintClauses, GetFirstHeaderToken(node), node.ParameterList, GetSectionIndentCount(node, context, indentCount), node.ParameterList);
 
         return changed || constraintsChanged;
-    }
-
-    private static bool JoinListOpeners(MethodDeclarationSyntax node, FormatContext context)
-    {
-        bool typeParametersJoined =
-            context.JoinListOpener(node.Identifier, node.TypeParameterList);
-
-        bool parametersJoined =
-            context.JoinListOpener(node.TypeParameterList?.GreaterThanToken ?? node.Identifier, node.ParameterList);
-
-        return typeParametersJoined || parametersJoined;
     }
 
     private static bool ReformatSpecifiedName(MethodDeclarationSyntax node, FormatContext context, uint indentCount)

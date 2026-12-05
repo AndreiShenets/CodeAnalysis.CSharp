@@ -67,8 +67,30 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
 
     private const uint CompactHeaderLengthThreshold = 50;
 
-    protected override void Join(ForStatementSyntax node, FormatContext context) =>
+    protected override void Join(ForStatementSyntax node, FormatContext context)
+    {
         _ = context.JoinWhitespaceOnly(node.ForKeyword, node.OpenParenToken, InlineSeparator.Space);
+
+        List<SyntaxNodeOrToken> parts = GetHeaderParts(node);
+
+        for (int index = 1; index < parts.Count; index++)
+        {
+            SyntaxNodeOrToken previous = parts[index - 1];
+            SyntaxNodeOrToken part = parts[index];
+
+            bool joins =
+                part.IsKind(SyntaxKind.CommaToken)
+                || (
+                    part.IsKind(SyntaxKind.SemicolonToken)
+                    && previous.Kind() is not (SyntaxKind.OpenParenToken or SyntaxKind.SemicolonToken)
+                );
+
+            if (joins)
+            {
+                _ = context.JoinWhitespaceOnly(previous, part, InlineSeparator.None);
+            }
+        }
+    }
 
     protected override void ReformatLayout(ForStatementSyntax node, FormatContext context)
     {
@@ -135,6 +157,44 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
 
     private static void ReformatHeader(ForStatementSyntax node, FormatContext context, uint indent, bool expanded)
     {
+        List<SyntaxNodeOrToken> parts = GetHeaderParts(node);
+
+        for (int index = 1; index < parts.Count; index++)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxNodeOrToken previous = parts[index - 1];
+            SyntaxNodeOrToken part = parts[index];
+            bool atSectionStart = previous.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.SemicolonToken;
+
+            if (part.IsKind(SyntaxKind.CloseParenToken))
+            {
+                if (expanded || !context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
+                {
+                    Place(previous, part, indent, expanded);
+                }
+            }
+            else if (part.IsKind(SyntaxKind.CommaToken))
+            {
+                Place(previous, part, indent + 2, required: false);
+            }
+            else if (part.IsKind(SyntaxKind.SemicolonToken) && !atSectionStart)
+            {
+                Place(previous, part, indent + 1, required: false);
+            }
+            else
+            {
+                uint partIndent = indent + (previous.IsKind(SyntaxKind.CommaToken) ? 2u : 1u);
+                Place(previous, part, partIndent, expanded);
+            }
+        }
+
+        void Place(SyntaxNodeOrToken previous, SyntaxNodeOrToken part, uint partIndent, bool required) =>
+            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(partIndent, required));
+    }
+
+    private static List<SyntaxNodeOrToken> GetHeaderParts(ForStatementSyntax node)
+    {
         List<SyntaxNodeOrToken> parts = [node.OpenParenToken];
 
         if (node.Declaration is { } declaration)
@@ -157,39 +217,6 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
         parts.AddRange(node.Incrementors.GetWithSeparators());
         parts.Add(node.CloseParenToken);
 
-        for (int index = 1; index < parts.Count; index++)
-        {
-            context.CancellationToken.ThrowIfCancellationRequested();
-
-            SyntaxNodeOrToken previous = parts[index - 1];
-            SyntaxNodeOrToken part = parts[index];
-            bool atSectionStart = previous.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.SemicolonToken;
-
-            if (part.IsKind(SyntaxKind.CloseParenToken))
-            {
-                Place(previous, part, indent, expanded, join: !expanded);
-            }
-            else if (part.IsKind(SyntaxKind.CommaToken))
-            {
-                Place(previous, part, indent + 2, required: false, join: true);
-            }
-            else if (part.IsKind(SyntaxKind.SemicolonToken) && !atSectionStart)
-            {
-                Place(previous, part, indent + 1, required: false, join: true);
-            }
-            else
-            {
-                uint partIndent = indent + (previous.IsKind(SyntaxKind.CommaToken) ? 2u : 1u);
-                Place(previous, part, partIndent, expanded, join: false);
-            }
-        }
-
-        void Place(SyntaxNodeOrToken previous, SyntaxNodeOrToken part, uint partIndent, bool required, bool join)
-        {
-            if (!join || !context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
-            {
-                _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(partIndent, required));
-            }
-        }
+        return parts;
     }
 }

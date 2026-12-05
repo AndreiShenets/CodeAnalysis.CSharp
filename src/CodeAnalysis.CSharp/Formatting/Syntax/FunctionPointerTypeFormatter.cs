@@ -43,26 +43,36 @@ internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPoi
                 }
         );
 
+    protected override void Join(FunctionPointerTypeSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.DelegateKeyword, node.AsteriskToken, InlineSeparator.None);
+
+        if (node.CallingConvention is { } convention)
+        {
+            _ = context.JoinWhitespaceOnly(node.AsteriskToken, convention, InlineSeparator.Space);
+        }
+
+        _ = context.JoinWhitespaceOnly(GetTokenBeforeParameterList(node), node.ParameterList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(FunctionPointerTypeSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node) + 1;
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.DelegateKeyword,
             node.AsteriskToken,
-            InlineSeparator.None,
             indentCount
         );
 
         if (node.CallingConvention is { } convention)
         {
-            _ = context.ReformatHeaderBoundary(node.AsteriskToken, convention, InlineSeparator.Space, indentCount);
+            _ = context.PlaceHeaderBoundary(node.AsteriskToken, convention, indentCount);
         }
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             GetTokenBeforeParameterList(node),
             node.ParameterList,
-            InlineSeparator.None,
             indentCount
         );
     }

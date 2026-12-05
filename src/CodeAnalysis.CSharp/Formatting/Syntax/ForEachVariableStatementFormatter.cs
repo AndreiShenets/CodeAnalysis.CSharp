@@ -42,6 +42,9 @@ internal sealed class ForEachVariableStatementFormatter : SyntaxFormatter<ForEac
                 }
         );
 
+    protected override void Join(ForEachVariableStatementSyntax node, FormatContext context) =>
+        StatementsQueries.JoinForEach(node, context, [node.Variable]);
+
     protected override void ReformatLayout(ForEachVariableStatementSyntax node, FormatContext context) =>
         StatementsQueries.ReformatForEach(node, context, [node.Variable]);
 

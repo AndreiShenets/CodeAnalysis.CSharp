@@ -42,6 +42,11 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 {
     internal static IndexerDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(IndexerDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.ThisKeyword, node.ParameterList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(IndexerDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -207,8 +212,6 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             headerStartChanged |= leadingChanged;
         }
 
-        bool joined = context.JoinWhitespaceOnly(node.ThisKeyword, node.ParameterList, InlineSeparator.None);
-
         List<SyntaxNodeOrToken> components =
             [
                 .. node.Modifiers,
@@ -242,7 +245,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         bool openerChanged =
             context.ReformatBoundaries([node.ThisKeyword, node.ParameterList], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false));
 
-        changed |= headerStartChanged || joined || openerChanged;
+        changed |= headerStartChanged || openerChanged;
 
         if (node.ExplicitInterfaceSpecifier is null)
         {

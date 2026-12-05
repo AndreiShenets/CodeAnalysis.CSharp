@@ -46,6 +46,9 @@ internal sealed class InterfaceDeclarationFormatter : SyntaxFormatter<InterfaceD
             _ => null
         };
 
+    protected override void Join(InterfaceDeclarationSyntax node, FormatContext context) =>
+        TypeDeclarationLayout.Join(node, context);
+
     protected override void ReformatLayout(InterfaceDeclarationSyntax node, FormatContext context) =>
         TypeDeclarationLayout.Reformat(node, context);
 

@@ -38,12 +38,16 @@ internal sealed class NullableTypeFormatter : SyntaxFormatter<NullableTypeSyntax
                 }
         );
 
+    protected override void Join(NullableTypeSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.ElementType, node.QuestionToken, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(NullableTypeSyntax node, FormatContext context)
     {
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.ElementType,
             node.QuestionToken,
-            InlineSeparator.None,
             context.GetBaseline(node) + 1
         );
     }

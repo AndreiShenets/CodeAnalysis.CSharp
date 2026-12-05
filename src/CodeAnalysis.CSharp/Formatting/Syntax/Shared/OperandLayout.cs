@@ -128,23 +128,17 @@ internal static class OperandLayout
     }
 
     /// <summary>
-    /// Joins a whitespace-only header break with <paramref name="separator"/>; a protected break keeps its line and
-    /// takes <paramref name="indentCount"/>.
+    /// Places a header break its owner's Join stage could not join: a protected break keeps its line and takes
+    /// <paramref name="indentCount"/>.
     /// </summary>
-    internal static bool ReformatHeaderBoundary(
+    internal static bool PlaceHeaderBoundary(
         this FormatContext context,
         SyntaxNodeOrToken previous,
         SyntaxNodeOrToken following,
-        InlineSeparator separator,
         uint indentCount,
         uint? commentIndentCount = null
     )
     {
-        if (context.JoinWhitespaceOnly(previous, following, separator))
-        {
-            return true;
-        }
-
         if (context.OnSameLine(previous, context.FirstToken(following)))
         {
             return false;

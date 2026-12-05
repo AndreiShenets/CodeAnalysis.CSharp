@@ -43,6 +43,9 @@ internal sealed class ForEachStatementFormatter : SyntaxFormatter<ForEachStateme
                 }
         );
 
+    protected override void Join(ForEachStatementSyntax node, FormatContext context) =>
+        StatementsQueries.JoinForEach(node, context, [node.Type, node.Identifier]);
+
     protected override void ReformatLayout(ForEachStatementSyntax node, FormatContext context) =>
         StatementsQueries.ReformatForEach(node, context, [node.Type, node.Identifier]);
 

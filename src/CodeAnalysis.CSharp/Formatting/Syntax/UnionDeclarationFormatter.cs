@@ -46,6 +46,9 @@ internal sealed class UnionDeclarationFormatter : SyntaxFormatter<UnionDeclarati
             _ => null
         };
 
+    protected override void Join(UnionDeclarationSyntax node, FormatContext context) =>
+        TypeDeclarationLayout.Join(node, context);
+
     protected override void ReformatLayout(UnionDeclarationSyntax node, FormatContext context) =>
         TypeDeclarationLayout.Reformat(node, context);
 

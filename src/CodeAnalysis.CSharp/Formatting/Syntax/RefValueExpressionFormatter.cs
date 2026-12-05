@@ -47,6 +47,9 @@ internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpr
             _ => null
         };
 
+    protected override void Join(RefValueExpressionSyntax node, FormatContext context) =>
+        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression, node.Comma, node.Type]);
+
     protected override void ReformatLayout(RefValueExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
             node,

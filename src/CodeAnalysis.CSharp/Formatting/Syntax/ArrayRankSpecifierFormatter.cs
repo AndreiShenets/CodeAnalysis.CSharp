@@ -52,8 +52,22 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
                 }
         );
 
-    protected override void Join(ArrayRankSpecifierSyntax node, FormatContext context) =>
-        context.JoinListCommas(node.Sizes);
+    protected override void Join(ArrayRankSpecifierSyntax node, FormatContext context)
+    {
+        if (!IsOmittedOnly(node))
+        {
+            context.JoinListCommas(node.Sizes);
+
+            return;
+        }
+
+        List<SyntaxToken> tokens = GetOmittedTokens(node);
+
+        for (int index = 1; index < tokens.Count; index++)
+        {
+            _ = context.JoinWhitespaceOnly(tokens[index - 1], tokens[index], InlineSeparator.None);
+        }
+    }
 
     protected override void ReformatLayout(ArrayRankSpecifierSyntax node, FormatContext context)
     {
@@ -65,10 +79,9 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
 
             for (int index = 1; index < tokens.Count; index++)
             {
-                _ = context.ReformatHeaderBoundary(
+                _ = context.PlaceHeaderBoundary(
                     tokens[index - 1],
                     tokens[index],
-                    InlineSeparator.None,
                     index == tokens.Count - 1 ? indentCount : indentCount + 1,
                     indentCount + 1
                 );

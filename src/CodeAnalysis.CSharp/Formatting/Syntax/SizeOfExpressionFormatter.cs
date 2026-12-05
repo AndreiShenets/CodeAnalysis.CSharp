@@ -44,6 +44,9 @@ internal sealed class SizeOfExpressionFormatter : SyntaxFormatter<SizeOfExpressi
             _ => null
         };
 
+    protected override void Join(SizeOfExpressionSyntax node, FormatContext context) =>
+        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Type]);
+
     protected override void ReformatLayout(SizeOfExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
             node,

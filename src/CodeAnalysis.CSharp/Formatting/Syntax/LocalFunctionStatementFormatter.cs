@@ -60,6 +60,12 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
                 }
         );
 
+    protected override void Join(LocalFunctionStatementSyntax node, FormatContext context)
+    {
+        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
+        _ = context.JoinListOpener(node.TypeParameterList?.GreaterThanToken ?? node.Identifier, node.ParameterList);
+    }
+
     protected override void ReformatLayout(LocalFunctionStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -261,9 +267,6 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         {
             _ = context.ReformatLeadingTrivia(first, indent);
         }
-
-        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GreaterThanToken ?? node.Identifier, node.ParameterList);
 
         List<SyntaxNodeOrToken> parts = [];
 

@@ -63,7 +63,7 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
         SyntaxToken first = context.GetFirstHeaderToken(node);
         SyntaxToken last = node.GetLastToken();
         bool preserveMultiline = context.WillBeMultilineByDirectParts(node, first, last, includeWidth: true);
-        bool? baseStaysMultiline = node.BaseList is { } list ? context.StaysMultiline(list) : null;
+        bool? baseStaysMultiline = node.BaseList is { } list ? context.WillBeMultiline(list, includeWidth: false) : null;
 
         ReformatStructure(node, context, indent, baseStaysMultiline, preserveMultiline);
 
@@ -155,7 +155,7 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
         bool required =
             !trailingColon
             && (headerMultiline
-                || BaseListFormatter.RequiresChopping(list, context, baseStaysMultiline)
+                || baseStaysMultiline == true
                 || (forWidth && context.IsMaxLineLengthExceeded(list.ColonToken, node)));
 
         return context.ReformatBoundary(node.Identifier, list, BoundaryLayout.Structural(indent + (headerMultiline ? 2u : 1u), required));

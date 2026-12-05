@@ -39,6 +39,9 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
             _ => null
         };
 
+    protected override void Join(AttributeListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Attributes);
+
     protected override void ReformatLayout(AttributeListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -82,9 +85,7 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            changed |=
-                (part.IsToken && context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
-                || context.ReformatBoundary(previous, part, BoundaryLayout.Structural(entryIndent, expanded && part.IsNode));
+            changed |= context.ReformatBoundary(previous, part, BoundaryLayout.Structural(entryIndent, expanded && part.IsNode));
 
             previous = part;
         }

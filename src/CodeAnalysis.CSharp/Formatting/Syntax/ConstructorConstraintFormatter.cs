@@ -53,23 +53,27 @@ internal sealed class ConstructorConstraintFormatter : SyntaxFormatter<Construct
                 }
         );
 
+    protected override void Join(ConstructorConstraintSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.NewKeyword, node.OpenParenToken, InlineSeparator.None);
+        _ = context.JoinWhitespaceOnly(node.OpenParenToken, node.CloseParenToken, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(ConstructorConstraintSyntax node, FormatContext context)
     {
         uint openIndentCount = context.GetBaseline(node.OpenParenToken);
         uint closeIndentCount = context.GetBaseline(node.CloseParenToken);
         uint commentIndentCount = closeIndentCount + 1;
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.NewKeyword,
             node.OpenParenToken,
-            InlineSeparator.None,
             openIndentCount
         );
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.OpenParenToken,
             node.CloseParenToken,
-            InlineSeparator.None,
             closeIndentCount,
             commentIndentCount
         );

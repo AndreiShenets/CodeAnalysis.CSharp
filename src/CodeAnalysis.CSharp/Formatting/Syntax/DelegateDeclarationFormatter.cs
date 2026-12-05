@@ -43,6 +43,12 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
             _ => null
         };
 
+    protected override void Join(DelegateDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
+        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Identifier, node.ParameterList);
+    }
+
     protected override void ReformatLayout(DelegateDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -108,9 +114,6 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         bool typeStaysMultiline
     )
     {
-        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Identifier, node.ParameterList);
-
         List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.DelegateKeyword, node.ReturnType, node.Identifier];
 
         if (node.TypeParameterList is { } typeParameters)

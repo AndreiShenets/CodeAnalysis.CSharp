@@ -41,6 +41,17 @@ internal sealed class ArrayTypeFormatter : SyntaxFormatter<ArrayTypeSyntax>
                 }
         );
 
+    protected override void Join(ArrayTypeSyntax node, FormatContext context)
+    {
+        SyntaxNodeOrToken previous = node.ElementType;
+
+        foreach (ArrayRankSpecifierSyntax rank in node.RankSpecifiers)
+        {
+            _ = context.JoinWhitespaceOnly(previous, rank, InlineSeparator.None);
+            previous = rank;
+        }
+    }
+
     protected override void ReformatLayout(ArrayTypeSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node) + 1;
@@ -48,7 +59,7 @@ internal sealed class ArrayTypeFormatter : SyntaxFormatter<ArrayTypeSyntax>
 
         foreach (ArrayRankSpecifierSyntax rank in node.RankSpecifiers)
         {
-            _ = context.ReformatHeaderBoundary(previous, rank, InlineSeparator.None, indentCount);
+            _ = context.PlaceHeaderBoundary(previous, rank, indentCount);
             previous = rank;
         }
     }

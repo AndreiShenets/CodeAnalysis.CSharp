@@ -47,6 +47,14 @@ internal sealed class ClassOrStructConstraintFormatter : SyntaxFormatter<ClassOr
                 }
         );
 
+    protected override void Join(ClassOrStructConstraintSyntax node, FormatContext context)
+    {
+        if (node.QuestionToken.RawKind != 0)
+        {
+            _ = context.JoinWhitespaceOnly(node.ClassOrStructKeyword, node.QuestionToken, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(ClassOrStructConstraintSyntax node, FormatContext context)
     {
         if (node.QuestionToken.RawKind == 0)
@@ -54,10 +62,9 @@ internal sealed class ClassOrStructConstraintFormatter : SyntaxFormatter<ClassOr
             return;
         }
 
-        _ = context.ReformatHeaderBoundary(
+        _ = context.PlaceHeaderBoundary(
             node.ClassOrStructKeyword,
             node.QuestionToken,
-            InlineSeparator.None,
             context.GetBaseline(node.QuestionToken)
         );
     }

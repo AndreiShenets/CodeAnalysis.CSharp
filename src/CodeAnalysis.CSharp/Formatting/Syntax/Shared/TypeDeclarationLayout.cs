@@ -11,12 +11,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// <summary>Places type declaration headers, sections and bodies, then applies their width reductions.</summary>
 internal static class TypeDeclarationLayout
 {
+    /// <summary>Joins whitespace-only breaks before the type parameter list and the primary constructor parameters.</summary>
+    internal static void Join(TypeDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
+        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Identifier, GetParameters(node));
+    }
+
     internal static void Reformat(TypeDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
 
         bool? baseStaysMultiline =
-            node.BaseList is { } baseList ? context.StaysMultiline(baseList, includeWidth: false) : null;
+            node.BaseList is { } baseList ? context.WillBeMultiline(baseList, includeWidth: false) : null;
 
         List<SyntaxToken> prefix = [.. node.Modifiers, node.Keyword];
 
@@ -57,9 +64,6 @@ internal static class TypeDeclarationLayout
     )
     {
         ParameterListSyntax? parameters = GetParameters(node);
-
-        _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Identifier, parameters);
 
         List<SyntaxNodeOrToken> header = [];
 
@@ -180,8 +184,8 @@ internal static class TypeDeclarationLayout
                     context.LastToken(previous),
                     GetParameters(node)
                 )
-                || BaseListFormatter.RequiresChopping(list, context, baseStaysMultiline)
-                || (forWidth && context.IsBasePlacementWidthExceeded(node, list, baseStaysMultiline)));
+                || baseStaysMultiline == true
+                || (forWidth && context.IsTypeDeclarationPlacementWidthExceeded(node, list.ColonToken)));
 
         return context.ReformatBoundary(previous, list, BoundaryLayout.Structural(GetSectionIndent(node, context, indent), required));
     }

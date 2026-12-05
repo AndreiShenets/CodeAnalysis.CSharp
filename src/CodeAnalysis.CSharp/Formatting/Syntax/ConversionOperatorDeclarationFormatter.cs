@@ -39,6 +39,11 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
 {
     internal static ConversionOperatorDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(ConversionOperatorDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.Type.GetLastToken(), node.ParameterList, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(ConversionOperatorDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -124,10 +129,6 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
             headerStartChanged |= leadingChanged;
         }
 
-        SyntaxToken typeLast = node.Type.GetLastToken();
-
-        bool joined = context.JoinWhitespaceOnly(typeLast, node.ParameterList, InlineSeparator.None);
-
         List<SyntaxNodeOrToken> parts =
             [
                 .. node.Modifiers,
@@ -166,7 +167,6 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
         }
 
         return headerStartChanged
-                || joined
                 || boundariesChanged
                 || specifierChanged
                 || typeChanged

@@ -32,6 +32,16 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
     protected override void NormalizeInlineSpacing(ObjectCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ObjectCreationExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.NewKeyword, node.Type, InlineSeparator.Space);
+
+        if (node.ArgumentList is { } arguments)
+        {
+            _ = context.JoinWhitespaceOnly(node.Type.GetLastToken(), arguments, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(ObjectCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -42,11 +52,11 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
 
         uint argumentIndent = node.ArgumentList is { } list ? context.GetBaseline(list) : 0u;
 
-        _ = context.ReformatHeaderBoundary(node.NewKeyword, node.Type, InlineSeparator.Space, indent + 1);
+        _ = context.PlaceHeaderBoundary(node.NewKeyword, node.Type, indent + 1);
 
         if (node.ArgumentList is { } arguments)
         {
-            _ = context.ReformatHeaderBoundary(node.Type.GetLastToken(), arguments, InlineSeparator.None, argumentIndent);
+            _ = context.PlaceHeaderBoundary(node.Type.GetLastToken(), arguments, argumentIndent);
         }
 
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);

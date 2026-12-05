@@ -44,6 +44,9 @@ internal sealed class DefaultExpressionFormatter : SyntaxFormatter<DefaultExpres
             _ => null
         };
 
+    protected override void Join(DefaultExpressionSyntax node, FormatContext context) =>
+        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Type]);
+
     protected override void ReformatLayout(DefaultExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
             node,

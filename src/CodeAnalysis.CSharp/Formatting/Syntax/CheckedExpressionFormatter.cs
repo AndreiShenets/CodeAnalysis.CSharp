@@ -44,6 +44,9 @@ internal sealed class CheckedExpressionFormatter : SyntaxFormatter<CheckedExpres
             _ => null
         };
 
+    protected override void Join(CheckedExpressionSyntax node, FormatContext context) =>
+        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression]);
+
     protected override void ReformatLayout(CheckedExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
             node,

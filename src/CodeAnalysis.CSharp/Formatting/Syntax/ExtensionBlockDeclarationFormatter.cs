@@ -39,6 +39,12 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
             _ => null
         };
 
+    protected override void Join(ExtensionBlockDeclarationSyntax node, FormatContext context)
+    {
+        _ = context.JoinListOpener(node.Keyword, node.TypeParameterList);
+        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Keyword, node.ParameterList);
+    }
+
     protected override void ReformatLayout(ExtensionBlockDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -62,9 +68,6 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
 
     private static void ReformatStructure(ExtensionBlockDeclarationSyntax node, FormatContext context, uint indent)
     {
-        _ = context.JoinListOpener(node.Keyword, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Keyword, node.ParameterList);
-
         List<SyntaxNodeOrToken> header = [node.Keyword];
 
         if (node.TypeParameterList is { } typeParameters)

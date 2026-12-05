@@ -179,30 +179,6 @@ internal static class HeaderWidthLayout
         context.IsMaxLineLengthExceeded(target, node)
         || context.IsSyntaxLineWidthExceeded(node, target, PlacementSyntaxWidthLimit);
 
-    /// <summary>
-    /// Tests whether a base list must move for width, measuring a multiline list that will join on its joined line.
-    /// </summary>
-    internal static bool IsBasePlacementWidthExceeded(
-        this FormatContext context,
-        SyntaxNode node,
-        BaseListSyntax baseList,
-        bool? baseListStaysMultiline
-    ) =>
-        context.IsTypeDeclarationPlacementWidthExceeded(node, baseList.ColonToken)
-        || (
-            baseListStaysMultiline == false
-            && context.IsMultiline(baseList)
-            && (
-                context.IsJoinedMaxLineLengthExceeded(baseList.ColonToken, baseList.GetLastToken(), node)
-                || context.IsJoinedSyntaxLineWidthExceeded(
-                    node,
-                    baseList.ColonToken,
-                    baseList.GetLastToken(),
-                    PlacementSyntaxWidthLimit
-                )
-            )
-        );
-
     private static bool CanWrapHeaderPart(
         this FormatContext context,
         SyntaxNode node,

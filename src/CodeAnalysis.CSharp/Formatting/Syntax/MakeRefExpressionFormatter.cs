@@ -44,6 +44,9 @@ internal sealed class MakeRefExpressionFormatter : SyntaxFormatter<MakeRefExpres
             _ => null
         };
 
+    protected override void Join(MakeRefExpressionSyntax node, FormatContext context) =>
+        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression]);
+
     protected override void ReformatLayout(MakeRefExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
             node,

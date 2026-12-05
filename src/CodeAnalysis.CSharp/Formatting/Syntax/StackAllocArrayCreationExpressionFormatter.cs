@@ -31,6 +31,11 @@ internal sealed class StackAllocArrayCreationExpressionFormatter : SyntaxFormatt
     protected override void NormalizeInlineSpacing(StackAllocArrayCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(StackAllocArrayCreationExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.StackAllocKeyword, node.Type, InlineSeparator.Space);
+    }
+
     protected override void ReformatLayout(StackAllocArrayCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -39,7 +44,7 @@ internal sealed class StackAllocArrayCreationExpressionFormatter : SyntaxFormatt
             (node.Initializer is { } initializer && context.WillBeMultiline(initializer))
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
-        _ = context.ReformatHeaderBoundary(node.StackAllocKeyword, node.Type, InlineSeparator.Space, indent + 1);
+        _ = context.PlaceHeaderBoundary(node.StackAllocKeyword, node.Type, indent + 1);
 
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
