@@ -1,0 +1,99 @@
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
+
+/// <summary>Formats the owned boundaries of a <see cref="MemberAccessExpressionSyntax"/>.</summary>
+/// <example>At chain level 3 with default options:
+/// <code>
+/// // Before:
+///             items.FilterBy(value).OrderBy(value).ThenBy(value)
+/// // After (this access owns only the break before .ThenBy; the others own theirs):
+///             items.FilterBy(value)
+///                 .OrderBy(value)
+///                 .ThenBy(value)
+/// // Before:
+///             items!
+///                 .Next!
+///                 .FilterBy(value)
+/// // After:
+///             items
+///                 !.Next
+///                 !.FilterBy(value)
+/// // Before and after (unchanged: two short simple hops):
+///             items.FilterBy(value).OrderBy(value)
+/// </code></example>
+internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAccessExpressionSyntax>
+{
+    internal static MemberAccessExpressionFormatter Instance { get; } = new();
+
+    protected override void NormalizeInlineSpacing(MemberAccessExpressionSyntax node, FormatContext context) =>
+        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+
+    protected override void ReformatLayout(MemberAccessExpressionSyntax node, FormatContext context)
+    {
+        ExpressionSyntax root = node.GetAccessChainRoot();
+        ConnectedAccessChain chain = new(root, context);
+        int hop = chain.FindCountedHop(node);
+        uint hopIndent = context.GetBaseline(root) + 1;
+        bool hopBreaks = hop > 0 && chain.WillBreakBefore(hop, includeWidth: true);
+        uint nameIndent = hopBreaks ? hopIndent : context.GetBaseline(node.Name);
+
+        SyntaxToken leading = node.OperatorToken;
+
+        if (node.Expression is PostfixUnaryExpressionSyntax bang
+            && bang.IsKind(SyntaxKind.SuppressNullableWarningExpression)
+        )
+        {
+            leading = bang.OperatorToken;
+
+            if (context.OnSameLine(bang.Operand, leading))
+            {
+                AccessAndCreationQueries.MoveHopBreak(context, leading, node.OperatorToken);
+            }
+        }
+
+        if (hop > 0)
+        {
+            _ = context.ReformatBoundary(
+                context.PreviousToken(leading),
+                leading,
+                BoundaryLayout.Structural(hopIndent, hopBreaks)
+            );
+        }
+
+        AccessAndCreationQueries.ReformatHopName(context, node.OperatorToken, node.Name, nameIndent);
+    }
+
+    protected override bool WillBeMultiline(MemberAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+        AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
+
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        MemberAccessExpressionSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        child switch
+        {
+            _ when child.Is(parent.OperatorToken) && context.IsLineLeading(child) => (parent.GetAccessChainRoot(), 1u),
+            _ when child.Is(parent.Name) && context.IsLineLeading(child) =>
+                (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+            _ => context.GetDefaultChildBaseline(parent, child)
+        };
+
+    private static InlineSeparator? InlineSeparatorFor(
+        MemberAccessExpressionSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
+        (left, right) switch
+        {
+            _ when left.Is(node.Expression) => InlineSeparator.None,
+            _ when left.Is(node.OperatorToken) => InlineSeparator.None,
+            _ => null
+        };
+}
