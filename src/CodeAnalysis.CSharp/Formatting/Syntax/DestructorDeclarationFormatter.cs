@@ -205,7 +205,7 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         }
 
         uint offset =
-            context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
                 ? 0u
                 : 1u;
 

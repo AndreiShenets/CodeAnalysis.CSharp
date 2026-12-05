@@ -52,9 +52,6 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
         bool headerPartWillBeMultiline =
             context.HasPartThatWillBeMultiline(node, GetFirstHeaderToken(node), node.GetLastToken(), includeWidth: false);
 
-        // A type whose only breaks its owners will join is measured on its joined line.
-        bool typeJoins = context.WillJoinToOneLine(node.Type);
-
         ReformatStructure(node, context, indentCount, headerPartWillBeMultiline);
 
         // A compact list's own width expansion belongs to the accessor-list owner; header breaks
@@ -64,14 +61,14 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
             return;
         }
 
-        if (CanWrap(node, context, GetNameToken(node), typeJoins, indentCount))
+        if (CanWrap(node, context, GetNameToken(node), indentCount))
         {
             _ = ReformatBreakBefore(context, node.Type, GetNameComponent(node), indentCount);
 
             ReformatStructure(node, context, indentCount, headerPartWillBeMultiline);
         }
 
-        if (CanWrap(node, context, node.Type.GetFirstToken(), typeJoins, indentCount))
+        if (CanWrap(node, context, node.Type.GetFirstToken(), indentCount))
         {
             _ = ReformatBreakBefore(context, node.EventKeyword, node.Type, indentCount);
 
@@ -123,20 +120,13 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
         && !context.IsMultiline(accessorList)
         && context.OnSameLine(node.Identifier, accessorList.OpenBraceToken);
 
-    private static bool CanWrap(EventDeclarationSyntax node, FormatContext context, SyntaxToken first, bool typeJoins, uint indentCount)
+    private static bool CanWrap(EventDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)
     {
         if (!context.OnSameLine(first.GetPreviousToken(), first)
             || context.FollowsNarrowLeftPart(first)
         )
         {
             return false;
-        }
-
-        if (typeJoins
-            && context.IsJoinedPartLineExceeded(first, node.Type, node) is { } joinedExceeded
-        )
-        {
-            return joinedExceeded;
         }
 
         if (!context.IsMaxLineLengthExceeded(first, node))

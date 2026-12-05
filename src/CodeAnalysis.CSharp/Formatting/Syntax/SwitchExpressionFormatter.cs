@@ -65,6 +65,9 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
             _ => null
         };
 
+    protected override void Join(SwitchExpressionSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Arms);
+
     protected override void ReformatLayout(SwitchExpressionSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -151,8 +154,6 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
             context.CancellationToken.ThrowIfCancellationRequested();
 
             SyntaxToken comma = arms.GetSeparator(index);
-
-            _ = context.JoinWhitespaceOnly(arms[index], comma, InlineSeparator.None);
 
             _ = context.ReformatBoundary(
                 arms[index],

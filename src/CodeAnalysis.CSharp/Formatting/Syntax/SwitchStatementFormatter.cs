@@ -54,7 +54,6 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Expression);
-        bool joins = context.WillJoinToOneLine(node.Expression);
         bool hasParens = node.OpenParenToken.RawKind != 0;
         SyntaxToken expressionStart = node.Expression.GetFirstToken();
 
@@ -109,11 +108,7 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
             && context.OnSameLine(node.SwitchKeyword, node.OpenParenToken)
             && context.OnSameLine(node.OpenParenToken, expressionStart)
             && !(leading && context.FollowsNarrowLeftPart(expressionStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.GetFirstToken())
-            ))
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken()))
         {
             _ = context.ReformatBoundary(
                 node.OpenParenToken,

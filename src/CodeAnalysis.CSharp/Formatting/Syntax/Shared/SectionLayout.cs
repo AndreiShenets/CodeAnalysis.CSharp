@@ -240,13 +240,13 @@ internal static class SectionLayout
             (ExternAliasDirectiveSyntax, ExternAliasDirectiveSyntax) => false,
             (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
             (SwitchSectionSyntax, SwitchSectionSyntax) =>
-                context.StaysMultiline(previous) || context.StaysMultiline(following),
+                context.WillBeMultiline(previous) || context.WillBeMultiline(following),
             (AttributeListSyntax, AttributeListSyntax) => false,
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
                 previous is ClassDeclarationSyntax
                 || following is ClassDeclarationSyntax
-                || context.StaysMultiline(previous)
-                || context.StaysMultiline(following),
+                || context.WillBeMultiline(previous)
+                || context.WillBeMultiline(following),
             _ => true
         };
 }

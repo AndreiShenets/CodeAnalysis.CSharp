@@ -40,8 +40,8 @@ internal static class DeclarationLayout
     {
         (TypeSyntax? returnType, SyntaxNode? list) = GetSignatureParts(host);
 
-        return (returnType is not null && context.StaysMultiline(returnType, includeWidth: false))
-            || (list is not null && context.StaysMultiline(list, includeWidth: false));
+        return (returnType is not null && context.WillBeMultiline(returnType, includeWidth: false))
+            || (list is not null && context.WillBeMultiline(list, includeWidth: false));
     }
 
     /// <summary>Returns a host's parameter list, or null for a host without one.</summary>
@@ -55,7 +55,7 @@ internal static class DeclarationLayout
     /// <summary>Tests whether a return type, looking through <c>ref</c>, stays multiline without width steps.</summary>
     internal static bool ReturnTypeStaysMultiline(this FormatContext context, TypeSyntax? returnType) =>
         (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
-        && context.StaysMultiline(type, includeWidth: false);
+        && context.WillBeMultiline(type, includeWidth: false);
 
     /// <summary>
     /// Tests whether an initializer on <paramref name="tokenOnLine"/>'s line can split after <c>=</c> and the
@@ -266,7 +266,7 @@ internal static class DeclarationLayout
     ) =>
         context.WillBeMultiline(operand, includeWidth: false)
         || (
-            !IsKeywordLineExceeded(context, keyword, operand)
+            !context.IsMaxLineLengthExceeded(keyword)
             && context.WillBeMultiline(operand)
         );
 
@@ -283,7 +283,7 @@ internal static class DeclarationLayout
     {
         bool breakRequired =
             context.WillBeMultiline(operand)
-            || IsKeywordLineExceeded(context, keyword, operand);
+            || context.IsMaxLineLengthExceeded(keyword);
 
         return context.ReformatBoundary(
             keyword,
@@ -291,15 +291,6 @@ internal static class DeclarationLayout
             BoundaryLayout.Structural(context.GetBaseline(clause) + 1, breakRequired)
         );
     }
-
-    private static bool IsKeywordLineExceeded(
-        FormatContext context,
-        SyntaxToken keyword,
-        ExpressionSyntax operand
-    ) =>
-        context.WillJoinToOneLine(operand)
-            ? context.IsJoinedMaxLineLengthExceeded(keyword, operand.GetLastToken())
-            : context.IsMaxLineLengthExceeded(keyword);
 
     private static bool CanSplitAfterEquals(FormatContext context, EqualsValueClauseSyntax clause, SyntaxToken tokenOnLine)
     {

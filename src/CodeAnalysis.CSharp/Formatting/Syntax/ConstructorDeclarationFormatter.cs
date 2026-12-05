@@ -41,7 +41,7 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
             context.PredictHeader(node, GetFirstHeaderToken(node));
         // A break inside the initializer's arguments that their owners will join keeps the initializer inline.
         bool initializerStaysMultiline =
-            node.Initializer is { } originalInitializer && context.StaysMultiline(originalInitializer, includeWidth: false);
+            node.Initializer is { } originalInitializer && context.WillBeMultiline(originalInitializer, includeWidth: false);
 
         ReformatStructure(node, context, indentCount, prediction, initializerStaysMultiline);
 
@@ -279,7 +279,7 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
         }
 
         uint offset =
-            context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
                 ? 0u
                 : 1u;
 

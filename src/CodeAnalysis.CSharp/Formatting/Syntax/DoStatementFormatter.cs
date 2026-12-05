@@ -68,7 +68,6 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
         uint indent = context.GetBaseline(node);
         bool leading = true;
         bool multiline = context.WillBeMultiline(node.Condition);
-        bool joins = context.WillJoinToOneLine(node.Condition);
 
         uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
 
@@ -126,11 +125,7 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.WhileKeyword, node.SemicolonToken, node)
-                    : context.IsMaxLineLengthExceeded(node.WhileKeyword, node)
-            )
+            && context.IsMaxLineLengthExceeded(node.WhileKeyword, node)
         )
         {
             _ = context.ReformatBoundary(

@@ -418,11 +418,11 @@ public class WidthTests
                 class C
                 {
                     void M(int x)
-                    {
+                    ↓{
                         int longName;
-                        ↓longName = -
-                            x + 1↑;
-                    }
+                        longName = -
+                            x + 1;
+                    }↑
                 }
                 """,
                 """

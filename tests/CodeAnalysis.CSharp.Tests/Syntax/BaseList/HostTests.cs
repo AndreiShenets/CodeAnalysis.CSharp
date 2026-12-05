@@ -61,10 +61,10 @@ public class HostTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface A { }
+                ↓interface A { }
                 interface B { }
                 interface D { }
-                ↓struct S : A, B, D { }↑
+                struct S : A, B, D { }↑
                 """,
                 """
                 interface A { }

@@ -84,7 +84,7 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
         SyntaxToken first = node.Type.GetFirstToken();
         SyntaxToken last = node.Type.GetLastToken();
 
-        return context.ConnectsAfterPartJoins(node, first, last) ? first : last;
+        return context.OnSameLine(first, last) ? first : last;
     }
 
     private static InlineSeparator? InlineSeparatorFor(

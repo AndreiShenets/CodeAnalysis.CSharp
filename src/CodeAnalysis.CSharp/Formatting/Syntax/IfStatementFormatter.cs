@@ -57,7 +57,6 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Condition);
-        bool joins = context.WillJoinToOneLine(node.Condition);
 
         SyntaxToken operandStart = node.Condition.GetFirstToken();
         bool openerInline = context.OnSameLine(node.IfKeyword, node.OpenParenToken);
@@ -112,11 +111,7 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.GetFirstToken())
-            )
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
             _ = context.ReformatBoundary(

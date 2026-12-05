@@ -50,7 +50,6 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.FilterExpression);
-        bool joins = context.WillJoinToOneLine(node.FilterExpression);
 
         SyntaxToken operandStart = node.FilterExpression.GetFirstToken();
         bool openerInline = context.OnSameLine(node.WhenKeyword, node.OpenParenToken);
@@ -89,11 +88,7 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.GetFirstToken())
-            )
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
             _ = context.ReformatBoundary(

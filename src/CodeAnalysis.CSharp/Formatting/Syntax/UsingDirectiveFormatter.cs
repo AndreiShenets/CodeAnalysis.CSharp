@@ -55,7 +55,6 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
     {
         uint indent = context.GetBaseline(node);
         bool aliasMultiline = node.Alias is { } name && context.NameEqualsStaysMultiline(name);
-        bool targetJoins = context.WillJoinToOneLine(node.NamespaceOrType);
 
         List<SyntaxNodeOrToken> header = [];
 
@@ -82,8 +81,7 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
 
             if (!aliasMultiline
                 && context.OnSameLine(alias, node.NamespaceOrType)
-                && ((targetJoins ? context.IsJoinedPartLineExceeded(start, node.NamespaceOrType, node) : null)
-                    ?? context.IsMaxLineLengthExceeded(start, node)))
+                && context.IsMaxLineLengthExceeded(start, node))
             {
                 _ = context.ReformatBoundary(alias, node.NamespaceOrType, BoundaryLayout.Structural(targetIndent, true));
             }

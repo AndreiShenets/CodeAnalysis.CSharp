@@ -148,32 +148,6 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
-    /// Returns the joined range covering <paramref name="token"/>'s line and <paramref name="joiningPart"/>, or null
-    /// when they are not on one line.
-    /// </summary>
-    internal (SyntaxToken First, SyntaxToken Last)? GetJoinedPartLineRange(SyntaxToken token, SyntaxNode joiningPart)
-    {
-        SyntaxToken partFirst = joiningPart.GetFirstToken();
-        SyntaxToken partLast = joiningPart.GetLastToken();
-
-        return token.SpanStart < partFirst.SpanStart
-            ? OnSameLine(token, partFirst)
-                ? (token, partLast)
-                : null
-            : token.SpanStart <= partLast.SpanStart
-                ? (partFirst, partLast)
-                : OnSameLine(partLast, token)
-                    ? (partFirst, token)
-                    : null;
-    }
-
-    /// <summary>Tests the joined line of a part within a bound, or null when the token and part do not share it.</summary>
-    internal bool? IsJoinedPartLineExceeded(SyntaxToken token, SyntaxNode joiningPart, SyntaxNode bound) =>
-        GetJoinedPartLineRange(token, joiningPart) is { } joined
-            ? IsJoinedMaxLineLengthExceeded(joined.First, joined.Last, bound)
-            : null;
-
-    /// <summary>
     /// Tests whether the code from <paramref name="first"/> through <paramref name="last"/> on one line, excluding
     /// indentation and outer trivia, is wider than <paramref name="limit"/>. The scan stops at a line break.
     /// </summary>

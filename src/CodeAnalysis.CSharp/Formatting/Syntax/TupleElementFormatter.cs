@@ -54,7 +54,6 @@ internal sealed class TupleElementFormatter : SyntaxFormatter<TupleElementSyntax
 
         uint indentCount = context.GetBaseline(node) + 1;
         bool typeMultiline = context.WillBeMultiline(node.Type);
-        bool typeJoins = context.WillJoinToOneLine(node.Type);
 
         _ = context.ReformatBoundary(
             node.Type,
@@ -64,7 +63,7 @@ internal sealed class TupleElementFormatter : SyntaxFormatter<TupleElementSyntax
 
         if (context.IsLeading(node))
         {
-            _ = context.ReformatEntryPartsForWidth([node.Type, node.Identifier], indentCount, typeJoins ? node.Type : null);
+            _ = context.ReformatEntryPartsForWidth([node.Type, node.Identifier], indentCount);
         }
     }
 

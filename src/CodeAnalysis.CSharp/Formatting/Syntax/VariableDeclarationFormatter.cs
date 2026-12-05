@@ -24,6 +24,9 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
     protected override void NormalizeInlineSpacing(VariableDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(VariableDeclarationSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Variables);
+
     protected override void ReformatLayout(VariableDeclarationSyntax node, FormatContext context)
     {
         if (node.Variables.Count == 0)
@@ -32,19 +35,15 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         }
 
         uint indent = context.GetBaseline(node);
-        bool typeJoins = context.WillJoinToOneLine(node.Type);
         SyntaxNodeOrToken previous = node.Type;
 
         foreach (SyntaxNodeOrToken part in node.Variables.GetWithSeparators())
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            if (!part.IsToken || !context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
-            {
-                bool breakRequired = part.IsNode && part != node.Variables[0];
+            bool breakRequired = part.IsNode && part != node.Variables[0];
 
-                _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(indent + 1, breakRequired));
-            }
+            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(indent + 1, breakRequired));
 
             previous = part;
         }
@@ -52,21 +51,9 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         VariableDeclaratorSyntax first = node.Variables[0];
         SyntaxToken typeStart = node.Type.GetFirstToken();
 
-        if (context.IsLeading(node) && CanMoveDeclaratorsForWidth(node, context, indent, typeJoins))
+        if (context.IsLeading(node) && CanMoveDeclaratorsForWidth(node, context))
         {
-            SyntaxToken joinedThrough = first.GetFirstToken();
-
-            if (first.Initializer is { } initializer && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer))
-            {
-                joinedThrough = initializer.EqualsToken;
-            }
-
-            bool exceeded =
-                typeJoins || joinedThrough != first.GetFirstToken()
-                    ? context.IsJoinedMaxLineLengthExceeded(typeStart, joinedThrough)
-                    : context.IsMaxLineLengthExceeded(typeStart);
-
-            if (exceeded)
+            if (context.IsMaxLineLengthExceeded(typeStart))
             {
                 _ = context.ReformatBoundary(node.Type, first, BoundaryLayout.Structural(indent + 1, breakRequired: true));
             }
@@ -90,22 +77,15 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
             ? (parent, 1u)
             : context.GetDefaultChildBaseline(parent, child);
 
-    private static bool CanMoveDeclaratorsForWidth(
-        VariableDeclarationSyntax node,
-        FormatContext context,
-        uint indent,
-        bool typeJoins
-    )
+    private static bool CanMoveDeclaratorsForWidth(VariableDeclarationSyntax node, FormatContext context)
     {
         TypeSyntax type = node.Type;
         VariableDeclaratorSyntax first = node.Variables[0];
         uint indentSize = context.Options.IndentSize;
 
         if (!context.OnSameLine(type, first)
-            || (!typeJoins && context.WillBeMultiline(type, includeWidth: false))
-            || !(typeJoins
-                ? context.IsJoinedSyntaxWidthExceeded(type.GetFirstToken(), type.GetLastToken(), indentSize)
-                : context.IsSyntaxWidthExceeded(type.GetFirstToken(), type.GetLastToken(), indentSize))
+            || context.WillBeMultiline(type, includeWidth: false)
+            || !context.IsSyntaxWidthExceeded(type.GetFirstToken(), type.GetLastToken(), indentSize)
         )
         {
             return false;
@@ -116,20 +96,7 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
             return true;
         }
 
-        if (!typeJoins)
-        {
-            return !context.FitsAfterValueSplit(initializer, node, node.GetFirstToken());
-        }
-
-        long indentWidth = (long)indent * indentSize;
-
-        return !context.OnSameLine(initializer.EqualsToken, initializer.Value)
-            || indentWidth >= context.Options.MaxLineLength
-            || context.IsJoinedSyntaxWidthExceeded(
-                node.GetFirstToken(),
-                initializer.EqualsToken,
-                (uint)(context.Options.MaxLineLength - indentWidth)
-            );
+        return !context.FitsAfterValueSplit(initializer, node, node.GetFirstToken());
     }
 
     private static InlineSeparator? InlineSeparatorFor(

@@ -69,7 +69,7 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
                 || (IsCreationBody(node) && context.IsLineLeading(node.OpenBraceToken))
                 || (
                     includeWidth
-                    && (context.IsMaxLineLengthExceeded(node.OpenBraceToken) || IsJoinedHostTypeLineExceeded(node, context))
+                    && context.IsMaxLineLengthExceeded(node.OpenBraceToken)
                 )
             )
         );
@@ -98,22 +98,6 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
             or ImplicitArrayCreationExpressionSyntax
             or StackAllocArrayCreationExpressionSyntax
             or ImplicitStackAllocArrayCreationExpressionSyntax;
-
-    private static bool IsJoinedHostTypeLineExceeded(InitializerExpressionSyntax node, FormatContext context)
-    {
-        TypeSyntax? type =
-            node.Parent switch
-            {
-                ObjectCreationExpressionSyntax creation when creation.Initializer == node => creation.Type,
-                ArrayCreationExpressionSyntax creation when creation.Initializer == node => creation.Type,
-                StackAllocArrayCreationExpressionSyntax creation when creation.Initializer == node => creation.Type,
-                _ => null
-            };
-
-        return type is not null
-            && context.WillJoinToOneLine(type)
-            && context.IsJoinedMaxLineLengthExceeded(type.GetFirstToken(), node.CloseBraceToken);
-    }
 
     private static InlineSeparator? InlineSeparatorFor(
         InitializerExpressionSyntax node,

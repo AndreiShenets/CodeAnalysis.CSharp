@@ -55,7 +55,6 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Condition);
-        bool joins = context.WillJoinToOneLine(node.Condition);
 
         SyntaxToken operandStart = node.Condition.GetFirstToken();
         bool openerInline = context.OnSameLine(node.WhileKeyword, node.OpenParenToken);
@@ -101,11 +100,7 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.WhileKeyword, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.GetFirstToken())
-            )
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
             _ = context.ReformatBoundary(

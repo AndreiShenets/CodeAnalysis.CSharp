@@ -57,7 +57,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
         // keeps the header together, and width reductions stay with the header's own steps.
         bool typeStaysMultiline =
-            context.StaysMultiline(node.Type, includeWidth: false);
+            context.WillBeMultiline(node.Type, includeWidth: false);
 
         // A break inside a header part or the accessor list that its owners will join keeps the list inline.
         // Read without a maximum width, like the type: width reductions stay with the header's own steps,
@@ -65,11 +65,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         bool headerPartWillBeMultiline =
             context.HasPartThatWillBeMultiline(node, GetFirstHeaderToken(node), node.AccessorList?.GetLastToken() ?? node.Identifier, includeWidth: false);
 
-        // An arrow expression whose only breaks its owners will join measures its line as joined.
-        bool expressionJoins =
-            node.ExpressionBody is { } expressionBody && context.WillJoinToOneLine(expressionBody.Expression);
-
-        ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline, expressionJoins);
+        ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline);
 
         // A compact list's own width expansion belongs to the accessor-list owner; header breaks
         // would only move the intact list below the header.
@@ -84,7 +80,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         {
             _ = ReformatNamePlacement(node, context, indentCount);
 
-            ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline, expressionJoins);
+            ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline);
         }
 
         if (node.Modifiers.Count > 0
@@ -93,7 +89,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         {
             _ = ReformatTypePlacement(node, context, indentCount);
 
-            ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline, expressionJoins);
+            ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline);
         }
 
         // Modifiers wrap only once the type no longer shares the first header line.
@@ -111,13 +107,13 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
             _ =
                 ReformatModifierPlacement(node, context, index, indentCount);
 
-            ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline, expressionJoins);
+            ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline);
 
         }
 
     }
 
-    private static void ReformatStructure(PropertyDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline, bool headerPartWillBeMultiline, bool expressionJoins)
+    private static void ReformatStructure(PropertyDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline, bool headerPartWillBeMultiline)
     {
         _ = ReformatHeader(node, context, indentCount, typeStaysMultiline);
 
@@ -141,7 +137,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         }
         else if (node.ExpressionBody is { } expressionBody)
         {
-            _ = ReformatClausePlacement(context, expressionBody, indentCount, IsJoinedArrowClauseOverWidth(node, context, expressionBody, expressionJoins));
+            _ = ReformatClausePlacement(context, expressionBody, indentCount, IsArrowClauseOverWidth(node, context, expressionBody));
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount);
@@ -161,13 +157,9 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         && !context.IsMultiline(accessorList)
         && context.OnSameLine(node.Identifier, accessorList.OpenBraceToken);
 
-    private static bool IsJoinedArrowClauseOverWidth(PropertyDeclarationSyntax node, FormatContext context, ArrowExpressionClauseSyntax clause, bool expressionJoins) =>
+    private static bool IsArrowClauseOverWidth(PropertyDeclarationSyntax node, FormatContext context, ArrowExpressionClauseSyntax clause) =>
         context.OnSameLine(clause.ArrowToken, clause.Expression.GetFirstToken())
-        && (
-            expressionJoins
-                ? context.IsJoinedMaxLineLengthExceeded(clause.ArrowToken, clause.Expression.GetLastToken(), node)
-                : context.IsMaxLineLengthExceeded(clause.ArrowToken, node)
-        );
+        && context.IsMaxLineLengthExceeded(clause.ArrowToken, node);
 
     private static bool IsCompactClauseOverWidth(PropertyDeclarationSyntax node, FormatContext context, SyntaxNode clause) =>
         !context.IsMultiline(clause)

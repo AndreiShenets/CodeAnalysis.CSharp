@@ -98,13 +98,6 @@ internal sealed partial class FormatContext
         return false;
     }
 
-    /// <summary>Tests whether a node is multiline now and will join to one line once its owners join.</summary>
-    internal bool WillJoinToOneLine(SyntaxNode node) => IsMultiline(node) && !WillBeMultiline(node, includeWidth: false);
-
-    /// <summary>Tests whether a node is multiline now and stays multiline.</summary>
-    internal bool StaysMultiline(SyntaxNode node, bool includeWidth = true) =>
-        IsMultiline(node) && WillBeMultiline(node, includeWidth);
-
     /// <summary>
     /// Tests whether a delimited list is authored multiline: an authored break at an owned boundary, even one the list
     /// joins, or an entry that will be multiline.

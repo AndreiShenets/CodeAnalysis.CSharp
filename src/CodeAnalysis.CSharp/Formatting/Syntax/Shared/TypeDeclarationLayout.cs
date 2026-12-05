@@ -253,7 +253,7 @@ internal static class TypeDeclarationLayout
 
         if (child == parent.Identifier)
         {
-            return (parent, context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), parent.Identifier) ? 0u : 1u);
+            return (parent, context.OnSameLine(context.GetFirstHeaderToken(parent), parent.Identifier) ? 0u : 1u);
         }
 
         return context.GetDefaultChildBaseline(parent, child);

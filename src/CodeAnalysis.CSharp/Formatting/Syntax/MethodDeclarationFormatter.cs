@@ -74,9 +74,6 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
         bool returnTypeWillBeMultiline =
             context.WillBeMultiline(node.ReturnType, includeWidth: false);
 
-        // A return type whose only breaks its owners will join is measured on its joined line.
-        bool returnTypeJoins = context.WillJoinToOneLine(node.ReturnType);
-
         ReformatStructure(node, context, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, headerStaysMultiline);
 
         bool sectionChanged =
@@ -106,7 +103,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
 
         SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
 
-        if (CanWrap(node, context, name, returnTypeJoins, indentCount))
+        if (CanWrap(node, context, name, indentCount))
         {
             bool nameChanged =
                 ReformatNamePlacement(node, context, indentCount);
@@ -121,7 +118,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
         }
 
         if (node.Modifiers.Count > 0
-            && CanWrap(node, context, node.ReturnType.GetFirstToken(), returnTypeJoins, indentCount)
+            && CanWrap(node, context, node.ReturnType.GetFirstToken(), indentCount)
         )
         {
             _ = ReformatReturnTypePlacement(node, context, indentCount);
@@ -136,7 +133,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
 
         for (int index = node.Modifiers.Count - 1; returnTypeSeparated && index > 0; index--)
         {
-            if (!CanWrap(node, context, node.Modifiers[index], returnTypeJoins, indentCount))
+            if (!CanWrap(node, context, node.Modifiers[index], indentCount))
             {
                 continue;
             }
@@ -247,20 +244,13 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
         return indentCount + (continuedName ? 1u : 0u) + (specifiedContinuation ? 1u : 0u);
     }
 
-    private static bool CanWrap(MethodDeclarationSyntax node, FormatContext context, SyntaxToken first, bool returnTypeJoins, uint indentCount)
+    private static bool CanWrap(MethodDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)
     {
         if (!context.OnSameLine(first.GetPreviousToken(), first)
             || context.FollowsNarrowLeftPart(first)
         )
         {
             return false;
-        }
-
-        if (returnTypeJoins
-            && context.IsJoinedPartLineExceeded(first, node.ReturnType, node) is { } joinedExceeded
-        )
-        {
-            return joinedExceeded;
         }
 
         if (!context.IsMaxLineLengthExceeded(first, node))
@@ -515,7 +505,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
         }
 
         uint offset =
-            context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
                 ? 0u
                 : 1u;
 

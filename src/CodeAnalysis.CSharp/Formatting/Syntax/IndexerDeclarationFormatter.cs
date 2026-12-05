@@ -54,7 +54,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
         // keeps the header together, and width reductions stay with the header's own steps.
         bool typeStaysMultiline =
-            context.StaysMultiline(node.Type, includeWidth: false);
+            context.WillBeMultiline(node.Type, includeWidth: false);
         HeaderPrediction prediction =
             context.PredictHeader(node, GetFirstHeaderToken(node));
         uint parameterListIndentCount = context.GetBaseline(node.ParameterList);

@@ -59,71 +59,31 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
         uint indentCount = context.GetBaseline(node);
 
         // An opener on its own line already gives the list a block shape; a compact interior would hide it.
-        // An accessor that will be multiline expands the list in the same pass, before accessors are visited;
-        // a break inside an accessor that its owners will join does not.
+        // A declaration type that will be multiline moves the opener below the header. An accessor that will be
+        // multiline expands the list in the same pass, before accessors are visited.
         bool expanded =
             context.HasBreakBetweenDirectParts(node)
             || context.IsLeading(node.OpenBraceToken)
+            || (
+                node.Parent is BasePropertyDeclarationSyntax { Type: { } type }
+                && context.WillBeMultiline(type)
+            )
             || node.Accessors.Any(
                 accessor => context.WillBeMultiline(accessor)
             );
 
         _ = ReformatInterior(node, context, indentCount, expanded);
 
-        // A compact list that spans lines has only breaks its accessors will join, so it measures as joined; a
-        // declaration type whose only breaks its owners will join is measured joined on the opener's line.
-        if (!expanded
-            && (
-                context.IsMaxLineLengthExceeded(node.GetFirstToken())
-                || (
-                    node.Parent is BasePropertyDeclarationSyntax { Type: { } type } declaration
-                    && (context.WillJoinToOneLine(type) || IsWrittenJoinable(type))
-                    && context.IsJoinedPartLineExceeded(node.OpenBraceToken, type, declaration) == true
-                )
-                || (
-                    context.IsMultiline(node)
-                    && context.IsJoinedMaxLineLengthExceeded(node.OpenBraceToken, node.CloseBraceToken)
-                )
-            )
-        )
+        if (!expanded && context.IsMaxLineLengthExceeded(node.GetFirstToken()))
         {
             _ = ReformatInterior(node, context, indentCount, true);
         }
-
     }
 
     internal static bool WillExpandForWidth(AccessorListSyntax node, FormatContext context, SyntaxNode host) =>
         node.Accessors.Count > 0
         && !context.IsMultiline(node)
         && context.IsMaxLineLengthExceeded(node.OpenBraceToken, host);
-
-    /// <summary>
-    /// Tests whether a type was written across lines with only whitespace between its tokens, so its owners join it
-    /// even after a width step of its own chopped part of it.
-    /// </summary>
-    /// <example><c>System.Action</c> / <c>&lt;int&gt;</c>: true.</example>
-    private static bool IsWrittenJoinable(TypeSyntax type)
-    {
-        bool multiline = false;
-        SyntaxToken last = type.GetLastToken();
-
-        for (SyntaxToken token = type.GetFirstToken(); token != last; token = token.GetNextToken())
-        {
-            foreach (SyntaxTrivia trivia in token.TrailingTrivia.AddRange(token.GetNextToken().LeadingTrivia))
-            {
-                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-                {
-                    multiline = true;
-                }
-                else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-                {
-                    return false;
-                }
-            }
-        }
-
-        return multiline;
-    }
 
     private static bool ReformatInterior(AccessorListSyntax node, FormatContext context, uint indentCount, bool expanded)
     {

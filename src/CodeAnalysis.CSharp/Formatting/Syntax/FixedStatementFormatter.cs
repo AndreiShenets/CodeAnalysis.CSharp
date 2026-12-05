@@ -63,7 +63,6 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Declaration);
-        bool joins = context.WillJoinToOneLine(node.Declaration);
 
         SyntaxToken operandStart = node.Declaration.GetFirstToken();
         bool openerInline = context.OnSameLine(node.FixedKeyword, node.OpenParenToken);
@@ -114,11 +113,7 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.GetFirstToken())
-            )
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
             _ = context.ReformatBoundary(

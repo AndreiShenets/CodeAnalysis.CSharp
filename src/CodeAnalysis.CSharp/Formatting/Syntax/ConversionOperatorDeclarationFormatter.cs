@@ -51,14 +51,11 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
         // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
         // keeps the header together, and width reductions stay with the header's own steps.
         bool typeStaysMultiline =
-            context.StaysMultiline(node.Type, includeWidth: false);
+            context.WillBeMultiline(node.Type, includeWidth: false);
         HeaderPrediction prediction =
             context.PredictHeader(node, GetFirstHeaderToken(node));
 
-        // A type whose only breaks its owners will join is measured on its joined line.
-        bool typeJoins = context.WillJoinToOneLine(node.Type);
-
-        ReformatStructure(node, context, indentCount, typeStaysMultiline, typeJoins, prediction, parameterListIndentCount);
+        ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, parameterListIndentCount);
 
         if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
         )
@@ -66,15 +63,15 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
             return;
         }
 
-        if (context.ReformatHeaderPartsForWidth(node, () => GetHeaderParts(node), indentCount, typeJoins ? node.Type : null))
+        if (context.ReformatHeaderPartsForWidth(node, () => GetHeaderParts(node), indentCount))
         {
             uint movedListIndentCount = context.GetMovedListIndentCount(GetFirstHeaderToken(node), node.ParameterList.OpenParenToken, indentCount, parameterListIndentCount);
-            ReformatStructure(node, context, indentCount, typeStaysMultiline, typeJoins, prediction, movedListIndentCount);
+            ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, movedListIndentCount);
         }
 
     }
 
-    private static void ReformatStructure(ConversionOperatorDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline, bool typeJoins, HeaderPrediction prediction, uint parameterListIndentCount)
+    private static void ReformatStructure(ConversionOperatorDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline, HeaderPrediction prediction, uint parameterListIndentCount)
     {
         _ = ReformatHeader(node, context, indentCount, typeStaysMultiline);
 
@@ -90,7 +87,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
             bool separate =
                 prediction.HeaderPartStaysMultiline
                 || context.HasBreakBetweenDirectParts(node, GetFirstHeaderToken(node), body.GetLastToken())
-                || IsBodyLineExceeded(node, context, body.GetFirstToken(), typeJoins);
+                || context.IsMaxLineLengthExceeded(body.GetFirstToken(), node);
 
             _ = context.ReformatBoundaries([node.ParameterList, body], BoundaryLayout.Structural(indentCount, separate));
         }
@@ -105,7 +102,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
                 !context.IsMultiline(expressionBody)
                 && (
                     multilineSignature
-                    || IsBodyLineExceeded(node, context, expressionBody.GetFirstToken(), typeJoins)
+                    || context.IsMaxLineLengthExceeded(expressionBody.GetFirstToken(), node)
                 );
 
             _ = context.ReformatBoundaries([node.ParameterList, expressionBody], BoundaryLayout.Structural((multilineSignature ? parameterListIndentCount : indentCount) + 1, separate));
@@ -197,10 +194,6 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
 
         return keywordChanged || componentChanged;
     }
-
-    private static bool IsBodyLineExceeded(ConversionOperatorDeclarationSyntax node, FormatContext context, SyntaxToken bodyStart, bool typeJoins) =>
-        (typeJoins ? context.IsJoinedPartLineExceeded(bodyStart, node.Type, node) : null)
-        ?? context.IsMaxLineLengthExceeded(bodyStart, node);
 
     private static SyntaxToken GetFirstHeaderToken(ConversionOperatorDeclarationSyntax node) =>
         node.Modifiers.Count > 0
@@ -313,7 +306,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
         }
 
         uint offset =
-            context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
                 ? 0u
                 : 1u;
 

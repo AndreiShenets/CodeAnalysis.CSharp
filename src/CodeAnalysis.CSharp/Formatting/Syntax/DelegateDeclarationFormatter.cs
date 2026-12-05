@@ -52,7 +52,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
     protected override void ReformatLayout(DelegateDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        bool typeStaysMultiline = context.StaysMultiline(node.ReturnType, includeWidth: false);
+        bool typeStaysMultiline = context.WillBeMultiline(node.ReturnType, includeWidth: false);
         ReformatStructure(node, context, indent, typeStaysMultiline);
 
         if (context.ReformatConstraintSectionForWidth(node, node.ConstraintClauses, GetSectionIndent(node, context, indent)))
@@ -173,7 +173,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         if (!child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             bool connected =
-                context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child));
+                context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child));
 
             return (parent, connected ? 0u : 1u);
         }

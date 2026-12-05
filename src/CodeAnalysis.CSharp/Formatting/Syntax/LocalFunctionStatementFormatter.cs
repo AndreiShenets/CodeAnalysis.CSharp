@@ -69,7 +69,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
     protected override void ReformatLayout(LocalFunctionStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        bool multilineType = context.StaysMultiline(node.ReturnType, includeWidth: false);
+        bool multilineType = context.WillBeMultiline(node.ReturnType, includeWidth: false);
         uint parameterIndent = context.GetBaseline(node.ParameterList);
         SyntaxToken firstHeader = context.GetFirstHeaderToken(node);
 
@@ -176,8 +176,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         }
 
         bool sameLine =
-            context.ConnectsAfterPartJoins(
-                parent,
+            context.OnSameLine(
                 context.GetFirstHeaderToken(parent),
                 context.FirstToken(child)
             );

@@ -66,8 +66,7 @@ internal static class HeaderWidthLayout
         this FormatContext context,
         SyntaxNode node,
         Func<IReadOnlyList<SyntaxNodeOrToken>> getParts,
-        uint indentCount,
-        SyntaxNode? joiningPart = null
+        uint indentCount
     )
     {
         bool changed = false;
@@ -80,10 +79,9 @@ internal static class HeaderWidthLayout
             // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
             bool multiline =
                 parts[index].AsNode() is { } partNode
-                && partNode != joiningPart
                 && context.IsMultiline(partNode);
 
-            if (!context.CanWrapHeaderPart(node, first, context.FirstToken(parts[0]), joiningPart, indentCount)
+            if (!context.CanWrapHeaderPart(node, first, context.FirstToken(parts[0]), indentCount)
                 || (!multiline && context.FollowsNarrowLeftPart(first))
             )
             {
@@ -120,14 +118,12 @@ internal static class HeaderWidthLayout
 
     /// <summary>
     /// Moves entry parts after the first to continuation lines at <paramref name="continuationIndentCount"/>, right
-    /// to left, while each part's full line, joined with <paramref name="joiningPart"/> when given, exceeds the
-    /// maximum.
+    /// to left, while each part's line exceeds the maximum.
     /// </summary>
     internal static bool ReformatEntryPartsForWidth(
         this FormatContext context,
         IReadOnlyList<SyntaxNodeOrToken> parts,
-        uint continuationIndentCount,
-        SyntaxNode? joiningPart = null
+        uint continuationIndentCount
     )
     {
         bool changed = false;
@@ -136,18 +132,8 @@ internal static class HeaderWidthLayout
         {
             SyntaxToken first = context.FirstToken(parts[index]);
 
-            (SyntaxToken First, SyntaxToken Last)? joinedRange =
-                joiningPart is not null
-                    ? context.GetJoinedPartLineRange(first, joiningPart)
-                    : null;
-
-            bool exceeded =
-                joinedRange is { } range
-                    ? context.IsJoinedMaxLineLengthExceeded(range.First, range.Last)
-                    : context.IsMaxLineLengthExceeded(first);
-
             if (!context.OnSameLine(context.PreviousToken(first), first)
-                || !exceeded
+                || !context.IsMaxLineLengthExceeded(first)
                 || context.FollowsNarrowLeftPart(first)
             )
             {
@@ -184,18 +170,12 @@ internal static class HeaderWidthLayout
         SyntaxNode node,
         SyntaxToken first,
         SyntaxToken firstHeader,
-        SyntaxNode? joiningPart,
         uint indentCount
     )
     {
         if (!context.OnSameLine(context.PreviousToken(first), first))
         {
             return false;
-        }
-
-        if (joiningPart is not null && context.IsJoinedPartLineExceeded(first, joiningPart, node) is { } joinedExceeded)
-        {
-            return joinedExceeded;
         }
 
         if (!context.IsMaxLineLengthExceeded(first, node))

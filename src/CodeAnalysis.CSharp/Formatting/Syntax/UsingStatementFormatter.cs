@@ -72,7 +72,6 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline((SyntaxNode?)node.Declaration ?? node.Expression!);
-        bool joins = context.WillJoinToOneLine((SyntaxNode?)node.Declaration ?? node.Expression!);
         SyntaxNode resource = (SyntaxNode?)node.Declaration ?? node.Expression!;
         uint keywordIndent = indent;
         SyntaxToken lineStart = node.GetFirstToken();
@@ -142,11 +141,7 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.OpenParenToken)
-            )
+            && context.IsMaxLineLengthExceeded(node.OpenParenToken)
         )
         {
             _ = context.ReformatBoundary(

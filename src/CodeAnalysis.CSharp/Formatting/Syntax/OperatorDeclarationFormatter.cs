@@ -51,7 +51,7 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
         // keeps the header together, and width reductions stay with the header's own steps.
         bool typeStaysMultiline =
-            context.StaysMultiline(node.ReturnType, includeWidth: false);
+            context.WillBeMultiline(node.ReturnType, includeWidth: false);
         uint parameterListIndentCount = context.GetBaseline(node.ParameterList);
         HeaderPrediction prediction =
             context.PredictHeader(node, GetFirstHeaderToken(node));
@@ -312,7 +312,7 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         }
 
         uint offset =
-            context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
                 ? 0u
                 : 1u;
 

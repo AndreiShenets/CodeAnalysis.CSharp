@@ -63,7 +63,6 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Expression);
-        bool joins = context.WillJoinToOneLine(node.Expression);
 
         SyntaxToken operandStart = node.Expression.GetFirstToken();
         bool openerInline = context.OnSameLine(node.LockKeyword, node.OpenParenToken);
@@ -114,11 +113,7 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
             && !(leading && context.FollowsNarrowLeftPart(operandStart))
-            && (
-                joins
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                    : context.IsMaxLineLengthExceeded(node.GetFirstToken())
-            )
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
             _ = context.ReformatBoundary(
