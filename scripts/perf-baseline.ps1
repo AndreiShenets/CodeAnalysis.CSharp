@@ -9,23 +9,19 @@
       TestSuite    full test suite, -Iterations times, wall time and counts
       SampleCli    dotnet format analyzers on tests/Sample.Project, -Iterations times, reset after every run
       Harness      in-process AdhocWorkspace scenarios (stress cases and Sample.Project breakdown)
-      Counters     applies tests/PerfBaseline/counters.patch to src/, runs the counter pass, reverts src/
       Profile      dotTrace Sampling snapshots of -ProfileWorkloads (collection limited to the workload through
                    JetBrains.Profiler.Api), exported with dotTrace Reporter to top own/total time tables
-      CallCounts   dotTrace Tracing snapshots of -CountWorkloads, exported to exact call counts of the
-                   candidate hotspots (-CountPattern)
       Memory       dotMemory allocation snapshots (before/after the workload) of -MemoryWorkloads, for the GUI
 
-    Every step writes its raw logs and a JSON result into -OutDir. Nothing under src/ stays modified:
-    the Counters step reverts its patch with git apply -R and fails if src/ is not clean afterwards.
+    Every step writes its raw logs and a JSON result into -OutDir. Nothing under src/ is ever modified.
 
 .EXAMPLE
     pwsh scripts/perf-baseline.ps1
+    pwsh scripts/perf-baseline.ps1 -Iterations 1 -OutDir artifacts/perf/compare
     pwsh scripts/perf-baseline.ps1 -Steps Environment,Build,Harness -HarnessArgs '--scenario','stress'
-    pwsh scripts/perf-baseline.ps1 -Steps Counters
 #>
 param(
-    [ValidateSet('Environment', 'Build', 'TestSuite', 'SampleCli', 'Harness', 'Counters', 'Profile', 'CallCounts', 'Memory')]
+    [ValidateSet('Environment', 'Build', 'TestSuite', 'SampleCli', 'Harness', 'Profile', 'Memory')]
     [string[]]$Steps = @('Environment', 'Build', 'TestSuite', 'SampleCli', 'Harness'),
 
     [int]$Iterations = 5,
@@ -34,7 +30,7 @@ param(
 
     [string[]]$HarnessArgs = @(),
 
-    # "<workload name>=<repeat>" pairs; names come from Workloads.All in tests/PerfBaseline/Counters.cs.
+    # "<workload name>=<repeat>" pairs; names come from Workloads.All in tests/PerfBaseline/Workloads.cs.
     [string[]]$ProfileWorkloads = @(
         'sample analyze (unformatted)=5',
         'sample analyze (formatted)=3',
@@ -46,24 +42,6 @@ param(
     ),
 
     [int]$ProfileTop = 30,
-
-    [string[]]$CountWorkloads = @(
-        'sample analyze (formatted)=1',
-        'sample analyze (unformatted)=1',
-        'sample single fix=1',
-        'sample Fix All (Document scope per file)=1',
-        'nested 14 Analyze=1',
-        'collection 8000 Analyze=1',
-        'methods 500 Analyze=1',
-        'methods 500 Fix=1',
-        'fields 100 Fix=1',
-        'fields 100 FixAll=1',
-        'binary 400 Analyze=1',
-        'binary 400 Fix=1'
-    ),
-
-    # FQN regex of the functions whose exact call counts the CallCounts step reports.
-    [string]$CountPattern = '(StructuralHonesty\.(AnalyzeTree|Fix)|AnnotateStaticPaths|AnnotateFrozen|\.GetSymbolInfo|SemanticModel\.GetDiagnostics|ReplaceInContext|WithLatestSiblings|SyntaxTree\.(GetText|GetLineSpan)|WillBeMultiline|InlineSeparatorFor|SeparatorKeepingTokens|LexedTexts|SyntaxFactory\.ParseTokens|BinaryExpressionSyntaxExtensions\.Collect|AccessChain\.Create|VisitTwice|WithOwnedInlineSpacing)',
 
     [string[]]$MemoryWorkloads = @(
         'methods 500 Fix=1',
@@ -92,7 +70,6 @@ $testProject = 'tests/CodeAnalysis.CSharp.Tests/CodeAnalysis.CSharp.Tests.csproj
 $harnessProject = 'tests/PerfBaseline/PerfBaseline.csproj'
 $sampleProject = 'tests/Sample.Project/Sample.Project.csproj'
 $samplePath = 'tests/Sample.Project'
-$countersPatch = 'tests/PerfBaseline/counters.patch'
 
 function Write-Json($Value, [string]$Name) {
     $path = Join-Path $OutDir $Name
@@ -302,37 +279,6 @@ if ('Harness' -in $Steps) {
     Assert-CleanPath $samplePath
 }
 
-if ('Counters' -in $Steps) {
-    Assert-CleanPath 'src'
-    git apply $countersPatch
-
-    try {
-        # The patch adds counter code that the style analyzers would reject; it never ships.
-        $counterBuild =
-            Invoke-Timed (Join-Path $OutDir 'build-counters.log') {
-                dotnet build $harnessProject -c Release -p:TreatWarningsAsErrors=false -p:CodeAnalysisTreatWarningsAsErrors=false -p:EnforceCodeStyleInBuild=false
-            }
-
-        if ($counterBuild.ExitCode -ne 0) {
-            throw "Counter build failed; see build-counters.log"
-        }
-
-        Invoke-Harness 'counters' (@('--counters') + $HarnessArgs)
-    }
-    finally {
-        git apply -R $countersPatch
-        Assert-CleanPath 'src'
-
-        # Rebuild the clean binaries so later timing runs never use the instrumented assemblies.
-        $cleanBuild = Invoke-Timed (Join-Path $OutDir 'build-after-counters.log') { dotnet build $harnessProject -c Release }
-
-        if ($cleanBuild.ExitCode -ne 0) {
-            throw "Clean rebuild after counters failed; see build-after-counters.log"
-        }
-    }
-}
-
-
 $harnessExe = Join-Path $repoRoot 'tests/PerfBaseline/bin/Release/net10.0/PerfBaseline.exe'
 
 function Get-Slug([string]$Name) {
@@ -370,19 +316,9 @@ function Invoke-DotTrace([string]$Type, [string]$Entry, [string]$Directory, [str
     "<Patterns><Pattern>$([System.Security.SecurityElement]::Escape($Pattern))</Pattern></Patterns>" | Set-Content -Encoding utf8 $patternFile
     Write-Host "dotTrace $Type '$name' x$repeat"
 
-    # Tracing counts only calls that the JIT did not inline (VisitTwice: 389 of 502 calls on fields 100 Fix).
-    # MinOpts disables inlining, so Tracing call counts become exact; its times are not comparable to Sampling.
-    $previousMinOpts = $env:DOTNET_JITMinOpts
-
-    if ($Type -eq 'Tracing') {
-        $env:DOTNET_JITMinOpts = '1'
-    }
-
     & $dottrace start "--profiling-type=$Type" --use-api --overwrite --no-check-for-updates "--save-to=$snapshot" `
         $harnessExe -- --workload $name --repeat $repeat --out (Join-Path $Directory "$slug.json") 2>&1 |
         Set-Content -Encoding utf8 (Join-Path $Directory "$slug.log")
-
-    $env:DOTNET_JITMinOpts = $previousMinOpts
 
     & $reporter report $snapshot "--pattern=$patternFile" "--save-to=$report" --overwrite 2>&1 |
         Set-Content -Encoding utf8 (Join-Path $Directory "$slug-reporter.log")
@@ -428,49 +364,6 @@ if ('Profile' -in $Steps) {
 
     $markdown.ToString() | Set-Content -Encoding utf8 (Join-Path $OutDir 'profiles.md')
     Write-Host "Wrote $(Join-Path $OutDir 'profiles.md')"
-}
-
-if ('CallCounts' -in $Steps) {
-    $directory = Join-Path $OutDir 'call-counts'
-    New-Item -ItemType Directory -Force $directory | Out-Null
-    $markdown = [System.Text.StringBuilder]::new()
-
-    foreach ($entry in $CountWorkloads) {
-        # Exporting only the matched functions keeps the report small (all functions: hundreds of MB).
-        $result = Invoke-DotTrace 'Tracing' $entry $directory $CountPattern
-        [void]$markdown.AppendLine("### $($result.Name) (x$($result.Repeat), Tracing)")
-        [void]$markdown.AppendLine()
-        [void]$markdown.AppendLine("Snapshot: ``$($result.Snapshot)``. $($result.Workload) (Tracing overhead included)")
-        [void]$markdown.AppendLine()
-        # Overloads and per-syntax-type extensions (WillBeMultiline, InlineSeparatorFor, ...) summed by method name.
-        [void]$markdown.AppendLine('| Method name (all types and overloads) | Calls |')
-        [void]$markdown.AppendLine('|---|---|')
-
-        $result.Functions |
-            Where-Object { $_.FQN -match $CountPattern } |
-            Group-Object { ($_.FQN -split '\.')[-1] } |
-            ForEach-Object { [pscustomobject]@{ Name = $_.Name; Calls = ($_.Group | Measure-Object { [double]$_.Calls } -Sum).Sum } } |
-            Sort-Object Calls -Descending |
-            ForEach-Object {
-                [void]$markdown.AppendLine(('| `{0}` | {1:N0} |' -f $_.Name, $_.Calls))
-            }
-
-        [void]$markdown.AppendLine()
-        [void]$markdown.AppendLine('| Function | Calls | Total ms (traced) | Own ms (traced) |')
-        [void]$markdown.AppendLine('|---|---|---|---|')
-
-        $result.Functions |
-            Where-Object { $_.FQN -match $CountPattern } |
-            Sort-Object { [double]$_.Calls } -Descending |
-            ForEach-Object {
-                [void]$markdown.AppendLine(('| `{0}` | {1:N0} | {2:N0} | {3:N0} |' -f $_.FQN, [double]$_.Calls, [double]$_.TotalTime, [double]$_.OwnTime))
-            }
-
-        [void]$markdown.AppendLine()
-    }
-
-    $markdown.ToString() | Set-Content -Encoding utf8 (Join-Path $OutDir 'call-counts.md')
-    Write-Host "Wrote $(Join-Path $OutDir 'call-counts.md')"
 }
 
 if ('Memory' -in $Steps) {

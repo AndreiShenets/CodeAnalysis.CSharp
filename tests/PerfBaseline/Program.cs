@@ -19,8 +19,6 @@ internal sealed class HarnessOptions
 
     public HashSet<string> Cases { get; set; } = ["nested", "collection", "methods", "fields", "binary"];
 
-    public bool Counters { get; set; }
-
     public string? CliFormatted { get; set; }
 
     public bool Child { get; set; }
@@ -51,7 +49,6 @@ internal sealed class HarnessOptions
                 case "--budget": options.Budget = TimeSpan.FromSeconds(double.Parse(Next(), System.Globalization.CultureInfo.InvariantCulture)); break;
                 case "--scenario": options.Scenarios = [.. Next().Split(',')]; break;
                 case "--cases": options.Cases = [.. Next().Split(',')]; break;
-                case "--counters": options.Counters = true; break;
                 case "--cli-formatted": options.CliFormatted = Path.GetFullPath(Next()); break;
                 case "--child": options.Child = true; break;
                 case "--case": options.ChildCase = Next(); break;
@@ -116,43 +113,23 @@ internal static class Program
                 ["analyzerAssemblyConfiguration"] = engine.AnalyzerAssembly.GetCustomAttributes(typeof(System.Reflection.AssemblyConfigurationAttribute), false).OfType<System.Reflection.AssemblyConfigurationAttribute>().FirstOrDefault()?.Configuration,
                 ["analyzerAssemblyOptimized"] = IsOptimized(engine.AnalyzerAssembly),
                 ["iterations"] = options.Iterations,
-                ["budgetSeconds"] = options.Budget.TotalSeconds,
-                ["counterBuild"] = Counters.IsInstrumented(engine)
+                ["budgetSeconds"] = options.Budget.TotalSeconds
             };
 
         Console.WriteLine(string.Join(Environment.NewLine, environment.Select(pair => $"{pair.Key}: {pair.Value}")));
 
-        if (options.Counters != Counters.IsInstrumented(engine))
-        {
-            Console.Error.WriteLine(
-                options.Counters
-                    ? "--counters needs the instrumented build (apply tests/PerfBaseline/counters.patch)."
-                    : "The analyzer assembly is instrumented; timing runs need the clean build."
-            );
-
-            return 2;
-        }
-
         Stopwatch total = Stopwatch.StartNew();
         Dictionary<string, object?> verification = [];
         List<Series> series = [];
-        Counters.Report? counters = null;
 
-        if (options.Counters)
+        if (options.Scenarios.Contains("stress"))
         {
-            counters = Counters.Run(engine, options);
+            series.AddRange(StressScenarios.Run(engine, options));
         }
-        else
-        {
-            if (options.Scenarios.Contains("stress"))
-            {
-                series.AddRange(StressScenarios.Run(engine, options));
-            }
 
-            if (options.Scenarios.Contains("sample"))
-            {
-                series.AddRange(SampleScenarios.Run(engine, options, verification));
-            }
+        if (options.Scenarios.Contains("sample"))
+        {
+            series.AddRange(SampleScenarios.Run(engine, options, verification));
         }
 
         environment["totalSeconds"] = Math.Round(total.Elapsed.TotalSeconds, 1);
@@ -162,7 +139,7 @@ internal static class Program
         File.WriteAllText(
             options.Out,
             JsonSerializer.Serialize(
-                new { environment, verification, series, counters },
+                new { environment, verification, series },
                 new JsonSerializerOptions { WriteIndented = true }
             )
         );
@@ -173,8 +150,7 @@ internal static class Program
             + "\n\n## Verification\n\n"
             + string.Join("\n", verification.Select(pair => $"- {pair.Key}: {pair.Value}"))
             + "\n\n"
-            + MarkdownReport.Render(series)
-            + (counters is null ? "" : Counters.RenderMarkdown(counters));
+            + MarkdownReport.Render(series);
 
         File.WriteAllText(Path.ChangeExtension(options.Out, ".md"), markdown);
         Console.WriteLine($"Wrote {options.Out} and {Path.ChangeExtension(options.Out, ".md")}");
@@ -188,8 +164,8 @@ internal static class Program
     /// </summary>
     private static int RunWorkload(Engine engine, HarnessOptions options)
     {
-        Counters.Workload workload =
-            Workloads.All(engine, options, null, null, null)
+        Workload workload =
+            Workloads.All(engine, options)
                 .First(candidate => candidate.Name == options.Workload);
 
         workload.Warmup();
