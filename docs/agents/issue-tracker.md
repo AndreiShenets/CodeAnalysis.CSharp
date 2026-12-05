@@ -10,6 +10,7 @@ Track work in GitHub Issues using the `gh` CLI. Infer the repository from its Gi
 - Edit descriptions: `gh issue edit <number> --body-file <file>`.
 - Comment: `gh issue comment <number> --body-file <file>`.
 - Apply/remove labels: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`.
+- **Set status**: `gh api --method PATCH 'repos/{owner}/{repo}/issues/<number>' -f 'status=<status>' --jq '.status.name'`, where `<status>` is an open status: `Backlog`, `Todo`, `In progress`, or `In review`. The command prints the resulting status; confirm it matches. `gh issue edit` has no status flag.
 - Close: `gh issue close <number> --comment "..."`.
 
 When a skill says to publish to the issue tracker, create a GitHub issue.
@@ -25,6 +26,12 @@ Relationship API payloads require issue database IDs, not issue numbers.
 
 **PRs as a request surface: no.**
 
+## Issue work operations
+
+Used whenever a session works on a GitHub issue.
+
+- **Claim**: before any work on an open issue, as the session's first write to it: `gh issue edit <n> --add-assignee '@me'`, then set the status to `In progress` (see **Set status** under Operations). Assign first: assignment can move the issue to `Todo`.
+
 ## Wayfinding
 
 - Create the map issue with `wayfinder:map`.
@@ -32,6 +39,6 @@ Relationship API payloads require issue database IDs, not issue numbers.
   `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`,
   or `wayfinder:task`.
 - Select the first open, unassigned child in map order with no open blockers.
-- Claim with `gh issue edit <number> --add-assignee @me` before implementation.
+- **Claim**: follow the claim operation under [Issue work operations](#issue-work-operations).
 - Resolve by recording the outcome, closing the ticket, and linking the
   findings from the map.

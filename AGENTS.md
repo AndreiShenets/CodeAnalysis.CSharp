@@ -35,6 +35,8 @@ Before reporting or auditing formatter defects, read `docs/known-behavior.md`; r
 
 Track work in GitHub Issues using `gh`. Before tracker operations, read `docs/agents/issue-tracker.md`.
 
+Before starting work on an open GitHub issue, [claim it](docs/agents/issue-tracker.md#issue-work-operations): assign yourself first, then set and verify the native **In progress** status.
+
 ### Triage labels
 
 Use the five canonical triage labels. Before triaging, read `docs/agents/triage-labels.md`.
