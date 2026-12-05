@@ -294,8 +294,8 @@ public class WidthTests
                 """
                 unsafe class LongClassName
                 {
-                    extern ~LongClassName↓(
-                    )↑;
+                    ↓extern ~LongClassName(
+                    );↑
                 }
                 """,
                 """

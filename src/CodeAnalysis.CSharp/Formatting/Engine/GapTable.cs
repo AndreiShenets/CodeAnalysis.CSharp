@@ -344,6 +344,47 @@ internal sealed class GapTable
         return false;
     }
 
+    /// <summary>Adds each gap or token written after <paramref name="checkpoint"/> to <paramref name="written"/>.</summary>
+    internal void CollectWritesSince(int checkpoint, HashSet<(int Index, bool IsToken)> written)
+    {
+        if (_undo is null)
+        {
+            return;
+        }
+
+        for (int position = checkpoint; position < _undo.Count; position++)
+        {
+            UndoEntry entry = _undo[position];
+
+            _ = written.Add((entry.Index, entry.IsToken));
+        }
+    }
+
+    /// <summary>Tests whether any of <paramref name="written"/> now differs from the source text.</summary>
+    internal bool DiffersFromSource(HashSet<(int Index, bool IsToken)> written)
+    {
+        foreach ((int index, bool isToken) in written)
+        {
+            ref Entry entry = ref _entries[index];
+
+            bool differs =
+                isToken
+                    ? entry.TokenText is not null
+                    : !SameText(entry.Token.LeadingTrivia, entry.Leading)
+                        || (
+                            entry.TrailingOwner is int owner and >= 0
+                            && !SameText(_entries[owner].Token.TrailingTrivia, _entries[owner].Trailing)
+                        );
+
+            if (differs)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Restores every write recorded after <paramref name="checkpoint"/>, latest first.</summary>
     internal void Rollback(int checkpoint)
     {

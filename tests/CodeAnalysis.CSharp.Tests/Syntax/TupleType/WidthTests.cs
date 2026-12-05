@@ -213,11 +213,11 @@ public class WidthTests
                 class C
                 {
                     void M()
-                    ↓{
-                        (int First, System.
-                            Int32 Second) t = default;
+                    {
+                        ↓(int First, System.
+                            Int32 Second) t = default↑;
                         _ = t;
-                    }↑
+                    }
                 }
                 """,
                 """

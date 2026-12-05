@@ -571,8 +571,8 @@ public partial class WidthTests
                 """
                 class C
                 {
-                    [System.Obsolete] void M<T>↓(
-                    )↑ where T : class { }
+                    ↓[System.Obsolete] void M<T>(
+                    ) where T : class { }↑
                 }
                 """,
                 """

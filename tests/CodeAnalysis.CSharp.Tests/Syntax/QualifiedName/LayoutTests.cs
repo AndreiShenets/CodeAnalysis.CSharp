@@ -56,9 +56,9 @@ public class LayoutTests
                     .KeyCollection↑ genericLeft;
 
                 ↓System.Collections
-                    .Generic↑.List<
+                    .Generic↑.List↓<
                         int
-                    > multilineRight;
+                    >↑ multilineRight;
             }
             """,
             """

@@ -511,8 +511,8 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                [System.Obsolete] record D<T>↓(
-                )↑ where T : class { }
+                ↓[System.Obsolete] record D<T>(
+                ) where T : class { }↑
                 """,
                 """
                 [System.Obsolete]

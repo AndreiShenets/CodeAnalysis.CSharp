@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -54,8 +55,10 @@ internal static class StagedFormatter
 
     /// <summary>
     /// Returns the outermost nodes whose own formatting changes the text, with their reported spans, pruned to
-    /// <paramref name="filterSpan"/> when supplied. Each node is checked against the original text: its writes
-    /// are rolled back, and the subtree of a changing node is not checked. Trees with parser errors return none.
+    /// <paramref name="filterSpan"/> when supplied. Stages 1 and 2 prepare the whole tree first, as when formatting.
+    /// Each node's layout is then checked against the prepared tree and rolled back; the node is reported when a gap
+    /// it wrote in any stage differs from the source, and its subtree is not checked. Trees with parser errors return
+    /// none.
     /// </summary>
     /// <example>In <c>class C { void M( ) { } }</c>, the class reports when it moves its members; its members are
     /// then not checked.</example>
@@ -83,16 +86,21 @@ internal static class StagedFormatter
         FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
         List<(SyntaxNode, TextSpan)> reported = [];
 
-        // Width predictions read the separators Stage 1 selects for every gap, so record them all first.
-        int start = gaps.Checkpoint();
+        // Stages 1 and 2 prepare the whole tree as formatting does; each node keeps the gaps it wrote.
+        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
+        Dictionary<SyntaxNode, HashSet<(int Index, bool IsToken)>> preparedWrites = [];
 
-        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in CollectFormattedNodes(root, gaps, cancellationToken))
+        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             context.CurrentOwner = node;
-            formatter.NormalizeInlineSpacing(node, context);
+            Prepare(node, gaps, preparedWrites, () => formatter.NormalizeInlineSpacing(node, context));
         }
 
-        gaps.Rollback(start);
+        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
+        {
+            context.CurrentOwner = node;
+            Prepare(node, gaps, preparedWrites, () => formatter.Join(node, context));
+        }
 
         Stack<SyntaxNode> stack = new();
         stack.Push(root);
@@ -119,11 +127,17 @@ internal static class StagedFormatter
 
                 context.CurrentOwner = node;
 
-                formatter.NormalizeInlineSpacing(node, context);
-                formatter.Join(node, context);
                 formatter.ReformatLayout(node, context);
 
-                bool changed = gaps.HasChangesSince(checkpoint);
+                // A node changes the text when a gap it wrote, in preparation or layout, differs from the source.
+                HashSet<(int Index, bool IsToken)> written =
+                    preparedWrites.TryGetValue(node, out HashSet<(int Index, bool IsToken)>? prepared)
+                        ? [.. prepared]
+                        : [];
+
+                gaps.CollectWritesSince(checkpoint, written);
+
+                bool changed = gaps.DiffersFromSource(written);
 
                 gaps.Rollback(checkpoint);
 
@@ -142,6 +156,31 @@ internal static class StagedFormatter
         }
 
         return reported;
+    }
+
+    /// <summary>Runs one preparation stage for a node and records the gaps and tokens it wrote.</summary>
+    private static void Prepare(
+        SyntaxNode node,
+        GapTable gaps,
+        Dictionary<SyntaxNode, HashSet<(int Index, bool IsToken)>> preparedWrites,
+        Action stage
+    )
+    {
+        int checkpoint = gaps.Checkpoint();
+
+        stage();
+
+        if (!preparedWrites.TryGetValue(node, out HashSet<(int Index, bool IsToken)>? written))
+        {
+            written = [];
+        }
+
+        gaps.CollectWritesSince(checkpoint, written);
+
+        if (written.Count > 0)
+        {
+            preparedWrites[node] = written;
+        }
     }
 
     /// <summary>
