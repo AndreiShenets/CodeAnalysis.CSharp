@@ -16,14 +16,14 @@ Before using a failing helper test to justify architecture changes, check that t
 - **Precomputed frozen-gap bitset:** `#pragma warning disable ASCA0001` regions and compile-error nodes (including both bordering gaps) are precomputed once per tree into a frozen-gap bitset enforced centrally by every gap writer.
 - **Raw strings:** gaps adjacent to raw-string literal, text, and delimiter tokens stay frozen. `Raw-string indentation` applies via token text overrides in Stage 4 using value-preserving line-ending logic (including the bare-CR + LF zero-indent bailout).
 
-### Uncached structural baselines
+### Structural baselines
 
-- `FormatContext.GetBaseline(part)` resolves **current-layout** indentation by walking `Parent` up the original connected tree and calling each ancestor's `GetChildBaseline(parent, child, context)` (with centralized cross-cutting rules such as guarded control-flow parentheses and shared header tokens), with **no baseline cache**.
+- `FormatContext.GetBaseline(part)` resolves **current-layout** indentation by walking `Parent` up the original connected tree and calling each ancestor's `GetChildBaseline(parent, child, context)` (with centralized cross-cutting rules such as guarded control-flow parentheses and shared header tokens). Layout-dependent relations are never cached; only layout-independent shared-beginning hops are, so long left-nested chains resolve in one step.
 - For owned placement changes, formatters apply contract-relative offsets for the **target layout** directly through `BoundaryLayout`; `GetChildBaseline` reflects the current gap-table layout rather than predicting unapplied moves. Trace each baseline and offset to its structural source and owning rule.
 
 ### Diagnostic ownership and Fix All
 
-- **Non-escalating LCA attribution:** in Stage 4 analysis, each gap or raw-string token whose final text differs from the original source text (preventing false diagnostics when a gap reverts to original text) maps to its `Owner` via the lowest common ancestor of its bordering tokens, with debug assertions verifying writers match ownership. Only outermost changed owners (intersecting `FilterSpan` when provided) are reported.
+- **Rollback attribution:** analysis checks each node against the original text: it runs the node's own stages from a gap-table checkpoint, reports the node when its text changed (a gap reverting to original text is no change), rolls back, and skips the reported node's subtree. Only outermost changed owners (intersecting `FilterSpan` when provided) are reported.
 - **No `FormatAfterChildren` escalation in analysis:** container blank-line reconciliation never escalates a child's expansion onto an enclosing container during analysis, keeping ASCA0001 diagnostics on the smallest meaningful syntax node.
 - **Per-document `FixAllProvider`:** document, project, and solution Fix All format each affected document once per invocation and apply its single sorted, non-overlapping `TextChange` batch.
 

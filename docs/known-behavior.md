@@ -16,8 +16,6 @@ Performance work is planned; these are known and not new findings:
 
 - Multiline prediction cost doubles per nesting level.
 - A document-wide Fix All is slow, and spacing checks are quadratic on large collections.
-- Context rebuilds in `StructuralHonestyIndentationWalker.ReplaceInContext` cost about the tree depth per lookup.
-- A chain of about 1,000 or more binary operands overflows Roslyn's recursive rewriter. Its test is skipped.
 
 ## Test coverage
 
