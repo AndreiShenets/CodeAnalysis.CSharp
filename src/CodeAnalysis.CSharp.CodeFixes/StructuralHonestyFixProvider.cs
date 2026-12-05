@@ -21,51 +21,35 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
 
     public override ImmutableArray<string> FixableDiagnosticIds => StaticFixableDiagnosticIds;
 
-    public override async Task RegisterCodeFixesAsync(CodeFixContext context)
+    /// <summary>Registers one fix that formats the whole document.</summary>
+    public override Task RegisterCodeFixesAsync(CodeFixContext context)
     {
-        SyntaxNode? root =
-            await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-
-        if (root is null)
-        {
-            return;
-        }
-
-        SyntaxNode? node = root.FindToken(context.Span.Start).Parent.FindNearestSupportedAncestor();
-
-        if (node is null)
-        {
-            return;
-        }
-
         Document document = context.Document;
         Diagnostic diagnostic = context.Diagnostics[0];
 
         CodeAction codeAction =
             CodeAction.Create(
                 Title,
-                ct => FixAsync(document, node, ct),
+                ct => FixDocumentAsync(document, ct),
                 $"AndreiShenets.CodeAnalysis.{DiagnosticIds.Asca0001StructuralHonesty}"
             );
 
         context.RegisterCodeFix(codeAction, diagnostic);
+
+        return Task.CompletedTask;
     }
 
-    private static async Task<Document> FixAsync(
-        Document document,
-        SyntaxNode node,
-        CancellationToken cancellationToken
-    )
+    private static async Task<Document> FixDocumentAsync(Document document, CancellationToken cancellationToken)
     {
-        AnalyzerConfigOptions configOptions =
-            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
-
         SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         if (root is null)
         {
             return document;
         }
+
+        AnalyzerConfigOptions configOptions =
+            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(root.SyntaxTree);
 
         SemanticModel? semanticModel =
             await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
@@ -87,8 +71,15 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
         return document.WithSyntaxRoot(newRoot);
     }
 
-    public override FixAllProvider GetFixAllProvider()
-    {
-        return WellKnownFixAllProviders.BatchFixer;
-    }
+    /// <summary>
+    /// Fixes every document in scope once: one fix formats the whole document, so a document's diagnostics are
+    /// never applied one by one or merged.
+    /// </summary>
+    public override FixAllProvider GetFixAllProvider() =>
+        FixAllProvider.Create(
+            static async (context, document, diagnostics) =>
+                diagnostics.IsEmpty
+                    ? null
+                    : await FixDocumentAsync(document, context.CancellationToken).ConfigureAwait(false)
+        );
 }
