@@ -47,4 +47,4 @@ Single-context: root `GLOSSARY.md` and `docs/adr/`. Before exploring domain conc
 
 ### Performance testing
 
-Before running benchmarks, profiling, or recording dated results (`docs/performance/YYYY_MM_DD.md`), read `docs/performance/README.md`.
+Before running benchmarks, profiling, or recording dated results (`docs/performance/YYYY_MM_DD_HHmm.md`), read `docs/performance/README.md`.
