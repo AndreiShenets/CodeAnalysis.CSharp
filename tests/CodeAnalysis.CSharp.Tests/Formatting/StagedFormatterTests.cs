@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -258,6 +259,12 @@ public class StagedFormatterTests
             class C
             {
                 int M(int value) => Outer(Middle(Inner(value, value, value), Inner(value, value, value)), Middle(Inner(value, value, value), value));
+
+                int Outer(int first, int second) => first;
+
+                int Middle(int first, int second) => first;
+
+                int Inner(int first, int second, int third) => first;
             }
             """;
 
@@ -273,6 +280,12 @@ public class StagedFormatterTests
                         Middle(Inner(value, value, value), Inner(value, value, value)),
                         Middle(Inner(value, value, value), value)
                     );
+
+                int Outer(int first, int second) => first;
+
+                int Middle(int first, int second) => first;
+
+                int Inner(int first, int second, int third) => first;
             }
             """,
             [
@@ -380,7 +393,8 @@ public class StagedFormatterTests
             }
             """;
 
-        SyntaxNode root = CSharpSyntaxTree.ParseText(Source).GetRoot();
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(Source);
+        SyntaxNode root = tree.GetRoot();
         BlockSyntax body = root.DescendantNodes().OfType<BlockSyntax>().Single();
         ArgumentListSyntax arguments = root.DescendantNodes().OfType<ArgumentListSyntax>().Single();
         GapTable gaps = new(root, CancellationToken.None);
@@ -390,7 +404,7 @@ public class StagedFormatterTests
                 gaps,
                 new FormattingOptions(30, IndentStyle.Space, 4, EndOfLine.Lf),
                 SyntaxFactory.LineFeed,
-                semanticModel: null,
+                TestSemanticModels.Create(tree),
                 CancellationToken.None
             );
 
@@ -427,7 +441,13 @@ public class StagedFormatterTests
     private static string Format(string source, uint maxLineLength = 120)
     {
         SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
-        List<TextChange> changes = StagedFormatter.Format(tree.GetRoot(), CreateOptions(maxLineLength), semanticModel: null, CancellationToken.None);
+        List<TextChange> changes =
+            StagedFormatter.Format(
+                tree.GetRoot(),
+                CreateOptions(maxLineLength),
+                TestSemanticModels.Create(tree),
+                CancellationToken.None
+            );
 
         return SourceText.From(source).WithChanges(changes).ToString();
     }
@@ -436,7 +456,12 @@ public class StagedFormatterTests
     {
         SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
 
-        return StagedFormatter.Analyze(tree.GetRoot(), CreateOptions(maxLineLength), semanticModel: null, CancellationToken.None)
+        return StagedFormatter.Analyze(
+                tree.GetRoot(),
+                CreateOptions(maxLineLength),
+                TestSemanticModels.Create(tree),
+                CancellationToken.None
+            )
             .Select(owner => $"{owner.Owner.Kind()} {source.Substring(owner.ReportedSpan.Start, owner.ReportedSpan.Length).Split('\n')[0]}")
             .ToArray();
     }

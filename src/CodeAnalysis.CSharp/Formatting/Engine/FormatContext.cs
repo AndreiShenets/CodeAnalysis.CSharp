@@ -13,14 +13,14 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 /// </summary>
 internal sealed partial class FormatContext
 {
-    private readonly SemanticModel? _semanticModel;
+    private readonly SemanticModel _semanticModel;
     private readonly Dictionary<ExpressionSyntax, bool> _staticPaths = [];
 
     internal FormatContext(
         GapTable gaps,
         FormattingOptions options,
         SyntaxTrivia newLine,
-        SemanticModel? semanticModel,
+        SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
     {
@@ -52,8 +52,7 @@ internal sealed partial class FormatContext
     /// </summary>
     internal bool IsStaticPath(ExpressionSyntax expression)
     {
-        if (_semanticModel is null
-            || expression.Parent is not MemberAccessExpressionSyntax access
+        if (expression.Parent is not MemberAccessExpressionSyntax access
             || access.Expression != expression
             || !access.IsKind(SyntaxKind.SimpleMemberAccessExpression)
             || expression is not (

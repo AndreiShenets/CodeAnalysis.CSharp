@@ -30,7 +30,7 @@ internal sealed class StructuralBaselines
                     gaps,
                     new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
                     SyntaxFactory.LineFeed,
-                    semanticModel: null,
+                    TestSemanticModels.Create(root.SyntaxTree),
                     CancellationToken.None
                 );
 

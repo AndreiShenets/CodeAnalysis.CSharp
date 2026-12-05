@@ -211,7 +211,7 @@ internal static class GapTriviaTestExtensions
         SyntaxNode root = tree.GetRoot(cancellationToken);
         GapTable gaps = new(root, cancellationToken);
 
-        FrozenRegions.Mark(gaps, root, semanticModel: null, cancellationToken);
+        FrozenRegions.Mark(gaps, root, TestSemanticModels.Create(tree), cancellationToken);
 
         return gaps;
     }

@@ -504,7 +504,7 @@ public sealed class GapTriviaTests
     {
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n    void M()\n    {\n        A();\n        /// <summary>B</summary>\r\r        B();\n    }\n}"
+                "class C\n{\n    void M()\n    {\n        int a = 0;\n        /// <summary>B</summary>\r\r        int b = 1;\n    }\n}"
             ).Body!;
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =

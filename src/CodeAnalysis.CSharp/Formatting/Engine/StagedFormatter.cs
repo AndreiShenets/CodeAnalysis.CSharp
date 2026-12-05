@@ -24,7 +24,7 @@ internal static class StagedFormatter
     internal static List<TextChange> Format(
         SyntaxNode root,
         FormattingOptions options,
-        SemanticModel? semanticModel,
+        SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
     {
@@ -60,7 +60,7 @@ internal static class StagedFormatter
     internal static List<(SyntaxNode Owner, TextSpan ReportedSpan)> Analyze(
         SyntaxNode root,
         FormattingOptions options,
-        SemanticModel? semanticModel,
+        SemanticModel semanticModel,
         CancellationToken cancellationToken,
         TextSpan? filterSpan = null
     )
@@ -166,7 +166,7 @@ internal static class StagedFormatter
     private static FormatContext CreateContext(
         SyntaxNode root,
         FormattingOptions options,
-        SemanticModel? semanticModel,
+        SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
     {

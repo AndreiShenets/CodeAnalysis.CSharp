@@ -23,23 +23,20 @@ internal static class FrozenRegions
     internal static void Mark(
         GapTable gaps,
         SyntaxNode root,
-        SemanticModel? semanticModel,
+        SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
     {
         HashSet<SyntaxNode> frozen = [];
 
-        if (semanticModel is not null)
+        foreach (Diagnostic diagnostic in semanticModel.GetDiagnostics(cancellationToken: cancellationToken))
         {
-            foreach (Diagnostic diagnostic in semanticModel.GetDiagnostics(cancellationToken: cancellationToken))
+            if (diagnostic.Severity == DiagnosticSeverity.Error
+                && diagnostic.Location.IsInSource
+                && root.FullSpan.Contains(diagnostic.Location.SourceSpan)
+            )
             {
-                if (diagnostic.Severity == DiagnosticSeverity.Error
-                    && diagnostic.Location.IsInSource
-                    && root.FullSpan.Contains(diagnostic.Location.SourceSpan)
-                )
-                {
-                    _ = frozen.Add(root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true));
-                }
+                _ = frozen.Add(root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true));
             }
         }
 
