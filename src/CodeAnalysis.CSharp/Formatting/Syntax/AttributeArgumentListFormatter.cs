@@ -64,9 +64,7 @@ internal sealed class AttributeArgumentListFormatter : SyntaxFormatter<Attribute
         node.Arguments.Count > 0
         && (node.Arguments.Any(argument => context.WillBeMultiline(argument, includeWidth))
             || (includeWidth
-                && (context.IsMaxLineLengthExceeded(node.OpenParenToken)
-                    || (context.IsMultiline(node)
-                        && context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)))));
+                && context.IsMaxLineLengthExceeded(node.OpenParenToken)));
 
     private static void Normalize(AttributeArgumentListSyntax node, FormatContext context, uint indent, bool expanded)
     {

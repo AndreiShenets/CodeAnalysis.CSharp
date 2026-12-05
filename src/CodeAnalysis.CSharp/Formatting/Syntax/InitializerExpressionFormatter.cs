@@ -87,9 +87,7 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
         });
 
     private static bool ExceedsCompactWidth(InitializerExpressionSyntax node, FormatContext context) =>
-        context.IsMultiline(node)
-            ? context.IsJoinedSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, 50)
-            : context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, 50);
+        context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, 50);
 
     private static bool IsCreationBody(InitializerExpressionSyntax node) =>
         node.Parent is BaseObjectCreationExpressionSyntax

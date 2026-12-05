@@ -79,7 +79,7 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
 
     private static bool WillChop(BracketedArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count > 0
-        && AccessAndCreationQueries.WillChopArguments(context, node, node.OpenBracketToken, node.CloseBracketToken, includeWidth);
+        && AccessAndCreationQueries.WillChopArguments(context, node, node.OpenBracketToken, includeWidth);
 
     private static InlineSeparator? InlineSeparatorFor(
         BracketedArgumentListSyntax node,

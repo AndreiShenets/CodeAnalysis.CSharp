@@ -62,11 +62,7 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
         || (includeWidth && !context.IsLeading(node) && ExceedsWidth(node, context));
 
     private static bool ExceedsWidth(EqualsValueClauseSyntax node, FormatContext context) =>
-        context.IsMaxLineLengthExceeded(node.EqualsToken)
-        || (
-            context.IsMultiline(node.Value)
-            && context.IsJoinedMaxLineLengthExceeded(node.EqualsToken, node.Value.GetLastToken())
-        );
+        context.IsMaxLineLengthExceeded(node.EqualsToken);
 
     private static InlineSeparator? InlineSeparatorFor(
         EqualsValueClauseSyntax node,

@@ -61,13 +61,7 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
                 ExceedsCompactWidth(node, context)
                 || (
                     includeWidth
-                    && (
-                        context.IsMaxLineLengthExceeded(node.OpenBracketToken)
-                        || (
-                            context.IsMultiline(node)
-                            && context.IsJoinedMaxLineLengthExceeded(node.OpenBracketToken, node.CloseBracketToken)
-                        )
-                    )
+                    && context.IsMaxLineLengthExceeded(node.OpenBracketToken)
                 )
             )
         );
@@ -85,9 +79,7 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
         });
 
     private static bool ExceedsCompactWidth(CollectionExpressionSyntax node, FormatContext context) =>
-        context.IsMultiline(node)
-            ? context.IsJoinedSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, 50)
-            : context.IsSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, 50);
+        context.IsSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, 50);
 
     private static InlineSeparator? InlineSeparatorFor(
         CollectionExpressionSyntax node,

@@ -97,9 +97,7 @@ internal sealed class ListPatternFormatter : SyntaxFormatter<ListPatternSyntax>
         || (
             node.Patterns.Count > 0
             && (
-                (context.IsMultiline(node)
-                    ? context.IsJoinedSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, CompactTextLimit)
-                    : context.IsSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, CompactTextLimit))
+                context.IsSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, CompactTextLimit)
                 || node.Patterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
                 || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBracketToken))
             )

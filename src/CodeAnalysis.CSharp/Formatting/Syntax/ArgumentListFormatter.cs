@@ -94,7 +94,7 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
 
     private static bool WillChop(ArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count > 0
-        && AccessAndCreationQueries.WillChopArguments(context, node, node.OpenParenToken, node.CloseParenToken, includeWidth);
+        && AccessAndCreationQueries.WillChopArguments(context, node, node.OpenParenToken, includeWidth);
 
     private static InlineSeparator? InlineSeparatorFor(
         ArgumentListSyntax node,

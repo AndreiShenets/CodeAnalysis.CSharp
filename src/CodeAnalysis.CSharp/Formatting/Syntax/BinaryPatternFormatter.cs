@@ -147,10 +147,7 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
         return context.IsJoinedSyntaxWidthExceeded(first, last, ChopTextLimit)
             || (
                 includeWidth
-                && (
-                    context.IsMaxLineLengthExceeded(first)
-                    || (context.IsMultiline(node) && context.IsJoinedMaxLineLengthExceeded(first, last))
-                )
+                && context.IsMaxLineLengthExceeded(first)
             );
     }
 }

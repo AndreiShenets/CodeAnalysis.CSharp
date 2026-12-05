@@ -73,9 +73,7 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
             && (
                 context.IsJoinedSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit)
                 || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
-                || (includeWidth && (context.IsMultiline(node)
-                    ? context.IsJoinedMaxLineLengthExceeded(node.OpenBraceToken, node.CloseBraceToken)
-                    : context.IsMaxLineLengthExceeded(node.OpenBraceToken)))
+                || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBraceToken))
             )
         );
 

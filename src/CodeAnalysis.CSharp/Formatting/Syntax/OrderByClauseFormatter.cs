@@ -92,11 +92,7 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
         return (orderingMultiline && node.Orderings.Count > 1)
             || (
                 includeWidth
-                && (
-                    context.IsMultiline(node) && !orderingMultiline
-                        ? context.IsJoinedMaxLineLengthExceeded(node.OrderByKeyword, node.GetLastToken())
-                        : context.IsMaxLineLengthExceeded(node.OrderByKeyword)
-                )
+                && context.IsMaxLineLengthExceeded(node.OrderByKeyword)
             );
     }
 

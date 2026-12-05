@@ -191,11 +191,5 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
     private static bool CanSplitForWidth(AssignmentExpressionSyntax node, FormatContext context) =>
         context.GetTrailingTrivia(node.OperatorToken).All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
         && !context.FollowsNarrowLeftPart(node.Right.GetFirstToken())
-        && (
-            context.IsMaxLineLengthExceeded(node.OperatorToken)
-            || (
-                context.IsMultiline(node.Right)
-                && context.IsJoinedMaxLineLengthExceeded(node.OperatorToken, node.Right.GetLastToken())
-            )
-        );
+        && context.IsMaxLineLengthExceeded(node.OperatorToken);
 }

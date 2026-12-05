@@ -73,9 +73,7 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
         });
 
     private static bool ExceedsCompactWidth(TupleExpressionSyntax node, FormatContext context) =>
-        context.IsMultiline(node)
-            ? context.IsJoinedSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50)
-            : context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);
+        context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);
 
     private static InlineSeparator? InlineSeparatorFor(
         TupleExpressionSyntax node,

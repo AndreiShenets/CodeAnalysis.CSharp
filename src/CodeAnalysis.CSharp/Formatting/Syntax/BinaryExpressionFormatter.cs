@@ -149,10 +149,7 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
         return context.IsJoinedSyntaxWidthExceeded(first, last, ChopTextLimit)
             || (
                 includeWidth
-                && (
-                    context.IsMaxLineLengthExceeded(first)
-                    || (context.IsMultiline(node) && context.IsJoinedMaxLineLengthExceeded(first, last))
-                )
+                && context.IsMaxLineLengthExceeded(first)
             );
     }
 }

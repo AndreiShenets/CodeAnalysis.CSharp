@@ -23,7 +23,6 @@ internal static class AccessAndCreationQueries
         FormatContext context,
         BaseArgumentListSyntax node,
         SyntaxToken opener,
-        SyntaxToken closer,
         bool includeWidth
     )
     {
@@ -48,15 +47,7 @@ internal static class AccessAndCreationQueries
             }
         }
 
-        return includeWidth
-            && (
-                context.IsMaxLineLengthExceeded(opener)
-                || (
-                    node is ArgumentListSyntax
-                    && context.IsMultiline(node)
-                    && context.IsJoinedMaxLineLengthExceeded(opener, closer)
-                )
-            );
+        return includeWidth && context.IsMaxLineLengthExceeded(opener);
     }
 
     /// <summary>Predicts multiline layout without using the call stack to walk the receiver and binding spine.</summary>
@@ -392,9 +383,7 @@ internal sealed class ConnectedAccessChain
 
         SyntaxToken first = _root.GetFirstToken();
 
-        return _context.IsMultiline(_root)
-            ? _context.IsJoinedMaxLineLengthExceeded(first, _root.GetLastToken())
-            : _context.IsMaxLineLengthExceeded(first);
+        return _context.IsMaxLineLengthExceeded(first);
     }
 
     private bool IsSeparated(AccessChainHop hop) =>

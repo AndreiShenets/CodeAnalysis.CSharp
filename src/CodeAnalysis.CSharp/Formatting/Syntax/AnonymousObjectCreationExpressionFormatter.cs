@@ -72,9 +72,7 @@ internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatt
                 || !context.OnSameLine(node.NewKeyword, node.OpenBraceToken)
                 || (
                     includeWidth
-                    && (context.IsMultiline(node)
-                        ? context.IsJoinedMaxLineLengthExceeded(node.NewKeyword, node.CloseBraceToken)
-                        : context.IsMaxLineLengthExceeded(node.NewKeyword))
+                    && context.IsMaxLineLengthExceeded(node.NewKeyword)
                 )
             )
         );

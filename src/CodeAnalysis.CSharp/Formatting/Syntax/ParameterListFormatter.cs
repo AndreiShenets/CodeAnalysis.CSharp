@@ -104,11 +104,7 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
 
     private static bool WillChop(ParameterListSyntax node, FormatContext context, bool includeWidth) =>
         includeWidth
-        && (context.IsMaxLineLengthExceeded(node.OpenParenToken)
-            || (
-                context.IsMultiline(node)
-                && context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-            ));
+        && context.IsMaxLineLengthExceeded(node.OpenParenToken);
 
     private static InlineSeparator? InlineSeparatorFor(
         ParameterListSyntax node,
