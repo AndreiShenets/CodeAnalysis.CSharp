@@ -128,17 +128,23 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
     private static bool ReformatInterior(AccessorListSyntax node, FormatContext context, uint indentCount, bool expanded)
     {
         bool firstChanged =
-            context.ReformatBoundaries([node.OpenBraceToken, node.Accessors[0]], expanded
+            context.ReformatBoundaries(
+                [node.OpenBraceToken, node.Accessors[0]],
+                expanded
                     ? BoundaryLayout.BlockStart(indentCount + 1)
-                    : BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+                    : BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+            );
 
         bool accessorsChanged =
             context.ReformatBoundaries(node.Accessors, BoundaryLayout.Grouped(indentCount + 1, breakRequired: expanded));
 
         bool closerChanged =
-            context.ReformatBoundaries([node.Accessors[node.Accessors.Count - 1], node.CloseBraceToken], expanded
+            context.ReformatBoundaries(
+                [node.Accessors[node.Accessors.Count - 1], node.CloseBraceToken],
+                expanded
                     ? BoundaryLayout.BlockEnd(codeIndent: indentCount, commentIndent: indentCount + 1)
-                    : BoundaryLayout.Structural(indentCount, breakRequired: false).WithCommentIndent(indentCount + 1));
+                    : BoundaryLayout.Structural(indentCount, breakRequired: false).WithCommentIndent(indentCount + 1)
+            );
 
         return firstChanged || accessorsChanged || closerChanged;
     }
