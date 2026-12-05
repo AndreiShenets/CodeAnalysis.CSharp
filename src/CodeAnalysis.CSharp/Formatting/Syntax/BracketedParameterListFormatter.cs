@@ -81,7 +81,7 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
 
     private static bool WillChop(BracketedParameterListSyntax node, FormatContext context, bool includeWidth) =>
         includeWidth
-        && (context.IsMaxLineLengthExceeded(node.OpenBracketToken));
+        && context.IsMaxLineLengthExceeded(node.OpenBracketToken);
 
     internal static bool FitsAfterParameterChopping(
         BracketedParameterListSyntax node,

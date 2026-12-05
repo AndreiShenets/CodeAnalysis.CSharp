@@ -37,7 +37,7 @@ internal sealed class ImplicitObjectCreationExpressionFormatter : SyntaxFormatte
         uint indent = context.GetBaseline(node);
 
         bool initializerMultiline =
-            context.WillBeMultiline(node.Initializer)
+            (node.Initializer is not null && context.WillBeMultiline(node.Initializer))
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
         _ = context.ReformatHeaderBoundary(

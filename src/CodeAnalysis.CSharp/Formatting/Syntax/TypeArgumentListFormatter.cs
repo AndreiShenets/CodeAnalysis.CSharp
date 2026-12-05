@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -44,7 +45,7 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
                     _ when right.Is(node.GreaterThanToken) => InlineSeparator.None,
                     _ when right.IsSeparatorOf(node.Arguments) => InlineSeparator.None,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(TypeArgumentListSyntax node, FormatContext context)
@@ -187,7 +188,7 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
         }
 
         if (DeclarationLayout.GetFollowingInitializer(node.Parent!) is { } initializer
-            && context.FitsAfterValueSplit(initializer, first)
+            && context.FitsAfterValueSplit(initializer, context.Gaps.Root, first)
         )
         {
             return false;

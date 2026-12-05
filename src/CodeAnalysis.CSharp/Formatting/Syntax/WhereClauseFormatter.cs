@@ -1,5 +1,6 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -27,7 +28,7 @@ internal sealed class WhereClauseFormatter : SyntaxFormatter<WhereClauseSyntax>
                 {
                     _ when left.Is(node.WhereKeyword) => InlineSeparator.Space,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(WhereClauseSyntax node, FormatContext context)

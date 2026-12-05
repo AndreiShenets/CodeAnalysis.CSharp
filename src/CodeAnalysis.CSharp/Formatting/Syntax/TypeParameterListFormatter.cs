@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -37,7 +38,7 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
                     _ when left.IsIn(node.Parameters) => InlineSeparator.None,
                     _ when left.IsSeparatorOf(node.Parameters) => InlineSeparator.Space,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(TypeParameterListSyntax node, FormatContext context)

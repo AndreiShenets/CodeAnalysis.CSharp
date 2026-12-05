@@ -1,5 +1,6 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -35,7 +36,7 @@ internal sealed class PointerTypeFormatter : SyntaxFormatter<PointerTypeSyntax>
                 {
                     _ when left.Is(node.ElementType) => InlineSeparator.None,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(PointerTypeSyntax node, FormatContext context)

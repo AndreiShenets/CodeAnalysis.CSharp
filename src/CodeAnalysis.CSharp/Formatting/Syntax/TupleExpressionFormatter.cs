@@ -56,9 +56,7 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
         )
         || (
             node.Arguments.Count > 0
-            && (
-                ExceedsCompactWidth(node, context)
-            )
+            && ExceedsCompactWidth(node, context)
         );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

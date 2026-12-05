@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -48,7 +49,7 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
                     _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
                     _ when right.IsSeparatorOf(node.Sizes) => InlineSeparator.None,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(ArrayRankSpecifierSyntax node, FormatContext context)

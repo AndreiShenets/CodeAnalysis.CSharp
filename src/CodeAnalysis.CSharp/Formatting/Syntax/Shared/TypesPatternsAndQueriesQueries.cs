@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 
 internal static class TypesPatternsAndQueriesQueries
 {

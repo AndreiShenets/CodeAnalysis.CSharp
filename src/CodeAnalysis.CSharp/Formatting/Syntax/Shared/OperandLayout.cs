@@ -80,9 +80,9 @@ internal static class OperandLayout
     /// <summary>Joins whitespace-only breaks on both sides of a name separator such as <c>.</c> or <c>::</c>.</summary>
     internal static bool JoinSeparatorBoundaries(
         this FormatContext context,
-        SyntaxToken before,
+        SyntaxNodeOrToken before,
         SyntaxToken separator,
-        SyntaxToken after
+        SyntaxNodeOrToken after
     )
     {
         bool beforeJoined = context.JoinWhitespaceOnly(before, separator, InlineSeparator.None);
@@ -144,7 +144,7 @@ internal static class OperandLayout
     /// </summary>
     internal static bool ReformatHeaderBoundary(
         this FormatContext context,
-        SyntaxToken previous,
+        SyntaxNodeOrToken previous,
         SyntaxNodeOrToken following,
         InlineSeparator separator,
         uint indentCount,

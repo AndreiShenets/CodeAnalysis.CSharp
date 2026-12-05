@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -43,7 +44,7 @@ internal sealed class ListPatternFormatter : SyntaxFormatter<ListPatternSyntax>
                     _ when left.Is(node.CloseBracketToken) => InlineSeparator.Space,
                     _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(ListPatternSyntax node, FormatContext context)

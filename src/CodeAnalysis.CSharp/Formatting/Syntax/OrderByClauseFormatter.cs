@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -36,7 +37,7 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
                     _ when left.IsIn(node.Orderings) => InlineSeparator.None,
                     _ when left.IsSeparatorOf(node.Orderings) => InlineSeparator.Space,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(OrderByClauseSyntax node, FormatContext context)
@@ -67,7 +68,7 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child.Kind() is (SyntaxKind.AscendingOrdering or SyntaxKind.DescendingOrdering or SyntaxKind.CommaToken)
+            child.Kind() is SyntaxKind.AscendingOrdering or SyntaxKind.DescendingOrdering or SyntaxKind.CommaToken
             && context.IsLineLeading(child)
                 ? (context.GetLineLeadingToken(parent.OrderByKeyword), 1u)
                 : context.GetQueryClauseChildBaseline(child)

@@ -1,6 +1,7 @@
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -37,7 +38,7 @@ internal sealed class ArrayTypeFormatter : SyntaxFormatter<ArrayTypeSyntax>
                     _ when left.Is(node.ElementType) => InlineSeparator.None,
                     _ when left.IsIn(node.RankSpecifiers) => InlineSeparator.None,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(ArrayTypeSyntax node, FormatContext context)

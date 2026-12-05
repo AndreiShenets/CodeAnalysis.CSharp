@@ -1,5 +1,6 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -33,7 +34,7 @@ internal sealed class SelectClauseFormatter : SyntaxFormatter<SelectClauseSyntax
                 {
                     _ when left.Is(node.SelectKeyword) => InlineSeparator.Space,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(SelectClauseSyntax node, FormatContext context)

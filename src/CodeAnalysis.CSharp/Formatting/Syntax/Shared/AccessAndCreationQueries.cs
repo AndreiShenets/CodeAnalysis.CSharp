@@ -40,7 +40,6 @@ internal static class AccessAndCreationQueries
     internal static void MoveHopBreak(FormatContext context, SyntaxToken prefix, SyntaxToken following)
     {
         int prefixIndex = context.Gaps.IndexOf(prefix);
-        int followingIndex = context.Gaps.IndexOf(following);
 
         if (context.Gaps.IsFrozenGap(prefixIndex) || !context.CanJoin(following))
         {
@@ -163,7 +162,7 @@ internal static class AccessAndCreationQueries
                     break;
 
                 case PostfixUnaryExpressionSyntax bang when bang.IsKind(SyntaxKind.SuppressNullableWarningExpression):
-                    if (bang.Parent is MemberAccessExpressionSyntax member && member.Expression == bang
+                    if (bang.Parent is MemberAccessExpressionSyntax bangAccess && bangAccess.Expression == bang
                         ? context.IsMultiline(bang)
                         : context.StaysSeparated(bang.Operand, bang.OperatorToken))
                     {

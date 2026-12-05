@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -45,7 +46,7 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
                     _ when left.IsIn(node.Elements) => InlineSeparator.None,
                     _ when left.IsSeparatorOf(node.Elements) => InlineSeparator.Space,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(TupleTypeSyntax node, FormatContext context)

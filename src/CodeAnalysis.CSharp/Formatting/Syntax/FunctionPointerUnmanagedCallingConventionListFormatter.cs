@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -42,7 +43,7 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
                     _ when left.IsIn(node.CallingConventions) => InlineSeparator.None,
                     _ when left.IsSeparatorOf(node.CallingConventions) => InlineSeparator.Space,
                     _ => null
-                };
+                }
         );
 
     protected override void ReformatLayout(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context)
