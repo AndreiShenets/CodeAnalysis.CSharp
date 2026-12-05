@@ -14,7 +14,7 @@ Behavior of ASCA0001 and its code fix that looks like a defect but is accepted. 
 
 Known and not new findings:
 
-- Analysis and fixes are quadratic in the entry count of one large flat collection (16,000 entries: about 7 s).
+- Analysis is quadratic in the entry count of one large flat collection (16,000 entries: about 7 s).
 
 ## Test coverage
 
