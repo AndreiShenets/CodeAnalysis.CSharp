@@ -126,6 +126,18 @@ public class StagedFormatterTests
         );
     }
 
+    // Escaped: a bare CR inside the disabled region is the subject.
+    [Test]
+    public async Task Pragma_disabled_line_ending_before_an_omitted_array_size_stays_as_written()
+    {
+        const string Source =
+            "class C\n{\n    int[,] a = new int[\n#pragma warning disable ASCA0001\n,\r#pragma warning restore ASCA0001\n] { { 1 } };\n}\n";
+
+        string actual = Format(Source);
+
+        await Assert.That(actual).Contains(",\r#pragma warning restore ASCA0001");
+    }
+
     [Test]
     public async Task Text_first_raw_string_realigns_with_relative_indentation_kept()
     {

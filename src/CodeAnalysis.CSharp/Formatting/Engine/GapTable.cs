@@ -209,6 +209,29 @@ internal sealed class GapTable
     internal SyntaxTriviaList GetGapTrailing(int gapIndex) =>
         _trailingOwners[gapIndex] is int owner and >= 0 ? _trailing[owner] : default;
 
+    /// <summary>
+    /// Returns the token whose trailing trivia is the trailing side of gap <paramref name="gapIndex"/>, or -1 when
+    /// it has none.
+    /// </summary>
+    internal int GetGapTrailingOwner(int gapIndex) => _trailingOwners[gapIndex];
+
+    /// <summary>
+    /// Returns the gap holding a token's trailing trivia: the next gap, past the empty gaps of zero-width tokens.
+    /// </summary>
+    /// <example>In <c>[,</c> / <c>,]</c>, the first comma's trailing trivia is in the gap before the second comma,
+    /// not in the empty gap of the omitted size between them.</example>
+    internal int GetTrailingGapIndex(int tokenIndex)
+    {
+        int gapIndex = tokenIndex + 1;
+
+        while (gapIndex < _tokens.Length && IsEmptyGap(gapIndex))
+        {
+            gapIndex++;
+        }
+
+        return gapIndex;
+    }
+
     /// <summary>Tests whether gap <paramref name="gapIndex"/> is the empty gap of a zero-width token.</summary>
     private bool IsEmptyGap(int gapIndex) => _tokens[gapIndex].FullSpan.IsEmpty && gapIndex + 1 < _tokens.Length;
 
@@ -505,35 +528,6 @@ internal sealed class GapTable
 
         // The file's final trailing trivia belongs to the end-of-file token, which has none; nothing follows it.
         return changes;
-    }
-
-    /// <summary>Lists the gaps whose final text differs from the source text.</summary>
-    internal IEnumerable<int> GetChangedGaps()
-    {
-        for (int index = 0; index < _tokens.Length; index++)
-        {
-            int owner = _trailingOwners[index];
-            SyntaxTriviaList originalTrailing = owner >= 0 ? _tokens[owner].TrailingTrivia : default;
-
-            if (!SameText(originalTrailing, GetGapTrailing(index))
-                || !SameText(_tokens[index].LeadingTrivia, _leading[index])
-            )
-            {
-                yield return index;
-            }
-        }
-    }
-
-    /// <summary>Lists the tokens whose text was overridden.</summary>
-    internal IEnumerable<int> GetChangedTokens()
-    {
-        for (int index = 0; index < _tokens.Length; index++)
-        {
-            if (_tokenTexts[index] is not null)
-            {
-                yield return index;
-            }
-        }
     }
 
     internal static bool ContainsLineBreak(string text)

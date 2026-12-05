@@ -67,7 +67,7 @@ internal static class FrozenRegions
                 {
                     frozenTokens[index] = true;
                     frozenGaps[index] = true;
-                    frozenGaps[index + 1] = true;
+                    frozenGaps[gaps.GetTrailingGapIndex(index)] = true;
                     any = true;
 
                     continue;
@@ -81,7 +81,7 @@ internal static class FrozenRegions
 
                 if (TextSpan.FromBounds(token.Span.End, token.FullSpan.End).OverlapsWith(region))
                 {
-                    frozenGaps[index + 1] = true;
+                    frozenGaps[gaps.GetTrailingGapIndex(index)] = true;
                     any = true;
                 }
             }
@@ -104,7 +104,7 @@ internal static class FrozenRegions
                 frozenGaps[index] = true;
             }
 
-            frozenGaps[last + 1] = true;
+            frozenGaps[gaps.GetTrailingGapIndex(last)] = true;
             any = true;
         }
 

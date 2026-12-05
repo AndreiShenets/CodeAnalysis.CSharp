@@ -105,7 +105,7 @@ public class GapTableTests
         bool written = gaps.WriteTokenText(one, "1\n");
 
         await Assert.That(written).IsTrue();
-        await Assert.That(gaps.GetChangedTokens().ToArray()).IsEquivalentTo([one]);
+        await Assert.That(gaps.GetChanges().Single().NewText).IsEqualTo("1\n");
         await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "b"))).IsFalse();
     }
 

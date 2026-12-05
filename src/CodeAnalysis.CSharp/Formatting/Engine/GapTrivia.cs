@@ -787,8 +787,10 @@ internal static class GapTrivia
         // A configured line ending still applies to the active trivia on either side of the frozen region.
         bool configuredEnding = options.LineEnding != EndOfLine.Infer;
 
+        int trailingOwner = gaps.GetGapTrailingOwner(gapIndex);
+
         SyntaxTriviaList activeTrailing =
-            configuredEnding && gapIndex > 0 && !gaps.IsFrozenToken(gapIndex - 1)
+            configuredEnding && trailingOwner >= 0 && !gaps.IsFrozenToken(trailingOwner)
                 ? NormalizeEndOfLineTrivia(trailingTrivia, newLine)
                 : trailingTrivia;
 
