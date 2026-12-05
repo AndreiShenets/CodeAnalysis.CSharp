@@ -79,7 +79,7 @@ internal static class HeaderWidthLayout
             // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
             bool multiline =
                 parts[index].AsNode() is { } partNode
-                && context.IsMultiline(partNode);
+                && context.WillBeMultiline(partNode, includeWidth: false);
 
             if (!context.CanWrapHeaderPart(node, first, context.FirstToken(parts[0]), indentCount)
                 || (!multiline && context.FollowsNarrowLeftPart(first))

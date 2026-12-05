@@ -35,7 +35,7 @@ internal sealed class ExpressionColonFormatter : SyntaxFormatter<ExpressionColon
 
     protected override bool WillBeMultiline(ExpressionColonSyntax node, FormatContext context, bool includeWidth) =>
         context.StaysSeparated(node.Expression, node.ColonToken)
-        || context.IsMultiline(node.Expression);
+        || context.WillBeMultiline(node.Expression, includeWidth: false);
 
     private static InlineSeparator? InlineSeparatorFor(
         ExpressionColonSyntax node,

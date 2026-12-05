@@ -62,7 +62,7 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
     {
         if (NormalizeOnce(node, context, indent, expanded))
         {
-            _ = NormalizeOnce(node, context, indent, expanded || context.IsMultiline(node));
+            _ = NormalizeOnce(node, context, indent, expanded || context.WillBeMultiline(node, includeWidth: false));
         }
     }
 

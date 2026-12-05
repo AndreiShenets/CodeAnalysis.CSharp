@@ -184,7 +184,7 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
                 || MembersQueries.HasLineBreak(context.GetTrailingTrivia(header))
                 || (
                     forWidth
-                    && !context.IsMultiline(clause)
+                    && !context.WillBeMultiline(clause, includeWidth: false)
                     && context.IsMaxLineLengthExceeded(clause.GetFirstToken(), node)
                 );
 

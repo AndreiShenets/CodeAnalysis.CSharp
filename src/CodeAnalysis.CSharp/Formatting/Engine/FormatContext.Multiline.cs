@@ -56,7 +56,7 @@ internal sealed partial class FormatContext
     {
         foreach (SyntaxNodeOrToken child in node.ChildNodesAndTokens())
         {
-            if (child.IsToken && IsMultiline(child))
+            if (child.IsToken && TokenSpansLines(child.AsToken()))
             {
                 return true;
             }

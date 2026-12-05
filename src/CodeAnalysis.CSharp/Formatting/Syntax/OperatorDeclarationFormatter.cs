@@ -100,7 +100,7 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
                 prediction.SignatureStaysMultiline && context.HasMultilineSignature(node);
 
             bool separate =
-                !context.IsMultiline(expressionBody)
+                !context.WillBeMultiline(expressionBody, includeWidth: false)
                 && (
                     multilineSignature
                     || context.IsMaxLineLengthExceeded(expressionBody.GetFirstToken(), node)

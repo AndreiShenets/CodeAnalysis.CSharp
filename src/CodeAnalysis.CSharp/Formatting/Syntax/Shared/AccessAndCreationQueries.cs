@@ -116,7 +116,7 @@ internal static class AccessAndCreationQueries
 
                 case PostfixUnaryExpressionSyntax bang when bang.IsKind(SyntaxKind.SuppressNullableWarningExpression):
                     if (bang.Parent is MemberAccessExpressionSyntax bangAccess && bangAccess.Expression == bang
-                        ? context.IsMultiline(bang)
+                        ? context.WillBeMultiline(bang, includeWidth: false)
                         : context.StaysSeparated(bang.Operand, bang.OperatorToken))
                     {
                         return true;

@@ -223,7 +223,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
                 node.ConstraintClauses.Any(clause =>
                     !context.OnSameLine(context.PreviousToken(clause.WhereKeyword), clause.WhereKeyword))
                 || (
-                    !context.IsMultiline(expressionBody)
+                    !context.WillBeMultiline(expressionBody, includeWidth: false)
                     && (
                         multilineSignature
                         || context.IsMaxLineLengthExceeded(expressionBody.ArrowToken, node)
@@ -245,7 +245,10 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
                 _ = context.ReformatBoundary(
                     headerEnd,
                     expressionBody,
-                    BoundaryLayout.Structural(parameterIndent + 1, breakRequired: !context.IsMultiline(expressionBody))
+                    BoundaryLayout.Structural(
+                        parameterIndent + 1,
+                        breakRequired: !context.WillBeMultiline(expressionBody, includeWidth: false)
+                    )
                 );
             }
         }

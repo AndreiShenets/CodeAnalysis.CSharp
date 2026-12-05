@@ -159,7 +159,7 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
             ClassOrStructConstraintSyntax or ConstructorConstraintSyntax or AllowsConstraintClauseSyntax
                 => context.WillBeMultiline(constraint, includeWidth: false),
             TypeConstraintSyntax { Type: NameSyntax name } => NameStaysMultiline(name, context),
-            _ => context.IsMultiline(constraint)
+            _ => context.WillBeMultiline(constraint, includeWidth: false)
         };
 
     private static bool NameStaysMultiline(NameSyntax name, FormatContext context) =>
@@ -167,12 +167,12 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
         {
             GenericNameSyntax generic =>
                 context.StaysSeparated(generic.Identifier, generic.TypeArgumentList)
-                || context.IsMultiline(generic.TypeArgumentList),
+                || context.WillBeMultiline(generic.TypeArgumentList, includeWidth: false),
             QualifiedNameSyntax qualified =>
                 context.StaysSeparated(qualified.Left, qualified.DotToken)
                 || context.StaysSeparated(qualified.DotToken, qualified.Right)
                 || NameStaysMultiline(qualified.Left, context)
                 || NameStaysMultiline(qualified.Right, context),
-            _ => context.IsMultiline(name)
+            _ => context.WillBeMultiline(name, includeWidth: false)
         };
 }

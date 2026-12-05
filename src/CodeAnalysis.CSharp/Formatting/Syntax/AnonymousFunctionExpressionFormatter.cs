@@ -63,7 +63,9 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             SyntaxNodeOrToken part = header[index];
             SyntaxToken first = context.FirstToken(part);
-            bool multiline = part.AsNode() is { } child && (context.IsMultiline(child) || context.WillBeMultiline(child));
+            bool multiline =
+                part.AsNode() is { } child
+                && context.WillBeMultiline(child);
 
             if (!context.OnSameLine(header[index - 1], part)
                 || !context.IsMaxLineLengthExceeded(first)
@@ -156,7 +158,13 @@ internal static class AnonymousFunctionExpressionFormatter
 
             if (context.OnSameLine(header[index - 1], header[index])
                 && context.IsMaxLineLengthExceeded(first)
-                && (context.IsMultiline(header[index]) || !context.FollowsNarrowLeftPart(first))
+                && (
+                    (
+                        header[index].AsNode() is { } part
+                        && context.WillBeMultiline(part, includeWidth: false)
+                    )
+                    || !context.FollowsNarrowLeftPart(first)
+                )
             )
             {
                 return true;
@@ -414,7 +422,6 @@ internal static class AnonymousFunctionExpressionFormatter
         SyntaxToken opener = list.OpenParenToken;
 
         return list.Parameters.Count > 0
-            && (!context.IsMultiline(list) || context.WillBeMultiline(list))
             && context.GetTrailingTrivia(opener).All(static trivia =>
                 trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
             )

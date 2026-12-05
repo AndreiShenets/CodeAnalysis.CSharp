@@ -139,7 +139,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 
             _ = ReformatChildStart(node, context, expressionBody, (multilineSignature ? parameterListIndentCount : indentCount) + 1, (
                         multilineSignature
-                        && !context.IsMultiline(expressionBody)
+                        && !context.WillBeMultiline(expressionBody, includeWidth: false)
                     )
                     || IsJoinedArrowClauseOverWidth(node, context, expressionBody));
 
@@ -151,8 +151,14 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
                 && node.ExpressionBody is { } placed
             )
             {
-                _ = ReformatChildStart(node, context, placed, parameterListIndentCount + 1, !context.IsMultiline(placed));
-
+                _ =
+                    ReformatChildStart(
+                        node,
+                        context,
+                        placed,
+                        parameterListIndentCount + 1,
+                        !context.WillBeMultiline(placed, includeWidth: false)
+                    );
             }
         }
 
@@ -170,7 +176,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 
     private static bool HasCompactAccessorListOnHeaderLine(IndexerDeclarationSyntax node, FormatContext context) =>
         node.AccessorList is { } accessorList
-        && !context.IsMultiline(accessorList)
+        && !context.WillBeMultiline(accessorList, includeWidth: false)
         && context.OnSameLine(node.ParameterList.CloseBracketToken, accessorList.OpenBraceToken);
 
     private static bool IsJoinedArrowClauseOverWidth(IndexerDeclarationSyntax node, FormatContext context, ArrowExpressionClauseSyntax clause) =>

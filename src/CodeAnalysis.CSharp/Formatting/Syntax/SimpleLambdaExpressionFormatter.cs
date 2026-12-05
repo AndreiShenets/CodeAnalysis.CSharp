@@ -57,7 +57,7 @@ internal sealed class SimpleLambdaExpressionFormatter : SyntaxFormatter<SimpleLa
 
     protected override bool WillBeMultiline(SimpleLambdaExpressionSyntax node, FormatContext context, bool includeWidth) =>
         node.AttributeLists.Count > 0
-            ? context.IsMultiline(node)
+            ? context.IsMultilineByDefault(node, includeWidth)
             : AnonymousFunctionExpressionFormatter.WillBeMultiline(node, context, GetHeader(node), includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

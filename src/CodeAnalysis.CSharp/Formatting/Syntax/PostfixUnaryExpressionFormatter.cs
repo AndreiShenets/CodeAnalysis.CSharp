@@ -71,7 +71,7 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
     protected override bool WillBeMultiline(PostfixUnaryExpressionSyntax node, FormatContext context, bool includeWidth) =>
         (
             StartsAccessChainHop(node)
-                ? context.IsMultiline(node)
+                ? context.IsMultilineByDefault(node, includeWidth)
                 : context.StaysSeparated(node.Operand, node.OperatorToken)
         )
         || context.WillBeMultiline(node.Operand, includeWidth);

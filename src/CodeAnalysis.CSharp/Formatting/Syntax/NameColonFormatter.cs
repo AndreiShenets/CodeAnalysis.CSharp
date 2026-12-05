@@ -35,7 +35,7 @@ internal sealed class NameColonFormatter : SyntaxFormatter<NameColonSyntax>
 
     protected override bool WillBeMultiline(NameColonSyntax node, FormatContext context, bool includeWidth) =>
         context.StaysSeparated(node.Name, node.ColonToken)
-        || context.IsMultiline(node.Name);
+        || context.WillBeMultiline(node.Name, includeWidth: false);
 
     private static InlineSeparator? InlineSeparatorFor(
         NameColonSyntax node,

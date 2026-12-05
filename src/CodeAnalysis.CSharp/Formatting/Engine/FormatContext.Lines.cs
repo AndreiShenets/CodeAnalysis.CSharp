@@ -36,22 +36,9 @@ internal sealed partial class FormatContext
     internal bool OnSameLine(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
         OnSameLine(LastToken(left), FirstToken(right));
 
-    /// <summary>Tests whether a part's span covers more than one line in the current layout.</summary>
-    /// <example><c>M(a, b)</c>: false; <c>M(</c> / <c>a)</c>: true.</example>
-    internal bool IsMultiline(SyntaxNodeOrToken part)
-    {
-        if (part.IsToken)
-        {
-            return part.AsToken().RawKind != 0 && Gaps.TokenHasBreak(Gaps.IndexOf(part.AsToken()));
-        }
-
-        SyntaxToken first = FirstToken(part);
-        SyntaxToken last = LastToken(part);
-
-        return first.RawKind != 0
-            && last.RawKind != 0
-            && Gaps.SpansLines(Gaps.IndexOf(first), Gaps.IndexOf(last));
-    }
+    /// <summary>Tests whether a token's own text spans lines, such as a verbatim or raw string.</summary>
+    internal bool TokenSpansLines(SyntaxToken token) =>
+        token.RawKind != 0 && Gaps.TokenHasBreak(Gaps.IndexOf(token));
 
     /// <summary>Tests whether the text from <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>
     internal bool SpansLines(SyntaxToken first, SyntaxToken last) =>

@@ -10,7 +10,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 internal static class DeclarationsQueries
 {
     internal static bool NameEqualsStaysMultiline(this FormatContext context, NameEqualsSyntax node) =>
-        context.IsMultiline(node)
+        context.WillBeMultiline(node, includeWidth: false)
         && (!context.GetTrailingTrivia(node.EqualsToken).Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia))
             || !context.CanJoin(node.EqualsToken)
             || context.OnSameLine(node.Name, node.EqualsToken));
@@ -32,7 +32,7 @@ internal static class DeclarationsQueries
         SyntaxToken opener = list.GetFirstToken();
 
         return list.Parameters.Count != 0
-            && (willChop || !context.IsMultiline(list))
+            && (willChop || !context.WillBeMultiline(list, includeWidth: false))
             && context.OnSameLine(tokenOnLine, opener)
             && context.GetTrailingTrivia(opener).All(static trivia =>
                 trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)

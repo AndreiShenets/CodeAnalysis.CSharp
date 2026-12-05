@@ -117,7 +117,7 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
 
     private static bool HasCompactAccessorListOnHeaderLine(EventDeclarationSyntax node, FormatContext context) =>
         node.AccessorList is { } accessorList
-        && !context.IsMultiline(accessorList)
+        && !context.WillBeMultiline(accessorList, includeWidth: false)
         && context.OnSameLine(node.Identifier, accessorList.OpenBraceToken);
 
     private static bool CanWrap(EventDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)

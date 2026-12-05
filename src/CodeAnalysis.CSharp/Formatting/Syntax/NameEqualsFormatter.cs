@@ -50,7 +50,8 @@ internal sealed class NameEqualsFormatter : SyntaxFormatter<NameEqualsSyntax>
         );
 
     protected override bool WillBeMultiline(NameEqualsSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultiline(node) && !AccessAndCreationQueries.CanJoinLoneEquals(context, node.EqualsToken);
+        context.IsMultilineByDefault(node, includeWidth)
+        && !AccessAndCreationQueries.CanJoinLoneEquals(context, node.EqualsToken);
 
     private static InlineSeparator? InlineSeparatorFor(
         NameEqualsSyntax node,

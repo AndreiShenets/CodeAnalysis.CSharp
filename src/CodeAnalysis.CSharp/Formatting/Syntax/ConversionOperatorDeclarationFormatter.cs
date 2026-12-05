@@ -99,7 +99,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
                 prediction.SignatureStaysMultiline && context.HasMultilineSignature(node);
 
             bool separate =
-                !context.IsMultiline(expressionBody)
+                !context.WillBeMultiline(expressionBody, includeWidth: false)
                 && (
                     multilineSignature
                     || context.IsMaxLineLengthExceeded(expressionBody.GetFirstToken(), node)
@@ -152,7 +152,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
 
         bool typeChanged = false;
 
-        if (typeStaysMultiline && context.IsMultiline(node.Type))
+        if (typeStaysMultiline && context.WillBeMultiline(node.Type, includeWidth: false))
         {
             SyntaxToken preceding =
                 node.CheckedKeyword.RawKind != 0

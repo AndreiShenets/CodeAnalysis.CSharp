@@ -82,7 +82,7 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
 
     internal static bool WillExpandForWidth(AccessorListSyntax node, FormatContext context, SyntaxNode host) =>
         node.Accessors.Count > 0
-        && !context.IsMultiline(node)
+        && !context.WillBeMultiline(node, includeWidth: false)
         && context.IsMaxLineLengthExceeded(node.OpenBraceToken, host);
 
     private static bool ReformatInterior(AccessorListSyntax node, FormatContext context, uint indentCount, bool expanded)

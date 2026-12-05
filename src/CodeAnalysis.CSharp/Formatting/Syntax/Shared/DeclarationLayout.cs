@@ -20,7 +20,7 @@ internal static class DeclarationLayout
             return false;
         }
 
-        return context.IsMultiline(list) || context.IsMultilineReturnType(returnType);
+        return context.WillBeMultiline(list, includeWidth: false) || context.IsMultilineReturnType(returnType);
     }
 
     /// <summary>Predicts a header: a header part that stays multiline, and whether the signature stays multiline.</summary>
@@ -45,7 +45,7 @@ internal static class DeclarationLayout
     /// <summary>Tests whether a return type, looking through <c>ref</c>, spans lines.</summary>
     internal static bool IsMultilineReturnType(this FormatContext context, TypeSyntax? returnType) =>
         (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
-        && context.IsMultiline(type);
+        && context.WillBeMultiline(type, includeWidth: false);
 
     /// <summary>Tests whether a return type, looking through <c>ref</c>, stays multiline without width steps.</summary>
     internal static bool ReturnTypeStaysMultiline(this FormatContext context, TypeSyntax? returnType) =>

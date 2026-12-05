@@ -48,7 +48,7 @@ internal sealed class ParenthesizedVariableDesignationFormatter : SyntaxFormatte
     }
 
     protected override bool WillBeMultiline(ParenthesizedVariableDesignationSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultiline(node)
+        context.IsMultilineByDefault(node, includeWidth)
         || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

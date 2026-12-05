@@ -83,7 +83,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
             && context.IsMaxLineLengthExceeded(typeStart, node)
             && context.ReformatBoundary(node.DelegateKeyword, node.ReturnType, BoundaryLayout.Structural(indent + 1, true));
 
-        bool multiline = context.IsMultiline(node.ReturnType);
+        bool multiline = context.WillBeMultiline(node.ReturnType, includeWidth: false);
 
         if (identifierChanged || typeChanged)
         {

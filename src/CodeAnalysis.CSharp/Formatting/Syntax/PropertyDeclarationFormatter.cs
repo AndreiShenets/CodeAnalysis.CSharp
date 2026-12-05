@@ -154,7 +154,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
 
     private static bool HasCompactAccessorListOnHeaderLine(PropertyDeclarationSyntax node, FormatContext context) =>
         node.AccessorList is { } accessorList
-        && !context.IsMultiline(accessorList)
+        && !context.WillBeMultiline(accessorList, includeWidth: false)
         && context.OnSameLine(node.Identifier, accessorList.OpenBraceToken);
 
     private static bool IsArrowClauseOverWidth(PropertyDeclarationSyntax node, FormatContext context, ArrowExpressionClauseSyntax clause) =>
@@ -162,7 +162,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         && context.IsMaxLineLengthExceeded(clause.ArrowToken, node);
 
     private static bool IsCompactClauseOverWidth(PropertyDeclarationSyntax node, FormatContext context, SyntaxNode clause) =>
-        !context.IsMultiline(clause)
+        !context.WillBeMultiline(clause, includeWidth: false)
         && context.IsMaxLineLengthExceeded(clause.GetFirstToken(), node);
 
     private static bool CanWrap(PropertyDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)

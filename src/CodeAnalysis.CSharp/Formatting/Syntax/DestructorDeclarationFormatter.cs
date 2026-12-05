@@ -130,7 +130,7 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
                 || MembersQueries.HasLineBreak(context.GetTrailingTrivia(header))
                 || (
                     forWidth
-                    && !context.IsMultiline(clause)
+                    && !context.WillBeMultiline(clause, includeWidth: false)
                     && context.IsMaxLineLengthExceeded(clause.GetFirstToken(), node)
                 );
 

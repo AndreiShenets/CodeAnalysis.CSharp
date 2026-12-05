@@ -45,7 +45,7 @@ internal sealed class TryStatementFormatter : SyntaxFormatter<TryStatementSyntax
         uint indent = context.GetBaseline(node);
 
         bool separate =
-            context.IsMultiline(node)
+            context.WillBeMultiline(node, includeWidth: false)
             || node.Block.Statements.Count > 0
             || context.IsMaxLineLengthExceeded(node.TryKeyword, node);
 
