@@ -394,7 +394,8 @@ internal sealed partial class FormatContext
     /// <summary>
     /// Measures from a token to the line's start (backwards) or end (forwards), stopping at a line break or at the
     /// boundary token. The target's leading trivia belongs to the backward scan; its text and trailing trivia to the
-    /// forward scan.
+    /// forward scan. A whitespace-only gap between two measured tokens counts at the width inline spacing will set,
+    /// so a parent measures its line as its children's spacing will leave it.
     /// </summary>
     private long MeasureLineWidth(int token, bool backwards, int boundary, bool includeBoundaryTrivia)
     {
@@ -427,10 +428,46 @@ internal sealed partial class FormatContext
             }
 
             first = false;
+
+            int gap = backwards ? token : token + 1;
+
+            if (gap > 0 && gap < Gaps.Count)
+            {
+                width += GetInlineSpacingWidthChange(gap, hidden);
+            }
+
             token += backwards ? -1 : 1;
         }
 
         return width;
+    }
+
+    /// <summary>
+    /// Returns how much a whitespace-only gap's width changes once inline spacing sets its recorded separator.
+    /// </summary>
+    private long GetInlineSpacingWidthChange(int gapIndex, List<(int First, int Last)>? hidden)
+    {
+        if (Gaps.GetRecordedSeparatorWidth(gapIndex) is not int separator)
+        {
+            return 0;
+        }
+
+        long current = 0;
+
+        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthTrailing(gapIndex - 1, hidden), GetWidthLeading(gapIndex, hidden)])
+        {
+            foreach (SyntaxTrivia trivia in side)
+            {
+                if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                {
+                    return 0;
+                }
+
+                _ = AddTextWidth(trivia.ToFullString(), backwards: false, ref current);
+            }
+        }
+
+        return separator - current;
     }
 
     /// <summary>Returns a token's leading trivia, as written inside a reduced sibling.</summary>
