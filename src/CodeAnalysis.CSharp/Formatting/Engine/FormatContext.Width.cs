@@ -170,9 +170,17 @@ internal sealed partial class FormatContext
     internal bool IsSyntaxWidthExceeded(SyntaxToken first, SyntaxToken last, uint limit) =>
         GetSyntaxWidth(first, last) > limit;
 
-    /// <summary>Returns the code width from <paramref name="first"/> through <paramref name="last"/> on one line.</summary>
+    /// <summary>
+    /// Returns the code width from <paramref name="first"/> through <paramref name="last"/>, or through the line end
+    /// when <paramref name="last"/> is <see langword="default"/>, on one line.
+    /// </summary>
     internal long GetSyntaxWidth(SyntaxToken first, SyntaxToken last) =>
-        MeasureLineWidth(Gaps.IndexOf(first), backwards: false, Gaps.IndexOf(last), includeBoundaryTrivia: false);
+        MeasureLineWidth(
+            Gaps.IndexOf(first),
+            backwards: false,
+            last.RawKind == 0 ? -1 : Gaps.IndexOf(last),
+            includeBoundaryTrivia: false
+        );
 
     /// <summary>Tests the code width of a range as if its whitespace-only breaks were joined.</summary>
     internal bool IsJoinedSyntaxWidthExceeded(SyntaxToken first, SyntaxToken last, uint limit) =>

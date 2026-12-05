@@ -131,13 +131,18 @@ internal sealed class GapTable
     /// <summary>
     /// Replaces both sides of a gap. Frozen gaps ignore writes. Returns true when either side's text changed.
     /// </summary>
-    internal bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
-    {
-        if (IsFrozenGap(gapIndex))
-        {
-            return false;
-        }
+    internal bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
+        !IsFrozenGap(gapIndex) && WriteGapCore(gapIndex, trailing, leading);
 
+    /// <summary>
+    /// Replaces both sides of a frozen gap with trivia that keeps its suppressed part verbatim: only the active
+    /// trivia after a <c>#pragma warning restore</c>, or the line endings around the region, differ.
+    /// </summary>
+    internal bool WriteFrozenBoundary(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
+        WriteGapCore(gapIndex, trailing, leading);
+
+    private bool WriteGapCore(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
+    {
         bool changed = false;
 
         if (gapIndex > 0 && !SameText(_trailing[gapIndex - 1], trailing))

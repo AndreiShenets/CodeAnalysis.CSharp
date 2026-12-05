@@ -326,7 +326,12 @@ internal sealed partial class FormatContext
 
     private bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
     {
-        if (!Gaps.WriteGap(gapIndex, trailing, leading))
+        bool written =
+            Gaps.IsFrozenGap(gapIndex)
+                ? Gaps.WriteFrozenBoundary(gapIndex, trailing, leading)
+                : Gaps.WriteGap(gapIndex, trailing, leading);
+
+        if (!written)
         {
             return false;
         }

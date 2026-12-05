@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
@@ -23,6 +24,8 @@ public sealed class MetadataChecks
                 [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
                 [typeof(TreeAnalysisTests)] = "Roslyn FilterSpan and diagnostic-selection integration; not formatter Verify cases.",
                 [typeof(ReplacementContextTests)] = "Shared replacement-context units, not formatter Verify cases.",
+                [typeof(GapTableTests)] = "Formatting engine gap-table units, not formatter Verify cases.",
+                [typeof(FormatterRegistryTests)] = "Formatter registry completeness, not formatter Verify cases.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 

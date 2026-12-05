@@ -60,6 +60,22 @@ public class FormatterRegistryTests
         CSharpParseOptions options = new(LanguageVersion.Preview);
         Dictionary<SyntaxKind, Type> nodeTypes = [];
 
+        // Kinds no formatting fixture contains.
+        AddNodeTypes(
+            nodeTypes,
+            CSharpSyntaxTree.ParseText(
+                """
+                class C
+                {
+                    void M(__arglist) => M(__arglist(1));
+
+                    List<int> l = [with(capacity: 1), 1];
+                }
+                """,
+                options
+            ).GetRoot()
+        );
+
         foreach (string file in Directory.EnumerateFiles(syntaxTests, "*.cs", SearchOption.AllDirectories))
         {
             SyntaxNode testRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(file), options).GetRoot();
@@ -73,13 +89,18 @@ public class FormatterRegistryTests
 
                 SyntaxNode fixture = CSharpSyntaxTree.ParseText(literal.Token.ValueText.Replace("$$", string.Empty), options).GetRoot();
 
-                foreach (SyntaxNode node in fixture.DescendantNodesAndSelf(descendIntoTrivia: true))
-                {
-                    nodeTypes.TryAdd(node.Kind(), node.GetType());
-                }
+                AddNodeTypes(nodeTypes, fixture);
             }
         }
 
         return nodeTypes;
+    }
+
+    private static void AddNodeTypes(Dictionary<SyntaxKind, Type> nodeTypes, SyntaxNode root)
+    {
+        foreach (SyntaxNode node in root.DescendantNodesAndSelf(descendIntoTrivia: true))
+        {
+            nodeTypes.TryAdd(node.Kind(), node.GetType());
+        }
     }
 }
