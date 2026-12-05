@@ -100,8 +100,6 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
 
         bool valueMultiline = context.WillBeMultiline(node.Right);
 
-        JoinLoneOperator(node, context, targetMultiline);
-
         bool operatorChanged =
             context.ReformatBoundary(
                 node.Left,
@@ -168,14 +166,17 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
     }
 
 
-    private static void JoinLoneOperator(AssignmentExpressionSyntax node, FormatContext context, bool targetMultiline)
+    /// <summary>Joins a lone operator to its target, or to its value when the target will be multiline.</summary>
+    protected override void Join(AssignmentExpressionSyntax node, FormatContext context)
     {
         if (context.OnSameLine(node.Left, node.OperatorToken) || context.OnSameLine(node.OperatorToken, node.Right))
         {
             return;
         }
 
-        if (targetMultiline || !context.JoinWhitespaceOnly(node.Left, node.OperatorToken, InlineSeparator.Space))
+        if (context.WillBeMultiline(node.Left, includeWidth: false)
+            || !context.JoinWhitespaceOnly(node.Left, node.OperatorToken, InlineSeparator.Space)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Right, InlineSeparator.Space);
         }

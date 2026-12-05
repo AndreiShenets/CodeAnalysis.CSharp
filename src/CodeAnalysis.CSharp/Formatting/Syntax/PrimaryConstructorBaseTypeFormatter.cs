@@ -30,15 +30,15 @@ internal sealed class PrimaryConstructorBaseTypeFormatter : SyntaxFormatter<Prim
             _ => null
         };
 
-    protected override void ReformatLayout(PrimaryConstructorBaseTypeSyntax node, FormatContext context)
-    {
-        uint indent = context.GetBaseline(node);
+    protected override void Join(PrimaryConstructorBaseTypeSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Type, node.ArgumentList, InlineSeparator.None);
 
-        if (!context.JoinWhitespaceOnly(node.Type, node.ArgumentList, InlineSeparator.None))
-        {
-            _ = context.ReformatBoundary(node.Type, node.ArgumentList, BoundaryLayout.Structural(indent + 1, false));
-        }
-    }
+    protected override void ReformatLayout(PrimaryConstructorBaseTypeSyntax node, FormatContext context) =>
+        _ = context.ReformatBoundary(
+            node.Type,
+            node.ArgumentList,
+            BoundaryLayout.Structural(context.GetBaseline(node) + 1, false)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         PrimaryConstructorBaseTypeSyntax parent,

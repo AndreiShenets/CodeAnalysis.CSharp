@@ -34,6 +34,9 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     protected override void NormalizeInlineSpacing(MemberAccessExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(MemberAccessExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Name, InlineSeparator.None);
+
     protected override void ReformatLayout(MemberAccessExpressionSyntax node, FormatContext context)
     {
         ExpressionSyntax root = node.GetAccessChainRoot();
@@ -66,7 +69,11 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
             );
         }
 
-        AccessAndCreationQueries.ReformatHopName(context, node.OperatorToken, node.Name, nameIndent);
+        _ = context.ReformatBoundary(
+            node.OperatorToken,
+            node.Name,
+            BoundaryLayout.Structural(nameIndent, breakRequired: false)
+        );
     }
 
     protected override bool WillBeMultiline(MemberAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>

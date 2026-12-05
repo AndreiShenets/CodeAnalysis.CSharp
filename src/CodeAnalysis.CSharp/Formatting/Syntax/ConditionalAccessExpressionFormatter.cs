@@ -35,13 +35,22 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
     protected override void NormalizeInlineSpacing(ConditionalAccessExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ConditionalAccessExpressionSyntax node, FormatContext context)
+    {
+        if (node.GetConditionalBinding() is not MemberBindingExpressionSyntax)
+        {
+            _ = context.JoinWhitespaceOnly(node.Expression, node.OperatorToken, InlineSeparator.None);
+            _ = context.JoinWhitespaceOnly(node.OperatorToken, node.WhenNotNull, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(ConditionalAccessExpressionSyntax node, FormatContext context)
     {
         SyntaxToken question = node.OperatorToken;
 
         if (node.GetConditionalBinding() is not MemberBindingExpressionSyntax)
         {
-            JoinElementBinding(node, context);
+            PlaceElementBinding(node, context);
             return;
         }
 
@@ -81,16 +90,8 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
-    private static void JoinElementBinding(ConditionalAccessExpressionSyntax node, FormatContext context)
+    private static void PlaceElementBinding(ConditionalAccessExpressionSyntax node, FormatContext context)
     {
-        bool receiverJoined = context.JoinWhitespaceOnly(node.Expression, node.OperatorToken, InlineSeparator.None);
-        bool boundJoined = context.JoinWhitespaceOnly(node.OperatorToken, node.WhenNotNull, InlineSeparator.None);
-
-        if (receiverJoined || boundJoined)
-        {
-            return;
-        }
-
         _ = context.ReformatBoundary(
             node.Expression,
             node.OperatorToken,

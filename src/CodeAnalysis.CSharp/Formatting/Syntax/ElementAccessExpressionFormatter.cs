@@ -27,11 +27,12 @@ internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<Element
     protected override void NormalizeInlineSpacing(ElementAccessExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ElementAccessExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Expression, node.ArgumentList, InlineSeparator.None);
+
     protected override void ReformatLayout(ElementAccessExpressionSyntax node, FormatContext context)
     {
-        if (context.JoinWhitespaceOnly(node.Expression, node.ArgumentList, InlineSeparator.None)
-            || context.OnSameLine(node.Expression, node.ArgumentList)
-        )
+        if (context.OnSameLine(node.Expression, node.ArgumentList))
         {
             return;
         }

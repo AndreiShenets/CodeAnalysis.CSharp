@@ -19,14 +19,6 @@ internal static class AccessAndCreationQueries
         context.GetTrailingTrivia(equalsToken).Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia))
         && context.CanJoin(equalsToken);
 
-    internal static void ReformatHopName(FormatContext context, SyntaxToken op, SimpleNameSyntax name, uint indent)
-    {
-        if (!context.JoinWhitespaceOnly(op, name, InlineSeparator.None))
-        {
-            _ = context.ReformatBoundary(op, name, BoundaryLayout.Structural(indent, breakRequired: false));
-        }
-    }
-
     internal static bool WillChopArguments(
         FormatContext context,
         BaseArgumentListSyntax node,

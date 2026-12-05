@@ -29,11 +29,12 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
     protected override void NormalizeInlineSpacing(InvocationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(InvocationExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Expression, node.ArgumentList, InlineSeparator.None);
+
     protected override void ReformatLayout(InvocationExpressionSyntax node, FormatContext context)
     {
-        if (context.JoinWhitespaceOnly(node.Expression, node.ArgumentList, InlineSeparator.None)
-            || context.OnSameLine(node.Expression, node.ArgumentList)
-        )
+        if (context.OnSameLine(node.Expression, node.ArgumentList))
         {
             return;
         }

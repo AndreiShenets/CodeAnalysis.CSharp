@@ -38,11 +38,17 @@ internal sealed class AttributeFormatter : SyntaxFormatter<AttributeSyntax>
             _ => null
         };
 
+    protected override void Join(AttributeSyntax node, FormatContext context)
+    {
+        if (node.ArgumentList is { } list)
+        {
+            _ = context.JoinWhitespaceOnly(node.Name, list, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(AttributeSyntax node, FormatContext context)
     {
-        if (node.ArgumentList is { } list
-            && !context.JoinWhitespaceOnly(node.Name, list, InlineSeparator.None)
-            && !context.OnSameLine(node.Name, list))
+        if (node.ArgumentList is { } list && !context.OnSameLine(node.Name, list))
         {
             _ = context.ReformatBoundary(node.Name, list, BoundaryLayout.Structural(context.GetBaseline(list), false));
         }

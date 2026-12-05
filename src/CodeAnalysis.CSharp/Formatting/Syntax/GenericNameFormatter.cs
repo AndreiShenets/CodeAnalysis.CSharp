@@ -35,11 +35,12 @@ internal sealed class GenericNameFormatter : SyntaxFormatter<GenericNameSyntax>
                 }
         );
 
+    protected override void Join(GenericNameSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Identifier, node.TypeArgumentList, InlineSeparator.None);
+
     protected override void ReformatLayout(GenericNameSyntax node, FormatContext context)
     {
-        if (context.JoinWhitespaceOnly(node.Identifier, node.TypeArgumentList, InlineSeparator.None)
-            || context.OnSameLine(node.Identifier, node.TypeArgumentList)
-        )
+        if (context.OnSameLine(node.Identifier, node.TypeArgumentList))
         {
             return;
         }
