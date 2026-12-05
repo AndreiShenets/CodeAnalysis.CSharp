@@ -34,14 +34,14 @@ internal static class StagedFormatter
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.Perspective = node;
+            context.CurrentOwner = node;
             formatter.NormalizeInlineSpacing(node, context);
         }
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.Perspective = node;
+            context.CurrentOwner = node;
             formatter.Join(node, context);
         }
 
@@ -86,7 +86,7 @@ internal static class StagedFormatter
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in CollectFormattedNodes(root, gaps, cancellationToken))
         {
-            context.Perspective = node;
+            context.CurrentOwner = node;
             formatter.NormalizeInlineSpacing(node, context);
         }
 
@@ -115,7 +115,7 @@ internal static class StagedFormatter
             {
                 int checkpoint = gaps.Checkpoint();
 
-                context.Perspective = node;
+                context.CurrentOwner = node;
 
                 formatter.NormalizeInlineSpacing(node, context);
                 formatter.Join(node, context);
@@ -199,7 +199,7 @@ internal static class StagedFormatter
             (SyntaxNode node, bool exit) = stack.Pop();
             ISyntaxFormatter? formatter = FormatterRegistry.Get(node);
 
-            context.Perspective = node;
+            context.CurrentOwner = node;
 
             if (exit)
             {

@@ -13,7 +13,7 @@ internal static partial class FormatterRegistry
     private static readonly ISyntaxFormatter?[] Formatters = Build();
 
     /// <summary>Returns the formatter registered for a kind, or null for an unsupported kind.</summary>
-    internal static ISyntaxFormatter? Get(SyntaxKind kind)
+    private static ISyntaxFormatter? Get(SyntaxKind kind)
     {
         int index = (int)kind;
 

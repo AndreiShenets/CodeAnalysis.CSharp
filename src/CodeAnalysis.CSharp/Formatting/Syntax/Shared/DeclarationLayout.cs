@@ -94,7 +94,7 @@ internal static class DeclarationLayout
         );
 
     /// <summary>Tests whether the joined prefix through <c>=</c> fits once the value splits after it.</summary>
-    internal static bool FitsAfterJoinedValueSplit(
+    private static bool FitsAfterJoinedValueSplit(
         this FormatContext context,
         EqualsValueClauseSyntax clause,
         SyntaxToken lineStart

@@ -81,7 +81,7 @@ internal static class AccessChainExtensions
         /// </summary>
         /// <example><c>items</c> in <c>items.Count</c> and <c>items?.Count</c>: true. The argument in
         /// <c>Use(items)</c>: false.</example>
-        internal bool IsAccessChainLink(SyntaxNode child) =>
+        private bool IsAccessChainLink(SyntaxNode child) =>
             node switch
             {
                 MemberAccessExpressionSyntax access => access.Expression == child,

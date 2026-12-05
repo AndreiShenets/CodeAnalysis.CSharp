@@ -89,7 +89,7 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
     private const int ChopOperandLimit = 3;
     private const uint ChopTextLimit = 50;
 
-    internal static BinaryPatternSyntax GetUnitRoot(BinaryPatternSyntax node)
+    private static BinaryPatternSyntax GetUnitRoot(BinaryPatternSyntax node)
     {
         while (node.Parent is BinaryPatternSyntax parent)
         {

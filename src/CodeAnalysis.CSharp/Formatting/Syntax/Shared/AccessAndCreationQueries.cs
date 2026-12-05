@@ -246,7 +246,7 @@ internal sealed class ConnectedAccessChain
                     SyntaxToken leading =
                         prefixed ? ((PostfixUnaryExpressionSyntax)member.Expression).OperatorToken : member.OperatorToken;
 
-                    pending.Push((null, null, null, new AccessChainHop(member, leading, member.OperatorToken, member.Name, prefixed)));
+                    pending.Push((null, null, null, new AccessChainHop(member, leading, member.OperatorToken, prefixed)));
                     pending.Push((member.Expression, part.Conditional, null, null));
                     break;
 
@@ -260,7 +260,7 @@ internal sealed class ConnectedAccessChain
                     break;
 
                 case MemberBindingExpressionSyntax binding when part.Conditional is { } conditional:
-                    hops.Add(new AccessChainHop(conditional, conditional.OperatorToken, binding.OperatorToken, binding.Name, true));
+                    hops.Add(new AccessChainHop(conditional, conditional.OperatorToken, binding.OperatorToken, true));
                     break;
 
                 case ElementBindingExpressionSyntax binding:
@@ -514,7 +514,7 @@ internal sealed class ConnectedAccessChain
         return false;
     }
 
-    private bool HasNestedCallChain(ArgumentSyntax argument)
+    internal bool HasNestedCallChain(ArgumentSyntax argument)
     {
         if (argument.Expression is not (InvocationExpressionSyntax
             or MemberAccessExpressionSyntax

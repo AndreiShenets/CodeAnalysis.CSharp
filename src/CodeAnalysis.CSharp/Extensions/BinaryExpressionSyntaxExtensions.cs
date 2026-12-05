@@ -16,7 +16,7 @@ internal static class BinaryExpressionSyntaxExtensions
         /// <c>AddExpression</c> and <c>SubtractExpression</c> share a level, so <c>a + b - c</c> is one unit;
         /// <c>MultiplyExpression</c> is another, so <c>a + b * c</c> is two.
         /// </example>
-        internal int GetBinaryUnitLevel() =>
+        private int GetBinaryUnitLevel() =>
             kind switch
             {
                 SyntaxKind.MultiplyExpression or SyntaxKind.DivideExpression or SyntaxKind.ModuloExpression => 1,

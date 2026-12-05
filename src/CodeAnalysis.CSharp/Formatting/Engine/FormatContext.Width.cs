@@ -20,7 +20,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 /// arguments after they chopped.</example>
 internal sealed partial class FormatContext
 {
-    private (SyntaxNode? Perspective, int Version, List<(int First, int Last)>? Hidden) _widthView;
+    private (SyntaxNode? Owner, int Version, List<(int First, int Last)>? Hidden) _widthView;
 
     /// <summary>
     /// Tests whether the line holding <paramref name="token"/> exceeds <c>max_line_length</c>. With
@@ -184,7 +184,7 @@ internal sealed partial class FormatContext
     /// Returns the code width from <paramref name="first"/> through <paramref name="last"/>, or through the line end
     /// when <paramref name="last"/> is <see langword="default"/>, on one line.
     /// </summary>
-    internal long GetSyntaxWidth(SyntaxToken first, SyntaxToken last) =>
+    private long GetSyntaxWidth(SyntaxToken first, SyntaxToken last) =>
         MeasureLineWidth(
             Gaps.IndexOf(first),
             backwards: false,
@@ -555,25 +555,25 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
-    /// Returns the token ranges of the reduced siblings of <see cref="Perspective"/> and its ancestors on their
+    /// Returns the token ranges of the reduced siblings of <see cref="CurrentOwner"/> and its ancestors on their
     /// lines: siblings written on one line that now span lines without breaking a chain hop.
     /// </summary>
     private List<(int First, int Last)>? GetReducedSiblings()
     {
-        if (Perspective is not { } perspective || !Gaps.HasEdits)
+        if (!Gaps.HasEdits)
         {
             return null;
         }
 
-        if (_widthView.Perspective == perspective && _widthView.Version == Gaps.Version)
+        if (_widthView.Owner == CurrentOwner && _widthView.Version == Gaps.Version)
         {
             return _widthView.Hidden;
         }
 
         List<(int First, int Last)>? hidden = null;
-        SyntaxNodeOrToken path = perspective;
+        SyntaxNodeOrToken path = CurrentOwner;
 
-        for (SyntaxNode? parent = perspective.Parent; parent is not null; path = parent, parent = parent.Parent)
+        for (SyntaxNode? parent = CurrentOwner.Parent; parent is not null; path = parent, parent = parent.Parent)
         {
             ChildSyntaxList children = parent.ChildNodesAndTokens();
             int ordinal = GetChildOrdinal(children, path);
@@ -596,7 +596,7 @@ internal sealed partial class FormatContext
             }
         }
 
-        _widthView = (perspective, Gaps.Version, hidden);
+        _widthView = (CurrentOwner, Gaps.Version, hidden);
 
         return hidden;
     }

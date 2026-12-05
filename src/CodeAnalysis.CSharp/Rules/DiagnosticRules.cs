@@ -1,5 +1,3 @@
-using System.Collections.Frozen;
-using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Rules;
@@ -16,12 +14,4 @@ internal static class DiagnosticRules
             isEnabledByDefault: true,
             description: null
         );
-
-    internal static IReadOnlyList<DiagnosticDescriptor> All { get; } =
-        [
-            StructurallyHonestLayout
-        ];
-
-    internal static IReadOnlyDictionary<string, DiagnosticDescriptor> ById { get; } =
-        All.ToFrozenDictionary(static rule => rule.Id);
 }

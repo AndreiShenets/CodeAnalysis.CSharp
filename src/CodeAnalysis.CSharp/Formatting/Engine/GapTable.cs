@@ -237,8 +237,6 @@ internal sealed class GapTable
 
     internal string GetTokenText(int tokenIndex) => _tokenTexts[tokenIndex] ?? _tokens[tokenIndex].Text;
 
-    internal bool HasTokenTextOverride(int tokenIndex) => _tokenTexts[tokenIndex] is not null;
-
     internal bool GapHasBreak(int gapIndex) => _gapBreaks[gapIndex];
 
     internal bool TokenHasBreak(int tokenIndex) => _tokenBreaks[tokenIndex];
@@ -298,14 +296,6 @@ internal sealed class GapTable
 
         return changed;
     }
-
-    /// <summary>Replaces only the trailing side of a gap.</summary>
-    internal bool WriteTrailing(int gapIndex, SyntaxTriviaList trailing) =>
-        WriteGap(gapIndex, trailing, _leading[gapIndex]);
-
-    /// <summary>Replaces only the leading side of a gap.</summary>
-    internal bool WriteLeading(int gapIndex, SyntaxTriviaList leading) =>
-        WriteGap(gapIndex, GetGapTrailing(gapIndex), leading);
 
     /// <summary>Overrides a token's text, as raw-string indentation does. Frozen tokens ignore writes.</summary>
     internal bool WriteTokenText(int tokenIndex, string text)
@@ -458,32 +448,6 @@ internal sealed class GapTable
         return Prefix(last * 2 + 1) - Prefix(first * 2) > 0;
     }
 
-    /// <summary>Returns the index of the token that starts the line holding token <paramref name="tokenIndex"/>.</summary>
-    internal int GetLineStartToken(int tokenIndex)
-    {
-        int index = tokenIndex;
-
-        while (index > 0 && !_gapBreaks[index] && !_tokenBreaks[index - 1])
-        {
-            index--;
-        }
-
-        return index;
-    }
-
-    /// <summary>Returns the index of the token that ends the line holding token <paramref name="tokenIndex"/>.</summary>
-    internal int GetLineEndToken(int tokenIndex)
-    {
-        int index = tokenIndex;
-
-        while (index + 1 < _tokens.Length && !_tokenBreaks[index] && !_gapBreaks[index + 1])
-        {
-            index++;
-        }
-
-        return index;
-    }
-
     /// <summary>Returns the current text of the whole tree.</summary>
     internal string GetText()
     {
@@ -530,7 +494,7 @@ internal sealed class GapTable
         return changes;
     }
 
-    internal static bool ContainsLineBreak(string text)
+    private static bool ContainsLineBreak(string text)
     {
         foreach (char character in text)
         {

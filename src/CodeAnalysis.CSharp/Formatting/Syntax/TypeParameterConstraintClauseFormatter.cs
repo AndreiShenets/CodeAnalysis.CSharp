@@ -87,7 +87,7 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
     private const uint CompactTextLimit = 50;
 
-    internal static void JoinFirstConstraint(TypeParameterConstraintClauseSyntax node, FormatContext context)
+    private static void JoinFirstConstraint(TypeParameterConstraintClauseSyntax node, FormatContext context)
     {
         if (node.Constraints.Count > 0 && !context.OnSameLine(node.Name, node.ColonToken))
         {

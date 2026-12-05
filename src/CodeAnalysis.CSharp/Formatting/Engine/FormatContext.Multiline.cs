@@ -28,16 +28,16 @@ internal sealed partial class FormatContext
             return memo.Result;
         }
 
-        SyntaxNode? outer = Perspective;
+        SyntaxNode outer = CurrentOwner;
 
-        Perspective = node;
+        CurrentOwner = node;
 
         bool result =
             FormatterRegistry.Get(node) is { } formatter
                 ? formatter.WillBeMultiline(node, this, includeWidth)
                 : WillUnsupportedBeMultiline(node, includeWidth);
 
-        Perspective = outer;
+        CurrentOwner = outer;
         _multiline[(node, includeWidth)] = (result, version);
 
         return result;
@@ -51,7 +51,7 @@ internal sealed partial class FormatContext
         IsMultilineByDirectParts(node, includeWidth) || HasMultilineChildToken(node);
 
     /// <summary>Tests whether a node has a direct token whose text spans lines.</summary>
-    internal bool HasMultilineChildToken(SyntaxNode node)
+    private bool HasMultilineChildToken(SyntaxNode node)
     {
         foreach (SyntaxNodeOrToken child in node.ChildNodesAndTokens())
         {

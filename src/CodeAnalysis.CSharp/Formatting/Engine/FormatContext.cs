@@ -25,6 +25,7 @@ internal sealed partial class FormatContext
     )
     {
         Gaps = gaps;
+        CurrentOwner = gaps.Root;
         Options = options;
         NewLine = newLine;
         _semanticModel = semanticModel;
@@ -34,7 +35,7 @@ internal sealed partial class FormatContext
     internal FormattingOptions Options { get; }
 
     /// <summary>The configured or inferred line ending used for inserted breaks.</summary>
-    internal SyntaxTrivia NewLine { get; }
+    private SyntaxTrivia NewLine { get; }
 
     internal CancellationToken CancellationToken { get; }
 
@@ -42,9 +43,10 @@ internal sealed partial class FormatContext
 
     /// <summary>
     /// The node whose formatter is deciding: the one being formatted, or the one whose multiline state is being
-    /// predicted. Width scans see reduced siblings of it and its ancestors as written.
+    /// predicted; the root before any formatter runs. Width scans see reduced siblings of it and its ancestors as
+    /// written. It is ambient so the width queries formatters call do not each take the owner.
     /// </summary>
-    internal SyntaxNode? Perspective { get; set; }
+    internal SyntaxNode CurrentOwner { get; set; }
 
     /// <summary>
     /// Tests whether an expression is a static path prefix: a namespace or type that a member access qualifies,
@@ -85,8 +87,6 @@ internal sealed partial class FormatContext
     /// <summary>Returns a part's last token with text, in O(log N) for nodes.</summary>
     internal SyntaxToken LastToken(SyntaxNodeOrToken part) =>
         part.IsToken ? part.AsToken() : Gaps.GetLastToken(part.AsNode()!);
-
-    internal int IndexOf(SyntaxToken token) => Gaps.IndexOf(token);
 
     /// <summary>Returns the token before <paramref name="token"/> in the file, or default at its start.</summary>
     internal SyntaxToken PreviousToken(SyntaxToken token)

@@ -128,7 +128,7 @@ internal sealed partial class FormatContext
     /// </summary>
     /// <example>With one space, <c>=&gt;</c> / <c>0;</c> becomes <c>=&gt; 0;</c>;
     /// <c>=&gt; // why</c> / <c>0;</c> stays.</example>
-    internal bool JoinWhitespaceOnly(SyntaxNodeOrToken left, SyntaxNodeOrToken right, SyntaxTriviaList separator)
+    private bool JoinWhitespaceOnly(SyntaxNodeOrToken left, SyntaxNodeOrToken right, SyntaxTriviaList separator)
     {
         int gapIndex = GapIndexBetween(left, right);
 
@@ -190,7 +190,7 @@ internal sealed partial class FormatContext
     /// Reindents a part's standalone leading comments at <paramref name="commentIndentCount"/> and its first token at
     /// <paramref name="codeIndentCount"/>, changing only the part's own leading trivia.
     /// </summary>
-    internal bool ReformatLeadingTrivia(SyntaxNodeOrToken part, uint commentIndentCount, uint codeIndentCount)
+    private bool ReformatLeadingTrivia(SyntaxNodeOrToken part, uint commentIndentCount, uint codeIndentCount)
     {
         SyntaxToken first = FirstToken(part);
 

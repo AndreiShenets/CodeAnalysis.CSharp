@@ -463,8 +463,6 @@ internal static class GapTrivia
         return (separator, default);
     }
 
-    internal static SyntaxTriviaList Space { get; } = SyntaxFactory.TriviaList(SyntaxFactory.Space);
-
     /// <summary>Tests whether every trivia of a gap is whitespace or an end of line.</summary>
     internal static bool IsWhitespaceOnlyGap(GapTable gaps, int gapIndex)
     {
@@ -745,7 +743,7 @@ internal static class GapTrivia
         return false;
     }
 
-    internal static bool IsComment(SyntaxTrivia trivia) =>
+    private static bool IsComment(SyntaxTrivia trivia) =>
         trivia.Kind()
             is SyntaxKind.SingleLineCommentTrivia
             or SyntaxKind.MultiLineCommentTrivia
@@ -753,7 +751,7 @@ internal static class GapTrivia
             or SyntaxKind.MultiLineDocumentationCommentTrivia;
 
     /// <summary>Normalizes direct end-of-line trivia in a list; structured trivia and comment interiors stay.</summary>
-    internal static SyntaxTriviaList NormalizeEndOfLineTrivia(SyntaxTriviaList triviaList, SyntaxTrivia newLine)
+    private static SyntaxTriviaList NormalizeEndOfLineTrivia(SyntaxTriviaList triviaList, SyntaxTrivia newLine)
     {
         List<SyntaxTrivia>? result = null;
         string lineEnding = newLine.ToFullString();

@@ -307,7 +307,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         );
     }
 
-    internal static bool HasMultilineHeaderOrBody(LocalFunctionStatementSyntax node, FormatContext context) =>
+    private static bool HasMultilineHeaderOrBody(LocalFunctionStatementSyntax node, FormatContext context) =>
         context.IsMultilineAfterJoins(
             context.GetFirstHeaderToken(node),
             node.GetLastToken(),

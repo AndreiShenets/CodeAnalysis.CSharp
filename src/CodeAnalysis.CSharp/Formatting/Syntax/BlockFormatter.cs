@@ -79,21 +79,6 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
-    /// <summary>
-    /// Places a host's body: the gap before <c>{</c> uses a structural layout at <paramref name="indentCount"/>.
-    /// </summary>
-    internal static bool Place(
-        BlockSyntax body,
-        FormatContext context,
-        uint indentCount,
-        bool breakRequired
-    ) =>
-        context.ReformatBoundary(
-            context.PreviousToken(body.OpenBraceToken),
-            body,
-            BoundaryLayout.Structural(indentCount: indentCount, breakRequired: breakRequired)
-        );
-
     /// <summary>Tests for an empty one-line block holding only a comment: <c>{ /* note */ }</c>.</summary>
     private static bool IsCompactCommentOnly(BlockSyntax node, FormatContext context) =>
         node.Statements.Count == 0

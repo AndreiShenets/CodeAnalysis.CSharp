@@ -120,14 +120,6 @@ internal sealed partial class FormatContext
         return Gaps.IsFrozenGap(gapIndex) || !GapTrivia.IsWhitespaceOnlyGap(Gaps, gapIndex);
     }
 
-    /// <summary>Tests whether the gap before a part contains anything other than whitespace and line breaks.</summary>
-    internal bool HasProtectiveTriviaBefore(SyntaxNodeOrToken part)
-    {
-        SyntaxToken first = FirstToken(part);
-
-        return first.RawKind != 0 && !GapTrivia.IsWhitespaceOnlyGap(Gaps, Gaps.IndexOf(first));
-    }
-
     /// <summary>Tests whether a part has non-whitespace trivia in its own leading trivia list.</summary>
     internal bool HasCommentInGap(SyntaxToken left, SyntaxToken right)
     {
