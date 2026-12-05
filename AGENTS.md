@@ -42,3 +42,7 @@ Use the five canonical triage labels. Before triaging, read `docs/agents/triage-
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` and `docs/adr/`. Before exploring domain concepts or decisions, read `docs/agents/domain.md`.
+
+### Performance testing
+
+Before running benchmarks, profiling, or recording dated results (`docs/performance/YYYY_MM_DD.md`), read `docs/performance/README.md`.
