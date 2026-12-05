@@ -22,67 +22,46 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 /// </remarks>
 internal sealed class GapTable
 {
-    private readonly SyntaxToken[] _tokens;
+    private readonly Entry[] _entries;
     private readonly Dictionary<SyntaxToken, int> _indexes;
-    private readonly SyntaxTriviaList[] _leading;
-    private readonly SyntaxTriviaList[] _trailing;
-    private readonly int[] _trailingOwners;
-    private readonly bool[] _tokenBreaks;
-    private readonly bool[] _gapBreaks;
     private readonly int[] _tree;
-    private readonly string?[] _tokenTexts;
-    private readonly InlineSeparatorRecord[] _separators;
-    private bool[]? _frozenGaps;
-    private bool[]? _frozenTokens;
     private HashSet<SyntaxNode>? _frozenNodes;
     private List<UndoEntry>? _undo;
 
     internal GapTable(SyntaxNode root, CancellationToken cancellationToken)
     {
         Root = root;
-        _tokens = CollectTokens(root, cancellationToken);
-        _indexes = new Dictionary<SyntaxToken, int>(_tokens.Length);
-        _leading = new SyntaxTriviaList[_tokens.Length];
-        _trailing = new SyntaxTriviaList[_tokens.Length];
-        _tokenBreaks = new bool[_tokens.Length];
-        _trailingOwners = new int[_tokens.Length];
-        _gapBreaks = new bool[_tokens.Length];
-        _tree = new int[_tokens.Length * 2 + 1];
-        _tokenTexts = new string?[_tokens.Length];
-        _separators = new InlineSeparatorRecord[_tokens.Length];
-
-        for (int index = 0; index < _tokens.Length; index++)
-        {
-            SyntaxToken token = _tokens[index];
-
-            _indexes[token] = index;
-            _leading[index] = token.LeadingTrivia;
-            _trailing[index] = token.TrailingTrivia;
-            _tokenBreaks[index] = ContainsLineBreak(token.Text);
-        }
+        _entries = CollectEntries(root, cancellationToken);
+        _indexes = new Dictionary<SyntaxToken, int>(_entries.Length);
+        _tree = new int[_entries.Length * 2 + 1];
 
         int trailingOwner = -1;
 
-        for (int index = 0; index < _tokens.Length; index++)
+        for (int index = 0; index < _entries.Length; index++)
         {
-            bool empty = _tokens[index].FullSpan.IsEmpty && index + 1 < _tokens.Length;
+            ref Entry entry = ref _entries[index];
+            bool empty = IsEmptyGap(index);
 
-            _trailingOwners[index] = empty ? -1 : trailingOwner;
+            _indexes[entry.Token] = index;
+            entry.TrailingOwner = empty ? -1 : trailingOwner;
             trailingOwner = empty ? trailingOwner : index;
         }
 
-        for (int index = 0; index < _tokens.Length; index++)
+        // Gap breaks read the trailing owner, so they follow the owner pass.
+        for (int index = 0; index < _entries.Length; index++)
         {
-            _gapBreaks[index] = ComputeGapBreak(index);
+            _entries[index].GapBreak = ComputeGapBreak(index);
         }
 
         // Linear Fenwick construction over items: gap i at 2i, token i at 2i + 1 (1-based storage).
-        for (int item = 0; item < _tokens.Length * 2; item++)
+        for (int item = 0; item < _entries.Length * 2; item++)
         {
+            ref Entry entry = ref _entries[item >> 1];
+
             int value =
                 (item & 1) == 0
-                    ? (_gapBreaks[item >> 1] ? 1 : 0)
-                    : (_tokenBreaks[item >> 1] ? 1 : 0);
+                    ? (entry.GapBreak ? 1 : 0)
+                    : (entry.TokenBreak ? 1 : 0);
 
             int position = item + 1;
             _tree[position] += value;
@@ -98,14 +77,14 @@ internal sealed class GapTable
 
     internal SyntaxNode Root { get; }
 
-    internal int Count => _tokens.Length;
+    internal int Count => _entries.Length;
 
     /// <summary>Monotonic edit counter; increments on every write that changes a gap's or token's text.</summary>
     internal int Version { get; private set; }
 
     internal bool HasEdits => Version > 0;
 
-    internal SyntaxToken this[int index] => _tokens[index];
+    internal SyntaxToken this[int index] => _entries[index].Token;
 
     internal int IndexOf(SyntaxToken token) =>
         _indexes.TryGetValue(token, out int index)
@@ -123,12 +102,12 @@ internal sealed class GapTable
         int end = node.FullSpan.End;
 
         for (int index = FindFirstStartingAtOrAfter(node.FullSpan.Start);
-            index < _tokens.Length && _tokens[index].FullSpan.End <= end;
+            index < _entries.Length && _entries[index].Token.FullSpan.End <= end;
             index++)
         {
-            if (!_tokens[index].Span.IsEmpty)
+            if (!_entries[index].Token.Span.IsEmpty)
             {
-                return _tokens[index];
+                return _entries[index].Token;
             }
         }
 
@@ -142,12 +121,12 @@ internal sealed class GapTable
         int start = node.FullSpan.Start;
 
         for (int index = FindFirstEndingAfter(node.FullSpan.End) - 1;
-            index >= 0 && _tokens[index].FullSpan.Start >= start;
+            index >= 0 && _entries[index].Token.FullSpan.Start >= start;
             index--)
         {
-            if (!_tokens[index].Span.IsEmpty)
+            if (!_entries[index].Token.Span.IsEmpty)
             {
-                return _tokens[index];
+                return _entries[index].Token;
             }
         }
 
@@ -157,13 +136,13 @@ internal sealed class GapTable
     private int FindFirstStartingAtOrAfter(int position)
     {
         int low = 0;
-        int high = _tokens.Length;
+        int high = _entries.Length;
 
         while (low < high)
         {
             int middle = low + (high - low) / 2;
 
-            if (_tokens[middle].FullSpan.Start < position)
+            if (_entries[middle].Token.FullSpan.Start < position)
             {
                 low = middle + 1;
             }
@@ -179,13 +158,13 @@ internal sealed class GapTable
     private int FindFirstEndingAfter(int position)
     {
         int low = 0;
-        int high = _tokens.Length;
+        int high = _entries.Length;
 
         while (low < high)
         {
             int middle = low + (high - low) / 2;
 
-            if (_tokens[middle].FullSpan.End <= position)
+            if (_entries[middle].Token.FullSpan.End <= position)
             {
                 low = middle + 1;
             }
@@ -198,22 +177,22 @@ internal sealed class GapTable
         return low;
     }
 
-    internal SyntaxTriviaList GetLeading(int tokenIndex) => _leading[tokenIndex];
+    internal SyntaxTriviaList GetLeading(int tokenIndex) => _entries[tokenIndex].Leading;
 
-    internal SyntaxTriviaList GetTrailing(int tokenIndex) => _trailing[tokenIndex];
+    internal SyntaxTriviaList GetTrailing(int tokenIndex) => _entries[tokenIndex].Trailing;
 
     /// <summary>
     /// Returns the trailing side of gap <paramref name="gapIndex"/>; gap 0 and the empty gap of a zero-width token
     /// have none.
     /// </summary>
     internal SyntaxTriviaList GetGapTrailing(int gapIndex) =>
-        _trailingOwners[gapIndex] is int owner and >= 0 ? _trailing[owner] : default;
+        _entries[gapIndex].TrailingOwner is int owner and >= 0 ? _entries[owner].Trailing : default;
 
     /// <summary>
     /// Returns the token whose trailing trivia is the trailing side of gap <paramref name="gapIndex"/>, or -1 when
     /// it has none.
     /// </summary>
-    internal int GetGapTrailingOwner(int gapIndex) => _trailingOwners[gapIndex];
+    internal int GetGapTrailingOwner(int gapIndex) => _entries[gapIndex].TrailingOwner;
 
     /// <summary>
     /// Returns the gap holding a token's trailing trivia: the next gap, past the empty gaps of zero-width tokens.
@@ -224,7 +203,7 @@ internal sealed class GapTable
     {
         int gapIndex = tokenIndex + 1;
 
-        while (gapIndex < _tokens.Length && IsEmptyGap(gapIndex))
+        while (gapIndex < _entries.Length && IsEmptyGap(gapIndex))
         {
             gapIndex++;
         }
@@ -233,27 +212,33 @@ internal sealed class GapTable
     }
 
     /// <summary>Tests whether gap <paramref name="gapIndex"/> is the empty gap of a zero-width token.</summary>
-    internal bool IsEmptyGap(int gapIndex) => _tokens[gapIndex].FullSpan.IsEmpty && gapIndex + 1 < _tokens.Length;
+    internal bool IsEmptyGap(int gapIndex) => _entries[gapIndex].Token.FullSpan.IsEmpty && gapIndex + 1 < _entries.Length;
 
-    internal string GetTokenText(int tokenIndex) => _tokenTexts[tokenIndex] ?? _tokens[tokenIndex].Text;
+    internal string GetTokenText(int tokenIndex) => _entries[tokenIndex].TokenText ?? _entries[tokenIndex].Token.Text;
 
-    internal bool GapHasBreak(int gapIndex) => _gapBreaks[gapIndex];
+    internal bool GapHasBreak(int gapIndex) => _entries[gapIndex].GapBreak;
 
-    internal bool TokenHasBreak(int tokenIndex) => _tokenBreaks[tokenIndex];
+    internal bool TokenHasBreak(int tokenIndex) => _entries[tokenIndex].TokenBreak;
 
     internal void MarkFrozen(bool[] frozenGaps, bool[] frozenTokens, HashSet<SyntaxNode> frozenNodes)
     {
-        _frozenGaps = frozenGaps;
-        _frozenTokens = frozenTokens;
+        for (int index = 0; index < _entries.Length; index++)
+        {
+            ref Entry entry = ref _entries[index];
+
+            entry.FrozenGap = frozenGaps[index];
+            entry.FrozenToken = frozenTokens[index];
+        }
+
         _frozenNodes = frozenNodes;
     }
 
     /// <summary>Tests whether a node is kept as written with its whole subtree.</summary>
     internal bool IsFrozenNode(SyntaxNode node) => _frozenNodes is not null && _frozenNodes.Contains(node);
 
-    internal bool IsFrozenGap(int gapIndex) => _frozenGaps is not null && _frozenGaps[gapIndex];
+    internal bool IsFrozenGap(int gapIndex) => _entries[gapIndex].FrozenGap;
 
-    internal bool IsFrozenToken(int tokenIndex) => _frozenTokens is not null && _frozenTokens[tokenIndex];
+    internal bool IsFrozenToken(int tokenIndex) => _entries[tokenIndex].FrozenToken;
 
     /// <summary>
     /// Replaces both sides of a gap. Frozen gaps ignore writes. Returns true when either side's text changed.
@@ -271,19 +256,20 @@ internal sealed class GapTable
     private bool WriteGapCore(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
     {
         bool changed = false;
-        int owner = _trailingOwners[gapIndex];
+        ref Entry gap = ref _entries[gapIndex];
+        int owner = gap.TrailingOwner;
         SyntaxTriviaList oldTrailing = GetGapTrailing(gapIndex);
-        SyntaxTriviaList oldLeading = _leading[gapIndex];
+        SyntaxTriviaList oldLeading = gap.Leading;
 
-        if (owner >= 0 && !SameText(_trailing[owner], trailing))
+        if (owner >= 0 && !SameText(_entries[owner].Trailing, trailing))
         {
-            _trailing[owner] = trailing;
+            _entries[owner].Trailing = trailing;
             changed = true;
         }
 
-        if (!SameText(_leading[gapIndex], leading))
+        if (!SameText(gap.Leading, leading))
         {
-            _leading[gapIndex] = leading;
+            gap.Leading = leading;
             changed = true;
         }
 
@@ -305,8 +291,8 @@ internal sealed class GapTable
             return false;
         }
 
-        _undo?.Add(new UndoEntry(tokenIndex, IsToken: true, default, default, _tokenTexts[tokenIndex]));
-        SetTokenText(tokenIndex, text == _tokens[tokenIndex].Text ? null : text);
+        _undo?.Add(new UndoEntry(tokenIndex, IsToken: true, default, default, _entries[tokenIndex].TokenText));
+        SetTokenText(tokenIndex, text == _entries[tokenIndex].Token.Text ? null : text);
 
         return true;
     }
@@ -342,9 +328,9 @@ internal sealed class GapTable
 
             bool differs =
                 entry.IsToken
-                    ? GetTokenText(entry.Index) != (entry.TokenText ?? _tokens[entry.Index].Text)
+                    ? GetTokenText(entry.Index) != (entry.TokenText ?? _entries[entry.Index].Token.Text)
                     : !SameText(entry.Trailing, GetGapTrailing(entry.Index))
-                        || !SameText(entry.Leading, _leading[entry.Index]);
+                        || !SameText(entry.Leading, _entries[entry.Index].Leading);
 
             if (differs)
             {
@@ -373,12 +359,12 @@ internal sealed class GapTable
                 continue;
             }
 
-            if (_trailingOwners[entry.Index] is int owner and >= 0)
+            if (_entries[entry.Index].TrailingOwner is int owner and >= 0)
             {
-                _trailing[owner] = entry.Trailing;
+                _entries[owner].Trailing = entry.Trailing;
             }
 
-            _leading[entry.Index] = entry.Leading;
+            _entries[entry.Index].Leading = entry.Leading;
             UpdateGapBreak(entry.Index);
         }
 
@@ -388,25 +374,27 @@ internal sealed class GapTable
 
     private void SetTokenText(int tokenIndex, string? text)
     {
-        _tokenTexts[tokenIndex] = text;
+        ref Entry entry = ref _entries[tokenIndex];
+
+        entry.TokenText = text;
         Version++;
 
         bool hasBreak = ContainsLineBreak(GetTokenText(tokenIndex));
 
-        if (hasBreak != _tokenBreaks[tokenIndex])
+        if (hasBreak != entry.TokenBreak)
         {
-            _tokenBreaks[tokenIndex] = hasBreak;
+            entry.TokenBreak = hasBreak;
             Update(tokenIndex * 2 + 1, hasBreak ? 1 : -1);
         }
     }
 
     /// <summary>Records the inline separator the gap's owner selected in Stage 1, including for cross-line gaps.</summary>
     internal void RecordSeparator(int gapIndex, bool space) =>
-        _separators[gapIndex] = space ? InlineSeparatorRecord.Space : InlineSeparatorRecord.None;
+        _entries[gapIndex].Separator = space ? InlineSeparatorRecord.Space : InlineSeparatorRecord.None;
 
     /// <summary>Returns the recorded separator width (0 or 1), or null when no owner selected one.</summary>
     internal int? GetRecordedSeparatorWidth(int gapIndex) =>
-        _separators[gapIndex] switch
+        _entries[gapIndex].Separator switch
         {
             InlineSeparatorRecord.Space => 1,
             InlineSeparatorRecord.None => 0,
@@ -455,21 +443,22 @@ internal sealed class GapTable
     {
         List<TextChange> changes = [];
 
-        for (int index = 0; index < _tokens.Length; index++)
+        for (int index = 0; index < _entries.Length; index++)
         {
-            SyntaxToken token = _tokens[index];
-            int owner = _trailingOwners[index];
-            SyntaxTriviaList originalTrailing = owner >= 0 ? _tokens[owner].TrailingTrivia : default;
+            ref Entry entry = ref _entries[index];
+            SyntaxToken token = entry.Token;
+            int owner = entry.TrailingOwner;
+            SyntaxTriviaList originalTrailing = owner >= 0 ? _entries[owner].Token.TrailingTrivia : default;
 
-            if (!SameText(originalTrailing, GetGapTrailing(index)) || !SameText(token.LeadingTrivia, _leading[index]))
+            if (!SameText(originalTrailing, GetGapTrailing(index)) || !SameText(token.LeadingTrivia, entry.Leading))
             {
-                int start = owner >= 0 ? _tokens[owner].Span.End : token.FullSpan.Start;
-                string text = GetGapTrailing(index).ToFullString() + _leading[index].ToFullString();
+                int start = owner >= 0 ? _entries[owner].Token.Span.End : token.FullSpan.Start;
+                string text = GetGapTrailing(index).ToFullString() + entry.Leading.ToFullString();
 
                 changes.Add(new TextChange(TextSpan.FromBounds(start, token.SpanStart), text));
             }
 
-            if (_tokenTexts[index] is { } tokenText)
+            if (entry.TokenText is { } tokenText)
             {
                 changes.Add(new TextChange(token.Span, tokenText));
             }
@@ -534,9 +523,10 @@ internal sealed class GapTable
             && string.Equals(left.ToFullString(), right.ToFullString(), StringComparison.Ordinal);
     }
 
-    private static SyntaxToken[] CollectTokens(SyntaxNode root, CancellationToken cancellationToken)
+    /// <summary>Collects the tokens in order with their original trivia and token breaks.</summary>
+    private static Entry[] CollectEntries(SyntaxNode root, CancellationToken cancellationToken)
     {
-        List<SyntaxToken> tokens = new(256);
+        List<Entry> entries = new(256);
         Stack<SyntaxNodeOrToken> stack = new();
         stack.Push(root);
 
@@ -548,7 +538,18 @@ internal sealed class GapTable
 
             if (item.IsToken)
             {
-                tokens.Add(item.AsToken());
+                SyntaxToken token = item.AsToken();
+
+                entries.Add(
+                    new Entry
+                    {
+                        Token = token,
+                        Leading = token.LeadingTrivia,
+                        Trailing = token.TrailingTrivia,
+                        TokenBreak = ContainsLineBreak(token.Text)
+                    }
+                );
+
                 continue;
             }
 
@@ -560,7 +561,7 @@ internal sealed class GapTable
             }
         }
 
-        return [.. tokens];
+        return [.. entries];
     }
 
     private bool ComputeGapBreak(int gapIndex)
@@ -573,7 +574,7 @@ internal sealed class GapTable
             }
         }
 
-        foreach (SyntaxTrivia trivia in _leading[gapIndex])
+        foreach (SyntaxTrivia trivia in _entries[gapIndex].Leading)
         {
             if (ContainsLineBreak(trivia))
             {
@@ -588,12 +589,14 @@ internal sealed class GapTable
     {
         bool hasBreak = ComputeGapBreak(gapIndex);
 
-        if (hasBreak == _gapBreaks[gapIndex])
+        ref Entry entry = ref _entries[gapIndex];
+
+        if (hasBreak == entry.GapBreak)
         {
             return;
         }
 
-        _gapBreaks[gapIndex] = hasBreak;
+        entry.GapBreak = hasBreak;
         Update(gapIndex * 2, hasBreak ? 1 : -1);
     }
 
@@ -616,6 +619,25 @@ internal sealed class GapTable
         }
 
         return sum;
+    }
+
+    /// <summary>
+    /// Token <c>i</c> and gap <c>i</c> before it: the token, its current trivia and text override, the token whose
+    /// trailing trivia opens the gap, line-break flags mirrored in the Fenwick tree, the separator Stage 1 selected,
+    /// and frozen flags.
+    /// </summary>
+    private struct Entry
+    {
+        internal SyntaxToken Token;
+        internal SyntaxTriviaList Leading;
+        internal SyntaxTriviaList Trailing;
+        internal string? TokenText;
+        internal int TrailingOwner;
+        internal InlineSeparatorRecord Separator;
+        internal bool TokenBreak;
+        internal bool GapBreak;
+        internal bool FrozenGap;
+        internal bool FrozenToken;
     }
 
     private enum InlineSeparatorRecord : byte
