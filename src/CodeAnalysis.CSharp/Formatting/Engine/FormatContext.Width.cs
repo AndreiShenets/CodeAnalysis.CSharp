@@ -533,11 +533,11 @@ internal sealed partial class FormatContext
         return Gaps.GetLeading(token);
     }
 
-    /// <summary>Returns a token's trailing trivia, as written inside a reduced sibling.</summary>
     /// <summary>The trailing side of a gap: its owner's trailing trivia, past the empty gaps of zero-width tokens.</summary>
     private SyntaxTriviaList GetWidthGapTrailing(int gapIndex, List<(int First, int Last)>? hidden) =>
         Gaps.GetGapTrailingOwner(gapIndex) is int owner and >= 0 ? GetWidthTrailing(owner, hidden) : default;
 
+    /// <summary>Returns a token's trailing trivia, as written inside a reduced sibling.</summary>
     private SyntaxTriviaList GetWidthTrailing(int token, List<(int First, int Last)>? hidden)
     {
         if (hidden is not null)
