@@ -1,0 +1,110 @@
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
+
+/// <summary>Places the pattern, when clause and colon like control-flow parentheses, with <c>case</c> as the.</summary>
+/// <example>With label level 3 and default options:
+/// <code>
+/// // Before:
+///             case > 0
+///                 and &lt; 99 when value &gt; 9:
+/// // After (Changed = true; the pattern interior is unchanged):
+///             case
+///                 &gt; 0
+///                 and &lt; 99
+///             when value &gt; 9:
+/// // Before:
+///             case int x when
+///                 x &gt; 9:
+/// // After (Changed = true; the when-clause interior is unchanged):
+///             case int x
+///             when
+///                 x &gt; 9
+///             :
+/// </code>
+/// With max_line_length = 43, <c>case int x when x &gt; 9 &amp;&amp; x &lt; 99:</c> at level 3 moves
+/// <c>when x &gt; 9 &amp;&amp; x &lt; 99:</c> to its own line at level 3.
+/// <c>case   int a  when a &gt; 99  :</c> is unchanged.
+/// </example>
+internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatternSwitchLabelSyntax>
+{
+    internal static CasePatternSwitchLabelFormatter Instance { get; } = new();
+
+    protected override void NormalizeInlineSpacing(CasePatternSwitchLabelSyntax node, FormatContext context) =>
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) =>
+                (left, right) switch
+                {
+                    _ when left.Is(node.Keyword) => InlineSeparator.Space,
+                    _ when left.Is(node.WhenClause) => InlineSeparator.None,
+                    _ when right.Is(node.WhenClause) => InlineSeparator.Space,
+                    _ when right.Is(node.ColonToken) => InlineSeparator.None,
+                    _ => null
+                }
+        );
+
+    protected override void ReformatLayout(CasePatternSwitchLabelSyntax node, FormatContext context)
+    {
+        uint indent = context.GetBaseline(node);
+        bool multilinePattern = context.WillBeMultiline(node.Pattern);
+        bool multilineWhen = node.WhenClause is { } filter && context.WillBeMultiline(filter);
+        bool separatePattern = multilinePattern || !context.OnSameLine(node.Keyword, node.Pattern);
+
+        _ = context.ReformatBoundary(
+            node.Keyword,
+            node.Pattern,
+            BoundaryLayout.Structural(indent + 1, breakRequired: multilinePattern)
+        );
+
+        bool separateColon = separatePattern;
+
+        if (node.WhenClause is { } whenClause)
+        {
+            _ = context.ReformatBoundary(
+                node.Pattern,
+                whenClause,
+                BoundaryLayout.Structural(indent, breakRequired: separatePattern || multilineWhen)
+            );
+
+            separateColon = multilineWhen;
+        }
+
+        SyntaxNode beforeColon = (SyntaxNode?)node.WhenClause ?? node.Pattern;
+
+        if (!separateColon)
+        {
+            _ = context.JoinWhitespaceOnly(beforeColon, node.ColonToken, InlineSeparator.None);
+        }
+
+        _ = context.ReformatBoundary(
+            beforeColon,
+            node.ColonToken,
+            BoundaryLayout.Structural(indent, breakRequired: separateColon)
+        );
+
+        if (node.WhenClause is { } current
+            && context.OnSameLine(node.Pattern, current)
+            && context.IsMaxLineLengthExceeded(current.WhenKeyword))
+        {
+            _ = context.ReformatBoundary(
+                node.Pattern,
+                current,
+                BoundaryLayout.Structural(indent, breakRequired: true)
+            );
+        }
+    }
+
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        CasePatternSwitchLabelSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        child.Kind() is SyntaxKind.ColonToken or SyntaxKind.WhenClause
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
+}
