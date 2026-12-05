@@ -35,6 +35,7 @@ internal sealed class GapTable
     private bool[]? _frozenGaps;
     private bool[]? _frozenTokens;
     private HashSet<SyntaxNode>? _frozenNodes;
+    private List<UndoEntry>? _undo;
 
     internal GapTable(SyntaxNode root, CancellationToken cancellationToken)
     {
@@ -165,8 +166,9 @@ internal sealed class GapTable
     private bool WriteGapCore(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
     {
         bool changed = false;
-
         int owner = _trailingOwners[gapIndex];
+        SyntaxTriviaList oldTrailing = GetGapTrailing(gapIndex);
+        SyntaxTriviaList oldLeading = _leading[gapIndex];
 
         if (owner >= 0 && !SameText(_trailing[owner], trailing))
         {
@@ -182,6 +184,7 @@ internal sealed class GapTable
 
         if (changed)
         {
+            _undo?.Add(new UndoEntry(gapIndex, IsToken: false, oldTrailing, oldLeading, null));
             Version++;
             UpdateGapBreak(gapIndex);
         }
@@ -205,18 +208,99 @@ internal sealed class GapTable
             return false;
         }
 
-        _tokenTexts[tokenIndex] = text == _tokens[tokenIndex].Text ? null : text;
+        _undo?.Add(new UndoEntry(tokenIndex, IsToken: true, default, default, _tokenTexts[tokenIndex]));
+        SetTokenText(tokenIndex, text == _tokens[tokenIndex].Text ? null : text);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Starts or continues recording writes so they can be rolled back, and returns the position to roll back to.
+    /// </summary>
+    internal int Checkpoint()
+    {
+        _undo ??= [];
+
+        return _undo.Count;
+    }
+
+    /// <summary>Tests whether the text differs from its state at <paramref name="checkpoint"/>.</summary>
+    internal bool HasChangesSince(int checkpoint)
+    {
+        if (_undo is null)
+        {
+            return false;
+        }
+
+        HashSet<(int, bool)> seen = [];
+
+        for (int position = checkpoint; position < _undo.Count; position++)
+        {
+            UndoEntry entry = _undo[position];
+
+            if (!seen.Add((entry.Index, entry.IsToken)))
+            {
+                continue;
+            }
+
+            bool differs =
+                entry.IsToken
+                    ? GetTokenText(entry.Index) != (entry.TokenText ?? _tokens[entry.Index].Text)
+                    : !SameText(entry.Trailing, GetGapTrailing(entry.Index))
+                        || !SameText(entry.Leading, _leading[entry.Index]);
+
+            if (differs)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Restores every write recorded after <paramref name="checkpoint"/>, latest first.</summary>
+    internal void Rollback(int checkpoint)
+    {
+        if (_undo is null || _undo.Count == checkpoint)
+        {
+            return;
+        }
+
+        for (int position = _undo.Count - 1; position >= checkpoint; position--)
+        {
+            UndoEntry entry = _undo[position];
+
+            if (entry.IsToken)
+            {
+                SetTokenText(entry.Index, entry.TokenText);
+                continue;
+            }
+
+            if (_trailingOwners[entry.Index] is int owner and >= 0)
+            {
+                _trailing[owner] = entry.Trailing;
+            }
+
+            _leading[entry.Index] = entry.Leading;
+            UpdateGapBreak(entry.Index);
+        }
+
+        _undo.RemoveRange(checkpoint, _undo.Count - checkpoint);
+        Version++;
+    }
+
+    private void SetTokenText(int tokenIndex, string? text)
+    {
+        _tokenTexts[tokenIndex] = text;
         Version++;
 
-        bool hasBreak = ContainsLineBreak(text);
+        bool hasBreak = ContainsLineBreak(GetTokenText(tokenIndex));
 
         if (hasBreak != _tokenBreaks[tokenIndex])
         {
             _tokenBreaks[tokenIndex] = hasBreak;
             Update(tokenIndex * 2 + 1, hasBreak ? 1 : -1);
         }
-
-        return true;
     }
 
     /// <summary>Records the inline separator the gap's owner selected in Stage 1, including for cross-line gaps.</summary>
@@ -513,4 +597,12 @@ internal sealed class GapTable
         None,
         Space
     }
+
+    private readonly record struct UndoEntry(
+        int Index,
+        bool IsToken,
+        SyntaxTriviaList Trailing,
+        SyntaxTriviaList Leading,
+        string? TokenText
+    );
 }

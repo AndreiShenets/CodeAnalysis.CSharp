@@ -8,15 +8,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
 internal sealed partial class FormatContext
 {
-    private readonly Dictionary<int, SyntaxNode> _gapOwners = [];
-    private readonly Dictionary<int, SyntaxNode> _tokenOwners = [];
-
-    /// <summary>Maps each gap a formatter changed to the first node whose formatter changed it.</summary>
-    internal IReadOnlyDictionary<int, SyntaxNode> GapOwners => _gapOwners;
-
-    /// <summary>Maps each token whose text a formatter changed to that formatter's node.</summary>
-    internal IReadOnlyDictionary<int, SyntaxNode> TokenOwners => _tokenOwners;
-
     /// <summary>
     /// Places <paramref name="right"/> after <paramref name="left"/> for a selected boundary layout, rewriting only
     /// the gap between them. Returns true when the gap changed.
@@ -230,22 +221,7 @@ internal sealed partial class FormatContext
         ReformatLeadingTrivia(part, indentCount, indentCount);
 
     /// <summary>Replaces a token's text, as value-preserving raw-string reindentation does.</summary>
-    internal bool WriteTokenText(SyntaxToken token, string text)
-    {
-        int index = Gaps.IndexOf(token);
-
-        if (!Gaps.WriteTokenText(index, text))
-        {
-            return false;
-        }
-
-        if (CurrentOwner is { } owner && !_tokenOwners.ContainsKey(index))
-        {
-            _tokenOwners[index] = owner;
-        }
-
-        return true;
-    }
+    internal bool WriteTokenText(SyntaxToken token, string text) => Gaps.WriteTokenText(Gaps.IndexOf(token), text);
 
     /// <summary>
     /// Stage 1: sets each same-line whitespace-only gap between the node's direct parts to the separator selected
@@ -324,25 +300,10 @@ internal sealed partial class FormatContext
         return !alreadySet && WriteGap(gapIndex, separator.ToTrivia(), default);
     }
 
-    private bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
-    {
-        bool written =
-            Gaps.IsFrozenGap(gapIndex)
-                ? Gaps.WriteFrozenBoundary(gapIndex, trailing, leading)
-                : Gaps.WriteGap(gapIndex, trailing, leading);
-
-        if (!written)
-        {
-            return false;
-        }
-
-        if (CurrentOwner is { } owner && !_gapOwners.ContainsKey(gapIndex))
-        {
-            _gapOwners[gapIndex] = owner;
-        }
-
-        return true;
-    }
+    private bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
+        Gaps.IsFrozenGap(gapIndex)
+            ? Gaps.WriteFrozenBoundary(gapIndex, trailing, leading)
+            : Gaps.WriteGap(gapIndex, trailing, leading);
 
     /// <summary>Returns the index of the gap between two adjacent parts, or -1 when the right part has no token.</summary>
     private int GapIndexBetween(SyntaxNodeOrToken left, SyntaxNodeOrToken right)

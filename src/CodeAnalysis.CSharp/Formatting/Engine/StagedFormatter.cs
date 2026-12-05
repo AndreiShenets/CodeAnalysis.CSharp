@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -10,8 +9,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
 /// <summary>
 /// Runs the four formatting stages over the original connected tree:
-/// 1. inline spacing, 2. unconditional joins, 3. layout and structural indentation (top-down, children right to
-/// left, with post-child reconciliation), 4. text changes for a fix or diagnostic owners for analysis.
+/// 1. inline spacing, 2. unconditional joins, 3. layout and structural indentation (top-down, children left to
+/// right, with post-child reconciliation), 4. text changes for a fix or diagnostic owners for analysis.
 /// </summary>
 /// <remarks>
 /// Traversal is iterative, so arbitrarily deep syntax cannot overflow the stack. Frozen nodes (compile errors and
@@ -29,15 +28,33 @@ internal static class StagedFormatter
         CancellationToken cancellationToken
     )
     {
-        FormatContext context = Run(root, options, semanticModel, analysisOnly: false, cancellationToken);
+        FormatContext context = CreateContext(root, options, semanticModel, cancellationToken);
+        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, context.Gaps, cancellationToken);
+
+        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            formatter.NormalizeInlineSpacing(node, context);
+        }
+
+        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            formatter.Join(node, context);
+        }
+
+        RunLayout(root, context, cancellationToken);
 
         return context.Gaps.GetChanges();
     }
 
     /// <summary>
-    /// Returns the outermost syntax owners whose formatters changed the final text, pruned to
-    /// <paramref name="filterSpan"/> when supplied. Trees with parser errors return no owners.
+    /// Returns the outermost nodes whose own formatting changes the text, with their reported spans, pruned to
+    /// <paramref name="filterSpan"/> when supplied. Each node is checked against the original text: its writes
+    /// are rolled back, and the subtree of a changing node is not checked. Trees with parser errors return none.
     /// </summary>
+    /// <example>In <c>class C { void M( ) { } }</c>, the class reports when it moves its members; its members are
+    /// then not checked.</example>
     internal static List<(SyntaxNode Owner, TextSpan ReportedSpan)> Analyze(
         SyntaxNode root,
         FormattingOptions options,
@@ -58,61 +75,63 @@ internal static class StagedFormatter
             return [];
         }
 
-        FormatContext context = Run(root, options, semanticModel, analysisOnly: true, cancellationToken);
+        FormatContext context = CreateContext(root, options, semanticModel, cancellationToken);
         GapTable gaps = context.Gaps;
-        HashSet<SyntaxNode> changed = [];
+        List<(SyntaxNode, TextSpan)> reported = [];
 
-        foreach (int gapIndex in gaps.GetChangedGaps())
+        // Width predictions read the separators Stage 1 selects for every gap, so record them all first.
+        int start = gaps.Checkpoint();
+
+        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in CollectFormattedNodes(root, gaps, cancellationToken))
         {
-            if (context.GapOwners.TryGetValue(gapIndex, out SyntaxNode? owner)
-                || (owner = GetGapOwner(gaps, gapIndex)) is not null
+            formatter.NormalizeInlineSpacing(node, context);
+        }
+
+        gaps.Rollback(start);
+
+        Stack<SyntaxNode> stack = new();
+        stack.Push(root);
+
+        while (stack.Count > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxNode node = stack.Pop();
+
+            if (IsSkipped(node, gaps)
+                || (
+                    filterSpan is { } span
+                    && !node.FullSpan.IntersectsWith(span)
+                )
             )
-            {
-                _ = changed.Add(owner);
-            }
-        }
-
-        foreach (int tokenIndex in gaps.GetChangedTokens())
-        {
-            if (context.TokenOwners.TryGetValue(tokenIndex, out SyntaxNode? owner))
-            {
-                _ = changed.Add(owner);
-            }
-        }
-
-        List<SyntaxNode> owners = [];
-
-        foreach (SyntaxNode owner in changed)
-        {
-            if (filterSpan is { } span && !owner.Span.IntersectsWith(span))
             {
                 continue;
             }
 
-            bool outermost = true;
-
-            for (SyntaxNode? ancestor = owner.Parent; ancestor is not null; ancestor = ancestor.Parent)
+            if (FormatterRegistry.Get(node) is { } formatter)
             {
-                if (changed.Contains(ancestor))
+                int checkpoint = gaps.Checkpoint();
+
+                formatter.NormalizeInlineSpacing(node, context);
+                formatter.Join(node, context);
+                formatter.ReformatLayout(node, context);
+
+                bool changed = gaps.HasChangesSince(checkpoint);
+
+                gaps.Rollback(checkpoint);
+
+                if (changed)
                 {
-                    outermost = false;
-                    break;
+                    if (filterSpan is not { } filter || node.Span.IntersectsWith(filter))
+                    {
+                        reported.Add((node, GetReportedSpan(node, gaps)));
+                    }
+
+                    continue;
                 }
             }
 
-            if (outermost)
-            {
-                owners.Add(owner);
-            }
-        }
-
-        owners.Sort(static (left, right) => left.SpanStart.CompareTo(right.SpanStart));
-
-        List<(SyntaxNode, TextSpan)> reported = new(owners.Count);
-
-        foreach (SyntaxNode owner in owners)
-        {
-            reported.Add((owner, GetReportedSpan(owner, gaps)));
+            PushChildren(stack, node);
         }
 
         return reported;
@@ -139,11 +158,10 @@ internal static class StagedFormatter
             : owner.Span;
     }
 
-    internal static FormatContext Run(
+    private static FormatContext CreateContext(
         SyntaxNode root,
         FormattingOptions options,
         SemanticModel? semanticModel,
-        bool analysisOnly,
         CancellationToken cancellationToken
     )
     {
@@ -151,42 +169,18 @@ internal static class StagedFormatter
 
         FrozenRegions.Mark(gaps, root, semanticModel, cancellationToken);
 
-        FormatContext context =
+        return
             new(
                 gaps,
                 options,
                 options.CreateEndOfLineTrivia(root, cancellationToken),
                 semanticModel,
-                analysisOnly,
                 cancellationToken
             );
-
-        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
-
-        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
-            formatter.NormalizeInlineSpacing(node, context);
-        }
-
-        foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
-            formatter.Join(node, context);
-        }
-
-        RunLayout(root, context, cancellationToken);
-
-        context.CurrentOwner = null;
-
-        return context;
     }
 
     /// <summary>
-    /// Stage 3: visits nodes top-down, children right to left, so the rightmost competing construct reduces
-    /// first; each formatter reconciles after its children unless analyzing.
+    /// Stage 3: visits nodes top-down, children left to right; each formatter reconciles after its children.
     /// </summary>
     private static void RunLayout(SyntaxNode root, FormatContext context, CancellationToken cancellationToken)
     {
@@ -202,11 +196,7 @@ internal static class StagedFormatter
 
             if (exit)
             {
-                if (formatter is not null && !context.AnalysisOnly)
-                {
-                    context.CurrentOwner = node;
-                    formatter.FormatAfterChildren(node, context);
-                }
+                formatter?.FormatAfterChildren(node, context);
 
                 continue;
             }
@@ -216,18 +206,18 @@ internal static class StagedFormatter
                 continue;
             }
 
-            if (formatter is not null)
-            {
-                context.CurrentOwner = node;
-                formatter.ReformatLayout(node, context);
-            }
+            formatter?.ReformatLayout(node, context);
 
             stack.Push((node, true));
 
-            // Pushed left to right, children pop right to left.
-            foreach (SyntaxNode child in node.ChildNodes())
+            ChildSyntaxList children = node.ChildNodesAndTokens();
+
+            for (int index = children.Count - 1; index >= 0; index--)
             {
-                stack.Push((child, false));
+                if (children[index].AsNode() is { } child)
+                {
+                    stack.Push((child, false));
+                }
             }
         }
     }
@@ -258,53 +248,26 @@ internal static class StagedFormatter
                 nodes.Add((node, formatter));
             }
 
-            ChildSyntaxList children = node.ChildNodesAndTokens();
-
-            for (int index = children.Count - 1; index >= 0; index--)
-            {
-                if (children[index].AsNode() is { } child)
-                {
-                    stack.Push(child);
-                }
-            }
+            PushChildren(stack, node);
         }
 
         return nodes;
     }
 
-    private static bool IsSkipped(SyntaxNode node, GapTable gaps) =>
-        gaps.IsFrozenNode(node) || node.ContainsParserErrors();
-
-    /// <summary>
-    /// Returns the nearest supported ancestor of the lowest common ancestor of a gap's bordering tokens.
-    /// </summary>
-    private static SyntaxNode? GetGapOwner(GapTable gaps, int gapIndex)
+    /// <summary>Pushes child nodes right to left, so they pop left to right.</summary>
+    private static void PushChildren(Stack<SyntaxNode> stack, SyntaxNode node)
     {
-        SyntaxToken right = gaps[gapIndex];
+        ChildSyntaxList children = node.ChildNodesAndTokens();
 
-        if (gapIndex == 0)
+        for (int index = children.Count - 1; index >= 0; index--)
         {
-            return right.Parent?.AncestorsAndSelf().FirstOrDefault(static node => FormatterRegistry.Get(node) is not null);
-        }
-
-        SyntaxToken left = gaps[gapIndex - 1];
-
-        for (SyntaxNode? node = left.Parent; node is not null; node = node.Parent)
-        {
-            if (node.FullSpan.Contains(right.Span) || node.Span.End >= right.Span.End)
+            if (children[index].AsNode() is { } child)
             {
-                for (SyntaxNode? owner = node; owner is not null; owner = owner.Parent)
-                {
-                    if (FormatterRegistry.Get(owner) is not null)
-                    {
-                        return owner;
-                    }
-                }
-
-                return null;
+                stack.Push(child);
             }
         }
-
-        return null;
     }
+
+    private static bool IsSkipped(SyntaxNode node, GapTable gaps) =>
+        gaps.IsFrozenNode(node) || node.ContainsParserErrors();
 }

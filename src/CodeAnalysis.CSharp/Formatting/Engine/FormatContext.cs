@@ -21,7 +21,6 @@ internal sealed partial class FormatContext
         FormattingOptions options,
         SyntaxTrivia newLine,
         SemanticModel? semanticModel,
-        bool analysisOnly,
         CancellationToken cancellationToken
     )
     {
@@ -29,7 +28,6 @@ internal sealed partial class FormatContext
         Options = options;
         NewLine = newLine;
         _semanticModel = semanticModel;
-        AnalysisOnly = analysisOnly;
         CancellationToken = cancellationToken;
     }
 
@@ -39,12 +37,6 @@ internal sealed partial class FormatContext
     internal SyntaxTrivia NewLine { get; }
 
     internal CancellationToken CancellationToken { get; }
-
-    /// <summary>True while computing diagnostics; post-child reconciliation does not run then.</summary>
-    internal bool AnalysisOnly { get; }
-
-    /// <summary>The node whose formatter is running; it owns the gaps it changes.</summary>
-    internal SyntaxNode? CurrentOwner { get; set; }
 
     internal GapTable Gaps { get; }
 
