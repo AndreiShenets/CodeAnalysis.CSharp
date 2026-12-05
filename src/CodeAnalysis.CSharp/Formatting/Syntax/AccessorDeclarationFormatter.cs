@@ -56,12 +56,16 @@ internal sealed class AccessorDeclarationFormatter : SyntaxFormatter<AccessorDec
 
     protected override bool WillBeMultiline(AccessorDeclarationSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDefault(node, includeWidth)
+        // Attribute placement separates the accessor whether or not width steps count.
         || (
-            includeWidth &&
             node.AttributeLists.Count > 0
             && (
                 context.IsAttributeLineLengthExceeded(node, node.AttributeLists[0])
-                || context.IsSyntaxLineWidthExceeded(node, node.AttributeLists[0].OpenBracketToken, HeaderWidthLayout.PlacementSyntaxWidthLimit)
+                || context.IsSyntaxLineWidthExceeded(
+                    node,
+                    node.AttributeLists[0].OpenBracketToken,
+                    HeaderWidthLayout.PlacementSyntaxWidthLimit
+                )
             )
         );
 

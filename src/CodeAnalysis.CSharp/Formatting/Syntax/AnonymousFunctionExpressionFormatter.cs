@@ -351,9 +351,36 @@ internal static class AnonymousFunctionExpressionFormatter
         BlockSyntax block,
         bool includeWidth
     ) =>
-        context.IsMultilineAfterEmptyJoin(firstHeader.FirstToken(), node.GetLastToken(), list)
+        IsMultilineAfterHeaderJoins(node, context, firstHeader.FirstToken(), list)
         || context.WillBeMultiline(block, includeWidth)
         || (includeWidth && context.IsMaxLineLengthExceeded(block.OpenBraceToken));
+
+    /// <summary>
+    /// Tests whether the function spans lines once its whitespace-only break before a joining parameter opener and
+    /// an empty parameter list join.
+    /// </summary>
+    /// <example><c>delegate</c> / <c>(int x) { }</c>: false.</example>
+    private static bool IsMultilineAfterHeaderJoins(
+        AnonymousFunctionExpressionSyntax node,
+        FormatContext context,
+        SyntaxToken first,
+        ParameterListSyntax? list
+    )
+    {
+        (_, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
+        SyntaxToken last = node.GetLastToken();
+
+        bool joinsOpener =
+            joinedOpener.RawKind != 0
+            && joinedOpener != first
+            && context.CanJoin(joinedOpener)
+            && !context.ReturnTypeStaysMultiline(returnType);
+
+        return joinsOpener
+            ? context.SpansLines(first, context.PreviousToken(joinedOpener))
+                || context.IsMultilineAfterEmptyJoin(joinedOpener, last, list)
+            : context.IsMultilineAfterEmptyJoin(first, last, list);
+    }
 
     private static uint GetHeaderLineIndent(
         AnonymousFunctionExpressionSyntax node,
