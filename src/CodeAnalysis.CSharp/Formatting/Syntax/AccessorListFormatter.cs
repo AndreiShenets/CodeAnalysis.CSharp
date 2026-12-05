@@ -3,6 +3,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -77,7 +78,7 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
                 context.IsMaxLineLengthExceeded(node.GetFirstToken())
                 || (
                     node.Parent is BasePropertyDeclarationSyntax { Type: { } type } declaration
-                    && context.WillJoinToOneLine(type)
+                    && (context.WillJoinToOneLine(type) || IsWrittenJoinable(type))
                     && context.IsJoinedPartLineExceeded(node.OpenBraceToken, type, declaration) == true
                 )
                 || (
@@ -96,6 +97,34 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
         node.Accessors.Count > 0
         && !context.IsMultiline(node)
         && context.IsMaxLineLengthExceeded(node.OpenBraceToken, host);
+
+    /// <summary>
+    /// Tests whether a type was written across lines with only whitespace between its tokens, so its owners join it
+    /// even after a width step of its own chopped part of it.
+    /// </summary>
+    /// <example><c>System.Action</c> / <c>&lt;int&gt;</c>: true.</example>
+    private static bool IsWrittenJoinable(TypeSyntax type)
+    {
+        bool multiline = false;
+        SyntaxToken last = type.GetLastToken();
+
+        for (SyntaxToken token = type.GetFirstToken(); token != last; token = token.GetNextToken())
+        {
+            foreach (SyntaxTrivia trivia in token.TrailingTrivia.AddRange(token.GetNextToken().LeadingTrivia))
+            {
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    multiline = true;
+                }
+                else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return multiline;
+    }
 
     private static bool ReformatInterior(AccessorListSyntax node, FormatContext context, uint indentCount, bool expanded)
     {
