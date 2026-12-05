@@ -46,12 +46,15 @@ internal static class AccessAndCreationQueries
             return;
         }
 
+        // A prefix already leading its line has the break before it; only the break after it is joined.
+        bool prefixLeads = context.IsLineLeading(prefix);
+
         SyntaxTriviaList trailing =
             context.Gaps.GetGapTrailing(prefixIndex)
                 .AddRange(context.GetTrailingTrivia(prefix))
                 .AddRange(context.GetLeadingTrivia(following));
 
-        if (context.JoinWhitespaceOnly(prefix, following, InlineSeparator.None))
+        if (context.JoinWhitespaceOnly(prefix, following, InlineSeparator.None) && !prefixLeads)
         {
             _ = context.Gaps.WriteGap(prefixIndex, trailing, context.GetLeadingTrivia(prefix));
         }

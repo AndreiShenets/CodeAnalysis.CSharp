@@ -233,7 +233,7 @@ internal sealed class GapTable
     }
 
     /// <summary>Tests whether gap <paramref name="gapIndex"/> is the empty gap of a zero-width token.</summary>
-    private bool IsEmptyGap(int gapIndex) => _tokens[gapIndex].FullSpan.IsEmpty && gapIndex + 1 < _tokens.Length;
+    internal bool IsEmptyGap(int gapIndex) => _tokens[gapIndex].FullSpan.IsEmpty && gapIndex + 1 < _tokens.Length;
 
     internal string GetTokenText(int tokenIndex) => _tokenTexts[tokenIndex] ?? _tokens[tokenIndex].Text;
 

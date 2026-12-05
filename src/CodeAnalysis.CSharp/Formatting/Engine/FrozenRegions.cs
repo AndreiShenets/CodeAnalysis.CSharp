@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
@@ -63,7 +64,8 @@ internal static class FrozenRegions
                     continue;
                 }
 
-                if (!token.Span.IsEmpty && region.Contains(token.Span))
+                // The file end is zero-width but owns the trailing trivia of a region that runs to the end.
+                if ((!token.Span.IsEmpty || token.IsKind(SyntaxKind.EndOfFileToken)) && region.Contains(token.Span))
                 {
                     frozenTokens[index] = true;
                     frozenGaps[index] = true;

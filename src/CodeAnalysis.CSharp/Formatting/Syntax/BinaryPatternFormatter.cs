@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
@@ -70,7 +71,7 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
     }
 
     protected override bool WillBeMultiline(BinaryPatternSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDefault(node, includeWidth) || WillChop(node, context, includeWidth);
+        WillChop(node, context, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         BinaryPatternSyntax parent,
@@ -110,16 +111,40 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
 
     private static bool WillChop(BinaryPatternSyntax node, FormatContext context, bool includeWidth)
     {
-        UnitFacts facts = new();
-        Collect(node, context, includeWidth, facts);
+        Stack<BinaryPatternSyntax> pending = new([node]);
+        int operators = 0;
+
+        while (pending.Count > 0)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            BinaryPatternSyntax current = pending.Pop();
+
+            if (++operators >= ChopOperandLimit
+                || !context.OnSameLine(current.Left, current.OperatorToken)
+                || !context.OnSameLine(current.OperatorToken, current.Right)
+            )
+            {
+                return true;
+            }
+
+            foreach (PatternSyntax operand in new[] { current.Left, current.Right })
+            {
+                if (operand is BinaryPatternSyntax member)
+                {
+                    pending.Push(member);
+                }
+                else if (context.WillBeMultiline(operand, includeWidth))
+                {
+                    return true;
+                }
+            }
+        }
 
         SyntaxToken first = node.GetFirstToken();
         SyntaxToken last = node.GetLastToken();
 
-        return facts.Operators + 1 > ChopOperandLimit
-            || facts.HasBreak
-            || facts.HasMultilineOperand
-            || context.IsJoinedSyntaxWidthExceeded(first, last, ChopTextLimit)
+        return context.IsJoinedSyntaxWidthExceeded(first, last, ChopTextLimit)
             || (
                 includeWidth
                 && (
@@ -127,32 +152,5 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
                     || (context.IsMultiline(node) && context.IsJoinedMaxLineLengthExceeded(first, last))
                 )
             );
-    }
-
-    private static void Collect(BinaryPatternSyntax node, FormatContext context, bool includeWidth, UnitFacts facts)
-    {
-        facts.Operators++;
-
-        facts.HasBreak |=
-            !context.OnSameLine(node.Left, node.OperatorToken) || !context.OnSameLine(node.OperatorToken, node.Right);
-
-        foreach (PatternSyntax operand in new[] { node.Left, node.Right })
-        {
-            if (operand is BinaryPatternSyntax member)
-            {
-                Collect(member, context, includeWidth, facts);
-            }
-            else
-            {
-                facts.HasMultilineOperand |= context.WillBeMultiline(operand, includeWidth);
-            }
-        }
-    }
-
-    private sealed class UnitFacts
-    {
-        internal int Operators { get; set; }
-        internal bool HasBreak { get; set; }
-        internal bool HasMultilineOperand { get; set; }
     }
 }

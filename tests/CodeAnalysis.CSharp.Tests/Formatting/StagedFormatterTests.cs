@@ -17,8 +17,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
 /// </summary>
 public class StagedFormatterTests
 {
-    private static readonly FormattingOptions Options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
-
     [Test]
     public async Task Comments_and_disabled_directive_text_keep_their_place_while_active_code_formats()
     {
@@ -285,6 +283,90 @@ public class StagedFormatterTests
     }
 
     [Test]
+    public async Task Pragma_disabled_region_open_to_the_file_end_stays_as_written()
+    {
+        const string Source =
+            """
+            #pragma warning disable ASCA0001
+            class C { }
+            #pragma warning restore ASCA0001
+            #pragma warning disable ASCA0001
+                // suppressed comment at EOF
+
+            """;
+
+        await AssertFormat(Source, Source, []);
+    }
+
+    [Test]
+    public async Task Conditional_access_leading_its_line_after_a_directive_keeps_the_directive_in_column_zero()
+    {
+        const string Source =
+            """
+            class C
+            {
+                object? M(string? s) =>
+                    s
+            #if true
+                        ?
+                        .ToString();
+            #else
+                        ;
+            #endif
+            }
+            """;
+
+        await AssertFormat(
+            Source,
+            """
+            class C
+            {
+                object? M(string? s) =>
+                    s
+            #if true
+                        ?.ToString();
+            #else
+                        ;
+            #endif
+            }
+            """,
+            ["ConditionalAccessExpression s"]
+        );
+    }
+
+    [Test]
+    public async Task Omitted_type_arguments_add_no_width_to_a_joined_line()
+    {
+        const string Source =
+            """
+            class C { object t = typeof(System.Func<
+                    ,,,,>); }
+            """;
+
+        await AssertFormat(
+            Source,
+            """
+            class C
+            {
+                object t = typeof(System.Func<,,,,>);
+            }
+            """,
+            ["ClassDeclaration class C { object t = typeof(System.Func<"],
+            maxLineLength: 41
+        );
+    }
+
+    [Test]
+    public async Task Very_long_binary_pattern_formats_without_stack_overflow()
+    {
+        string source = "class C { bool M(int x) => x is " + string.Join(" or ", Enumerable.Range(0, 5_000)) + "; }";
+
+        string actual = Format(source);
+
+        await Assert.That(actual).EndsWith("            or 4999;\n}");
+    }
+
+    [Test]
     public async Task Width_prediction_is_recomputed_after_a_write_moves_the_line()
     {
         const string Source =
@@ -332,30 +414,33 @@ public class StagedFormatterTests
     /// Asserts the fix, that it is idempotent and leaves nothing to report, and the reported owners as
     /// <c>Kind text</c>, where text is the reported span's first line.
     /// </summary>
-    private static async Task AssertFormat(string source, string expected, string[] expectedOwners)
+    private static async Task AssertFormat(string source, string expected, string[] expectedOwners, uint maxLineLength = 120)
     {
-        string actual = Format(source);
+        string actual = Format(source, maxLineLength);
 
         await Assert.That(actual).IsEqualTo(expected);
-        await Assert.That(Analyze(source)).IsEquivalentTo(expectedOwners);
-        await Assert.That(Format(actual)).IsEqualTo(actual);
-        await Assert.That(Analyze(actual)).IsEmpty();
+        await Assert.That(Analyze(source, maxLineLength)).IsEquivalentTo(expectedOwners);
+        await Assert.That(Format(actual, maxLineLength)).IsEqualTo(actual);
+        await Assert.That(Analyze(actual, maxLineLength)).IsEmpty();
     }
 
-    private static string Format(string source)
+    private static string Format(string source, uint maxLineLength = 120)
     {
         SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
-        List<TextChange> changes = StagedFormatter.Format(tree.GetRoot(), Options, semanticModel: null, CancellationToken.None);
+        List<TextChange> changes = StagedFormatter.Format(tree.GetRoot(), CreateOptions(maxLineLength), semanticModel: null, CancellationToken.None);
 
         return SourceText.From(source).WithChanges(changes).ToString();
     }
 
-    private static string[] Analyze(string source)
+    private static string[] Analyze(string source, uint maxLineLength = 120)
     {
         SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
 
-        return StagedFormatter.Analyze(tree.GetRoot(), Options, semanticModel: null, CancellationToken.None)
+        return StagedFormatter.Analyze(tree.GetRoot(), CreateOptions(maxLineLength), semanticModel: null, CancellationToken.None)
             .Select(owner => $"{owner.Owner.Kind()} {source.Substring(owner.ReportedSpan.Start, owner.ReportedSpan.Length).Split('\n')[0]}")
             .ToArray();
     }
+
+    private static FormattingOptions CreateOptions(uint maxLineLength) =>
+        new(maxLineLength, IndentStyle.Space, 4, EndOfLine.Lf);
 }

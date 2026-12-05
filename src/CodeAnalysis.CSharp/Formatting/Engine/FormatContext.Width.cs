@@ -275,7 +275,7 @@ internal sealed partial class FormatContext
             return Gaps.GapHasBreak(gapIndex);
         }
 
-        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthTrailing(gapIndex - 1, hidden), GetWidthLeading(gapIndex, hidden)])
+        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthGapTrailing(gapIndex, hidden), GetWidthLeading(gapIndex, hidden)])
         {
             foreach (SyntaxTrivia trivia in side)
             {
@@ -332,9 +332,11 @@ internal sealed partial class FormatContext
             gap.Add(trivia);
         }
 
-        if (tokenIndex + 1 < Gaps.Count && !trailingBreak)
+        int trailingGap = Gaps.GetTrailingGapIndex(tokenIndex);
+
+        if (trailingGap < Gaps.Count && !trailingBreak)
         {
-            foreach (SyntaxTrivia trivia in Gaps.GetLeading(tokenIndex + 1))
+            foreach (SyntaxTrivia trivia in Gaps.GetLeading(trailingGap))
             {
                 if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
@@ -392,6 +394,11 @@ internal sealed partial class FormatContext
     /// <summary>The width a gap takes once joined: its owner's separator when whitespace-only, else its trivia text.</summary>
     private long JoinedGapWidth(int gapIndex)
     {
+        if (Gaps.IsEmptyGap(gapIndex))
+        {
+            return 0;
+        }
+
         if (GapTrivia.IsWhitespaceOnlyGap(Gaps, gapIndex))
         {
             return Gaps.GetRecordedSeparatorWidth(gapIndex) == 0 ? 0 : 1;
@@ -493,7 +500,7 @@ internal sealed partial class FormatContext
 
         long current = 0;
 
-        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthTrailing(gapIndex - 1, hidden), GetWidthLeading(gapIndex, hidden)])
+        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthGapTrailing(gapIndex, hidden), GetWidthLeading(gapIndex, hidden)])
         {
             foreach (SyntaxTrivia trivia in side)
             {
@@ -527,6 +534,10 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>Returns a token's trailing trivia, as written inside a reduced sibling.</summary>
+    /// <summary>The trailing side of a gap: its owner's trailing trivia, past the empty gaps of zero-width tokens.</summary>
+    private SyntaxTriviaList GetWidthGapTrailing(int gapIndex, List<(int First, int Last)>? hidden) =>
+        Gaps.GetGapTrailingOwner(gapIndex) is int owner and >= 0 ? GetWidthTrailing(owner, hidden) : default;
+
     private SyntaxTriviaList GetWidthTrailing(int token, List<(int First, int Last)>? hidden)
     {
         if (hidden is not null)
