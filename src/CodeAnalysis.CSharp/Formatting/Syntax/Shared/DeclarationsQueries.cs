@@ -9,12 +9,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 
 internal static class DeclarationsQueries
 {
-    internal static bool NameEqualsStaysMultiline(this FormatContext context, NameEqualsSyntax node) =>
-        context.WillBeMultiline(node, includeWidth: false)
-        && (!context.GetTrailingTrivia(node.EqualsToken).Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-            || !context.CanJoin(node.EqualsToken)
-            || context.OnSameLine(node.Name, node.EqualsToken));
-
     /// <summary>
     /// Tests whether the header line fits once the parameter list chops: the list is not already written
     /// multiline (unless it will chop), opens on the line of <paramref name="tokenOnLine"/>, and nothing but

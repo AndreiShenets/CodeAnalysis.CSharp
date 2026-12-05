@@ -54,7 +54,7 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
     protected override void ReformatLayout(UsingDirectiveSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        bool aliasMultiline = node.Alias is { } name && context.NameEqualsStaysMultiline(name);
+        bool aliasMultiline = node.Alias is { } name && context.WillBeMultiline(name, includeWidth: false);
 
         List<SyntaxNodeOrToken> header = [];
 

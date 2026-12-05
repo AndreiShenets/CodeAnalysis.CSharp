@@ -387,7 +387,7 @@ internal sealed class ConnectedAccessChain
     }
 
     private bool IsSeparated(AccessChainHop hop) =>
-        _context.IsLineLeading(hop.LeadingToken) || (hop.Prefixed && _context.CanJoin(hop.DotToken));
+        _context.IsLineLeading(hop.LeadingToken);
 
     private bool IsComplex(Segment segment, bool includeWidth)
     {

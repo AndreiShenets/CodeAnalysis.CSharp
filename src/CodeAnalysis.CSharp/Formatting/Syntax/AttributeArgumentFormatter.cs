@@ -54,7 +54,7 @@ internal sealed class AttributeArgumentFormatter : SyntaxFormatter<AttributeArgu
         }
         else if (node.NameEquals is { } equals)
         {
-            if (context.NameEqualsStaysMultiline(equals))
+            if (context.WillBeMultiline(equals, includeWidth: false))
             {
                 _ = context.JoinWhitespaceOnly(equals, node.Expression, InlineSeparator.Space);
                 _ = context.ReformatBoundary(equals, node.Expression, BoundaryLayout.Structural(indent + 2, false));
@@ -78,7 +78,7 @@ internal sealed class AttributeArgumentFormatter : SyntaxFormatter<AttributeArgu
     private static bool WillBreakAfterEquals(AttributeArgumentSyntax node, FormatContext context, bool includeWidth)
     {
         if (node.NameEquals is not { } equals
-            || context.NameEqualsStaysMultiline(equals)
+            || context.WillBeMultiline(equals, includeWidth: false)
             || !context.OnSameLine(equals.EqualsToken, node.Expression.GetFirstToken()))
         {
             return false;
