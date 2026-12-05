@@ -11,6 +11,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 /// Flat token stream with a mutable trivia overlay over an unmodified, connected syntax tree.
 /// Gap <c>i</c> lies before token <c>i</c>: the trailing trivia of token <c>i - 1</c> plus the leading trivia of
 /// token <c>i</c>; gap 0 is the file's leading trivia. Writers replace either side of a gap; the tree never changes.
+/// A zero-width token without trivia, such as an omitted array size, has an empty gap: the next gap's trailing side
+/// is the trailing trivia of the last token before it, so <c>[, // keep</c> / <c>,]</c> has one gap between commas.
 /// </summary>
 /// <remarks>
 /// Tokens are collected once with an explicit stack, so lookups and neighbors are O(1). A Fenwick tree over line
@@ -24,6 +26,7 @@ internal sealed class GapTable
     private readonly Dictionary<SyntaxToken, int> _indexes;
     private readonly SyntaxTriviaList[] _leading;
     private readonly SyntaxTriviaList[] _trailing;
+    private readonly int[] _trailingOwners;
     private readonly bool[] _tokenBreaks;
     private readonly bool[] _gapBreaks;
     private readonly int[] _tree;
@@ -41,6 +44,7 @@ internal sealed class GapTable
         _leading = new SyntaxTriviaList[_tokens.Length];
         _trailing = new SyntaxTriviaList[_tokens.Length];
         _tokenBreaks = new bool[_tokens.Length];
+        _trailingOwners = new int[_tokens.Length];
         _gapBreaks = new bool[_tokens.Length];
         _tree = new int[_tokens.Length * 2 + 1];
         _tokenTexts = new string?[_tokens.Length];
@@ -54,6 +58,16 @@ internal sealed class GapTable
             _leading[index] = token.LeadingTrivia;
             _trailing[index] = token.TrailingTrivia;
             _tokenBreaks[index] = ContainsLineBreak(token.Text);
+        }
+
+        int trailingOwner = -1;
+
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            bool empty = _tokens[index].FullSpan.IsEmpty && index + 1 < _tokens.Length;
+
+            _trailingOwners[index] = empty ? -1 : trailingOwner;
+            trailingOwner = empty ? trailingOwner : index;
         }
 
         for (int index = 0; index < _tokens.Length; index++)
@@ -103,8 +117,15 @@ internal sealed class GapTable
 
     internal SyntaxTriviaList GetTrailing(int tokenIndex) => _trailing[tokenIndex];
 
-    /// <summary>Returns the trailing side of gap <paramref name="gapIndex"/>; gap 0 has none.</summary>
-    internal SyntaxTriviaList GetGapTrailing(int gapIndex) => gapIndex > 0 ? _trailing[gapIndex - 1] : default;
+    /// <summary>
+    /// Returns the trailing side of gap <paramref name="gapIndex"/>; gap 0 and the empty gap of a zero-width token
+    /// have none.
+    /// </summary>
+    internal SyntaxTriviaList GetGapTrailing(int gapIndex) =>
+        _trailingOwners[gapIndex] is int owner and >= 0 ? _trailing[owner] : default;
+
+    /// <summary>Tests whether gap <paramref name="gapIndex"/> is the empty gap of a zero-width token.</summary>
+    private bool IsEmptyGap(int gapIndex) => _tokens[gapIndex].FullSpan.IsEmpty && gapIndex + 1 < _tokens.Length;
 
     internal string GetTokenText(int tokenIndex) => _tokenTexts[tokenIndex] ?? _tokens[tokenIndex].Text;
 
@@ -132,22 +153,24 @@ internal sealed class GapTable
     /// Replaces both sides of a gap. Frozen gaps ignore writes. Returns true when either side's text changed.
     /// </summary>
     internal bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
-        !IsFrozenGap(gapIndex) && WriteGapCore(gapIndex, trailing, leading);
+        !IsFrozenGap(gapIndex) && !IsEmptyGap(gapIndex) && WriteGapCore(gapIndex, trailing, leading);
 
     /// <summary>
     /// Replaces both sides of a frozen gap with trivia that keeps its suppressed part verbatim: only the active
     /// trivia after a <c>#pragma warning restore</c>, or the line endings around the region, differ.
     /// </summary>
     internal bool WriteFrozenBoundary(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
-        WriteGapCore(gapIndex, trailing, leading);
+        !IsEmptyGap(gapIndex) && WriteGapCore(gapIndex, trailing, leading);
 
     private bool WriteGapCore(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
     {
         bool changed = false;
 
-        if (gapIndex > 0 && !SameText(_trailing[gapIndex - 1], trailing))
+        int owner = _trailingOwners[gapIndex];
+
+        if (owner >= 0 && !SameText(_trailing[owner], trailing))
         {
-            _trailing[gapIndex - 1] = trailing;
+            _trailing[owner] = trailing;
             changed = true;
         }
 
@@ -295,11 +318,12 @@ internal sealed class GapTable
         for (int index = 0; index < _tokens.Length; index++)
         {
             SyntaxToken token = _tokens[index];
-            SyntaxTriviaList originalTrailing = index > 0 ? _tokens[index - 1].TrailingTrivia : default;
+            int owner = _trailingOwners[index];
+            SyntaxTriviaList originalTrailing = owner >= 0 ? _tokens[owner].TrailingTrivia : default;
 
             if (!SameText(originalTrailing, GetGapTrailing(index)) || !SameText(token.LeadingTrivia, _leading[index]))
             {
-                int start = index > 0 ? _tokens[index - 1].Span.End : token.FullSpan.Start;
+                int start = owner >= 0 ? _tokens[owner].Span.End : token.FullSpan.Start;
                 string text = GetGapTrailing(index).ToFullString() + _leading[index].ToFullString();
 
                 changes.Add(new TextChange(TextSpan.FromBounds(start, token.SpanStart), text));
@@ -320,7 +344,8 @@ internal sealed class GapTable
     {
         for (int index = 0; index < _tokens.Length; index++)
         {
-            SyntaxTriviaList originalTrailing = index > 0 ? _tokens[index - 1].TrailingTrivia : default;
+            int owner = _trailingOwners[index];
+            SyntaxTriviaList originalTrailing = owner >= 0 ? _tokens[owner].TrailingTrivia : default;
 
             if (!SameText(originalTrailing, GetGapTrailing(index))
                 || !SameText(_tokens[index].LeadingTrivia, _leading[index])
