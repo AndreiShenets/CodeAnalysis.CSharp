@@ -88,20 +88,6 @@ internal static class DeclarationLayout
             includeRetainedBoundaryTrivia: true
         );
 
-    /// <summary>Tests whether the joined prefix through <c>=</c> fits once the value splits after it.</summary>
-    private static bool FitsAfterJoinedValueSplit(
-        this FormatContext context,
-        EqualsValueClauseSyntax clause,
-        SyntaxToken lineStart
-    )
-    {
-        SyntaxToken equalsToken = clause.EqualsToken;
-
-        return context.OnSameLine(context.PreviousToken(equalsToken), equalsToken)
-            && context.OnSameLine(equalsToken, clause.Value.GetFirstToken())
-            && !context.IsJoinedPrefixMaxLineLengthExceeded(lineStart, equalsToken);
-    }
-
     /// <summary>
     /// Tests whether a type's line fits once a following reduction point applies: an expression body's arrow, a
     /// parameter list that chops, or an initializer that splits after <c>=</c>.
@@ -109,8 +95,7 @@ internal static class DeclarationLayout
     internal static bool FitsAfterFollowingReduction(
         this FormatContext context,
         SyntaxNode type,
-        SyntaxToken tokenOnLine,
-        bool joined = false
+        SyntaxToken tokenOnLine
     )
     {
         SyntaxNode root = context.Root;
@@ -131,25 +116,13 @@ internal static class DeclarationLayout
         }
 
         return GetFollowingInitializer(type) is { } initializer
-            && (
-                joined
-                    ? SharesLine(initializer.EqualsToken) && context.FitsAfterJoinedValueSplit(initializer, tokenOnLine)
-                    : context.FitsAfterValueSplit(initializer, root, tokenOnLine)
-            );
+            && context.FitsAfterValueSplit(initializer, root, tokenOnLine);
 
-        // Joined, the type's last line holds the reduction point once the type's breaks join.
         bool SharesLine(SyntaxToken token) =>
-            context.OnSameLine(
-                joined
-                    ? type.GetLastToken()
-                    : tokenOnLine,
-                token
-            );
+            context.OnSameLine(tokenOnLine, token);
 
         bool Exceeds(SyntaxToken last) =>
-            joined
-                ? context.IsJoinedPrefixMaxLineLengthExceeded(tokenOnLine, last)
-                : context.IsMaxLineLengthExceeded(tokenOnLine, root, last);
+            context.IsMaxLineLengthExceeded(tokenOnLine, root, last);
     }
 
     /// <summary>Returns the initializer after a declaration's type, looking through type wrappers.</summary>

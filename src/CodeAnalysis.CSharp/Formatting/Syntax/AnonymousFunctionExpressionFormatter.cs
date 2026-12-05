@@ -334,17 +334,9 @@ internal static class AnonymousFunctionExpressionFormatter
             return false;
         }
 
-        bool singleLine = !context.IsMultiline(expression);
-
-        if (!singleLine && context.WillBeMultiline(expression, includeWidth: false))
-        {
-            return false;
-        }
-
         bool exceeds =
-            singleLine
-                ? context.IsMaxLineLengthExceeded(arrow)
-                : context.IsJoinedMaxLineLengthExceeded(arrow, expression.GetLastToken());
+            context.OnSameLine(arrow, expression.GetLastToken())
+            && context.IsMaxLineLengthExceeded(arrow);
 
         return (context.SignatureStaysMultiline(lambda) && context.HasMultilineSignature(lambda))
             || (exceeds && !context.FollowsNarrowLeftPart(arrow));

@@ -48,12 +48,9 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
         bool authoredMultiline = context.IsMultilineByDirectParts(node, includeWidth: true);
         Normalize(node, context, indent, authoredMultiline);
 
-        bool compact = context.OnSameLine(node.OpenBracketToken, node.CloseBracketToken);
-
         bool exceeded =
-            compact
-                ? context.IsMaxLineLengthExceeded(node.OpenBracketToken, node)
-                : !authoredMultiline && context.IsJoinedMaxLineLengthExceeded(node.OpenBracketToken, node.CloseBracketToken);
+            context.OnSameLine(node.OpenBracketToken, node.CloseBracketToken)
+            && context.IsMaxLineLengthExceeded(node.OpenBracketToken, node);
 
         if (exceeded)
         {

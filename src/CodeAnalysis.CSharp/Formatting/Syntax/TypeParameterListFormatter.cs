@@ -100,16 +100,8 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
             };
 
         SyntaxToken opener = node.LessThanToken;
-        SyntaxToken beforeName = context.PreviousToken(context.PreviousToken(opener));
 
-        bool exceeded =
-            parameters is { Parameters.Count: 0 } empty
-            && context.IsMultiline(empty)
-            && !context.OnSameLine(beforeName, opener)
-                ? context.IsJoinedPrefixExceeded(opener, empty.CloseParenToken, indentCount)
-                : context.IsMaxLineLengthExceeded(opener);
-
-        return exceeded
+        return context.IsMaxLineLengthExceeded(opener)
             && (parameters is null || !context.FitsAfterParameterChopping(parameters, node.Parent!, opener, indentCount));
     }
 }

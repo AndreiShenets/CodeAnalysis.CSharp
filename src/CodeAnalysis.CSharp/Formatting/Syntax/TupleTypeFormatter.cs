@@ -112,13 +112,8 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
 
     private static bool ExceedsWidth(TupleTypeSyntax node, FormatContext context)
     {
-        bool joined = context.IsMultiline(node);
-
-        bool exceeded =
-            joined
-                ? context.IsJoinedMaxLineLengthExceeded(node.OpenParenToken, node.CloseParenToken)
-                : context.IsMaxLineLengthExceeded(node.OpenParenToken);
-
-        return exceeded && !context.FitsAfterFollowingReduction(node, node.OpenParenToken, joined);
+        return context.OnSameLine(node.OpenParenToken, node.CloseParenToken)
+            && context.IsMaxLineLengthExceeded(node.OpenParenToken)
+            && !context.FitsAfterFollowingReduction(node, node.OpenParenToken);
     }
 }

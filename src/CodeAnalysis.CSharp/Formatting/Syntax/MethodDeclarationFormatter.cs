@@ -157,18 +157,11 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
 
         _ = ReformatAttributePlacement(node, context, indentCount);
 
-        // A header that spans lines only through breaks its parts will join measures as joined.
-        bool joinedHeader = !headerStaysMultiline && HasMultilineHeaderOrBody(node, context);
-
         if (node.Body is not null)
         {
             bool separate =
                 (headerStaysMultiline && HasMultilineHeaderOrBody(node, context))
-                || (
-                    joinedHeader
-                        ? context.IsJoinedMaxLineLengthExceeded(GetFirstHeaderToken(node), node.Body.GetLastToken())
-                        : context.IsMaxLineLengthExceeded(node.Body.GetFirstToken(), node)
-                );
+                || context.IsMaxLineLengthExceeded(node.Body.GetFirstToken(), node);
 
             _ = ReformatBodyPlacement(node, context, indentCount, separate);
         }
@@ -183,26 +176,13 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
                 context.OnSameLine(node.ExpressionBody.ArrowToken, node.ExpressionBody.Expression.GetFirstToken())
                 && !expressionBodyWillBeMultiline;
 
-            bool joinableClause = context.IsMultiline(node.ExpressionBody);
-
-            SyntaxToken joinedEnd =
-                node.SemicolonToken.RawKind != 0
-                    ? node.SemicolonToken
-                    : node.ExpressionBody.GetLastToken();
-
             bool separate =
                 HasExpandedConstraintSection(node, context)
                 || (
                     compactClause
                     && (
                         multilineSignature
-                        || (
-                            joinedHeader || joinableClause
-                                ? context.IsJoinedMaxLineLengthExceeded(joinedHeader
-                                        ? GetFirstHeaderToken(node)
-                                        : node.ExpressionBody.ArrowToken, joinedEnd, node)
-                                : context.IsMaxLineLengthExceeded(node.ExpressionBody.GetFirstToken(), node)
-                        )
+                        || context.IsMaxLineLengthExceeded(node.ExpressionBody.GetFirstToken(), node)
                     )
                 );
 

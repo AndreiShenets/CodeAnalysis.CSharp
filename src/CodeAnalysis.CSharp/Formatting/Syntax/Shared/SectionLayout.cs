@@ -80,8 +80,7 @@ internal static class SectionLayout
     }
 
     /// <summary>
-    /// Moves an inline constraint section to its own lines when its line, joined when its clauses will join,
-    /// exceeds the maximum or the placement width.
+    /// Moves an inline constraint section to its own lines when its line exceeds the maximum or the placement width.
     /// </summary>
     internal static bool ReformatConstraintSectionForWidth(
         this FormatContext context,
@@ -104,18 +103,12 @@ internal static class SectionLayout
             return false;
         }
 
-        // Clauses kept inline span lines only through breaks their constraints will join.
         bool exceeded =
             context.OnSameLine(firstWhere, lastClauseToken)
-                ? context.IsMaxLineLengthExceeded(firstWhere, node)
-                    || context.IsSyntaxLineWidthExceeded(node, firstWhere, HeaderWidthLayout.PlacementSyntaxWidthLimit)
-                : context.IsJoinedMaxLineLengthExceeded(firstWhere, lastClauseToken, node)
-                    || context.IsJoinedSyntaxLineWidthExceeded(
-                        node,
-                        firstWhere,
-                        lastClauseToken,
-                        HeaderWidthLayout.PlacementSyntaxWidthLimit
-                    );
+            && (
+                context.IsMaxLineLengthExceeded(firstWhere, node)
+                || context.IsSyntaxLineWidthExceeded(node, firstWhere, HeaderWidthLayout.PlacementSyntaxWidthLimit)
+            );
 
         if (!exceeded)
         {

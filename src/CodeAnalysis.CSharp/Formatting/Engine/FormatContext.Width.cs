@@ -110,44 +110,6 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
-    /// Tests the line that the range from <paramref name="first"/> through <paramref name="last"/> will occupy once
-    /// its whitespace-only breaks join with their owners' separators.
-    /// </summary>
-    /// <example>For <c>bool a = o is int</c> / <c>k;</c> from <c>=</c> through <c>k</c>, the joined line
-    /// <c>"        bool a = o is int k;"</c> is 27 columns: true at a maximum of 26.</example>
-    internal bool IsJoinedMaxLineLengthExceeded(SyntaxToken first, SyntaxToken last, SyntaxNode? bound = null)
-    {
-        int firstIndex = Gaps.IndexOf(first);
-        int lastIndex = Gaps.IndexOf(last);
-        long lastTextWidth = TextWidth(Gaps.GetTokenText(lastIndex));
-
-        if (bound is null)
-        {
-            return MeasureLineWidth(firstIndex, backwards: true, -1, includeBoundaryTrivia: true)
-                + GetJoinedSyntaxWidth(firstIndex, lastIndex, long.MaxValue)
-                + MeasureLineWidth(lastIndex, backwards: false, -1, includeBoundaryTrivia: true)
-                - lastTextWidth
-                > Options.MaxLineLength;
-        }
-
-        return MeasureLineWidth(firstIndex, backwards: true, FirstIndex(bound), includeBoundaryTrivia: true)
-            + GetJoinedSyntaxWidth(firstIndex, lastIndex, long.MaxValue)
-            + MeasureLineWidth(lastIndex, backwards: false, LastIndex(bound), includeBoundaryTrivia: true)
-            - lastTextWidth
-            > Options.MaxLineLength;
-    }
-
-    /// <summary>Tests the prefix of a joined range: the line before <paramref name="first"/> plus the joined range.</summary>
-    internal bool IsJoinedPrefixMaxLineLengthExceeded(SyntaxToken first, SyntaxToken last)
-    {
-        int firstIndex = Gaps.IndexOf(first);
-
-        return MeasureLineWidth(firstIndex, backwards: true, -1, includeBoundaryTrivia: true)
-            + GetJoinedSyntaxWidth(firstIndex, Gaps.IndexOf(last), long.MaxValue)
-            > Options.MaxLineLength;
-    }
-
-    /// <summary>
     /// Tests whether the code from <paramref name="first"/> through <paramref name="last"/> on one line, excluding
     /// indentation and outer trivia, is wider than <paramref name="limit"/>. The scan stops at a line break.
     /// </summary>
@@ -181,18 +143,6 @@ internal sealed partial class FormatContext
         int last = Math.Min(LastIndex(node), LineEndIndex(index));
 
         return MeasureLineWidth(first, backwards: false, last, includeBoundaryTrivia: false) > limit;
-    }
-
-    /// <summary>
-    /// Tests the joined code width of the node's tokens from the line of <paramref name="first"/> through the line
-    /// of <paramref name="last"/>, against <paramref name="limit"/>.
-    /// </summary>
-    internal bool IsJoinedSyntaxLineWidthExceeded(SyntaxNode node, SyntaxToken first, SyntaxToken last, uint limit)
-    {
-        int lineFirst = Math.Max(FirstIndex(node), LineStartIndex(Gaps.IndexOf(first)));
-        int lineLast = Math.Min(LastIndex(node), LineEndIndex(Gaps.IndexOf(last)));
-
-        return GetJoinedSyntaxWidth(lineFirst, lineLast, limit) > limit;
     }
 
     /// <summary>
@@ -719,14 +669,5 @@ internal sealed partial class FormatContext
         }
 
         return false;
-    }
-
-    private long TextWidth(string text)
-    {
-        long width = 0;
-
-        _ = AddTextWidth(text, backwards: false, ref width);
-
-        return width;
     }
 }

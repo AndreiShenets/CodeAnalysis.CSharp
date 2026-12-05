@@ -54,22 +54,4 @@ internal static class TypesPatternsAndQueriesQueries
 
         return false;
     }
-
-    /// <summary>Tests a joined prefix using its structural indentation.</summary>
-    internal static bool IsJoinedPrefixExceeded(
-        this FormatContext context,
-        SyntaxToken token,
-        SyntaxToken last,
-        uint indentCount
-    )
-    {
-        long indentWidth = (long)indentCount * context.Options.IndentSize;
-
-        return indentWidth >= context.Options.MaxLineLength
-            || context.IsJoinedSyntaxWidthExceeded(
-                context.GetLineLeadingToken(token),
-                last,
-                (uint)(context.Options.MaxLineLength - indentWidth)
-            );
-    }
 }

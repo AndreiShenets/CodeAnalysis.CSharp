@@ -92,11 +92,8 @@ internal sealed class CatchClauseFormatter : SyntaxFormatter<CatchClauseSyntax>
             multilineHeader
             || (
                 context.OnSameLine(preceding, filter)
-                && (
-                    context.OnSameLine(node.CatchKeyword, last)
-                        ? context.IsSyntaxWidthExceeded(node.CatchKeyword, last, InlineFilterHeaderLengthThreshold)
-                        : context.IsJoinedSyntaxWidthExceeded(node.CatchKeyword, last, InlineFilterHeaderLengthThreshold)
-                )
+                && context.OnSameLine(node.CatchKeyword, last)
+                && context.IsSyntaxWidthExceeded(node.CatchKeyword, last, InlineFilterHeaderLengthThreshold)
             );
 
         _ = context.ReformatBoundary(
@@ -105,14 +102,7 @@ internal sealed class CatchClauseFormatter : SyntaxFormatter<CatchClauseSyntax>
             BoundaryLayout.Structural(indent + 1, breakRequired: separate)
         );
 
-        if (context.OnSameLine(preceding, filter)
-            && (
-                context.IsMaxLineLengthExceeded(node.CatchKeyword)
-                || (
-                    !context.OnSameLine(node.CatchKeyword, last)
-                    && context.IsJoinedMaxLineLengthExceeded(node.CatchKeyword, last)
-                )
-            ))
+        if (context.OnSameLine(preceding, filter) && context.IsMaxLineLengthExceeded(node.CatchKeyword))
         {
             _ = context.ReformatBoundary(
                 preceding,
