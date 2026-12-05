@@ -38,9 +38,11 @@ internal sealed class BreakStatementFormatter : SyntaxFormatter<BreakStatementSy
                 }
         );
 
+    protected override void Join(BreakStatementSyntax node, FormatContext context) =>
+        _ = context.JoinTerminator(node);
+
     protected override void ReformatLayout(BreakStatementSyntax node, FormatContext context) =>
         _ = context.ReformatJumpStatement(
-            node,
             node.BreakKeyword,
 #pragma warning disable RSEXPERIMENTAL006 // A labeled jump name is a preview API in Roslyn 5.9.
             node.Name,

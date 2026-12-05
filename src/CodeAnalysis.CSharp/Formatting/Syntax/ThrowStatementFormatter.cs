@@ -44,9 +44,11 @@ internal sealed class ThrowStatementFormatter : SyntaxFormatter<ThrowStatementSy
                 }
         );
 
+    protected override void Join(ThrowStatementSyntax node, FormatContext context) =>
+        _ = context.JoinTerminator(node);
+
     protected override void ReformatLayout(ThrowStatementSyntax node, FormatContext context) =>
         _ = context.ReformatJumpStatement(
-            node,
             node.ThrowKeyword,
             node.Expression,
             node.SemicolonToken,

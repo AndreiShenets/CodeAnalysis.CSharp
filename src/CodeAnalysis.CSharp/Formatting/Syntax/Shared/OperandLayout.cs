@@ -98,14 +98,12 @@ internal static class OperandLayout
     /// becomes <c>break;</c>.</example>
     internal static bool ReformatJumpStatement(
         this FormatContext context,
-        StatementSyntax statement,
         SyntaxToken keyword,
         SyntaxNode? operand,
         SyntaxToken semicolon,
         uint indentCount
     )
     {
-        bool joined = context.JoinTerminator(statement);
         bool operandChanged = false;
 
         if (operand is not null)
@@ -126,7 +124,7 @@ internal static class OperandLayout
         bool terminatorChanged =
             context.ReformatBoundary(last, semicolon, BoundaryLayout.Structural(indentCount, breakRequired: false));
 
-        return joined || operandChanged || terminatorChanged;
+        return operandChanged || terminatorChanged;
     }
 
     /// <summary>

@@ -44,9 +44,11 @@ internal sealed class ReturnStatementFormatter : SyntaxFormatter<ReturnStatement
                 }
         );
 
+    protected override void Join(ReturnStatementSyntax node, FormatContext context) =>
+        _ = context.JoinTerminator(node);
+
     protected override void ReformatLayout(ReturnStatementSyntax node, FormatContext context) =>
         _ = context.ReformatJumpStatement(
-            node,
             node.ReturnKeyword,
             node.Expression,
             node.SemicolonToken,

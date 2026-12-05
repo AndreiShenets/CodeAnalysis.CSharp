@@ -47,14 +47,17 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
     protected override void NormalizeInlineSpacing(ParameterSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    protected override void ReformatLayout(ParameterSyntax node, FormatContext context)
+    protected override void Join(ParameterSyntax node, FormatContext context)
     {
-        uint indent = context.GetBaseline(node);
-
         if (node.Default is { } initializer && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer))
         {
             _ = context.JoinWhitespaceOnly(context.PreviousToken(initializer.EqualsToken), initializer, InlineSeparator.Space);
         }
+    }
+
+    protected override void ReformatLayout(ParameterSyntax node, FormatContext context)
+    {
+        uint indent = context.GetBaseline(node);
 
         bool typeMultiline = node.Type is { } type && context.WillBeMultiline(type);
         List<SyntaxNodeOrToken> header = GetHeaderParts(node);

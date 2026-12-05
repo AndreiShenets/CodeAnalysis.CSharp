@@ -40,7 +40,7 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
                 }
         );
 
-    protected override void ReformatLayout(SubpatternSyntax node, FormatContext context)
+    protected override void Join(SubpatternSyntax node, FormatContext context)
     {
         if (node.ExpressionColon is not { } expressionColon)
         {
@@ -57,6 +57,14 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
         else
         {
             _ = context.JoinWhitespaceOnly(colon, node.Pattern, InlineSeparator.Space);
+        }
+    }
+
+    protected override void ReformatLayout(SubpatternSyntax node, FormatContext context)
+    {
+        if (node.ExpressionColon is not { } expressionColon)
+        {
+            return;
         }
 
         _ = context.ReformatBoundary(

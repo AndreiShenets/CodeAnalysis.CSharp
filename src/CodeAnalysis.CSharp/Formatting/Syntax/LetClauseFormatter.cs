@@ -42,10 +42,8 @@ internal sealed class LetClauseFormatter : SyntaxFormatter<LetClauseSyntax>
                 }
         );
 
-    protected override void ReformatLayout(LetClauseSyntax node, FormatContext context)
+    protected override void Join(LetClauseSyntax node, FormatContext context)
     {
-        uint indentCount = context.GetBaseline(node);
-
         if (!context.OnSameLine(node.Identifier, node.EqualsToken)
             && !context.OnSameLine(node.EqualsToken, node.Expression)
             && !context.JoinWhitespaceOnly(node.Identifier, node.EqualsToken, InlineSeparator.Space)
@@ -53,6 +51,11 @@ internal sealed class LetClauseFormatter : SyntaxFormatter<LetClauseSyntax>
         {
             _ = context.JoinWhitespaceOnly(node.EqualsToken, node.Expression, InlineSeparator.Space);
         }
+    }
+
+    protected override void ReformatLayout(LetClauseSyntax node, FormatContext context)
+    {
+        uint indentCount = context.GetBaseline(node);
 
         _ = context.ReformatBoundaries(
             [node.LetKeyword, node.Identifier, node.EqualsToken],

@@ -41,10 +41,12 @@ internal sealed class GotoStatementFormatter : SyntaxFormatter<GotoStatementSynt
                 }
         );
 
+    protected override void Join(GotoStatementSyntax node, FormatContext context) =>
+        _ = context.JoinTerminator(node);
+
     protected override void ReformatLayout(GotoStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        _ = context.JoinTerminator(node);
 
         List<SyntaxNodeOrToken> parts = [node.GotoKeyword];
 

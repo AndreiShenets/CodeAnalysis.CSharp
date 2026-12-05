@@ -38,9 +38,11 @@ internal sealed class ContinueStatementFormatter : SyntaxFormatter<ContinueState
                 }
         );
 
+    protected override void Join(ContinueStatementSyntax node, FormatContext context) =>
+        _ = context.JoinTerminator(node);
+
     protected override void ReformatLayout(ContinueStatementSyntax node, FormatContext context) =>
         _ = context.ReformatJumpStatement(
-            node,
             node.ContinueKeyword,
 #pragma warning disable RSEXPERIMENTAL006 // A labeled jump name is a preview API in Roslyn 5.9.
             node.Name,

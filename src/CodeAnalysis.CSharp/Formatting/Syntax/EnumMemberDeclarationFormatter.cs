@@ -42,16 +42,19 @@ internal sealed class EnumMemberDeclarationFormatter : SyntaxFormatter<EnumMembe
             _ => null
         };
 
-    protected override void ReformatLayout(EnumMemberDeclarationSyntax node, FormatContext context)
+    protected override void Join(EnumMemberDeclarationSyntax node, FormatContext context)
     {
-        uint indent = context.GetBaseline(node);
-
         if (node.EqualsValue is { } clause
             && !context.OnSameLine(node.Identifier, clause.EqualsToken)
             && !context.OnSameLine(clause.EqualsToken, clause.Value))
         {
             _ = context.JoinWhitespaceOnly(node.Identifier, clause.EqualsToken, InlineSeparator.Space);
         }
+    }
+
+    protected override void ReformatLayout(EnumMemberDeclarationSyntax node, FormatContext context)
+    {
+        uint indent = context.GetBaseline(node);
 
         _ = context.ReformatAttributeSequence(node, indent);
     }

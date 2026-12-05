@@ -31,10 +31,8 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
     protected override void NormalizeInlineSpacing(VariableDeclaratorSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    protected override void ReformatLayout(VariableDeclaratorSyntax node, FormatContext context)
+    protected override void Join(VariableDeclaratorSyntax node, FormatContext context)
     {
-        uint indent = context.GetBaseline(node) + 1;
-
         if (node.ArgumentList is { } arguments)
         {
             _ = context.JoinWhitespaceOnly(node.Identifier, arguments, InlineSeparator.None);
@@ -44,6 +42,11 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
         {
             _ = context.JoinWhitespaceOnly(node.Identifier, initializer, InlineSeparator.Space);
         }
+    }
+
+    protected override void ReformatLayout(VariableDeclaratorSyntax node, FormatContext context)
+    {
+        uint indent = context.GetBaseline(node) + 1;
 
         if (((SyntaxNode?)node.ArgumentList ?? node.Initializer) is { } child)
         {

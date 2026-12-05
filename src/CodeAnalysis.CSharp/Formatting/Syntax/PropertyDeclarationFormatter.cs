@@ -42,6 +42,14 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
 {
     internal static PropertyDeclarationFormatter Instance { get; } = new();
 
+    protected override void Join(PropertyDeclarationSyntax node, FormatContext context)
+    {
+        if (node.Initializer is { } initializer)
+        {
+            _ = MembersQueries.JoinLoneEquals(context, node, initializer);
+        }
+    }
+
     protected override void ReformatLayout(PropertyDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -60,11 +68,6 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         // An arrow expression whose only breaks its owners will join measures its line as joined.
         bool expressionJoins =
             node.ExpressionBody is { } expressionBody && context.WillJoinToOneLine(expressionBody.Expression);
-
-        if (node.Initializer is { } initializer)
-        {
-            _ = MembersQueries.JoinLoneEquals(context, node, initializer);
-        }
 
         ReformatStructure(node, context, indentCount, typeStaysMultiline, headerPartWillBeMultiline, expressionJoins);
 

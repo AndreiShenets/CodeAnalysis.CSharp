@@ -47,11 +47,12 @@ internal sealed class YieldStatementFormatter : SyntaxFormatter<YieldStatementSy
                 }
         );
 
+    protected override void Join(YieldStatementSyntax node, FormatContext context) =>
+        _ = context.JoinTerminator(node);
+
     protected override void ReformatLayout(YieldStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-
-        _ = context.JoinTerminator(node);
 
         BoundaryLayout continuation = BoundaryLayout.Structural(indent + 1, breakRequired: false);
         _ = context.ReformatBoundary(node.YieldKeyword, node.ReturnOrBreakKeyword, continuation);
