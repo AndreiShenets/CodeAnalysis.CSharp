@@ -134,7 +134,7 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
         }
 
         uint lineIndent =
-            context.OnSameLine(FormatContext.FirstToken(header[0]), node.Identifier) ? indent : indent + 1;
+            context.OnSameLine(context.FirstToken(header[0]), node.Identifier) ? indent : indent + 1;
 
         return context.FitsAfterValueSplit(initializer, node, node.Identifier, lineIndent);
     }

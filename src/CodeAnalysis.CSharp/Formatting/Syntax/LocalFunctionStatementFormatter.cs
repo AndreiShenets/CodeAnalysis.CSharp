@@ -65,7 +65,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         uint indent = context.GetBaseline(node);
         bool multilineType = context.StaysMultiline(node.ReturnType, includeWidth: false);
         uint parameterIndent = context.GetBaseline(node.ParameterList);
-        SyntaxToken firstHeader = FormatContext.GetFirstHeaderToken(node);
+        SyntaxToken firstHeader = context.GetFirstHeaderToken(node);
 
         ReformatStructure(node, context, indent, multilineType, parameterIndent);
 
@@ -172,8 +172,8 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         bool sameLine =
             context.ConnectsAfterPartJoins(
                 parent,
-                FormatContext.GetFirstHeaderToken(parent),
-                FormatContext.FirstToken(child)
+                context.GetFirstHeaderToken(parent),
+                context.FirstToken(child)
             );
 
         return (parent, sameLine ? 0u : 1u);
@@ -255,7 +255,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         bool multilineType
     )
     {
-        SyntaxToken first = FormatContext.GetFirstHeaderToken(node);
+        SyntaxToken first = context.GetFirstHeaderToken(node);
 
         if (node.AttributeLists.Count > 0 && context.IsLeading(first))
         {
@@ -309,7 +309,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
 
     internal static bool HasMultilineHeaderOrBody(LocalFunctionStatementSyntax node, FormatContext context) =>
         context.IsMultilineAfterJoins(
-            FormatContext.GetFirstHeaderToken(node),
+            context.GetFirstHeaderToken(node),
             node.GetLastToken(),
             node.ParameterList,
             node.ConstraintClauses

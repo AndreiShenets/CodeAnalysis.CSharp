@@ -59,7 +59,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
 
     private static void ReformatHeaderForWidth(DelegateDeclarationSyntax node, FormatContext context, uint indent)
     {
-        if (context.FitsAfterParameterChopping(node.ParameterList, node, FormatContext.GetFirstHeaderToken(node), indent))
+        if (context.FitsAfterParameterChopping(node.ParameterList, node, context.GetFirstHeaderToken(node), indent))
         {
             return;
         }
@@ -129,7 +129,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
             );
         }
 
-        SyntaxToken first = FormatContext.GetFirstHeaderToken(node);
+        SyntaxToken first = context.GetFirstHeaderToken(node);
 
         _ = context.ReformatConstraintSection(
             node.ConstraintClauses,
@@ -154,7 +154,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
     }
 
     private static uint GetSectionIndent(DelegateDeclarationSyntax node, FormatContext context, uint indent) =>
-        indent + (context.OnSameLine(FormatContext.GetFirstHeaderToken(node), node.Identifier) ? 1u : 2u);
+        indent + (context.OnSameLine(context.GetFirstHeaderToken(node), node.Identifier) ? 1u : 2u);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         DelegateDeclarationSyntax parent,
@@ -170,7 +170,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         if (!child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             bool connected =
-                context.ConnectsAfterPartJoins(parent, FormatContext.GetFirstHeaderToken(parent), FormatContext.FirstToken(child));
+                context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child));
 
             return (parent, connected ? 0u : 1u);
         }

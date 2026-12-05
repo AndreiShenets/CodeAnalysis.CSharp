@@ -52,7 +52,7 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
     protected override void ReformatLayout(EnumDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        SyntaxToken first = FormatContext.GetFirstHeaderToken(node);
+        SyntaxToken first = context.GetFirstHeaderToken(node);
         SyntaxToken last = node.GetLastToken();
         bool preserveMultiline = context.WillBeMultilineByDirectParts(node, first, last, includeWidth: true);
         bool? baseStaysMultiline = node.BaseList is { } list ? context.StaysMultiline(list) : null;
@@ -147,7 +147,7 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
             context.OnSameLine(node.Identifier, list.ColonToken)
             && context.GetTrailingTrivia(list.ColonToken).Any(GapTable.ContainsLineBreak);
 
-        bool headerMultiline = !context.OnSameLine(FormatContext.GetFirstHeaderToken(node), node.Identifier);
+        bool headerMultiline = !context.OnSameLine(context.GetFirstHeaderToken(node), node.Identifier);
 
         bool required =
             !trailingColon
@@ -164,7 +164,7 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
 
         bool expanded =
             forceExpansion
-            || context.HasBreakBetweenDirectParts(node, FormatContext.GetFirstHeaderToken(node), node.GetLastToken());
+            || context.HasBreakBetweenDirectParts(node, context.GetFirstHeaderToken(node), node.GetLastToken());
 
         bool changed =
             context.ReformatBoundary(

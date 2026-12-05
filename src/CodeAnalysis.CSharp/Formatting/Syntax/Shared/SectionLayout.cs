@@ -67,7 +67,7 @@ internal static class SectionLayout
 
         bool expanded =
             clauses.Count > 2
-            || context.IsMultilineAfterEmptyJoin(firstHeaderToken, FormatContext.LastToken(precedingHeader), emptyJoinList)
+            || context.IsMultilineAfterEmptyJoin(firstHeaderToken, context.LastToken(precedingHeader), emptyJoinList)
             || HasSeparatedClause(context, clauses);
 
         List<SyntaxNodeOrToken> parts = [precedingHeader];

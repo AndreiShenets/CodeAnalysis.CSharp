@@ -99,7 +99,7 @@ internal static class TypeDeclarationLayout
             bool headerMultiline =
                 context.IsMultilineAfterJoins(
                     prefix[0],
-                    FormatContext.LastToken(lastHeader),
+                    context.LastToken(lastHeader),
                     parameters,
                     node.ConstraintClauses,
                     joiningBase
@@ -176,8 +176,8 @@ internal static class TypeDeclarationLayout
         bool required =
             !trailingColon
             && (context.IsMultilineAfterEmptyJoin(
-                    FormatContext.GetFirstHeaderToken(node),
-                    FormatContext.LastToken(previous),
+                    context.GetFirstHeaderToken(node),
+                    context.LastToken(previous),
                     GetParameters(node)
                 )
                 || BaseListFormatter.RequiresChopping(list, context, baseStaysMultiline)
@@ -221,7 +221,7 @@ internal static class TypeDeclarationLayout
             : node.BaseList?.AsSyntaxNodeOrToken() ?? GetHeaderBeforeBase(node);
 
     private static uint GetSectionIndent(TypeDeclarationSyntax node, FormatContext context, uint indent) =>
-        indent + (context.OnSameLine(FormatContext.GetFirstHeaderToken(node), node.Identifier) ? 1u : 2u);
+        indent + (context.OnSameLine(context.GetFirstHeaderToken(node), node.Identifier) ? 1u : 2u);
 
     internal static (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         BaseTypeDeclarationSyntax parent,
@@ -249,7 +249,7 @@ internal static class TypeDeclarationLayout
 
         if (child == parent.Identifier)
         {
-            return (parent, context.ConnectsAfterPartJoins(parent, FormatContext.GetFirstHeaderToken(parent), parent.Identifier) ? 0u : 1u);
+            return (parent, context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), parent.Identifier) ? 0u : 1u);
         }
 
         return context.GetDefaultChildBaseline(parent, child);

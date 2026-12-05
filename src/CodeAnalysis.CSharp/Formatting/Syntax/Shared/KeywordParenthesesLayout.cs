@@ -129,7 +129,7 @@ internal static class KeywordParenthesesLayout
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            if (!context.OnSameLine(previous, FormatContext.FirstToken(content)))
+            if (!context.OnSameLine(previous, context.FirstToken(content)))
             {
                 return true;
             }
@@ -139,7 +139,7 @@ internal static class KeywordParenthesesLayout
                 return true;
             }
 
-            previous = FormatContext.LastToken(content);
+            previous = context.LastToken(content);
         }
 
         return !context.OnSameLine(previous, closeParen);

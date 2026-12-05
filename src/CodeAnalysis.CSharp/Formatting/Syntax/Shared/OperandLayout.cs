@@ -156,7 +156,7 @@ internal static class OperandLayout
             return true;
         }
 
-        if (context.OnSameLine(previous, FormatContext.FirstToken(following)))
+        if (context.OnSameLine(previous, context.FirstToken(following)))
         {
             return false;
         }

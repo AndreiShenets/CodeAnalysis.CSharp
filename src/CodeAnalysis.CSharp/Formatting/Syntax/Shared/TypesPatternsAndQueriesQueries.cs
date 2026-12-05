@@ -25,7 +25,7 @@ internal static class TypesPatternsAndQueriesQueries
         SyntaxNodeOrToken child
     )
     {
-        SyntaxToken first = FormatContext.FirstToken(child);
+        SyntaxToken first = context.FirstToken(child);
 
         return context.IsLineLeading(child)
             ? (context.GetLineLeadingToken(context.PreviousToken(first)), 1u)
@@ -41,7 +41,7 @@ internal static class TypesPatternsAndQueriesQueries
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            if (FormatContext.GetFirstHeaderToken(ancestor) != first)
+            if (context.GetFirstHeaderToken(ancestor) != first)
             {
                 return false;
             }

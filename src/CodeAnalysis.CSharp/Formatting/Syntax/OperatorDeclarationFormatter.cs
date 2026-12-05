@@ -310,7 +310,7 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         }
 
         uint offset =
-            context.ConnectsAfterPartJoins(parent, FormatContext.GetFirstHeaderToken(parent), FormatContext.FirstToken(child))
+            context.ConnectsAfterPartJoins(parent, context.GetFirstHeaderToken(parent), context.FirstToken(child))
                 ? 0u
                 : 1u;
 

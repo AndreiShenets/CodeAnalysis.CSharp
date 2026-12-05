@@ -85,7 +85,7 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         && !context.IsLineLeading(child)
         && parent.Parent is { } host
         && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
-        && parent.GetFirstToken() != FormatContext.GetFirstHeaderToken(host)
+        && parent.GetFirstToken() != context.GetFirstHeaderToken(host)
         && context.IsLineLeading(parent)
             ? (parent, 1u)
             : context.GetDefaultChildBaseline(parent, child);

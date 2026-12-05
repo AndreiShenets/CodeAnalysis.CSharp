@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -7,10 +8,13 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
 /// <summary>
 /// Structural baselines: indentation levels resolved from syntax relationships and line-leading placement in the
-/// current layout, by walking <c>(Source, Offset)</c> relations up the connected tree. Nothing is cached.
+/// current layout, by walking <c>(Source, Offset)</c> relations up the connected tree. Only the layout-independent
+/// shared-beginning hops are cached, so a long left-nested chain resolves in one step.
 /// </summary>
 internal sealed partial class FormatContext
 {
+    private readonly Dictionary<SyntaxNode, SyntaxNode> _sharedBeginningRoots = [];
+
     /// <summary>
     /// Returns a part's structural indentation level in the current layout: the sum of offsets along its chain of
     /// baseline sources up to the root.
@@ -36,6 +40,11 @@ internal sealed partial class FormatContext
                 CancellationToken.ThrowIfCancellationRequested();
             }
 
+            if (current.AsNode() is { } node)
+            {
+                current = GetSharedBeginningRoot(node);
+            }
+
             (SyntaxNodeOrToken source, uint offset) = GetRelation(current);
 
             total += offset;
@@ -43,6 +52,45 @@ internal sealed partial class FormatContext
         }
 
         return total;
+    }
+
+    /// <summary>
+    /// Returns the outermost ancestor that <paramref name="node"/> reaches through shared-beginning relations: each
+    /// starts with its parent's first header token, so it resolves from the parent at offset 0 in every layout.
+    /// </summary>
+    /// <example>In <c>a + b + c</c>, <c>a</c> and <c>a + b</c> return the whole expression.</example>
+    private SyntaxNode GetSharedBeginningRoot(SyntaxNode node)
+    {
+        List<SyntaxNode>? path = null;
+        SyntaxNode current = node;
+
+        while (true)
+        {
+            if (_sharedBeginningRoots.TryGetValue(current, out SyntaxNode? cached))
+            {
+                current = cached;
+
+                break;
+            }
+
+            if (current.Parent is not { } parent || FirstToken(current) != GetFirstHeaderToken(parent))
+            {
+                break;
+            }
+
+            (path ??= []).Add(current);
+            current = parent;
+        }
+
+        if (path is not null)
+        {
+            foreach (SyntaxNode member in path)
+            {
+                _sharedBeginningRoots[member] = current;
+            }
+        }
+
+        return current;
     }
 
     /// <summary>
@@ -148,12 +196,12 @@ internal sealed partial class FormatContext
     /// start independently of breaks inside preceding attribute lists.
     /// </summary>
     /// <example>For <c>[In]</c> / <c>ref int value</c>, returns <c>ref</c>.</example>
-    internal static SyntaxToken GetFirstHeaderToken(SyntaxNode node)
+    internal SyntaxToken GetFirstHeaderToken(SyntaxNode node)
     {
         SyntaxList<AttributeListSyntax> attributes = node.GetAttributeLists();
 
         return attributes.Count == 0
-            ? node.GetFirstToken()
+            ? FirstToken(node)
             : attributes[attributes.Count - 1].GetLastToken().GetNextToken();
     }
 

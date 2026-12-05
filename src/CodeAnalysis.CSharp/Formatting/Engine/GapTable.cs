@@ -114,6 +114,90 @@ internal sealed class GapTable
 
     internal bool TryGetIndex(SyntaxToken token, out int index) => _indexes.TryGetValue(token, out index);
 
+    /// <summary>
+    /// Returns <c>node.GetFirstToken()</c> by position in O(log N); Roslyn walks the node's left spine, which is
+    /// as deep as a long left-nested operator chain.
+    /// </summary>
+    internal SyntaxToken GetFirstToken(SyntaxNode node)
+    {
+        int end = node.FullSpan.End;
+
+        for (int index = FindFirstStartingAtOrAfter(node.FullSpan.Start);
+            index < _tokens.Length && _tokens[index].FullSpan.End <= end;
+            index++)
+        {
+            if (!_tokens[index].Span.IsEmpty)
+            {
+                return _tokens[index];
+            }
+        }
+
+        // Not in this table, such as structured trivia, or no token with text.
+        return node.GetFirstToken();
+    }
+
+    /// <summary>Returns <c>node.GetLastToken()</c> by position in O(log N).</summary>
+    internal SyntaxToken GetLastToken(SyntaxNode node)
+    {
+        int start = node.FullSpan.Start;
+
+        for (int index = FindFirstEndingAfter(node.FullSpan.End) - 1;
+            index >= 0 && _tokens[index].FullSpan.Start >= start;
+            index--)
+        {
+            if (!_tokens[index].Span.IsEmpty)
+            {
+                return _tokens[index];
+            }
+        }
+
+        return node.GetLastToken();
+    }
+
+    private int FindFirstStartingAtOrAfter(int position)
+    {
+        int low = 0;
+        int high = _tokens.Length;
+
+        while (low < high)
+        {
+            int middle = low + (high - low) / 2;
+
+            if (_tokens[middle].FullSpan.Start < position)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        return low;
+    }
+
+    private int FindFirstEndingAfter(int position)
+    {
+        int low = 0;
+        int high = _tokens.Length;
+
+        while (low < high)
+        {
+            int middle = low + (high - low) / 2;
+
+            if (_tokens[middle].FullSpan.End <= position)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        return low;
+    }
+
     internal SyntaxTriviaList GetLeading(int tokenIndex) => _leading[tokenIndex];
 
     internal SyntaxTriviaList GetTrailing(int tokenIndex) => _trailing[tokenIndex];

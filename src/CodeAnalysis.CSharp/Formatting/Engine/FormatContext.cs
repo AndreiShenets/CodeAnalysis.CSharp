@@ -79,11 +79,13 @@ internal sealed partial class FormatContext
         return result;
     }
 
-    internal static SyntaxToken FirstToken(SyntaxNodeOrToken part) =>
-        part.IsToken ? part.AsToken() : part.AsNode()!.GetFirstToken();
+    /// <summary>Returns a part's first token with text, in O(log N) for nodes.</summary>
+    internal SyntaxToken FirstToken(SyntaxNodeOrToken part) =>
+        part.IsToken ? part.AsToken() : Gaps.GetFirstToken(part.AsNode()!);
 
-    internal static SyntaxToken LastToken(SyntaxNodeOrToken part) =>
-        part.IsToken ? part.AsToken() : part.AsNode()!.GetLastToken();
+    /// <summary>Returns a part's last token with text, in O(log N) for nodes.</summary>
+    internal SyntaxToken LastToken(SyntaxNodeOrToken part) =>
+        part.IsToken ? part.AsToken() : Gaps.GetLastToken(part.AsNode()!);
 
     internal int IndexOf(SyntaxToken token) => Gaps.IndexOf(token);
 

@@ -75,7 +75,7 @@ internal static class HeaderWidthLayout
         for (int index = getParts().Count - 1; index > 0; index--)
         {
             IReadOnlyList<SyntaxNodeOrToken> parts = getParts();
-            SyntaxToken first = FormatContext.FirstToken(parts[index]);
+            SyntaxToken first = context.FirstToken(parts[index]);
 
             // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
             bool multiline =
@@ -83,7 +83,7 @@ internal static class HeaderWidthLayout
                 && partNode != joiningPart
                 && context.IsMultiline(partNode);
 
-            if (!context.CanWrapHeaderPart(node, first, FormatContext.FirstToken(parts[0]), joiningPart, indentCount)
+            if (!context.CanWrapHeaderPart(node, first, context.FirstToken(parts[0]), joiningPart, indentCount)
                 || (!multiline && context.FollowsNarrowLeftPart(first))
             )
             {
@@ -134,7 +134,7 @@ internal static class HeaderWidthLayout
 
         for (int index = parts.Count - 1; index > 0; index--)
         {
-            SyntaxToken first = FormatContext.FirstToken(parts[index]);
+            SyntaxToken first = context.FirstToken(parts[index]);
 
             (SyntaxToken First, SyntaxToken Last)? joinedRange =
                 joiningPart is not null
