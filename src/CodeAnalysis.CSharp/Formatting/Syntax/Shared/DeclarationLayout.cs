@@ -118,7 +118,7 @@ internal static class DeclarationLayout
         bool joined = false
     )
     {
-        SyntaxNode root = context.Gaps.Root;
+        SyntaxNode root = context.Root;
 
         if (GetFollowingExpressionBody(type) is { } expressionBody
             && SharesLine(expressionBody.ArrowToken)

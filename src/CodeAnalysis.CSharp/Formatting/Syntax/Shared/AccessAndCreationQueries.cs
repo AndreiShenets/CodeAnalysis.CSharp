@@ -27,30 +27,6 @@ internal static class AccessAndCreationQueries
         }
     }
 
-    /// <summary>Moves the whitespace-only break between a hop prefix and its dot before the prefix.</summary>
-    internal static void MoveHopBreak(FormatContext context, SyntaxToken prefix, SyntaxToken following)
-    {
-        int prefixIndex = context.Gaps.IndexOf(prefix);
-
-        if (context.Gaps.IsFrozenGap(prefixIndex) || !context.CanJoin(following))
-        {
-            return;
-        }
-
-        // A prefix already leading its line has the break before it; only the break after it is joined.
-        bool prefixLeads = context.IsLineLeading(prefix);
-
-        SyntaxTriviaList trailing =
-            context.Gaps.GetGapTrailing(prefixIndex)
-                .AddRange(context.GetTrailingTrivia(prefix))
-                .AddRange(context.GetLeadingTrivia(following));
-
-        if (context.JoinWhitespaceOnly(prefix, following, InlineSeparator.None) && !prefixLeads)
-        {
-            _ = context.Gaps.WriteGap(prefixIndex, trailing, context.GetLeadingTrivia(prefix));
-        }
-    }
-
     internal static bool WillChopArguments(
         FormatContext context,
         BaseArgumentListSyntax node,
@@ -339,7 +315,7 @@ internal sealed class ConnectedAccessChain
                 || IsComplex(_segments[1], includeWidth)
                 || (
                     includeWidth
-                    && _context.IsMaxLineLengthExceeded(_root.GetFirstToken(), _context.Gaps.Root, _segments[1].LastToken)
+                    && _context.IsMaxLineLengthExceeded(_root.GetFirstToken(), _context.Root, _segments[1].LastToken)
                 )
             );
     }
@@ -385,7 +361,7 @@ internal sealed class ConnectedAccessChain
         {
             return last.RawKind == 0
                 ? _context.IsMaxLineLengthExceeded(first)
-                : _context.IsMaxLineLengthExceeded(first, _context.Gaps.Root, last);
+                : _context.IsMaxLineLengthExceeded(first, _context.Root, last);
         }
 
         long indent = (long)(_context.GetBaseline(_root) + 1) * _context.Options.IndentSize;

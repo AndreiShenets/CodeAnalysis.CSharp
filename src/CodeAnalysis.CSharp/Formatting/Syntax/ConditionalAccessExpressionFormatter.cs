@@ -56,7 +56,7 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
 
         uint boundIndent = hopBreaks ? hopIndent : context.GetBaseline(node.WhenNotNull);
 
-        AccessAndCreationQueries.MoveHopBreak(context, question, node.WhenNotNull.GetFirstToken());
+        context.MoveHopBreak(question, node.WhenNotNull.GetFirstToken());
 
         _ = context.ReformatBoundary(node.Expression, question, BoundaryLayout.Structural(hopIndent, hopBreaks));
         _ = context.ReformatBoundary(question, node.WhenNotNull, BoundaryLayout.Structural(boundIndent, breakRequired: false));

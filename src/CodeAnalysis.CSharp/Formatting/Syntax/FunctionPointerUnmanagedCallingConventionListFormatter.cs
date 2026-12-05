@@ -89,5 +89,5 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
     private static bool ExceedsWidth(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context) =>
         node.CallingConventions.Count > 0
         && context.NextToken(node.CloseBracketToken) is { RawKind: not 0 } following
-        && context.IsMaxLineLengthExceeded(node.OpenBracketToken, context.Gaps.Root, following);
+        && context.IsMaxLineLengthExceeded(node.OpenBracketToken, context.Root, following);
 }

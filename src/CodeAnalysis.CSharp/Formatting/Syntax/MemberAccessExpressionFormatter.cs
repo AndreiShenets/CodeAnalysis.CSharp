@@ -53,7 +53,7 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
 
             if (context.OnSameLine(bang.Operand, leading))
             {
-                AccessAndCreationQueries.MoveHopBreak(context, leading, node.OperatorToken);
+                context.MoveHopBreak(leading, node.OperatorToken);
             }
         }
 

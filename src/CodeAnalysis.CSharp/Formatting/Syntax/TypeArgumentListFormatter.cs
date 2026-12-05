@@ -169,12 +169,12 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
             && context.WillBeMultiline(arguments)
         )
         {
-            return context.IsMaxLineLengthExceeded(first, context.Gaps.Root, arguments.OpenParenToken);
+            return context.IsMaxLineLengthExceeded(first, context.Root, arguments.OpenParenToken);
         }
 
         if (DeclarationLayout.GetFollowingExpressionBody(node.Parent!) is { } expressionBody
             && context.OnSameLine(first, expressionBody.ArrowToken)
-            && !context.IsMaxLineLengthExceeded(first, context.Gaps.Root, expressionBody.ArrowToken)
+            && !context.IsMaxLineLengthExceeded(first, context.Root, expressionBody.ArrowToken)
         )
         {
             return false;
@@ -184,11 +184,11 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
             && context.OnSameLine(first, parameters.GetFirstToken())
         )
         {
-            return context.IsMaxLineLengthExceeded(first, context.Gaps.Root, parameters.GetFirstToken());
+            return context.IsMaxLineLengthExceeded(first, context.Root, parameters.GetFirstToken());
         }
 
         if (DeclarationLayout.GetFollowingInitializer(node.Parent!) is { } initializer
-            && context.FitsAfterValueSplit(initializer, context.Gaps.Root, first)
+            && context.FitsAfterValueSplit(initializer, context.Root, first)
         )
         {
             return false;

@@ -92,7 +92,7 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
             && context.OnSameLine(node.Left, node.OperatorToken)
             && context.IsMaxLineLengthExceeded(
                 node.OperatorToken,
-                context.Gaps.Root,
+                context.Root,
                 node.OperatorToken,
                 includeRetainedBoundaryTrivia: true
             )

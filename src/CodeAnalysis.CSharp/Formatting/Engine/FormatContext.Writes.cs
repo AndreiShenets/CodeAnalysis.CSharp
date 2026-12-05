@@ -225,6 +225,31 @@ internal sealed partial class FormatContext
     internal bool ReformatLeadingTrivia(SyntaxNodeOrToken part, uint indentCount) =>
         ReformatLeadingTrivia(part, indentCount, indentCount);
 
+    /// <summary>Moves the whitespace-only break between a hop prefix and its dot before the prefix.</summary>
+    /// <example><c>a?</c> / <c>.b</c> becomes <c>a</c> / <c>?.b</c>.</example>
+    internal void MoveHopBreak(SyntaxToken prefix, SyntaxToken following)
+    {
+        int prefixIndex = Gaps.IndexOf(prefix);
+
+        if (Gaps.IsFrozenGap(prefixIndex) || !CanJoin(following))
+        {
+            return;
+        }
+
+        // A prefix already leading its line has the break before it; only the break after it is joined.
+        bool prefixLeads = IsLineLeading(prefix);
+
+        SyntaxTriviaList trailing =
+            Gaps.GetGapTrailing(prefixIndex)
+                .AddRange(GetTrailingTrivia(prefix))
+                .AddRange(GetLeadingTrivia(following));
+
+        if (JoinWhitespaceOnly(prefix, following, InlineSeparator.None) && !prefixLeads)
+        {
+            _ = Gaps.WriteGap(prefixIndex, trailing, GetLeadingTrivia(prefix));
+        }
+    }
+
     /// <summary>Replaces a token's text, as value-preserving raw-string reindentation does.</summary>
     internal bool WriteTokenText(SyntaxToken token, string text) => Gaps.WriteTokenText(Gaps.IndexOf(token), text);
 

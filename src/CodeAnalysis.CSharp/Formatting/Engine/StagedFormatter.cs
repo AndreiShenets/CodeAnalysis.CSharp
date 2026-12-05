@@ -29,8 +29,9 @@ internal static class StagedFormatter
         CancellationToken cancellationToken
     )
     {
-        FormatContext context = CreateContext(root, options, semanticModel, cancellationToken);
-        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, context.Gaps, cancellationToken);
+        GapTable gaps = CreateGapTable(root, semanticModel, cancellationToken);
+        FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
+        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
@@ -46,9 +47,9 @@ internal static class StagedFormatter
             formatter.Join(node, context);
         }
 
-        RunLayout(root, context, cancellationToken);
+        RunLayout(root, gaps, context, cancellationToken);
 
-        return context.Gaps.GetChanges();
+        return gaps.GetChanges();
     }
 
     /// <summary>
@@ -78,8 +79,8 @@ internal static class StagedFormatter
             return [];
         }
 
-        FormatContext context = CreateContext(root, options, semanticModel, cancellationToken);
-        GapTable gaps = context.Gaps;
+        GapTable gaps = CreateGapTable(root, semanticModel, cancellationToken);
+        FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
         List<(SyntaxNode, TextSpan)> reported = [];
 
         // Width predictions read the separators Stage 1 selects for every gap, so record them all first.
@@ -164,9 +165,9 @@ internal static class StagedFormatter
             : owner.Span;
     }
 
-    private static FormatContext CreateContext(
+    /// <summary>Builds the gap table with its frozen regions marked.</summary>
+    private static GapTable CreateGapTable(
         SyntaxNode root,
-        FormattingOptions options,
         SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
@@ -175,20 +176,32 @@ internal static class StagedFormatter
 
         FrozenRegions.Mark(gaps, root, semanticModel, cancellationToken);
 
-        return
-            new(
-                gaps,
-                options,
-                options.CreateEndOfLineTrivia(root, cancellationToken),
-                semanticModel,
-                cancellationToken
-            );
+        return gaps;
     }
+
+    private static FormatContext CreateContext(
+        GapTable gaps,
+        FormattingOptions options,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken
+    ) =>
+        new(
+            gaps,
+            options,
+            options.CreateEndOfLineTrivia(gaps.Root, cancellationToken),
+            semanticModel,
+            cancellationToken
+        );
 
     /// <summary>
     /// Stage 3: visits nodes top-down, children left to right; each formatter reconciles after its children.
     /// </summary>
-    private static void RunLayout(SyntaxNode root, FormatContext context, CancellationToken cancellationToken)
+    private static void RunLayout(
+        SyntaxNode root,
+        GapTable gaps,
+        FormatContext context,
+        CancellationToken cancellationToken
+    )
     {
         Stack<(SyntaxNode Node, bool Exit)> stack = new();
         stack.Push((root, false));
@@ -209,7 +222,7 @@ internal static class StagedFormatter
                 continue;
             }
 
-            if (IsSkipped(node, context.Gaps))
+            if (IsSkipped(node, gaps))
             {
                 continue;
             }

@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
 /// <summary>
 /// The syntax-level view formatters use: line and width queries over the current layout, multiline predictions,
-/// structural baselines, and gap writes. The gap table stays internal; formatters never see it.
+/// structural baselines, and gap writes. The gap table stays private; formatters never see it.
 /// </summary>
 internal sealed partial class FormatContext
 {
@@ -39,7 +39,10 @@ internal sealed partial class FormatContext
 
     internal CancellationToken CancellationToken { get; }
 
-    internal GapTable Gaps { get; }
+    private GapTable Gaps { get; }
+
+    /// <summary>The root of the tree being formatted.</summary>
+    internal SyntaxNode Root => Gaps.Root;
 
     /// <summary>
     /// The node whose formatter is deciding: the one being formatted, or the one whose multiline state is being

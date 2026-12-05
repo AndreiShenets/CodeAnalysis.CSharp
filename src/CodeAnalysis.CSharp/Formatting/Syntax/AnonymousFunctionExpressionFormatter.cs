@@ -423,7 +423,7 @@ internal static class AnonymousFunctionExpressionFormatter
             )
             && !context.IsMaxLineLengthExceeded(
                 opener,
-                context.Gaps.Root,
+                context.Root,
                 GetHeaderLineIndent(node, context, firstHeader, opener, indentCount),
                 opener
             );
