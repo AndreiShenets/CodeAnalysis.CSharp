@@ -41,6 +41,12 @@ internal sealed partial class FormatContext
     internal GapTable Gaps { get; }
 
     /// <summary>
+    /// The node whose formatter is deciding: the one being formatted, or the one whose multiline state is being
+    /// predicted. Width scans see reduced siblings of it and its ancestors as written.
+    /// </summary>
+    internal SyntaxNode? Perspective { get; set; }
+
+    /// <summary>
     /// Tests whether an expression is a static path prefix: a namespace or type that a member access qualifies,
     /// as in <c>System.Console</c>. Binds lazily and memoizes the result.
     /// </summary>

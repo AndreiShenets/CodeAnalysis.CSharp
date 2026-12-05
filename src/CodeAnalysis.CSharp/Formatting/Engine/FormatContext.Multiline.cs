@@ -28,11 +28,16 @@ internal sealed partial class FormatContext
             return memo.Result;
         }
 
+        SyntaxNode? outer = Perspective;
+
+        Perspective = node;
+
         bool result =
             FormatterRegistry.Get(node) is { } formatter
                 ? formatter.WillBeMultiline(node, this, includeWidth)
                 : WillUnsupportedBeMultiline(node, includeWidth);
 
+        Perspective = outer;
         _multiline[(node, includeWidth)] = (result, version);
 
         return result;

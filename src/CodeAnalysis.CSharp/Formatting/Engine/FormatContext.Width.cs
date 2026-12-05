@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
@@ -10,8 +11,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 /// column, and every line break stops a scan. A bound node limits measurement to its own tokens, including the
 /// leading indentation of its first token and the trailing trivia of its last.
 /// </summary>
+/// <remarks>
+/// A line scan sees a sibling of the measured token's ancestors that a width reduction made multiline from one line
+/// as it was written: reductions apply to the earlier part first, so a later part measures the line before that
+/// reduction. Joins, placement and chain hop breaks stay visible.
+/// </remarks>
+/// <example>For the argument list of <c>Create&lt;int, string&gt;(1, "a")</c>, the line still holds the compact type
+/// arguments after they chopped.</example>
 internal sealed partial class FormatContext
 {
+    private (SyntaxNode? Perspective, int Version, List<(int First, int Last)>? Hidden) _widthView;
+
     /// <summary>
     /// Tests whether the line holding <paramref name="token"/> exceeds <c>max_line_length</c>. With
     /// <paramref name="bound"/>, only that node's part of the line counts.
@@ -390,6 +400,7 @@ internal sealed partial class FormatContext
     {
         long width = 0;
         bool first = true;
+        List<(int First, int Last)>? hidden = GetReducedSiblings();
 
         while (token >= 0 && token < Gaps.Count)
         {
@@ -397,17 +408,17 @@ internal sealed partial class FormatContext
 
             bool lineEnded =
                 backwards
-                    ? (!first && AddTriviaWidth(Gaps.GetTrailing(token), backwards: true, ref width))
+                    ? (!first && AddTriviaWidth(GetWidthTrailing(token, hidden), backwards: true, ref width))
                         || (!first && AddTextWidth(Gaps.GetTokenText(token), backwards: true, ref width))
                         || (
                             (includeBoundaryTrivia || token != boundary)
-                            && AddTriviaWidth(Gaps.GetLeading(token), backwards: true, ref width)
+                            && AddTriviaWidth(GetWidthLeading(token, hidden), backwards: true, ref width)
                         )
-                    : (!first && AddTriviaWidth(Gaps.GetLeading(token), backwards: false, ref width))
+                    : (!first && AddTriviaWidth(GetWidthLeading(token, hidden), backwards: false, ref width))
                         || AddTextWidth(Gaps.GetTokenText(token), backwards: false, ref width)
                         || (
                             (includeBoundaryTrivia || token != boundary)
-                            && AddTriviaWidth(Gaps.GetTrailing(token), backwards: false, ref width)
+                            && AddTriviaWidth(GetWidthTrailing(token, hidden), backwards: false, ref width)
                         );
 
             if (lineEnded || token == boundary)
@@ -420,6 +431,199 @@ internal sealed partial class FormatContext
         }
 
         return width;
+    }
+
+    /// <summary>Returns a token's leading trivia, as written inside a reduced sibling.</summary>
+    private SyntaxTriviaList GetWidthLeading(int token, List<(int First, int Last)>? hidden)
+    {
+        if (hidden is not null)
+        {
+            foreach ((int first, int last) in hidden)
+            {
+                if (token > first && token <= last)
+                {
+                    return Gaps[token].LeadingTrivia;
+                }
+            }
+        }
+
+        return Gaps.GetLeading(token);
+    }
+
+    /// <summary>Returns a token's trailing trivia, as written inside a reduced sibling.</summary>
+    private SyntaxTriviaList GetWidthTrailing(int token, List<(int First, int Last)>? hidden)
+    {
+        if (hidden is not null)
+        {
+            foreach ((int first, int last) in hidden)
+            {
+                if (token >= first && token < last)
+                {
+                    return Gaps[token].TrailingTrivia;
+                }
+            }
+        }
+
+        return Gaps.GetTrailing(token);
+    }
+
+    /// <summary>
+    /// Returns the token ranges of the reduced siblings of <see cref="Perspective"/> and its ancestors on their
+    /// lines: siblings written on one line that now span lines without breaking a chain hop.
+    /// </summary>
+    private List<(int First, int Last)>? GetReducedSiblings()
+    {
+        if (Perspective is not { } perspective || !Gaps.HasEdits)
+        {
+            return null;
+        }
+
+        if (_widthView.Perspective == perspective && _widthView.Version == Gaps.Version)
+        {
+            return _widthView.Hidden;
+        }
+
+        List<(int First, int Last)>? hidden = null;
+        SyntaxNodeOrToken path = perspective;
+
+        for (SyntaxNode? parent = perspective.Parent; parent is not null; path = parent, parent = parent.Parent)
+        {
+            ChildSyntaxList children = parent.ChildNodesAndTokens();
+            int ordinal = GetChildOrdinal(children, path);
+            SyntaxNodeOrToken neighbor = path;
+
+            for (int index = ordinal - 1;
+                index >= 0 && ExtendsLine(children[index], neighbor, children[index], ref hidden);
+                index--)
+            {
+                neighbor = children[index];
+            }
+
+            neighbor = path;
+
+            for (int index = ordinal + 1;
+                index < children.Count && ExtendsLine(neighbor, children[index], children[index], ref hidden);
+                index++)
+            {
+                neighbor = children[index];
+            }
+        }
+
+        _widthView = (perspective, Gaps.Version, hidden);
+
+        return hidden;
+    }
+
+    /// <summary>
+    /// Tests whether the line continues from <paramref name="left"/> into <paramref name="right"/> and through
+    /// <paramref name="candidate"/>, the one of them farther from the measured token, collecting it when reduced.
+    /// </summary>
+    private bool ExtendsLine(
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right,
+        SyntaxNodeOrToken candidate,
+        ref List<(int First, int Last)>? hidden
+    )
+    {
+        if (left.Span.IsEmpty || right.Span.IsEmpty)
+        {
+            return true;
+        }
+
+        int leftLast = Gaps.IndexOf(LastToken(left));
+        int rightFirst = Gaps.IndexOf(FirstToken(right));
+
+        if (Gaps.CountBreaks(leftLast + 1, rightFirst) > 0 || Gaps.TokenHasBreak(leftLast))
+        {
+            return false;
+        }
+
+        if (candidate.AsNode() is not { } node)
+        {
+            return true;
+        }
+
+        int first = Gaps.IndexOf(node.GetFirstToken());
+        int last = Gaps.IndexOf(node.GetLastToken());
+
+        if (first == last || Gaps.CountBreaks(first + 1, last) == 0)
+        {
+            return true;
+        }
+
+        if (IsWrittenMultiline(node) || BreaksChainHop(first, last))
+        {
+            return false;
+        }
+
+        (hidden ??= []).Add((first, last));
+
+        return true;
+    }
+
+    private static bool IsWrittenMultiline(SyntaxNode node)
+    {
+        FileLinePositionSpan span = node.SyntaxTree.GetLineSpan(node.Span);
+
+        return span.StartLinePosition.Line != span.EndLinePosition.Line;
+    }
+
+    /// <summary>Tests whether a chain hop's operator, or a <c>!</c> before one, leads its line within a range.</summary>
+    private bool BreaksChainHop(int first, int last)
+    {
+        for (int index = first + 1; index <= last; index++)
+        {
+            SyntaxToken token = Gaps[index];
+
+            bool leadsHop =
+                (
+                    token.Parent is MemberAccessExpressionSyntax
+                        or ConditionalAccessExpressionSyntax
+                        or MemberBindingExpressionSyntax
+                    && token.Kind() is SyntaxKind.DotToken or SyntaxKind.QuestionToken or SyntaxKind.MinusGreaterThanToken
+                )
+                || (
+                    token.IsKind(SyntaxKind.ExclamationToken)
+                    && token.Parent is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } bang
+                    && bang.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax
+                );
+
+            if (leadsHop && (Gaps.GapHasBreak(index) || Gaps.TokenHasBreak(index - 1)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Returns the position of a direct child among its parent's nodes and tokens.</summary>
+    private static int GetChildOrdinal(ChildSyntaxList children, SyntaxNodeOrToken child)
+    {
+        int low = 0;
+        int high = children.Count - 1;
+
+        while (low < high)
+        {
+            int middle = (low + high + 1) / 2;
+
+            if (children[middle].FullSpan.Start <= child.FullSpan.Start)
+            {
+                low = middle;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        // Zero-width children share a start; settle on the exact child.
+        while (low > 0 && children[low] != child)
+        {
+            low--;
+        }
+
+        return low;
     }
 
     private bool AddTriviaWidth(SyntaxTriviaList triviaList, bool backwards, ref long width)
