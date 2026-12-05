@@ -58,13 +58,16 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
         SyntaxToken last = node.GetLastToken();
 
+        // A leading clause measures its whole line; an inline clause leaves the header's width to the declaration.
+        // Its remaining breaks will join, so a leading clause that still spans lines also measures as joined.
         bool exceedsLineWidth =
-            context.IsMaxLineLengthExceeded(node.WhereKeyword)
-            || (
-                context.IsLeading(node)
-                && context.IsMultiline(node)
-                && context.IsJoinedMaxLineLengthExceeded(node.WhereKeyword, last)
-            );
+            context.IsLeading(node)
+                ? context.IsMaxLineLengthExceeded(node.WhereKeyword)
+                    || (
+                        context.IsMultiline(node)
+                        && context.IsJoinedMaxLineLengthExceeded(node.WhereKeyword, last)
+                    )
+                : context.IsMaxLineLengthExceeded(node.WhereKeyword, node);
 
         if (exceedsLineWidth || context.IsJoinedSyntaxWidthExceeded(node.WhereKeyword, last, CompactTextLimit))
         {
