@@ -67,7 +67,7 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
                 ? context.IsMaxLineLengthExceeded(node.WhereKeyword)
                 : context.IsMaxLineLengthExceeded(node.WhereKeyword, node);
 
-        if (exceedsLineWidth || context.IsJoinedSyntaxWidthExceeded(node.WhereKeyword, last, CompactTextLimit))
+        if (exceedsLineWidth || context.IsSyntaxWidthExceeded(node.WhereKeyword, last, CompactTextLimit))
         {
             ReformatCore(node, context, indentCount, expandForWidth: true);
         }

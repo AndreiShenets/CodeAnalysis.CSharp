@@ -432,19 +432,6 @@ internal sealed class GapTable
         }
     }
 
-    /// <summary>Records the inline separator the gap's owner selected in Stage 1, including for cross-line gaps.</summary>
-    internal void RecordSeparator(int gapIndex, bool space) =>
-        _entries[gapIndex].Separator = space ? InlineSeparatorRecord.Space : InlineSeparatorRecord.None;
-
-    /// <summary>Returns the recorded separator width (0 or 1), or null when no owner selected one.</summary>
-    internal int? GetRecordedSeparatorWidth(int gapIndex) =>
-        _entries[gapIndex].Separator switch
-        {
-            InlineSeparatorRecord.Space => 1,
-            InlineSeparatorRecord.None => 0,
-            _ => null
-        };
-
     /// <summary>Counts line breaks in the items from gap <paramref name="firstGap"/> through gap <paramref name="lastGap"/>,
     /// including every token strictly between them.</summary>
     internal int CountBreaks(int firstGap, int lastGap) =>
@@ -691,8 +678,7 @@ internal sealed class GapTable
 
     /// <summary>
     /// Token <c>i</c> and gap <c>i</c> before it: the token, its current trivia and text override, the token whose
-    /// trailing trivia opens the gap, line-break flags mirrored in the Fenwick tree, the separator Stage 1 selected,
-    /// and frozen flags.
+    /// trailing trivia opens the gap, line-break flags mirrored in the Fenwick tree, and frozen flags.
     /// </summary>
     private struct Entry
     {
@@ -701,19 +687,11 @@ internal sealed class GapTable
         internal SyntaxTriviaList Trailing;
         internal string? TokenText;
         internal int TrailingOwner;
-        internal InlineSeparatorRecord Separator;
         internal bool TokenBreak;
         internal bool GapBreak;
         internal bool AuthoredGapBreak;
         internal bool FrozenGap;
         internal bool FrozenToken;
-    }
-
-    private enum InlineSeparatorRecord : byte
-    {
-        Unknown,
-        None,
-        Space
     }
 
     private readonly record struct UndoEntry(

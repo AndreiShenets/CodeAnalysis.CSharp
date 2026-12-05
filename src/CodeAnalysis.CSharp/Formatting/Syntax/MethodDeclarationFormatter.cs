@@ -411,7 +411,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
             && (
                 !context.WillBeMultiline(clause, includeWidth: false)
                     ? !context.IsSyntaxWidthExceeded(clause.ArrowToken, last, (uint)(context.Options.MaxLineLength - indentWidth))
-                    : !context.IsJoinedSyntaxWidthExceeded(clause.ArrowToken, last, (uint)(context.Options.MaxLineLength - indentWidth))
+                    : !context.IsSyntaxWidthExceeded(clause.ArrowToken, last, (uint)(context.Options.MaxLineLength - indentWidth))
             );
     }
 

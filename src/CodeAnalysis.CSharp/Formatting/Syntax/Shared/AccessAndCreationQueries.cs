@@ -398,7 +398,7 @@ internal sealed class ConnectedAccessChain
 
         bool lengthExceeded =
             _context.SpansLines(segment.FirstToken, segment.LastToken)
-                ? _context.IsJoinedSyntaxWidthExceeded(segment.FirstToken, segment.LastToken, SegmentLengthThreshold)
+                ? _context.IsSyntaxWidthExceeded(segment.FirstToken, segment.LastToken, SegmentLengthThreshold)
                 : _context.IsSyntaxWidthExceeded(segment.FirstToken, segment.LastToken, SegmentLengthThreshold);
 
         if (lengthExceeded || segment.Blocks.Count > 1)

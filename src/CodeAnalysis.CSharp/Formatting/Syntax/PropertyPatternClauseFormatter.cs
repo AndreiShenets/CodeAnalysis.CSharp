@@ -71,7 +71,7 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         || (
             node.Subpatterns.Count > 0
             && (
-                context.IsJoinedSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit)
+                context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit)
                 || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
                 || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBraceToken))
             )

@@ -63,7 +63,7 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
                 node.CloseParenToken,
                 includeWidth: true
             )
-            || context.IsJoinedSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit);
+            || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,
@@ -92,7 +92,7 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
             node.CloseParenToken,
             includeWidth
         )
-        || context.IsJoinedSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
+        || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
         || (includeWidth && ExceedsWidth(node, context));
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

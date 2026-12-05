@@ -79,7 +79,7 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         || IsConditional(node.WhenTrue)
         || IsConditional(node.WhenFalse)
         || IsNested(node)
-        || context.IsJoinedSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
+        || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
         || (includeWidth && context.IsMaxLineLengthExceeded(node.GetFirstToken()));
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

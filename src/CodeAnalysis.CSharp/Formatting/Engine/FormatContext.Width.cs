@@ -128,10 +128,6 @@ internal sealed partial class FormatContext
             includeBoundaryTrivia: false
         );
 
-    /// <summary>Tests the code width of a range as if its whitespace-only breaks were joined.</summary>
-    internal bool IsJoinedSyntaxWidthExceeded(SyntaxToken first, SyntaxToken last, uint limit) =>
-        GetJoinedSyntaxWidth(Gaps.IndexOf(first), Gaps.IndexOf(last), limit) > limit;
-
     /// <summary>
     /// Tests the code width of the tokens of <paramref name="node"/> that start on the line of
     /// <paramref name="target"/>, against <paramref name="limit"/>.
@@ -291,81 +287,10 @@ internal sealed partial class FormatContext
         return width;
     }
 
-    private long GetJoinedSyntaxWidth(int first, int last, long stopAfter)
-    {
-        long width = 0;
-
-        for (int current = first; current < Gaps.Count;)
-        {
-            CancellationToken.ThrowIfCancellationRequested();
-
-            _ = AddTextWidth(Gaps.GetTokenText(current), backwards: false, ref width);
-
-            if (current == last || width > stopAfter)
-            {
-                break;
-            }
-
-            int next = current + 1;
-
-            width += JoinedGapWidth(next);
-            current = next;
-        }
-
-        return width;
-    }
-
-    /// <summary>The width a gap takes once joined: its owner's separator when whitespace-only, else its trivia text.</summary>
-    private long JoinedGapWidth(int gapIndex)
-    {
-        if (Gaps.IsEmptyGap(gapIndex))
-        {
-            return 0;
-        }
-
-        if (GapTrivia.IsWhitespaceOnlyGap(Gaps, gapIndex))
-        {
-            return Gaps.GetRecordedSeparatorWidth(gapIndex) == 0 ? 0 : 1;
-        }
-
-        long width = 0;
-
-        foreach (SyntaxTrivia trivia in Gaps.GetGapTrailing(gapIndex))
-        {
-            AddJoinedTriviaWidth(trivia, ref width);
-        }
-
-        foreach (SyntaxTrivia trivia in Gaps.GetLeading(gapIndex))
-        {
-            AddJoinedTriviaWidth(trivia, ref width);
-        }
-
-        return width;
-    }
-
-    private void AddJoinedTriviaWidth(SyntaxTrivia trivia, ref long width)
-    {
-        if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-        {
-            return;
-        }
-
-        foreach (char character in trivia.ToFullString())
-        {
-            width += character switch
-            {
-                '\r' or '\n' or '\u0085' or '\u2028' or '\u2029' => 0,
-                '\t' => Options.IndentSize,
-                _ => 1
-            };
-        }
-    }
-
     /// <summary>
     /// Measures from a token to the line's start (backwards) or end (forwards), stopping at a line break or at the
     /// boundary token. The target's leading trivia belongs to the backward scan; its text and trailing trivia to the
-    /// forward scan. A whitespace-only gap between two measured tokens counts at the width inline spacing will set,
-    /// so a parent measures its line as its children's spacing will leave it.
+    /// forward scan.
     /// </summary>
     private long MeasureLineWidth(int token, bool backwards, int boundary, bool includeBoundaryTrivia)
     {
@@ -398,46 +323,10 @@ internal sealed partial class FormatContext
             }
 
             first = false;
-
-            int gap = backwards ? token : token + 1;
-
-            if (gap > 0 && gap < Gaps.Count)
-            {
-                width += GetInlineSpacingWidthChange(gap, hidden);
-            }
-
             token += backwards ? -1 : 1;
         }
 
         return width;
-    }
-
-    /// <summary>
-    /// Returns how much a whitespace-only gap's width changes once inline spacing sets its recorded separator.
-    /// </summary>
-    private long GetInlineSpacingWidthChange(int gapIndex, List<(int First, int Last)>? hidden)
-    {
-        if (Gaps.GetRecordedSeparatorWidth(gapIndex) is not int separator)
-        {
-            return 0;
-        }
-
-        long current = 0;
-
-        foreach (SyntaxTriviaList side in (SyntaxTriviaList[])[GetWidthGapTrailing(gapIndex, hidden), GetWidthLeading(gapIndex, hidden)])
-        {
-            foreach (SyntaxTrivia trivia in side)
-            {
-                if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-                {
-                    return 0;
-                }
-
-                _ = AddTextWidth(trivia.ToFullString(), backwards: false, ref current);
-            }
-        }
-
-        return separator - current;
     }
 
     /// <summary>Returns a token's leading trivia, as written inside a reduced sibling.</summary>

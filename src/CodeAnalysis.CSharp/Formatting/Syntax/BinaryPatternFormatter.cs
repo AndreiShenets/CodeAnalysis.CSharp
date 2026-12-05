@@ -144,7 +144,7 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
         SyntaxToken first = node.GetFirstToken();
         SyntaxToken last = node.GetLastToken();
 
-        return context.IsJoinedSyntaxWidthExceeded(first, last, ChopTextLimit)
+        return context.IsSyntaxWidthExceeded(first, last, ChopTextLimit)
             || (
                 includeWidth
                 && context.IsMaxLineLengthExceeded(first)

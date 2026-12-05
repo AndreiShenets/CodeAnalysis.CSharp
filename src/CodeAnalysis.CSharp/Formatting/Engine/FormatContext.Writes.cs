@@ -255,7 +255,7 @@ internal sealed partial class FormatContext
 
     /// <summary>
     /// Stage 1: sets each same-line whitespace-only gap between the node's direct parts to the separator selected
-    /// for that pair, and records the selection for cross-line gaps so joined widths can use it.
+    /// for that pair.
     /// </summary>
     /// <example>With a one-space selection for <c>(int a,int b)</c>'s comma/entry pair, the list becomes
     /// <c>(int a, int b)</c>.</example>
@@ -282,7 +282,7 @@ internal sealed partial class FormatContext
         }
     }
 
-    /// <summary>Sets one same-line whitespace-only gap to a separator and records the selection.</summary>
+    /// <summary>Sets one same-line whitespace-only gap to a separator.</summary>
     internal bool SetInlineSeparator(SyntaxToken left, SyntaxToken right, InlineSeparator separator)
     {
         if (left.RawKind == 0 || right.RawKind == 0)
@@ -291,8 +291,6 @@ internal sealed partial class FormatContext
         }
 
         int gapIndex = Gaps.IndexOf(right);
-
-        Gaps.RecordSeparator(gapIndex, separator == InlineSeparator.Space);
 
         if (Gaps.IsFrozenGap(gapIndex) || Gaps.GapHasBreak(gapIndex))
         {

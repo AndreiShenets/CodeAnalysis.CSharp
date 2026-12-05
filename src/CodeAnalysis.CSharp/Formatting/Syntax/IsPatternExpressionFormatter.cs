@@ -103,7 +103,7 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
                 || !context.FollowsNarrowLeftPart(node.IsKeyword);
         }
 
-        return context.IsJoinedSyntaxWidthExceeded(
+        return context.IsSyntaxWidthExceeded(
                 node.Pattern.GetFirstToken(),
                 node.Pattern.GetLastToken(),
                 PatternTextLimit

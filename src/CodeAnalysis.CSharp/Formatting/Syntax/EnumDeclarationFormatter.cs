@@ -130,7 +130,7 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
             }
         }
 
-        return context.IsJoinedSyntaxWidthExceeded(first, last, 50);
+        return context.IsSyntaxWidthExceeded(first, last, 50);
     }
 
     private static bool ReformatBasePlacement(

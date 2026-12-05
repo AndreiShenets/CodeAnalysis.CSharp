@@ -68,7 +68,7 @@ internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatt
             node.Initializers.Count > 0
             && (
                 node.Initializers.Count > 3
-                || context.IsJoinedSyntaxWidthExceeded(node.NewKeyword, node.CloseBraceToken, 50)
+                || context.IsSyntaxWidthExceeded(node.NewKeyword, node.CloseBraceToken, 50)
                 || !context.OnSameLine(node.NewKeyword, node.OpenBraceToken)
                 || (
                     includeWidth

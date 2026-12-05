@@ -68,9 +68,9 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
         || (includeWidth && ExceedsWidth(node, context));
 
     /// <summary>
-    /// Tests the width-free chop triggers: more than two entries, a joined syntax width over 50, or an authored
-    /// break at an owned boundary or inside an entry that will be multiline. A leading colon joins its first entry,
-    /// so its break does not count.
+    /// Tests the width-free chop triggers: more than two entries, a syntax width over 50, or an authored break at an
+    /// owned boundary or inside an entry that will be multiline. A leading colon joins its first entry, so its break
+    /// counts only when it stays separated.
     /// </summary>
     private static bool RequiresChopping(BaseListSyntax node, FormatContext context)
     {
@@ -80,7 +80,8 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
                 : node.ColonToken;
 
         return node.Types.Count > 2
-            || (node.Types.Count > 1 && context.IsJoinedSyntaxWidthExceeded(node.ColonToken, node.GetLastToken(), 50))
+            || (node.Types.Count > 1 && context.IsSyntaxWidthExceeded(node.ColonToken, node.GetLastToken(), 50))
+            || context.StaysSeparated(node.ColonToken, node.Types[0])
             || context.IsAuthoredMultiline(opener, node.Types.GetWithSeparators(), default, includeWidth: false);
     }
 
