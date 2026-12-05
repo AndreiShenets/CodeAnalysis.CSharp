@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
-/// <summary>Syntax queries for access chains; <see cref="AccessChain"/> holds the chain's layout model.</summary>
+/// <summary>Syntax queries for access chains.</summary>
 internal static class AccessChainExtensions
 {
     extension(ExpressionSyntax node)
@@ -27,11 +27,6 @@ internal static class AccessChainExtensions
 
             return current;
         }
-
-        /// <summary>Builds the model of the chain containing a node.</summary>
-        /// <example>For <c>items.FilterBy</c> in <c>items.FilterBy(value).OrderBy(value)</c>, the chain
-        /// <c>items.FilterBy(value).OrderBy(value)</c>.</example>
-        internal AccessChain GetAccessChain() => AccessChain.Create(node.GetAccessChainRoot());
 
         /// <summary>
         /// Tests whether an expression is the outermost expression of a chain with at least one member access or
@@ -99,20 +94,6 @@ internal static class AccessChainExtensions
                 _ => false
             };
 
-        /// <summary>
-        /// Counts the chain segments of an expression that invoke something, <c>nameof(...)</c> included.
-        /// A non-chain expression has none.
-        /// </summary>
-        /// <example><c>other.FilterBy(value).OrderBy(value)</c> and <c>other.FilterBy(value).OrderBy(value)!</c>: 2.
-        /// <c>other.Settings.OrderBy(value)</c>: 1. <c>nameof(value)</c>: 1.</example>
-        internal int CountCallSegments() =>
-            node is InvocationExpressionSyntax
-                or MemberAccessExpressionSyntax
-                or ConditionalAccessExpressionSyntax
-                or ElementAccessExpressionSyntax
-                or PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression }
-                ? AccessChain.Create(node).CallSegmentCount
-                : 0;
     }
 
     extension(ConditionalAccessExpressionSyntax node)
@@ -149,19 +130,4 @@ internal static class AccessChainExtensions
         }
     }
 
-    extension(SyntaxNode block)
-    {
-        /// <summary>
-        /// Returns the chain a block (an argument list or bracketed argument list) is attached to, or null when its
-        /// host is not an invocation, element access or element binding.
-        /// </summary>
-        /// <example>For <c>(value)</c> in <c>Use(items.FilterBy(value))</c>, the chain <c>items.FilterBy(value)</c>;
-        /// for <c>[0]</c> in <c>fixed int buffer[4]</c>, null.</example>
-        internal AccessChain? GetAttachedAccessChain() =>
-            block.Parent is InvocationExpressionSyntax
-                or ElementAccessExpressionSyntax
-                or ElementBindingExpressionSyntax
-                ? ((ExpressionSyntax)block.Parent).GetAccessChain()
-                : null;
-    }
 }

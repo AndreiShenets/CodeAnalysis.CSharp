@@ -16,7 +16,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// after the first one, right to left, as needed.
 /// A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
 /// for the parameter owner's independent chopping; it does not force or remember that chopping.
-/// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
+/// Child interiors remain opaque; their formatters run only through ordinary traversal.
 /// </summary>
 /// <example>At declaration level 1, with max_line_length = 25 and default indentation:
 /// <code>

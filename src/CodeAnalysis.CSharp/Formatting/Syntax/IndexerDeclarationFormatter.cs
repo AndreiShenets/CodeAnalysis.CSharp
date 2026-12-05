@@ -16,7 +16,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// the bracket list's independent chopping. Otherwise moves the name with its attached list, the type and
 /// finally modifiers from right to left, remeasuring after each step. A fitting compact accessor list
 /// sharing the header prevents unnecessary header moves.
-/// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
+/// Child interiors remain opaque; their formatters run only through ordinary traversal.
 /// </summary>
 /// <example>At declaration level 1, with max_line_length = 30 and default indentation:
 /// <code>

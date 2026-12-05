@@ -207,9 +207,9 @@ internal sealed class ConnectedAccessChain
         _root = root;
         _context = context;
 
-        List<AccessChain.Hop> hops = [];
+        List<AccessChainHop> hops = [];
         List<(BaseArgumentListSyntax List, bool IsCall, int HopCount)> blocks = [];
-        Stack<(ExpressionSyntax? Node, ConditionalAccessExpressionSyntax? Conditional, BaseArgumentListSyntax? Block, AccessChain.Hop? Hop)> pending = new();
+        Stack<(ExpressionSyntax? Node, ConditionalAccessExpressionSyntax? Conditional, BaseArgumentListSyntax? Block, AccessChainHop? Hop)> pending = new();
 
         pending.Push((root, null, null, null));
 
@@ -217,7 +217,7 @@ internal sealed class ConnectedAccessChain
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            (ExpressionSyntax? Node, ConditionalAccessExpressionSyntax? Conditional, BaseArgumentListSyntax? Block, AccessChain.Hop? Hop) part =
+            (ExpressionSyntax? Node, ConditionalAccessExpressionSyntax? Conditional, BaseArgumentListSyntax? Block, AccessChainHop? Hop) part =
                 pending.Pop();
 
             if (part.Hop is { } hop)
@@ -252,7 +252,7 @@ internal sealed class ConnectedAccessChain
                     SyntaxToken leading =
                         prefixed ? ((PostfixUnaryExpressionSyntax)member.Expression).OperatorToken : member.OperatorToken;
 
-                    pending.Push((null, null, null, new AccessChain.Hop(member, leading, member.OperatorToken, member.Name, prefixed)));
+                    pending.Push((null, null, null, new AccessChainHop(member, leading, member.OperatorToken, member.Name, prefixed)));
                     pending.Push((member.Expression, part.Conditional, null, null));
                     break;
 
@@ -266,7 +266,7 @@ internal sealed class ConnectedAccessChain
                     break;
 
                 case MemberBindingExpressionSyntax binding when part.Conditional is { } conditional:
-                    hops.Add(new AccessChain.Hop(conditional, conditional.OperatorToken, binding.OperatorToken, binding.Name, true));
+                    hops.Add(new AccessChainHop(conditional, conditional.OperatorToken, binding.OperatorToken, binding.Name, true));
                     break;
 
                 case ElementBindingExpressionSyntax binding:
@@ -435,7 +435,7 @@ internal sealed class ConnectedAccessChain
             : _context.IsMaxLineLengthExceeded(first);
     }
 
-    private bool IsSeparated(AccessChain.Hop hop) =>
+    private bool IsSeparated(AccessChainHop hop) =>
         _context.IsLineLeading(hop.LeadingToken) || (hop.Prefixed && _context.CanJoin(hop.DotToken));
 
     private bool IsComplex(Segment segment, bool includeWidth)
@@ -552,9 +552,9 @@ internal sealed class ConnectedAccessChain
         return -1;
     }
 
-    private sealed class Segment(AccessChain.Hop? hop, SyntaxToken firstToken)
+    private sealed class Segment(AccessChainHop? hop, SyntaxToken firstToken)
     {
-        internal AccessChain.Hop? Hop { get; } = hop;
+        internal AccessChainHop? Hop { get; } = hop;
         internal SyntaxToken FirstToken { get; } = firstToken;
         internal SyntaxToken LastToken { get; set; }
         internal List<BaseArgumentListSyntax> Blocks { get; } = [];

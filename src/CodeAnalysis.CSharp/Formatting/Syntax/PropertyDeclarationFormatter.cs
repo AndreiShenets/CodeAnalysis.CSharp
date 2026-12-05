@@ -15,7 +15,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// Header moves are skipped while a compact accessor list still shares the identifier's line, because they
 /// would only move the intact list below it. An initializer equals alone on its line first joins the token
 /// before it with one space at a whitespace-only boundary.
-/// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
+/// Child interiors remain opaque; their formatters run only through ordinary traversal.
 /// </summary>
 /// <example>At declaration level 1, with max_line_length = 29 and default indentation:
 /// <code>

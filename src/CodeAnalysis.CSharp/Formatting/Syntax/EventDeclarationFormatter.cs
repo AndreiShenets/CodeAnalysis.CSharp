@@ -14,7 +14,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// one part per step while that part's line is still overlong. The first header part never moves.
 /// Header moves are skipped while a compact accessor list still shares the identifier's line, because
 /// they would only move the intact list below it. Child interiors, including the accessor list, remain
-/// with their own formatters through ordinary rewriter traversal.
+/// with their own formatters through ordinary traversal.
 /// </summary>
 /// <example>At declaration level 1 with max_line_length = 18 (<c>private static</c> fits exactly):
 /// <code>

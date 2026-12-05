@@ -50,7 +50,7 @@ internal static class AnonymousFunctionExpressionFormatter
         for (int index = lastWidthPart; index > 0; index--)
         {
             SyntaxNodeOrToken part = header[index];
-            SyntaxToken first = part.FirstToken();
+            SyntaxToken first = context.FirstToken(part);
             bool multiline = part.AsNode() is { } child && (context.IsMultiline(child) || context.WillBeMultiline(child));
 
             if (!context.OnSameLine(header[index - 1], part)
@@ -91,7 +91,7 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             if (previous.RawKind != 0 && !context.OnSameLine(previous, part))
             {
-                bool joinedList = part.FirstToken() == joinedOpener && !multilineReturnType && context.CanJoin(part);
+                bool joinedList = context.FirstToken(part) == joinedOpener && !multilineReturnType && context.CanJoin(part);
 
                 bool joinedExpression =
                     node is LambdaExpressionSyntax lambda
@@ -139,7 +139,7 @@ internal static class AnonymousFunctionExpressionFormatter
 
         for (int index = lastWidthPart; index > 0; index--)
         {
-            SyntaxToken first = header[index].FirstToken();
+            SyntaxToken first = context.FirstToken(header[index]);
 
             if (context.OnSameLine(header[index - 1], header[index])
                 && context.IsMaxLineLengthExceeded(first)
@@ -271,7 +271,7 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             SyntaxToken arrow = lambda.ArrowToken;
             bool arrowLeading = context.IsLineLeading(arrow);
-            uint arrowIndent = GetHeaderLineIndent(node, context, header[0], last.FirstToken(), indentCount) + 1;
+            uint arrowIndent = GetHeaderLineIndent(node, context, header[0], context.FirstToken(last), indentCount) + 1;
             bool moveArrow = lambda.ExpressionBody is { } body && ShouldMoveArrow(lambda, body, context);
 
             _ = context.ReformatBoundary(last, arrow, BoundaryLayout.Structural(arrowIndent, moveArrow));
@@ -351,7 +351,7 @@ internal static class AnonymousFunctionExpressionFormatter
         BlockSyntax block,
         bool includeWidth
     ) =>
-        IsMultilineAfterHeaderJoins(node, context, firstHeader.FirstToken(), list)
+        IsMultilineAfterHeaderJoins(node, context, context.FirstToken(firstHeader), list)
         || context.WillBeMultiline(block, includeWidth)
         || (includeWidth && context.IsMaxLineLengthExceeded(block.OpenBraceToken));
 
@@ -390,7 +390,7 @@ internal static class AnonymousFunctionExpressionFormatter
         uint indentCount
     )
     {
-        SyntaxToken first = firstHeader.FirstToken();
+        SyntaxToken first = context.FirstToken(firstHeader);
 
         if (context.OnSameLine(first, token)
             || (

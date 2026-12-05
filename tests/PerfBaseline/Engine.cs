@@ -19,15 +19,15 @@ internal sealed class Engine
     private const string AnalyzerAssemblyName = "AndreiShenets.CodeAnalysis.CSharp";
     private const string CodeFixesAssemblyName = "AndreiShenets.CodeAnalysis.CSharp.CodeFixes";
 
-    private readonly Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, TextSpan?, List<SyntaxNode>>
+    private readonly Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, TextSpan?, List<(SyntaxNode Owner, TextSpan ReportedSpan)>>
         _analyzeTree;
 
-    private readonly Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, SyntaxNode?> _fix;
+    private readonly Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, SyntaxNode> _fix;
 
     private Engine(
         Assembly analyzerAssembly,
-        Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, TextSpan?, List<SyntaxNode>> analyzeTree,
-        Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, SyntaxNode?> fix,
+        Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, TextSpan?, List<(SyntaxNode Owner, TextSpan ReportedSpan)>> analyzeTree,
+        Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, SyntaxNode> fix,
         DiagnosticAnalyzer analyzer,
         CodeFixProvider fixProvider
     )
@@ -72,8 +72,8 @@ internal sealed class Engine
 
         return new Engine(
             analyzerAssembly,
-            analyzeTree.CreateDelegate<Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, TextSpan?, List<SyntaxNode>>>(),
-            fix.CreateDelegate<Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, SyntaxNode?>>(),
+            analyzeTree.CreateDelegate<Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, TextSpan?, List<(SyntaxNode Owner, TextSpan ReportedSpan)>>>(),
+            fix.CreateDelegate<Func<SyntaxNode, AnalyzerConfigOptions, SemanticModel, CancellationToken, SyntaxNode>>(),
             (DiagnosticAnalyzer)Activator.CreateInstance(analyzerType, nonPublic: true)!,
             (CodeFixProvider)Activator.CreateInstance(fixProviderType, nonPublic: true)!
         );
@@ -94,7 +94,7 @@ internal sealed class Engine
         SemanticModel model = compilation.GetSemanticModel(tree);
         SyntaxNode root = tree.GetRoot(token);
 
-        return _fix(root, options, model, token) ?? root;
+        return _fix(root, options, model, token);
     }
 
     /// <summary>Runs the analyzer through Roslyn's analyzer driver, as a build or dotnet format does.</summary>
@@ -139,7 +139,7 @@ internal sealed class Engine
         return actions.Count == 0 ? null : actions[0].EquivalenceKey;
     }
 
-    /// <summary>Runs the provider's Fix All provider (BatchFixer) and returns the changed solution.</summary>
+    /// <summary>Runs the provider's per-document Fix All provider and returns the changed solution.</summary>
     internal async Task<Solution> FixAllAsync(
         Document document,
         FixAllScope scope,

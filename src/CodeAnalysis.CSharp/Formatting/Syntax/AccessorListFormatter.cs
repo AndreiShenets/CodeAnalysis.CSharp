@@ -13,7 +13,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// Authored multiline shape, an opener starting its own line, and excess line width chop direct accessors
 /// at the list baseline +1, with the closer at baseline. Fitting inline spacing and authored
 /// inter-accessor grouping survive. Only the list's own opener placement is observed, never its host.
-/// The walker supplies current enclosing measurement context without registering the candidate.
 /// The host owns opener placement; accessor interiors are left to ordinary child traversal.
 /// </summary>
 /// <example>At baseline 1, with default indentation and max_line_length = 52:

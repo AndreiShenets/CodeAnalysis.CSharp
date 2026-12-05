@@ -60,9 +60,9 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
             return document;
         }
 
-        SyntaxNode? newRoot = root.Fix(configOptions, semanticModel, cancellationToken);
+        SyntaxNode newRoot = root.Fix(configOptions, semanticModel, cancellationToken);
 
-        if (newRoot is null || ReferenceEquals(root, newRoot))
+        if (ReferenceEquals(root, newRoot))
         {
             // No changes required.
             return document;

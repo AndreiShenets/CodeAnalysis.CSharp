@@ -4,6 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -37,36 +38,15 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         SyntaxNode root = tree.GetRoot(context.CancellationToken);
         AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
 
-        if (StructuralHonesty.UseStagedEngine)
-        {
-            List<(SyntaxNode Owner, Microsoft.CodeAnalysis.Text.TextSpan ReportedSpan)> staged =
-                Formatting.Engine.StagedFormatter.Analyze(
-                    root,
-                    options.ToFormattingOptions(),
-                    context.SemanticModel,
-                    context.CancellationToken,
-                    context.FilterSpan
-                );
-
-            foreach ((_, Microsoft.CodeAnalysis.Text.TextSpan span) in staged)
-            {
-                context.ReportDiagnostic(
-                    Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, span))
-                );
-            }
-
-            return;
-        }
-
-        List<SyntaxNode> owners =
+        List<(SyntaxNode Owner, TextSpan ReportedSpan)> owners =
             root.AnalyzeTree(options, context.SemanticModel, context.CancellationToken, context.FilterSpan);
 
-        foreach (SyntaxNode owner in owners)
+        foreach ((_, TextSpan span) in owners)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
             context.ReportDiagnostic(
-                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, owner.GetReportedSpan()))
+                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, span))
             );
         }
     }

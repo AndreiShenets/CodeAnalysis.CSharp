@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -12,12 +13,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 internal static class StructuralHonesty
 {
-    /// <summary>Routes analysis and fixes through the staged engine while the migration is in progress.</summary>
-#pragma warning disable RS1035 // Temporary migration switch, removed with the legacy engine.
-    internal static bool UseStagedEngine { get; set; } =
-        System.Environment.GetEnvironmentVariable("ASCA_STAGED_ENGINE") == "1";
-#pragma warning restore RS1035
-
     internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
             SyntaxKind.MethodDeclaration,
@@ -357,11 +352,9 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns original nodes requiring layout changes. Analysis checks owned layout before children,
-    /// stopping below a changed owner while continuing siblings. FilterSpan prunes unrelated branches
-    /// while retaining ancestor context. Trees with parser errors return no owners.
-    /// The semantic model of the root's tree classifies static paths first; owners then come from that annotated
-    /// snapshot, with the same spans as the analyzed tree.
+    /// Returns the outermost nodes requiring layout changes with their reported spans. Each node is checked against
+    /// the original text; a changed node stops its branch while siblings continue. FilterSpan prunes unrelated
+    /// branches. Trees with parser errors return none.
     /// </summary>
     /// <example>
     /// With default formatting options, returns the inner namespace, not the unchanged outer namespace:
@@ -371,57 +364,25 @@ internal static class StructuralHonesty
     ///     namespace Inner { struct S { } }
     /// }
     /// </code>
-    /// After applying the formatter, a second analysis returns no owners:
-    /// <code>
-    /// namespace Outer
-    /// {
-    ///     namespace Inner
-    ///     {
-    ///         struct S { }
-    ///     }
-    /// }
-    /// </code>
     /// </example>
-    internal static List<SyntaxNode> AnalyzeTree(
+    internal static List<(SyntaxNode Owner, TextSpan ReportedSpan)> AnalyzeTree(
         this SyntaxNode root,
         AnalyzerConfigOptions options,
         SemanticModel semanticModel,
         CancellationToken cancellationToken,
         TextSpan? filterSpan = null
-    )
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        if (root.ContainsParserErrors()
-            || (
-                filterSpan is not null
-                && !root.FullSpan.IntersectsWith(filterSpan.Value)
-            )
-        )
-        {
-            return [];
-        }
-
-        root =
-            root.AnnotateStaticPaths(semanticModel, cancellationToken)
-                .AnnotateFrozen(semanticModel, cancellationToken);
-
-        StructuralHonestySyntaxRewriter rewriter =
-            new(root, options.ToFormattingOptions(), cancellationToken)
-            {
-                DoAnalysisOnly = true,
-                FilterSpan = filterSpan
-            };
-
-        _ = rewriter.Visit(root);
-
-        return rewriter.DiagnosticOwners;
-    }
+    ) =>
+        StagedFormatter.Analyze(
+            root,
+            options.ToFormattingOptions(),
+            semanticModel,
+            cancellationToken,
+            filterSpan
+        );
 
     /// <summary>
-    /// Returns normalized syntax for the supplied node and its supported descendants.
-    /// An unchanged visit normally returns the original node; null is not an unchanged-result sentinel.
-    /// The semantic model of the node's tree classifies static paths before formatting.
+    /// Returns the formatted root of the node's tree, or the original node when nothing changes. The semantic model
+    /// classifies static paths.
     /// </summary>
     /// <example>
     /// Fixing the root with default formatting options:
@@ -441,68 +402,28 @@ internal static class StructuralHonesty
     /// }
     /// </code>
     /// </example>
-    internal static SyntaxNode? Fix(
+    internal static SyntaxNode Fix(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
     {
-        if (UseStagedEngine)
+        List<TextChange> changes =
+            StagedFormatter.Format(
+                node,
+                options.ToFormattingOptions(),
+                semanticModel,
+                cancellationToken
+            );
+
+        if (changes.Count == 0)
         {
-            List<TextChange> changes =
-                Formatting.Engine.StagedFormatter.Format(
-                    node,
-                    options.ToFormattingOptions(),
-                    semanticModel,
-                    cancellationToken
-                );
-
-            if (changes.Count == 0)
-            {
-                return node;
-            }
-
-            SourceText text = node.SyntaxTree.GetText(cancellationToken).WithChanges(changes);
-
-            return node.SyntaxTree.WithChangedText(text).GetRoot(cancellationToken);
+            return node;
         }
 
-        SyntaxNode annotated =
-            node.AnnotateStaticPaths(semanticModel, cancellationToken)
-                .AnnotateFrozen(semanticModel, cancellationToken);
+        SourceText text = node.SyntaxTree.GetText(cancellationToken).WithChanges(changes);
 
-        StructuralHonestySyntaxRewriter rewriter = annotated.CreateRewriter(options, cancellationToken);
-        SyntaxNode? result = rewriter.Visit(annotated);
-
-        // Annotation alone is not a change: an unchanged visit returns the caller's original node.
-        return rewriter.ChangesApplied ? result : node;
-    }
-
-    internal static StructuralHonestySyntaxRewriter CreateRewriter(
-        this SyntaxNode node,
-        AnalyzerConfigOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        FormattingOptions formattingOptions = options.ToFormattingOptions();
-        return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), formattingOptions, cancellationToken);
-    }
-
-    internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
-
-    internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
-
-    internal static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
-    {
-        for (SyntaxNode? current = node; current is not null; current = current.Parent)
-        {
-            if (current.IsSupportedNode())
-            {
-                return current;
-            }
-        }
-
-        return null;
+        return node.SyntaxTree.WithChangedText(text).GetRoot(cancellationToken);
     }
 }

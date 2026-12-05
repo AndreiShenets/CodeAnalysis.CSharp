@@ -33,7 +33,7 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
                 {
                     // An empty statement follows a brace with no space: {; }, { { }; }.
                     _ when right.IsKind(SyntaxKind.EmptyStatement)
-                        && left.LastToken().Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken
+                        && context.LastToken(left).Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken
                         => InlineSeparator.None,
                     _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
                     _ when left.IsIn(node.Statements) && right.IsIn(node.Statements) => InlineSeparator.Space,

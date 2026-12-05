@@ -34,17 +34,18 @@ internal sealed class RangeExpressionFormatter : SyntaxFormatter<RangeExpression
     internal static RangeExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(RangeExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right, context));
 
     private static InlineSeparator? InlineSeparatorFor(
         RangeExpressionSyntax node,
         SyntaxNodeOrToken left,
-        SyntaxNodeOrToken right
+        SyntaxNodeOrToken right,
+        FormatContext context
     ) =>
         (left, right) switch
         {
-            _ when left.Is(node.LeftOperand) => left.LastToken().SeparatorKeepingTokens(node.OperatorToken),
-            _ when left.Is(node.OperatorToken) => node.OperatorToken.SeparatorKeepingTokens(right.FirstToken()),
+            _ when left.Is(node.LeftOperand) => context.LastToken(left).SeparatorKeepingTokens(node.OperatorToken),
+            _ when left.Is(node.OperatorToken) => node.OperatorToken.SeparatorKeepingTokens(context.FirstToken(right)),
             _ => null
         };
 

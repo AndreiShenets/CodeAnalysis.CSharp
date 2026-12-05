@@ -1,8 +1,6 @@
 using System;
 using System.Text;
 using System.Threading;
-using AndreiShenets.CodeAnalysis.CSharp.Configuration;
-using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -18,34 +16,6 @@ internal static class RawStringExtensions
 
     // C# line terminators: CR, LF, next line, line separator, paragraph separator.
     private static readonly char[] LineBreakCharacters = [CarriageReturn, LineFeed, (char)0x85, (char)0x2028, (char)0x2029];
-
-    extension(SyntaxNode node)
-    {
-        /// <summary>
-        /// Returns the closer indentation of a multiline raw string: the opener's level when the opener leads its
-        /// line, otherwise one level past the code leading the opener's line.
-        /// </summary>
-        /// <example>At statement level 2:
-        /// <code>
-        ///         return """
-        ///             a
-        ///             """;
-        /// </code>
-        /// The literal follows <c>return</c>: level 3. Separated below <c>return</c> at level 3, it is also 3.
-        /// </example>
-        internal string GetRawStringCloserIndentation(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker
-        )
-        {
-            // A part after code on its line inherits that line's baseline.
-            uint indentCount =
-                indentationWalker.GetIndentCount(node)
-                + (indentationWalker.IsLeading(node) ? 0u : 1u);
-
-            return options.GetIndentation(indentCount);
-        }
-    }
 
     extension(string text)
     {
