@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Repeatable performance harness for issue #563. Not part of the solution or the package.
+        Run it through scripts/perf-baseline.ps1; see README.md next to this file.
+    -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <IsPackable>false</IsPackable>
+        <AssemblyName>PerfBaseline</AssemblyName>
+        <RootNamespace>PerfBaseline</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <ServerGarbageCollection>false</ServerGarbageCollection>
+        <!-- Own versions: the harness adds a profiler API package that the shipped projects must not see. -->
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+        <!-- Measurement tooling, not product code: keep the build independent of the style gate. -->
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+        <AnalysisModeStyle>None</AnalysisModeStyle>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)" />
+        <!-- Start/stop collection around a workload under dotTrace or dotMemory; no-op otherwise. -->
+        <PackageReference Include="JetBrains.Profiler.Api" Version="1.4.14" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\CodeAnalysis.CSharp\CodeAnalysis.CSharp.csproj" />
+        <ProjectReference Include="..\..\src\CodeAnalysis.CSharp.CodeFixes\CodeAnalysis.CSharp.CodeFixes.csproj" />
+    </ItemGroup>
+
+</Project>
