@@ -12,6 +12,12 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 internal static class StructuralHonesty
 {
+    /// <summary>Routes analysis and fixes through the staged engine while the migration is in progress.</summary>
+#pragma warning disable RS1035 // Temporary migration switch, removed with the legacy engine.
+    internal static bool UseStagedEngine { get; set; } =
+        System.Environment.GetEnvironmentVariable("ASCA_STAGED_ENGINE") == "1";
+#pragma warning restore RS1035
+
     internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
             SyntaxKind.MethodDeclaration,
@@ -442,6 +448,26 @@ internal static class StructuralHonesty
         CancellationToken cancellationToken
     )
     {
+        if (UseStagedEngine)
+        {
+            List<TextChange> changes =
+                Formatting.Engine.StagedFormatter.Format(
+                    node,
+                    options.ToFormattingOptions(),
+                    semanticModel,
+                    cancellationToken
+                );
+
+            if (changes.Count == 0)
+            {
+                return node;
+            }
+
+            SourceText text = node.SyntaxTree.GetText(cancellationToken).WithChanges(changes);
+
+            return node.SyntaxTree.WithChangedText(text).GetRoot(cancellationToken);
+        }
+
         SyntaxNode annotated =
             node.AnnotateStaticPaths(semanticModel, cancellationToken)
                 .AnnotateFrozen(semanticModel, cancellationToken);

@@ -38,7 +38,7 @@ internal static class StagedFormatter
     /// Returns the outermost syntax owners whose formatters changed the final text, pruned to
     /// <paramref name="filterSpan"/> when supplied. Trees with parser errors return no owners.
     /// </summary>
-    internal static List<SyntaxNode> Analyze(
+    internal static List<(SyntaxNode Owner, TextSpan ReportedSpan)> Analyze(
         SyntaxNode root,
         FormattingOptions options,
         SemanticModel? semanticModel,
@@ -108,19 +108,21 @@ internal static class StagedFormatter
 
         owners.Sort(static (left, right) => left.SpanStart.CompareTo(right.SpanStart));
 
-        return owners;
+        List<(SyntaxNode, TextSpan)> reported = new(owners.Count);
+
+        foreach (SyntaxNode owner in owners)
+        {
+            reported.Add((owner, GetReportedSpan(owner, gaps)));
+        }
+
+        return reported;
     }
 
     /// <summary>
     /// Returns the reported span of an owner: from its first token outside a frozen region to its end.
     /// </summary>
-    internal static TextSpan GetReportedSpan(SyntaxNode owner, GapTable? gaps = null)
+    private static TextSpan GetReportedSpan(SyntaxNode owner, GapTable gaps)
     {
-        if (gaps is null)
-        {
-            return owner.Span;
-        }
-
         SyntaxToken first = owner.GetFirstToken();
 
         while (first.RawKind != 0

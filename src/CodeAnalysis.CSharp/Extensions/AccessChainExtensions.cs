@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -45,22 +46,38 @@ internal static class AccessChainExtensions
                 return false;
             }
 
-            return HasHop(node);
+            // Iterative, so a deep chain cannot overflow the stack.
+            Stack<ExpressionSyntax> pending = new();
+            pending.Push(node);
 
-            static bool HasHop(ExpressionSyntax? current) =>
-                current switch
+            while (pending.Count > 0)
+            {
+                switch (pending.Pop())
                 {
-                    MemberAccessExpressionSyntax => true,
-                    ConditionalAccessExpressionSyntax access =>
-                        access.GetConditionalBinding() is MemberBindingExpressionSyntax
-                        || HasHop(access.WhenNotNull)
-                        || HasHop(access.Expression),
-                    InvocationExpressionSyntax invocation => HasHop(invocation.Expression),
-                    ElementAccessExpressionSyntax access => HasHop(access.Expression),
-                    PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix
-                        => HasHop(postfix.Operand),
-                    _ => false
-                };
+                    case MemberAccessExpressionSyntax:
+                        return true;
+                    case ConditionalAccessExpressionSyntax access:
+                        if (access.GetConditionalBinding() is MemberBindingExpressionSyntax)
+                        {
+                            return true;
+                        }
+
+                        pending.Push(access.Expression);
+                        pending.Push(access.WhenNotNull);
+                        break;
+                    case InvocationExpressionSyntax invocation:
+                        pending.Push(invocation.Expression);
+                        break;
+                    case ElementAccessExpressionSyntax access:
+                        pending.Push(access.Expression);
+                        break;
+                    case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix:
+                        pending.Push(postfix.Operand);
+                        break;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
