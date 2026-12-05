@@ -41,7 +41,12 @@ internal static partial class FormatterRegistry
     {
         List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations = [];
 
-        Register(registrations);
+        RegisterDeclarations(registrations);
+        RegisterMembers(registrations);
+        RegisterStatements(registrations);
+        RegisterAccessAndCreation(registrations);
+        RegisterOperators(registrations);
+        RegisterTypesPatternsAndQueries(registrations);
 
         int length = 0;
 
@@ -71,5 +76,17 @@ internal static partial class FormatterRegistry
         return formatters;
     }
 
-    static partial void Register(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations);
+    static partial void RegisterDeclarations(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations);
+
+    static partial void RegisterMembers(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations);
+
+    static partial void RegisterStatements(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations);
+
+    static partial void RegisterAccessAndCreation(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations);
+
+    static partial void RegisterOperators(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations);
+
+    static partial void RegisterTypesPatternsAndQueries(
+        List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations
+    );
 }

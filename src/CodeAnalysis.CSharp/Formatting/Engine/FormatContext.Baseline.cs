@@ -59,40 +59,58 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
-    /// The default child baseline: shared beginnings and attached list parts inherit, line-leading code adds one
-    /// level, inline code continues its parent's level.
+    /// The early generic child arms every owner applies before its own late arms: attached parameter, type-parameter
+    /// and argument lists continue their preceding component; bodies, accessor and attribute lists and global
+    /// statements share their parent's level; constraint clauses continue the declaration name. Null otherwise.
+    /// </summary>
+    /// <remarks>
+    /// An owner's <see cref="ISyntaxFormatter.GetChildBaseline"/> returns its own arms that must win over these
+    /// first, then this result when present, then its remaining arms, then <see cref="GetDefaultChildBaseline"/>.
+    /// </remarks>
+    internal (SyntaxNodeOrToken Source, uint Offset)? GetAttachedChildBaseline(SyntaxNode parent, SyntaxNodeOrToken child)
+    {
+        switch (child.Kind())
+        {
+            case SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList
+                when !IsLineLeading(child):
+                return (GetPrecedingDirectComponent(parent, child), 0u);
+
+            case SyntaxKind.Block or SyntaxKind.AccessorList or SyntaxKind.AttributeList or SyntaxKind.GlobalStatement:
+                return (parent, 0u);
+
+            case SyntaxKind.TypeParameterConstraintClause:
+                return IsLineLeading(child)
+                    ? (GetDeclarationNameComponent(parent), 1u)
+                    : (GetPrecedingDirectComponent(parent, child), 0u);
+
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
+    /// The default child baseline: the attached arms, then an inline hop chain takes its line's level, inline code
+    /// continues its parent's level, and line-leading code adds one level.
     /// </summary>
     internal (SyntaxNodeOrToken Source, uint Offset) GetDefaultChildBaseline(SyntaxNode parent, SyntaxNodeOrToken child)
     {
+        if (GetAttachedChildBaseline(parent, child) is { } attached)
+        {
+            return attached;
+        }
+
         bool lineLeading = IsLineLeading(child);
 
-        return (child.Kind(), parent) switch
+        // An inline access chain with hops takes the level of the line it starts on, so its hops lead their lines
+        // one level beyond that line, such as after a foreach header's in.
+        if (!lineLeading && child.AsNode() is ExpressionSyntax expression && expression.IsHopChainRoot())
         {
-            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
-                when !lineLeading
-                => (GetPrecedingDirectComponent(parent, child), 0u),
+            return (GetLineLeadingToken(FirstToken(child)), 0u);
+        }
 
-            (SyntaxKind.Block or SyntaxKind.AccessorList or SyntaxKind.AttributeList or SyntaxKind.GlobalStatement, _)
-                => (parent, 0u),
-
-            (SyntaxKind.TypeParameterConstraintClause, _)
-                => lineLeading
-                    ? (GetDeclarationNameComponent(parent), 1u)
-                    : (GetPrecedingDirectComponent(parent, child), 0u),
-
-            // An inline access chain with hops takes the level of the line it starts on, so its hops lead their
-            // lines one level beyond that line, such as after a foreach header's in.
-            _ when !lineLeading
-                && child.AsNode() is ExpressionSyntax expression
-                && expression.IsHopChainRoot()
-                => (GetLineLeadingToken(FirstToken(child)), 0u),
-
-            _ when !lineLeading => (parent, 0u),
-
-            (_, GlobalStatementSyntax) => (parent, 0u),
-
-            _ => (parent, 1u)
-        };
+        return !lineLeading || parent is GlobalStatementSyntax
+            ? (parent, 0u)
+            : (parent, 1u);
     }
 
     /// <summary>Returns the direct component of <paramref name="parent"/> just before <paramref name="part"/>.</summary>
@@ -190,6 +208,11 @@ internal sealed partial class FormatContext
             return (default, 0);
         }
 
+        return ApplyGuardedParentheses(parent, part, GetStructuralRelation(parent, part));
+    }
+
+    private (SyntaxNodeOrToken Source, uint Offset) GetStructuralRelation(SyntaxNode parent, SyntaxNodeOrToken part)
+    {
         // Resolve a shared beginning through the parent, never back through its own first token.
         if (FirstToken(part) == GetFirstHeaderToken(parent))
         {
@@ -220,4 +243,96 @@ internal sealed partial class FormatContext
             ? formatter.GetChildBaseline(parent, part, this)
             : GetDefaultChildBaseline(parent, part);
     }
+
+    /// <summary>
+    /// Moves guarded control-flow, catch-filter and keyword-operand parentheses one level in. When protective trivia
+    /// keeps <c>(</c> below its keyword, <c>(</c> uses the owner baseline + 1 and parts through <c>)</c> that resolve
+    /// from the owner resolve from <c>(</c> instead; when protective trivia keeps <c>foreach</c> or <c>using</c>
+    /// below <c>await</c>, <c>(</c> follows that keyword's line.
+    /// </summary>
+    /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
+    /// <code>
+    /// while // keep
+    ///     (
+    ///         a
+    ///     )
+    ///     M();
+    /// </code></example>
+    private (SyntaxNodeOrToken Source, uint Offset) ApplyGuardedParentheses(
+        SyntaxNode parent,
+        SyntaxNodeOrToken part,
+        (SyntaxNodeOrToken Source, uint Offset) relation
+    )
+    {
+        (SyntaxToken keyword, SyntaxToken openParen, SyntaxToken closeParen) = GetGuardedParentheses(parent);
+
+        if (openParen.RawKind == 0)
+        {
+            return relation;
+        }
+
+        bool parenGuarded = !OnSameLine(keyword, openParen);
+
+        SyntaxToken awaitKeyword =
+            parent switch
+            {
+                CommonForEachStatementSyntax statement => statement.AwaitKeyword,
+                UsingStatementSyntax statement => statement.AwaitKeyword,
+                _ => default
+            };
+
+        bool keywordGuarded = awaitKeyword.RawKind != 0 && !OnSameLine(awaitKeyword, keyword);
+
+        if (!parenGuarded && !keywordGuarded)
+        {
+            return relation;
+        }
+
+        if (part == openParen)
+        {
+            return keywordGuarded
+                ? (keyword, parenGuarded ? 1u : 0u)
+                : (parent, 1u);
+        }
+
+        int start = FirstToken(part).SpanStart;
+        bool inside = start > openParen.SpanStart && start <= closeParen.SpanStart;
+
+        return inside && relation.Source == parent
+            ? (openParen, relation.Offset)
+            : relation;
+    }
+
+    private static (SyntaxToken Keyword, SyntaxToken OpenParen, SyntaxToken CloseParen) GetGuardedParentheses(
+        SyntaxNode parent
+    ) =>
+        parent switch
+        {
+            IfStatementSyntax statement => (statement.IfKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            WhileStatementSyntax statement
+                => (statement.WhileKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            DoStatementSyntax statement => (statement.WhileKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            ForStatementSyntax statement => (statement.ForKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            SwitchStatementSyntax statement
+                => (statement.SwitchKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            CommonForEachStatementSyntax statement
+                => (statement.ForEachKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            UsingStatementSyntax statement
+                => (statement.UsingKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            LockStatementSyntax statement => (statement.LockKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            FixedStatementSyntax statement
+                => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
+            CatchFilterClauseSyntax filter => (filter.WhenKeyword, filter.OpenParenToken, filter.CloseParenToken),
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
+            UnsafeExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+#pragma warning restore RSEXPERIMENTAL006
+            CheckedExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            SizeOfExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            TypeOfExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            DefaultExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            MakeRefExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            RefTypeExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            RefValueExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+            _ => default
+        };
 }

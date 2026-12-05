@@ -6,7 +6,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 
 internal static partial class FormatterRegistry
 {
-    static partial void Register(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
+    static partial void RegisterStatements(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
     {
         registrations.Add((BlockFormatter.Instance, [SyntaxKind.Block]));
     }

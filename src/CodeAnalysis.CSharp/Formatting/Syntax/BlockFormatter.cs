@@ -55,9 +55,6 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
         }
     }
 
-    protected override void FormatAfterChildren(BlockSyntax node, FormatContext context) =>
-        ReformatLayout(node, context);
-
     protected override bool WillBeMultiline(BlockSyntax node, FormatContext context, bool includeWidth) =>
         node.Statements.Count > 0
         || !context.OnSameLine(node.OpenBraceToken, node.CloseBraceToken)

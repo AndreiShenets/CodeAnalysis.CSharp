@@ -32,7 +32,7 @@ internal interface ISyntaxFormatter
 }
 
 /// <summary>
-/// Typed base for syntax formatters. Every method has a neutral default: no spacing, joins or layout; multiline
+/// Typed base for syntax formatters. Every method has a neutral default: no spacing, joins or layout; reconciliation re-runs layout; multiline
 /// from direct parts; and the line-leading child baseline rule.
 /// </summary>
 internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
@@ -71,9 +71,8 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
     {
     }
 
-    protected virtual void FormatAfterChildren(TNode node, FormatContext context)
-    {
-    }
+    /// <summary>Reconciles after children by re-running the owner's layout against their final shape.</summary>
+    protected virtual void FormatAfterChildren(TNode node, FormatContext context) => ReformatLayout(node, context);
 
     protected virtual bool WillBeMultiline(TNode node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDefault(node, includeWidth);
