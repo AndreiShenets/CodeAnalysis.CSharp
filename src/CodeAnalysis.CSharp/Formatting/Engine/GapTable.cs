@@ -1,0 +1,486 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+
+/// <summary>
+/// Flat token stream with a mutable trivia overlay over an unmodified, connected syntax tree.
+/// Gap <c>i</c> lies before token <c>i</c>: the trailing trivia of token <c>i - 1</c> plus the leading trivia of
+/// token <c>i</c>; gap 0 is the file's leading trivia. Writers replace either side of a gap; the tree never changes.
+/// </summary>
+/// <remarks>
+/// Tokens are collected once with an explicit stack, so lookups and neighbors are O(1). A Fenwick tree over line
+/// breaks answers same-line and multiline queries in O(log N). Every real edit bumps <see cref="Version"/>, which
+/// width-sensitive memos use for invalidation. Frozen gaps and tokens (compile errors, suppressed regions) are
+/// precomputed and enforced here for every writer.
+/// </remarks>
+internal sealed class GapTable
+{
+    private readonly SyntaxToken[] _tokens;
+    private readonly Dictionary<SyntaxToken, int> _indexes;
+    private readonly SyntaxTriviaList[] _leading;
+    private readonly SyntaxTriviaList[] _trailing;
+    private readonly bool[] _tokenBreaks;
+    private readonly bool[] _gapBreaks;
+    private readonly int[] _tree;
+    private readonly string?[] _tokenTexts;
+    private readonly InlineSeparatorRecord[] _separators;
+    private bool[]? _frozenGaps;
+    private bool[]? _frozenTokens;
+    private HashSet<SyntaxNode>? _frozenNodes;
+
+    internal GapTable(SyntaxNode root, CancellationToken cancellationToken)
+    {
+        Root = root;
+        _tokens = CollectTokens(root, cancellationToken);
+        _indexes = new Dictionary<SyntaxToken, int>(_tokens.Length);
+        _leading = new SyntaxTriviaList[_tokens.Length];
+        _trailing = new SyntaxTriviaList[_tokens.Length];
+        _tokenBreaks = new bool[_tokens.Length];
+        _gapBreaks = new bool[_tokens.Length];
+        _tree = new int[_tokens.Length * 2 + 1];
+        _tokenTexts = new string?[_tokens.Length];
+        _separators = new InlineSeparatorRecord[_tokens.Length];
+
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            SyntaxToken token = _tokens[index];
+
+            _indexes[token] = index;
+            _leading[index] = token.LeadingTrivia;
+            _trailing[index] = token.TrailingTrivia;
+            _tokenBreaks[index] = ContainsLineBreak(token.Text);
+        }
+
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            _gapBreaks[index] = ComputeGapBreak(index);
+        }
+
+        // Linear Fenwick construction over items: gap i at 2i, token i at 2i + 1 (1-based storage).
+        for (int item = 0; item < _tokens.Length * 2; item++)
+        {
+            int value =
+                (item & 1) == 0
+                    ? (_gapBreaks[item >> 1] ? 1 : 0)
+                    : (_tokenBreaks[item >> 1] ? 1 : 0);
+
+            int position = item + 1;
+            _tree[position] += value;
+
+            int parent = position + (position & -position);
+
+            if (parent < _tree.Length)
+            {
+                _tree[parent] += _tree[position];
+            }
+        }
+    }
+
+    internal SyntaxNode Root { get; }
+
+    internal int Count => _tokens.Length;
+
+    /// <summary>Monotonic edit counter; increments on every write that changes a gap's or token's text.</summary>
+    internal int Version { get; private set; }
+
+    internal bool HasEdits => Version > 0;
+
+    internal SyntaxToken this[int index] => _tokens[index];
+
+    internal int IndexOf(SyntaxToken token) =>
+        _indexes.TryGetValue(token, out int index)
+            ? index
+            : throw new ArgumentException("The token does not belong to the formatted tree.", nameof(token));
+
+    internal bool TryGetIndex(SyntaxToken token, out int index) => _indexes.TryGetValue(token, out index);
+
+    internal SyntaxTriviaList GetLeading(int tokenIndex) => _leading[tokenIndex];
+
+    internal SyntaxTriviaList GetTrailing(int tokenIndex) => _trailing[tokenIndex];
+
+    /// <summary>Returns the trailing side of gap <paramref name="gapIndex"/>; gap 0 has none.</summary>
+    internal SyntaxTriviaList GetGapTrailing(int gapIndex) => gapIndex > 0 ? _trailing[gapIndex - 1] : default;
+
+    internal string GetTokenText(int tokenIndex) => _tokenTexts[tokenIndex] ?? _tokens[tokenIndex].Text;
+
+    internal bool HasTokenTextOverride(int tokenIndex) => _tokenTexts[tokenIndex] is not null;
+
+    internal bool GapHasBreak(int gapIndex) => _gapBreaks[gapIndex];
+
+    internal bool TokenHasBreak(int tokenIndex) => _tokenBreaks[tokenIndex];
+
+    internal void MarkFrozen(bool[] frozenGaps, bool[] frozenTokens, HashSet<SyntaxNode> frozenNodes)
+    {
+        _frozenGaps = frozenGaps;
+        _frozenTokens = frozenTokens;
+        _frozenNodes = frozenNodes;
+    }
+
+    /// <summary>Tests whether a node is kept as written with its whole subtree.</summary>
+    internal bool IsFrozenNode(SyntaxNode node) => _frozenNodes is not null && _frozenNodes.Contains(node);
+
+    internal bool IsFrozenGap(int gapIndex) => _frozenGaps is not null && _frozenGaps[gapIndex];
+
+    internal bool IsFrozenToken(int tokenIndex) => _frozenTokens is not null && _frozenTokens[tokenIndex];
+
+    /// <summary>
+    /// Replaces both sides of a gap. Frozen gaps ignore writes. Returns true when either side's text changed.
+    /// </summary>
+    internal bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
+    {
+        if (IsFrozenGap(gapIndex))
+        {
+            return false;
+        }
+
+        bool changed = false;
+
+        if (gapIndex > 0 && !SameText(_trailing[gapIndex - 1], trailing))
+        {
+            _trailing[gapIndex - 1] = trailing;
+            changed = true;
+        }
+
+        if (!SameText(_leading[gapIndex], leading))
+        {
+            _leading[gapIndex] = leading;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            Version++;
+            UpdateGapBreak(gapIndex);
+        }
+
+        return changed;
+    }
+
+    /// <summary>Replaces only the trailing side of a gap.</summary>
+    internal bool WriteTrailing(int gapIndex, SyntaxTriviaList trailing) =>
+        WriteGap(gapIndex, trailing, _leading[gapIndex]);
+
+    /// <summary>Replaces only the leading side of a gap.</summary>
+    internal bool WriteLeading(int gapIndex, SyntaxTriviaList leading) =>
+        WriteGap(gapIndex, GetGapTrailing(gapIndex), leading);
+
+    /// <summary>Overrides a token's text, as raw-string indentation does. Frozen tokens ignore writes.</summary>
+    internal bool WriteTokenText(int tokenIndex, string text)
+    {
+        if (IsFrozenToken(tokenIndex) || GetTokenText(tokenIndex) == text)
+        {
+            return false;
+        }
+
+        _tokenTexts[tokenIndex] = text == _tokens[tokenIndex].Text ? null : text;
+        Version++;
+
+        bool hasBreak = ContainsLineBreak(text);
+
+        if (hasBreak != _tokenBreaks[tokenIndex])
+        {
+            _tokenBreaks[tokenIndex] = hasBreak;
+            Update(tokenIndex * 2 + 1, hasBreak ? 1 : -1);
+        }
+
+        return true;
+    }
+
+    /// <summary>Records the inline separator the gap's owner selected in Stage 1, including for cross-line gaps.</summary>
+    internal void RecordSeparator(int gapIndex, bool space) =>
+        _separators[gapIndex] = space ? InlineSeparatorRecord.Space : InlineSeparatorRecord.None;
+
+    /// <summary>Returns the recorded separator width (0 or 1), or null when no owner selected one.</summary>
+    internal int? GetRecordedSeparatorWidth(int gapIndex) =>
+        _separators[gapIndex] switch
+        {
+            InlineSeparatorRecord.Space => 1,
+            InlineSeparatorRecord.None => 0,
+            _ => null
+        };
+
+    /// <summary>Counts line breaks in the items from gap <paramref name="firstGap"/> through gap <paramref name="lastGap"/>,
+    /// including every token strictly between them.</summary>
+    internal int CountBreaks(int firstGap, int lastGap) =>
+        lastGap < firstGap
+            ? 0
+            : Prefix(lastGap * 2) - Prefix(firstGap * 2 - 1);
+
+    /// <summary>Tests whether two tokens share a line: no break in any gap or token strictly between their texts.</summary>
+    internal bool OnSameLine(int left, int right)
+    {
+        if (left == right)
+        {
+            return true;
+        }
+
+        if (left > right)
+        {
+            (left, right) = (right, left);
+        }
+
+        return CountBreaks(left + 1, right) == 0;
+    }
+
+    /// <summary>Tests whether the text from token <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>
+    internal bool SpansLines(int first, int last)
+    {
+        if (last < first)
+        {
+            return false;
+        }
+
+        // Items from token 'first' (2*first+1) through token 'last' (2*last+1).
+        return Prefix(last * 2 + 1) - Prefix(first * 2) > 0;
+    }
+
+    /// <summary>Returns the index of the token that starts the line holding token <paramref name="tokenIndex"/>.</summary>
+    internal int GetLineStartToken(int tokenIndex)
+    {
+        int index = tokenIndex;
+
+        while (index > 0 && !_gapBreaks[index] && !_tokenBreaks[index - 1])
+        {
+            index--;
+        }
+
+        return index;
+    }
+
+    /// <summary>Returns the index of the token that ends the line holding token <paramref name="tokenIndex"/>.</summary>
+    internal int GetLineEndToken(int tokenIndex)
+    {
+        int index = tokenIndex;
+
+        while (index + 1 < _tokens.Length && !_tokenBreaks[index] && !_gapBreaks[index + 1])
+        {
+            index++;
+        }
+
+        return index;
+    }
+
+    /// <summary>Returns the current text of the whole tree.</summary>
+    internal string GetText()
+    {
+        System.Text.StringBuilder builder = new();
+
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            builder.Append(_leading[index].ToFullString());
+            builder.Append(GetTokenText(index));
+            builder.Append(_trailing[index].ToFullString());
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// Returns one sorted, non-overlapping text change per gap or token whose final text differs from the source.
+    /// </summary>
+    internal List<TextChange> GetChanges()
+    {
+        List<TextChange> changes = [];
+
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            SyntaxToken token = _tokens[index];
+            SyntaxTriviaList originalTrailing = index > 0 ? _tokens[index - 1].TrailingTrivia : default;
+
+            if (!SameText(originalTrailing, GetGapTrailing(index)) || !SameText(token.LeadingTrivia, _leading[index]))
+            {
+                int start = index > 0 ? _tokens[index - 1].Span.End : token.FullSpan.Start;
+                string text = GetGapTrailing(index).ToFullString() + _leading[index].ToFullString();
+
+                changes.Add(new TextChange(TextSpan.FromBounds(start, token.SpanStart), text));
+            }
+
+            if (_tokenTexts[index] is { } tokenText)
+            {
+                changes.Add(new TextChange(token.Span, tokenText));
+            }
+        }
+
+        // The file's final trailing trivia belongs to the end-of-file token, which has none; nothing follows it.
+        return changes;
+    }
+
+    /// <summary>Lists the gaps whose final text differs from the source text.</summary>
+    internal IEnumerable<int> GetChangedGaps()
+    {
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            SyntaxTriviaList originalTrailing = index > 0 ? _tokens[index - 1].TrailingTrivia : default;
+
+            if (!SameText(originalTrailing, GetGapTrailing(index))
+                || !SameText(_tokens[index].LeadingTrivia, _leading[index])
+            )
+            {
+                yield return index;
+            }
+        }
+    }
+
+    /// <summary>Lists the tokens whose text was overridden.</summary>
+    internal IEnumerable<int> GetChangedTokens()
+    {
+        for (int index = 0; index < _tokens.Length; index++)
+        {
+            if (_tokenTexts[index] is not null)
+            {
+                yield return index;
+            }
+        }
+    }
+
+    internal static bool ContainsLineBreak(string text)
+    {
+        foreach (char character in text)
+        {
+            if (IsLineBreak(character))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal static bool IsLineBreak(char character) => character is '\r' or '\n' or '\u0085' or '\u2028' or '\u2029';
+
+    /// <summary>Tests whether a trivia's text contains a line break, including a directive's own terminator.</summary>
+    internal static bool ContainsLineBreak(SyntaxTrivia trivia) =>
+        trivia.Kind() switch
+        {
+            SyntaxKind.EndOfLineTrivia => true,
+            SyntaxKind.WhitespaceTrivia => false,
+            SyntaxKind.SingleLineCommentTrivia => false,
+            _ => ContainsLineBreak(trivia.ToFullString())
+        };
+
+    private static bool SameText(SyntaxTriviaList left, SyntaxTriviaList right)
+    {
+        if (left == right)
+        {
+            return true;
+        }
+
+        if (left.Count == right.Count)
+        {
+            bool identical = true;
+
+            for (int index = 0; index < left.Count; index++)
+            {
+                if (left[index] != right[index])
+                {
+                    identical = false;
+                    break;
+                }
+            }
+
+            if (identical)
+            {
+                return true;
+            }
+        }
+
+        return left.FullSpan.Length == right.FullSpan.Length
+            && string.Equals(left.ToFullString(), right.ToFullString(), StringComparison.Ordinal);
+    }
+
+    private static SyntaxToken[] CollectTokens(SyntaxNode root, CancellationToken cancellationToken)
+    {
+        List<SyntaxToken> tokens = new(256);
+        Stack<SyntaxNodeOrToken> stack = new();
+        stack.Push(root);
+
+        while (stack.Count > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxNodeOrToken item = stack.Pop();
+
+            if (item.IsToken)
+            {
+                tokens.Add(item.AsToken());
+                continue;
+            }
+
+            ChildSyntaxList children = item.AsNode()!.ChildNodesAndTokens();
+
+            for (int index = children.Count - 1; index >= 0; index--)
+            {
+                stack.Push(children[index]);
+            }
+        }
+
+        return [.. tokens];
+    }
+
+    private bool ComputeGapBreak(int gapIndex)
+    {
+        foreach (SyntaxTrivia trivia in GetGapTrailing(gapIndex))
+        {
+            if (ContainsLineBreak(trivia))
+            {
+                return true;
+            }
+        }
+
+        foreach (SyntaxTrivia trivia in _leading[gapIndex])
+        {
+            if (ContainsLineBreak(trivia))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void UpdateGapBreak(int gapIndex)
+    {
+        bool hasBreak = ComputeGapBreak(gapIndex);
+
+        if (hasBreak == _gapBreaks[gapIndex])
+        {
+            return;
+        }
+
+        _gapBreaks[gapIndex] = hasBreak;
+        Update(gapIndex * 2, hasBreak ? 1 : -1);
+    }
+
+    private void Update(int item, int delta)
+    {
+        for (int position = item + 1; position < _tree.Length; position += position & -position)
+        {
+            _tree[position] += delta;
+        }
+    }
+
+    /// <summary>Sums items 0 through <paramref name="item"/> inclusive.</summary>
+    private int Prefix(int item)
+    {
+        int sum = 0;
+
+        for (int position = item + 1; position > 0; position -= position & -position)
+        {
+            sum += _tree[position];
+        }
+
+        return sum;
+    }
+
+    private enum InlineSeparatorRecord : byte
+    {
+        Unknown,
+        None,
+        Space
+    }
+}

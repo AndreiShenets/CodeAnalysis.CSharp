@@ -241,7 +241,7 @@ internal static class FrozenSyntax
     /// </summary>
     /// <example>For <c>#pragma warning disable ASCA0001</c> / <c>class A { }</c> /
     /// <c>#pragma warning restore ASCA0001</c>: the span of <c>class A { }</c> and its line break.</example>
-    private static List<TextSpan> GetSuppressedRegions(this SyntaxNode root, CancellationToken cancellationToken)
+    internal static List<TextSpan> GetSuppressedRegions(this SyntaxNode root, CancellationToken cancellationToken)
     {
         List<TextSpan> regions = [];
         int? start = null;
