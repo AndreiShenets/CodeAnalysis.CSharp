@@ -33,12 +33,13 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
     protected override void NormalizeInlineSpacing(InitializerExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(InitializerExpressionSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Expressions);
+
     protected override void ReformatLayout(InitializerExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Expressions);
 
         _ = context.ReformatSeparatedList(
             node.OpenBraceToken,

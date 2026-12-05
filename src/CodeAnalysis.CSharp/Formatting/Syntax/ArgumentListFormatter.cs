@@ -24,6 +24,18 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
     protected override void NormalizeInlineSpacing(ArgumentListSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ArgumentListSyntax node, FormatContext context)
+    {
+        if (node.Arguments.Count == 0)
+        {
+            _ = context.JoinWhitespaceOnly(node.OpenParenToken, node.CloseParenToken, InlineSeparator.None);
+
+            return;
+        }
+
+        context.JoinListCommas(node.Arguments);
+    }
+
     protected override void ReformatLayout(ArgumentListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -33,12 +45,7 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
 
         if (node.Arguments.Count == 0)
         {
-            _ = context.JoinWhitespaceOnly(node.OpenParenToken, node.CloseParenToken, InlineSeparator.None);
             expanded = !context.OnSameLine(node.OpenParenToken, node.CloseParenToken);
-        }
-        else
-        {
-            context.JoinListCommas(node.Arguments);
         }
 
         _ = context.ReformatSeparatedList(

@@ -50,7 +50,10 @@ internal sealed class GapTable
         // Gap breaks read the trailing owner, so they follow the owner pass.
         for (int index = 0; index < _entries.Length; index++)
         {
-            _entries[index].GapBreak = ComputeGapBreak(index);
+            ref Entry entry = ref _entries[index];
+
+            entry.GapBreak = ComputeGapBreak(index);
+            entry.AuthoredGapBreak = entry.GapBreak;
         }
 
         // Linear Fenwick construction over items: gap i at 2i, token i at 2i + 1 (1-based storage).
@@ -424,6 +427,30 @@ internal sealed class GapTable
         return CountBreaks(left + 1, right) == 0;
     }
 
+    /// <summary>
+    /// Tests whether two tokens shared a line in the original source, before any write: no authored break in any gap
+    /// or token strictly between their texts.
+    /// </summary>
+    internal bool WereOnSameLine(int left, int right)
+    {
+        if (left > right)
+        {
+            (left, right) = (right, left);
+        }
+
+        for (int index = left + 1; index <= right; index++)
+        {
+            ref Entry entry = ref _entries[index];
+
+            if (entry.AuthoredGapBreak || (index < right && ContainsLineBreak(entry.Token.Text)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Tests whether the text from token <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>
     internal bool SpansLines(int first, int last)
     {
@@ -636,6 +663,7 @@ internal sealed class GapTable
         internal InlineSeparatorRecord Separator;
         internal bool TokenBreak;
         internal bool GapBreak;
+        internal bool AuthoredGapBreak;
         internal bool FrozenGap;
         internal bool FrozenToken;
     }

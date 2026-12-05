@@ -32,6 +32,9 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
     protected override void NormalizeInlineSpacing(BracketedParameterListSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(BracketedParameterListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Parameters);
+
     protected override void ReformatLayout(BracketedParameterListSyntax node, FormatContext context)
     {
         if (node.Parameters.Count == 0)
@@ -43,8 +46,6 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
 
         bool expanded =
             context.IsAuthoredMultiline(node.OpenBracketToken, node.Parameters.GetWithSeparators(), node.CloseBracketToken);
-
-        context.JoinListCommas(node.Parameters);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

@@ -48,6 +48,9 @@ internal sealed class FunctionPointerParameterListFormatter : SyntaxFormatter<Fu
                 }
         );
 
+    protected override void Join(FunctionPointerParameterListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Parameters);
+
     protected override void ReformatLayout(FunctionPointerParameterListSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node.GreaterThanToken);
@@ -59,8 +62,6 @@ internal sealed class FunctionPointerParameterListFormatter : SyntaxFormatter<Fu
                 node.GreaterThanToken,
                 includeWidth: true
             );
-
-        context.JoinListCommas(node.Parameters);
 
         _ = context.ReformatSeparatedList(
             node.LessThanToken,

@@ -31,12 +31,13 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
     protected override void NormalizeInlineSpacing(CollectionExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(CollectionExpressionSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Elements);
+
     protected override void ReformatLayout(CollectionExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Elements);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

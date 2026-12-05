@@ -30,12 +30,13 @@ internal sealed class ParenthesizedVariableDesignationFormatter : SyntaxFormatte
     protected override void NormalizeInlineSpacing(ParenthesizedVariableDesignationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ParenthesizedVariableDesignationSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Variables);
+
     protected override void ReformatLayout(ParenthesizedVariableDesignationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Variables);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,

@@ -41,14 +41,15 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
                 }
         );
 
+    protected override void Join(TypeParameterListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Parameters);
+
     protected override void ReformatLayout(TypeParameterListSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
 
         bool expanded =
-            !context.OnSameLine(node.LessThanToken, node.GreaterThanToken);
-
-        context.JoinListCommas(node.Parameters);
+            !context.StayedOnSameLine(node.LessThanToken, node.GreaterThanToken);
 
         _ = context.ReformatSeparatedList(
             node.LessThanToken,

@@ -49,6 +49,9 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
                 }
         );
 
+    protected override void Join(TupleTypeSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Elements);
+
     protected override void ReformatLayout(TupleTypeSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node.CloseParenToken);
@@ -61,8 +64,6 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
                 includeWidth: true
             )
             || context.IsJoinedSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit);
-
-        context.JoinListCommas(node.Elements);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,

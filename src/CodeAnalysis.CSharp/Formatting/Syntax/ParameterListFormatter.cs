@@ -34,6 +34,18 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
     protected override void NormalizeInlineSpacing(ParameterListSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(ParameterListSyntax node, FormatContext context)
+    {
+        if (node.Parameters.Count == 0)
+        {
+            _ = context.JoinWhitespaceOnly(node.OpenParenToken, node.CloseParenToken, InlineSeparator.None);
+
+            return;
+        }
+
+        context.JoinListCommas(node.Parameters);
+    }
+
     protected override void ReformatLayout(ParameterListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -43,12 +55,7 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
 
         if (node.Parameters.Count == 0)
         {
-            _ = context.JoinWhitespaceOnly(node.OpenParenToken, node.CloseParenToken, InlineSeparator.None);
             expanded = !context.OnSameLine(node.OpenParenToken, node.CloseParenToken);
-        }
-        else
-        {
-            context.JoinListCommas(node.Parameters);
         }
 
         _ = context.ReformatSeparatedList(

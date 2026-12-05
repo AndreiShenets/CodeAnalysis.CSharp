@@ -40,6 +40,9 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
                 }
         );
 
+    protected override void Join(OrderByClauseSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Orderings);
+
     protected override void ReformatLayout(OrderByClauseSyntax node, FormatContext context)
     {
         if (node.Orderings.Count == 0 || !WillChop(node, context, includeWidth: true))
@@ -48,7 +51,6 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
         }
 
         uint indentCount = context.GetBaseline(node) + 1;
-        context.JoinListCommas(node.Orderings);
         SyntaxNodeOrToken previous = node.OrderByKeyword;
 
         foreach (SyntaxNodeOrToken part in node.Orderings.GetWithSeparators())

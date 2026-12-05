@@ -46,14 +46,15 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
                 }
         );
 
+    protected override void Join(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.CallingConventions);
+
     protected override void ReformatLayout(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node.CloseBracketToken);
 
         bool expanded =
             WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.CallingConventions);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

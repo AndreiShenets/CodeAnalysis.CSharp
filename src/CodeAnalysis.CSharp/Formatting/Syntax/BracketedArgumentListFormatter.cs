@@ -25,14 +25,15 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
     protected override void NormalizeInlineSpacing(BracketedArgumentListSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(BracketedArgumentListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Arguments);
+
     protected override void ReformatLayout(BracketedArgumentListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
 
         bool expanded =
             context.IsAuthoredMultiline(node.OpenBracketToken, node.Arguments.GetWithSeparators(), node.CloseBracketToken);
-
-        context.JoinListCommas(node.Arguments);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

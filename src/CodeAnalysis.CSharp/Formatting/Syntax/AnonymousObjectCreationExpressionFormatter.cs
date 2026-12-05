@@ -31,12 +31,13 @@ internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatt
     protected override void NormalizeInlineSpacing(AnonymousObjectCreationExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(AnonymousObjectCreationExpressionSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Initializers);
+
     protected override void ReformatLayout(AnonymousObjectCreationExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Initializers);
 
         if (expanded)
         {

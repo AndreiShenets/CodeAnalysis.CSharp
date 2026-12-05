@@ -31,12 +31,13 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
     protected override void NormalizeInlineSpacing(TupleExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    protected override void Join(TupleExpressionSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Arguments);
+
     protected override void ReformatLayout(TupleExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool expanded = WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Arguments);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,

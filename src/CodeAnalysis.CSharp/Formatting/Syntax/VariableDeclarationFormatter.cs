@@ -102,7 +102,7 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         uint indentSize = context.Options.IndentSize;
 
         if (!context.OnSameLine(type, first)
-            || (!typeJoins && context.IsMultiline(type))
+            || (!typeJoins && context.WillBeMultiline(type, includeWidth: false))
             || !(typeJoins
                 ? context.IsJoinedSyntaxWidthExceeded(type.GetFirstToken(), type.GetLastToken(), indentSize)
                 : context.IsSyntaxWidthExceeded(type.GetFirstToken(), type.GetLastToken(), indentSize))

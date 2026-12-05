@@ -52,6 +52,9 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
                 }
         );
 
+    protected override void Join(ArrayRankSpecifierSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Sizes);
+
     protected override void ReformatLayout(ArrayRankSpecifierSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -81,8 +84,6 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
                 node.CloseBracketToken,
                 includeWidth: true
             );
-
-        context.JoinListCommas(node.Sizes);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

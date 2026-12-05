@@ -48,6 +48,9 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
                 }
         );
 
+    protected override void Join(TypeArgumentListSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Arguments);
+
     protected override void ReformatLayout(TypeArgumentListSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -88,8 +91,6 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
                 node.GreaterThanToken,
                 includeWidth: true
             );
-
-        context.JoinListCommas(node.Arguments);
 
         _ = context.ReformatSeparatedList(
             node.LessThanToken,

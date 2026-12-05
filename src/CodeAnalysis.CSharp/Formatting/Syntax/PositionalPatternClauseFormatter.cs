@@ -41,14 +41,15 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
                 }
         );
 
+    protected override void Join(PositionalPatternClauseSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Subpatterns);
+
     protected override void ReformatLayout(PositionalPatternClauseSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
 
         bool expanded =
             WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Subpatterns);
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,

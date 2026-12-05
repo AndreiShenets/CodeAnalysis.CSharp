@@ -47,13 +47,14 @@ internal sealed class ListPatternFormatter : SyntaxFormatter<ListPatternSyntax>
                 }
         );
 
+    protected override void Join(ListPatternSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Patterns);
+
     protected override void ReformatLayout(ListPatternSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
 
         bool expanded = ListWillExpand(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Patterns);
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,

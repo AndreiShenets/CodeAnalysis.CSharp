@@ -42,14 +42,15 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
                 }
         );
 
+    protected override void Join(PropertyPatternClauseSyntax node, FormatContext context) =>
+        context.JoinListCommas(node.Subpatterns);
+
     protected override void ReformatLayout(PropertyPatternClauseSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
 
         bool expanded =
             WillBeMultiline(node, context, includeWidth: true);
-
-        context.JoinListCommas(node.Subpatterns);
 
         _ = context.ReformatSeparatedList(
             node.OpenBraceToken,
