@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
+
+public class FormatterRegistryTests
+{
+    [Test]
+    public async Task Registered_kinds_match_supported_kinds()
+    {
+        SyntaxKind[] registered =
+            FormatterRegistry.Registrations
+                .Select(static registration => registration.Kind)
+                .OrderBy(static kind => kind)
+                .ToArray();
+
+        SyntaxKind[] supported =
+            StructuralHonesty.SupportedKinds
+                .OrderBy(static kind => kind)
+                .ToArray();
+
+        await Assert.That(registered).IsEquivalentTo(supported);
+    }
+
+    [Test]
+    public async Task Each_formatter_owns_the_syntax_class_of_its_kinds()
+    {
+        Dictionary<SyntaxKind, Type> nodeTypes = CollectFixtureNodeTypes();
+        List<string> mismatches = [];
+
+        foreach ((SyntaxKind kind, ISyntaxFormatter formatter) in FormatterRegistry.Registrations)
+        {
+            if (!nodeTypes.TryGetValue(kind, out Type? nodeType))
+            {
+                mismatches.Add($"{kind}: no fixture contains this kind");
+            }
+            else if (formatter.NodeType != nodeType)
+            {
+                mismatches.Add($"{kind}: {formatter.NodeType.Name} registered, {nodeType.Name} parsed");
+            }
+        }
+
+        await Assert.That(mismatches).IsEmpty();
+    }
+
+    /// <summary>
+    /// Parses every string literal in the syntax test sources as C# and maps each node kind to its syntax class.
+    /// </summary>
+    private static Dictionary<SyntaxKind, Type> CollectFixtureNodeTypes([CallerFilePath] string sourcePath = "")
+    {
+        string syntaxTests = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(sourcePath))!, "Syntax");
+        CSharpParseOptions options = new(LanguageVersion.Preview);
+        Dictionary<SyntaxKind, Type> nodeTypes = [];
+
+        foreach (string file in Directory.EnumerateFiles(syntaxTests, "*.cs", SearchOption.AllDirectories))
+        {
+            SyntaxNode testRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(file), options).GetRoot();
+
+            foreach (LiteralExpressionSyntax literal in testRoot.DescendantNodes().OfType<LiteralExpressionSyntax>())
+            {
+                if (!literal.IsKind(SyntaxKind.StringLiteralExpression) || literal.Token.ValueText.Length < 8)
+                {
+                    continue;
+                }
+
+                SyntaxNode fixture = CSharpSyntaxTree.ParseText(literal.Token.ValueText.Replace("$$", string.Empty), options).GetRoot();
+
+                foreach (SyntaxNode node in fixture.DescendantNodesAndSelf(descendIntoTrivia: true))
+                {
+                    nodeTypes.TryAdd(node.Kind(), node.GetType());
+                }
+            }
+        }
+
+        return nodeTypes;
+    }
+}

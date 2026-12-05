@@ -1,3 +1,4 @@
+using System;
 using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
@@ -8,6 +9,9 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 /// </summary>
 internal interface ISyntaxFormatter
 {
+    /// <summary>The syntax class this formatter owns.</summary>
+    Type NodeType { get; }
+
     /// <summary>Stage 1: sets the same-line whitespace-only gaps owned by the node.</summary>
     void NormalizeInlineSpacing(SyntaxNode node, FormatContext context);
 
@@ -38,6 +42,8 @@ internal interface ISyntaxFormatter
 internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
     where TNode : SyntaxNode
 {
+    Type ISyntaxFormatter.NodeType => typeof(TNode);
+
     void ISyntaxFormatter.NormalizeInlineSpacing(SyntaxNode node, FormatContext context) =>
         NormalizeInlineSpacing((TNode)node, context);
 
