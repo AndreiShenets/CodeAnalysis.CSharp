@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using System.Linq;
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
+
+/// <summary>Normalizes owned boundaries, then expands a still-compact list exceeding the configured width.</summary>
+/// <example>With max_line_length = 40 after root placement:
+/// <code>
+/// // Before:
+/// [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
+/// // After:
+/// [assembly:
+///     System.CLSCompliant(true),
+///     System.Reflection.AssemblyTitle("")
+/// ]
+/// // Before and after (unchanged: the compact line fits):
+/// [assembly: System.CLSCompliant(true)]
+/// </code></example>
+internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSyntax>
+{
+    internal static AttributeListFormatter Instance { get; } = new();
+
+    protected override void NormalizeInlineSpacing(AttributeListSyntax node, FormatContext context) =>
+        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+
+    private static InlineSeparator? InlineSeparatorFor(AttributeListSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+        (left, right) switch
+        {
+            _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+            _ when left.IsIn(node.Attributes) => InlineSeparator.None,
+            _ when left.Is(node.Target) => InlineSeparator.Space,
+            _ when left.IsSeparatorOf(node.Attributes) => InlineSeparator.Space,
+            _ => null
+        };
+
+    protected override void ReformatLayout(AttributeListSyntax node, FormatContext context)
+    {
+        uint indent = context.GetBaseline(node);
+        bool authoredMultiline = context.IsMultilineByDirectParts(node, includeWidth: true);
+        Normalize(node, context, indent, authoredMultiline);
+
+        bool compact = context.OnSameLine(node.OpenBracketToken, node.CloseBracketToken);
+
+        bool exceeded =
+            compact
+                ? context.IsMaxLineLengthExceeded(node.OpenBracketToken, node)
+                : !authoredMultiline && context.IsJoinedMaxLineLengthExceeded(node.OpenBracketToken, node.CloseBracketToken);
+
+        if (exceeded)
+        {
+            Normalize(node, context, indent, expanded: true);
+        }
+    }
+
+    private static void Normalize(AttributeListSyntax node, FormatContext context, uint indent, bool expanded)
+    {
+        if (NormalizeOnce(node, context, indent, expanded))
+        {
+            _ = NormalizeOnce(node, context, indent, expanded || context.IsMultiline(node));
+        }
+    }
+
+    private static bool NormalizeOnce(AttributeListSyntax node, FormatContext context, uint indent, bool expanded)
+    {
+        SyntaxNodeOrToken previous = node.OpenBracketToken;
+        uint entryIndent = indent + GetEntryOffset(node, context);
+        bool changed = false;
+
+        if (node.Target is { } target)
+        {
+            changed = context.ReformatBoundary(previous, target, BoundaryLayout.Structural(indent + 1, false));
+            previous = target;
+        }
+
+        foreach (SyntaxNodeOrToken part in node.Attributes.GetWithSeparators())
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            changed |=
+                (part.IsToken && context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
+                || context.ReformatBoundary(previous, part, BoundaryLayout.Structural(entryIndent, expanded && part.IsNode));
+
+            previous = part;
+        }
+
+        return context.ReformatBoundary(
+            previous,
+            node.CloseBracketToken,
+            BoundaryLayout.Structural(indent, expanded).WithCommentIndent(indent + 1)
+        ) || changed;
+    }
+
+    private static uint GetEntryOffset(AttributeListSyntax node, FormatContext context) =>
+        node.Target is { } target && !context.OnSameLine(node.OpenBracketToken, target.Identifier) ? 2u : 1u;
+
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        AttributeListSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        child.Kind() switch
+        {
+            SyntaxKind.CloseBracketToken => (parent, 0u),
+            SyntaxKind.AttributeTargetSpecifier => (parent, context.IsLineLeading(child) ? 1u : 0u),
+            SyntaxKind.Attribute or SyntaxKind.CommaToken => (parent, GetEntryOffset(parent, context)),
+            _ => context.GetDefaultChildBaseline(parent, child)
+        };
+}
