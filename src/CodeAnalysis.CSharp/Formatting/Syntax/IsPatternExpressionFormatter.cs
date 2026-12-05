@@ -53,12 +53,13 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
             _ => null
         };
 
+    protected override void Join(IsPatternExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.IsKeyword, node.Pattern, InlineSeparator.Space);
+
     protected override void ReformatLayout(IsPatternExpressionSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
         bool isLeading = !context.OnSameLine(node.Expression, node.IsKeyword);
-
-        _ = context.JoinWhitespaceOnly(node.IsKeyword, node.Pattern, InlineSeparator.Space);
 
         bool moveIs = !isLeading && WillMoveIs(node, context, includeWidth: true);
 

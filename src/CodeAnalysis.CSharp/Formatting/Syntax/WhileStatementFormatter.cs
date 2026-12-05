@@ -47,14 +47,15 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
                 }
         );
 
+    protected override void Join(WhileStatementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.WhileKeyword, node.OpenParenToken, InlineSeparator.Space);
+
     protected override void ReformatLayout(WhileStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Condition);
         bool joins = context.WillJoinToOneLine(node.Condition);
-
-        _ = context.JoinWhitespaceOnly(node.WhileKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         SyntaxToken operandStart = node.Condition.GetFirstToken();
         bool openerInline = context.OnSameLine(node.WhileKeyword, node.OpenParenToken);

@@ -67,12 +67,13 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
 
     private const uint CompactHeaderLengthThreshold = 50;
 
+    protected override void Join(ForStatementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.ForKeyword, node.OpenParenToken, InlineSeparator.Space);
+
     protected override void ReformatLayout(ForStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
-
-        _ = context.JoinWhitespaceOnly(node.ForKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         bool openerInline = context.OnSameLine(node.ForKeyword, node.OpenParenToken);
         uint parenIndent = indent + (openerInline ? 0u : 1u);

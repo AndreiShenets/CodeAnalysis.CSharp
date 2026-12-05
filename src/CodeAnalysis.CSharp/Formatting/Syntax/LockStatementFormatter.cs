@@ -55,14 +55,15 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
                 }
         );
 
+    protected override void Join(LockStatementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.LockKeyword, node.OpenParenToken, InlineSeparator.Space);
+
     protected override void ReformatLayout(LockStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Expression);
         bool joins = context.WillJoinToOneLine(node.Expression);
-
-        _ = context.JoinWhitespaceOnly(node.LockKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         SyntaxToken operandStart = node.Expression.GetFirstToken();
         bool openerInline = context.OnSameLine(node.LockKeyword, node.OpenParenToken);

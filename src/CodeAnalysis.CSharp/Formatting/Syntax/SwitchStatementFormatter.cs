@@ -41,6 +41,14 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
                 }
         );
 
+    protected override void Join(SwitchStatementSyntax node, FormatContext context)
+    {
+        if (node.OpenParenToken.RawKind != 0)
+        {
+            _ = context.JoinWhitespaceOnly(node.SwitchKeyword, node.OpenParenToken, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(SwitchStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -52,8 +60,6 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
 
         if (hasParens)
         {
-            _ = context.JoinWhitespaceOnly(node.SwitchKeyword, node.OpenParenToken, InlineSeparator.Space);
-
             bool openerInline = context.OnSameLine(node.SwitchKeyword, node.OpenParenToken);
             uint parenIndent = indent + (openerInline ? 0u : 1u);
 

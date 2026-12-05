@@ -49,14 +49,15 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
                 }
         );
 
+    protected override void Join(IfStatementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.IfKeyword, node.OpenParenToken, InlineSeparator.Space);
+
     protected override void ReformatLayout(IfStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Condition);
         bool joins = context.WillJoinToOneLine(node.Condition);
-
-        _ = context.JoinWhitespaceOnly(node.IfKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         SyntaxToken operandStart = node.Condition.GetFirstToken();
         bool openerInline = context.OnSameLine(node.IfKeyword, node.OpenParenToken);

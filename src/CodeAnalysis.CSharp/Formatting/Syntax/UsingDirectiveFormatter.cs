@@ -48,12 +48,14 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
             _ => null
         };
 
+    protected override void Join(UsingDirectiveSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.NamespaceOrType, node.SemicolonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(UsingDirectiveSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool aliasMultiline = node.Alias is { } name && context.NameEqualsStaysMultiline(name);
         bool targetJoins = context.WillJoinToOneLine(node.NamespaceOrType);
-        _ = context.JoinWhitespaceOnly(node.NamespaceOrType, node.SemicolonToken, InlineSeparator.None);
 
         List<SyntaxNodeOrToken> header = [];
 

@@ -53,6 +53,14 @@ internal sealed class ExpressionStatementFormatter : SyntaxFormatter<ExpressionS
                 }
         );
 
+    protected override void Join(ExpressionStatementSyntax node, FormatContext context)
+    {
+        if (!node.SemicolonToken.IsMissing)
+        {
+            _ = context.JoinWhitespaceOnly(node.Expression, node.SemicolonToken, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(ExpressionStatementSyntax node, FormatContext context)
     {
         if (node.SemicolonToken.IsMissing)
@@ -62,7 +70,6 @@ internal sealed class ExpressionStatementFormatter : SyntaxFormatter<ExpressionS
 
         uint indent = context.GetBaseline(node);
 
-        _ = context.JoinWhitespaceOnly(node.Expression, node.SemicolonToken, InlineSeparator.None);
         _ = context.ReformatBoundary(
             node.Expression,
             node.SemicolonToken,

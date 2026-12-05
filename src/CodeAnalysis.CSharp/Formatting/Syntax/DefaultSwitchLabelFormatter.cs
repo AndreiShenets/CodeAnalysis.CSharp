@@ -40,11 +40,12 @@ internal sealed class DefaultSwitchLabelFormatter : SyntaxFormatter<DefaultSwitc
                 }
         );
 
+    protected override void Join(DefaultSwitchLabelSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Keyword, node.ColonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(DefaultSwitchLabelSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-
-        _ = context.JoinWhitespaceOnly(node.Keyword, node.ColonToken, InlineSeparator.None);
 
         _ = context.ReformatBoundary(
             node.Keyword,

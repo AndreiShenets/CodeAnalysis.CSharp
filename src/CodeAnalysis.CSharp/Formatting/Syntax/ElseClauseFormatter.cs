@@ -37,14 +37,17 @@ internal sealed class ElseClauseFormatter : SyntaxFormatter<ElseClauseSyntax>
                 }
         );
 
-    protected override void ReformatLayout(ElseClauseSyntax node, FormatContext context)
+    protected override void Join(ElseClauseSyntax node, FormatContext context)
     {
-        uint indent = context.GetBaseline(node);
-
         if (node.Statement is IfStatementSyntax)
         {
             _ = context.JoinWhitespaceOnly(node.ElseKeyword, node.Statement, InlineSeparator.Space);
         }
+    }
+
+    protected override void ReformatLayout(ElseClauseSyntax node, FormatContext context)
+    {
+        uint indent = context.GetBaseline(node);
 
         uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
 

@@ -44,10 +44,12 @@ internal sealed class ExternAliasDirectiveFormatter : SyntaxFormatter<ExternAlia
             _ => null
         };
 
+    protected override void Join(ExternAliasDirectiveSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Identifier, node.SemicolonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(ExternAliasDirectiveSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        _ = context.JoinWhitespaceOnly(node.Identifier, node.SemicolonToken, InlineSeparator.None);
         _ = context.ReformatBoundaries(
             [node.ExternKeyword, node.AliasKeyword, node.Identifier],
             BoundaryLayout.Structural(indent + 1, false)

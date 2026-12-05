@@ -40,6 +40,9 @@ internal sealed class ConstructorInitializerFormatter : SyntaxFormatter<Construc
 {
     internal static ConstructorInitializerFormatter Instance { get; } = new();
 
+    protected override void Join(ConstructorInitializerSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.ThisOrBaseKeyword, node.ArgumentList, InlineSeparator.None);
+
     protected override void ReformatLayout(ConstructorInitializerSyntax node, FormatContext context)
     {
         uint keywordIndentCount = context.GetBaseline(node.ThisOrBaseKeyword);
@@ -50,7 +53,6 @@ internal sealed class ConstructorInitializerFormatter : SyntaxFormatter<Construc
             _ = context.JoinWhitespaceOnly(node.ColonToken, node.ThisOrBaseKeyword, InlineSeparator.Space);
         }
 
-        _ = context.JoinWhitespaceOnly(node.ThisOrBaseKeyword, node.ArgumentList, InlineSeparator.None);
         _ = context.ReformatBoundary(node.ColonToken, node.ThisOrBaseKeyword, BoundaryLayout.Structural(keywordIndentCount, breakRequired: false));
         _ = context.ReformatBoundary(node.ThisOrBaseKeyword, node.ArgumentList, BoundaryLayout.Structural(openerIndentCount, breakRequired: false));
     }

@@ -55,14 +55,15 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
                 }
         );
 
+    protected override void Join(FixedStatementSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.FixedKeyword, node.OpenParenToken, InlineSeparator.Space);
+
     protected override void ReformatLayout(FixedStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool leading = context.IsLeading(node);
         bool multiline = context.WillBeMultiline(node.Declaration);
         bool joins = context.WillJoinToOneLine(node.Declaration);
-
-        _ = context.JoinWhitespaceOnly(node.FixedKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         SyntaxToken operandStart = node.Declaration.GetFirstToken();
         bool openerInline = context.OnSameLine(node.FixedKeyword, node.OpenParenToken);

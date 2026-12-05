@@ -49,6 +49,14 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
             _ => null
         };
 
+    protected override void Join(EnumDeclarationSyntax node, FormatContext context)
+    {
+        for (int index = 0; index < node.Members.SeparatorCount; index++)
+        {
+            _ = context.JoinWhitespaceOnly(node.Members[index], node.Members.GetSeparator(index), InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(EnumDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -56,11 +64,6 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
         SyntaxToken last = node.GetLastToken();
         bool preserveMultiline = context.WillBeMultilineByDirectParts(node, first, last, includeWidth: true);
         bool? baseStaysMultiline = node.BaseList is { } list ? context.StaysMultiline(list) : null;
-
-        for (int index = 0; index < node.Members.SeparatorCount; index++)
-        {
-            _ = context.JoinWhitespaceOnly(node.Members[index], node.Members.GetSeparator(index), InlineSeparator.None);
-        }
 
         ReformatStructure(node, context, indent, baseStaysMultiline, preserveMultiline);
 

@@ -41,15 +41,11 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
                 }
         );
 
-    protected override void ReformatLayout(RecursivePatternSyntax node, FormatContext context)
+    protected override void Join(RecursivePatternSyntax node, FormatContext context)
     {
-        uint indentCount = context.GetBaseline(node);
-        BoundaryLayout layout = BoundaryLayout.Structural(indentCount + 1, breakRequired: false);
-
         if (node.Type is { } type && node.PositionalPatternClause is { } positional)
         {
             _ = context.JoinWhitespaceOnly(type, positional, InlineSeparator.None);
-            _ = context.ReformatBoundary(type, positional, layout);
         }
 
         if (node.PropertyPatternClause is { } property
@@ -57,6 +53,23 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
         )
         {
             _ = context.JoinWhitespaceOnly(beforeProperty, property, InlineSeparator.Space);
+        }
+    }
+
+    protected override void ReformatLayout(RecursivePatternSyntax node, FormatContext context)
+    {
+        uint indentCount = context.GetBaseline(node);
+        BoundaryLayout layout = BoundaryLayout.Structural(indentCount + 1, breakRequired: false);
+
+        if (node.Type is { } type && node.PositionalPatternClause is { } positional)
+        {
+            _ = context.ReformatBoundary(type, positional, layout);
+        }
+
+        if (node.PropertyPatternClause is { } property
+            && GetPartBefore(node, property) is { } beforeProperty
+        )
+        {
             _ = context.ReformatBoundary(beforeProperty, property, layout);
         }
 

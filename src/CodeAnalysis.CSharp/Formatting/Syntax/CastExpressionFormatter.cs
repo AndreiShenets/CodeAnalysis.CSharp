@@ -53,14 +53,15 @@ internal sealed class CastExpressionFormatter : SyntaxFormatter<CastExpressionSy
             _ => null
         };
 
-    protected override void Join(CastExpressionSyntax node, FormatContext context) =>
-        _ = context.JoinWhitespaceOnly(node.CloseParenToken, node.Expression, InlineSeparator.None);
-
-    protected override void ReformatLayout(CastExpressionSyntax node, FormatContext context)
+    protected override void Join(CastExpressionSyntax node, FormatContext context)
     {
         _ = context.JoinWhitespaceOnly(node.OpenParenToken, node.Type, InlineSeparator.None);
         _ = context.JoinWhitespaceOnly(node.Type, node.CloseParenToken, InlineSeparator.None);
+        _ = context.JoinWhitespaceOnly(node.CloseParenToken, node.Expression, InlineSeparator.None);
+    }
 
+    protected override void ReformatLayout(CastExpressionSyntax node, FormatContext context)
+    {
         _ = context.ReformatUnaryOperandBoundary(
             node.CloseParenToken,
             node.Expression,

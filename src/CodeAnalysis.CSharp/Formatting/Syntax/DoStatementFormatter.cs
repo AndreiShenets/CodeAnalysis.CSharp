@@ -57,6 +57,12 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
                 }
         );
 
+    protected override void Join(DoStatementSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.WhileKeyword, node.OpenParenToken, InlineSeparator.Space);
+        _ = context.JoinWhitespaceOnly(node.CloseParenToken, node.SemicolonToken, InlineSeparator.None);
+    }
+
     protected override void ReformatLayout(DoStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -77,8 +83,6 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
             node.WhileKeyword,
             BoundaryLayout.Structural(indent, breakRequired: true)
         );
-
-        _ = context.JoinWhitespaceOnly(node.WhileKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         SyntaxToken operandStart = node.Condition.GetFirstToken();
         bool openerInline = context.OnSameLine(node.WhileKeyword, node.OpenParenToken);
@@ -112,8 +116,6 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
             node.CloseParenToken,
             BoundaryLayout.Structural(parenIndent, breakRequired: closerSeparated)
         );
-
-        _ = context.JoinWhitespaceOnly(node.CloseParenToken, node.SemicolonToken, InlineSeparator.None);
 
         _ = context.ReformatBoundary(
             node.CloseParenToken,

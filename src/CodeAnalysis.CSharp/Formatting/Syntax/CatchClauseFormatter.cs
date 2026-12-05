@@ -41,14 +41,20 @@ internal sealed class CatchClauseFormatter : SyntaxFormatter<CatchClauseSyntax>
 
     private const uint InlineFilterHeaderLengthThreshold = 50;
 
+    protected override void Join(CatchClauseSyntax node, FormatContext context)
+    {
+        if (node.Declaration is { } declaration)
+        {
+            _ = context.JoinWhitespaceOnly(node.CatchKeyword, declaration.OpenParenToken, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(CatchClauseSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
 
         if (node.Declaration is { } declaration)
         {
-            _ = context.JoinWhitespaceOnly(node.CatchKeyword, declaration.OpenParenToken, InlineSeparator.Space);
-
             _ = context.ReformatBoundary(
                 node.CatchKeyword,
                 declaration,

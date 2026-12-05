@@ -57,6 +57,16 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
                 }
         );
 
+    protected override void Join(UsingStatementSyntax node, FormatContext context)
+    {
+        if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
+        {
+            _ = context.JoinWhitespaceOnly(node.AwaitKeyword, node.UsingKeyword, InlineSeparator.Space);
+        }
+
+        _ = context.JoinWhitespaceOnly(node.UsingKeyword, node.OpenParenToken, InlineSeparator.Space);
+    }
+
     protected override void ReformatLayout(UsingStatementSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -69,8 +79,6 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
 
         if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
         {
-            _ = context.JoinWhitespaceOnly(node.AwaitKeyword, node.UsingKeyword, InlineSeparator.Space);
-
             if (!context.OnSameLine(node.AwaitKeyword, node.UsingKeyword))
             {
                 keywordIndent++;
@@ -84,8 +92,6 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
                 BoundaryLayout.Structural(keywordIndent, breakRequired: false)
             );
         }
-
-        _ = context.JoinWhitespaceOnly(node.UsingKeyword, node.OpenParenToken, InlineSeparator.Space);
 
         SyntaxToken operandStart = resource.GetFirstToken();
         bool openerInline = context.OnSameLine(node.UsingKeyword, node.OpenParenToken);

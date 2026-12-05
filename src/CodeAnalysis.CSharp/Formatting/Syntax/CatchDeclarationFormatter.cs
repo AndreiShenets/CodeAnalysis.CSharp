@@ -46,6 +46,14 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
                 }
         );
 
+    protected override void Join(CatchDeclarationSyntax node, FormatContext context)
+    {
+        if (node.Identifier.RawKind != 0)
+        {
+            _ = context.JoinWhitespaceOnly(node.Type, node.Identifier, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(CatchDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -54,11 +62,6 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
         bool hasName = node.Identifier.RawKind != 0;
         SyntaxToken typeStart = node.Type.GetFirstToken();
         SyntaxToken last = hasName ? node.Identifier : node.Type.GetLastToken();
-
-        if (hasName)
-        {
-            _ = context.JoinWhitespaceOnly(node.Type, node.Identifier, InlineSeparator.Space);
-        }
 
         bool multiline = multilineType || (hasName && !context.OnSameLine(node.Type, node.Identifier));
         bool closerBreak = !context.OnSameLine(last, node.CloseParenToken);
