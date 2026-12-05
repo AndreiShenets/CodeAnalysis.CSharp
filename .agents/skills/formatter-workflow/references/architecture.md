@@ -1,31 +1,80 @@
 # Formatter architecture
 
+## Pipeline
+
+Formatting and analysis run as a 4-stage pipeline over the original, unmodified connected Roslyn `SyntaxTree`. Edits to token gaps and raw-string tokens are recorded in an internal flat gap table rather than rewriting syntax nodes mid-pass:
+
+1. **Inline spacing:** normalize same-line whitespace-only gaps across the tree in one flat pass.
+2. **Unconditional Joining:** apply all width-free whitespace-only joins across the tree before layout starts.
+3. **Coupled layout and Structural baseline indentation:** traverse the tree in layout order applying **Expansion**, **Chopping**, **Width reduction**, and structural indentation in place in the gap table. Where sibling children compete for horizontal line width, traverse them in **right-to-left child width order** so the rightmost eligible construct reduces first. Optional bottom-up `FormatAfterChildren` runs after children finish for container spacing / blank-line reconciliation.
+4. **Materialization / Diagnostics:**
+   - **Code fix:** emit one sorted, non-overlapping batch of `TextChange`s for every gap and raw-string token whose final text differs from the original source, applied once to the document `SourceText`. Fix All formats each affected document once per invocation.
+   - **Analysis:** compare final gap and raw-string text against original source text, attribute each changed gap to its `Owner` via the lowest common ancestor (LCA) of its bordering tokens, report only outermost changed owners (pruned to `FilterSpan` when provided), and skip `FormatAfterChildren` escalation so diagnostics stay on the smallest meaningful syntax node.
+
+## Syntax-owner contract
+
+Every `Supported construct` is implemented as a stateless singleton inheriting `SyntaxFormatter<TNode> : ISyntaxFormatter` (`netstandard2.0`-compatible; six virtual methods):
+
+```csharp
+internal interface ISyntaxFormatter
+{
+    void NormalizeInlineSpacing(SyntaxNode node, FormatContext context);
+    void Join(SyntaxNode node, FormatContext context);
+    void ReformatLayout(SyntaxNode node, FormatContext context);
+    void FormatAfterChildren(SyntaxNode node, FormatContext context);
+    bool WillBeMultiline(SyntaxNode node, FormatContext context, bool includeWidth);
+    (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        SyntaxNode parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    );
+}
+
+internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
+    where TNode : SyntaxNode
+{
+    protected virtual void NormalizeInlineSpacing(TNode node, FormatContext context) { }
+    protected virtual void Join(TNode node, FormatContext context) { }
+    protected virtual void ReformatLayout(TNode node, FormatContext context) { }
+    protected virtual void FormatAfterChildren(TNode node, FormatContext context) { }
+
+    protected virtual bool WillBeMultiline(TNode node, FormatContext context, bool includeWidth) =>
+        context.IsMultilineByDirectParts(node, includeWidth);
+
+    protected virtual (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        TNode parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) => context.IsLineLeading(child) ? (parent, 1u) : (parent, 0u);
+}
+```
+
+- **`NormalizeInlineSpacing` (Stage 1):** set same-line whitespace-only gap separators owned by `node`.
+- **`Join` (Stage 2):** apply unconditional whitespace-only joins owned by `node`.
+- **`ReformatLayout` (Stage 3, top-down):** apply expansion, chopping, width reduction, and structural indentation on `node`'s owned boundaries before its children format (Stage 3 visits competing horizontal child siblings right-to-left).
+- **`FormatAfterChildren` (Stage 3, bottom-up, optional):** reconcile container spacing or blank lines after children expand. Never escalates a child's change onto an enclosing container during analysis.
+- **`WillBeMultiline`:** predict whether `node` will be multiline from its own layout rules (including its width steps when `includeWidth` is `true`) and direct-child queries through `FormatContext`. Unsupported kinds keep their breaks, answering from their current span or any direct child's prediction. An owner uses the same predicate for its own decisions.
+- **`GetChildBaseline`:** return `(Source, Offset)` for a direct child's `Structural baseline` relative to `parent`. The production default returns `(parent, 1u)` for `Line-leading code` and `(parent, 0u)` otherwise. `CompilationUnit` and `FileScopedNamespaceDeclaration` override to `(parent, 0u)`; override only where syntax placement rules differ. `FormatContext.GetBaseline` resolves baselines uncached by walking `Parent` up the connected tree.
+- **`FormatterRegistry`:** maps each supported `SyntaxKind` to its singleton `ISyntaxFormatter`, indexed by `SyntaxKind` for $O(1)$ dispatch.
+
 ## Ownership
 
-- **Syntax-class extensions** own triggers, action order, normalization/width policy, and edits to their node's tokens/trivia and immediate-child placement. Direct list entries are immediate children; their interiors have separate owners.
-- **Child formatting:** ordinary rewriter traversal invokes each child's formatter. Parent extensions place children but never execute their formatting, directly or through helpers, owning extensions, or chopping/expansion flags. Repair missing context/support at its owning seam.
-- Extensions use the supplied snapshot and explicit inputs, returning replacement syntax/change information. They neither register replacements nor change traversal state.
-- Extensions may query `StructuralHonestyIndentationWalker` for indentation, leading placement, and read-only candidate width in available immediate-parent context. Cached counterparts stay private; measurement registers nothing. Extensions must not inspect deeper descendants, visit children, or receive the rewriter/traversal callbacks.
-- **Levels:** visitor entry points take the walker and read the levels they need from the original node; the rewriter passes no levels. Inner steps and shared primitives take explicit levels, because they also run on detached candidates or receive a caller-chosen baseline.
-- **Prediction queries:** in its first pass, a parent may ask a direct child whether it will be multiline after its own formatting at its current position (`WillBeMultiline`). Each supported owner answers from its own layout rules, including its width steps, and asks only its direct children through the shared dispatcher; other kinds keep their breaks, so they answer from their current span or any direct child's prediction (a cast or `!` over an expanding chain is multiline). Queries are read-only and run on original or registered children, never detached intermediate snapshots. An owner uses the same predicate for its own decision.
-- **Inspection exceptions:** parent/ancestor inspection and parent-type branching need strong justification and explicit human approval before implementation. Show the concrete case, why explicit inputs or neutral queries are insufficient, and the smallest observation scope. Extending approved scope requires review.
-- **The rewriter** owns traversal/scheduling, neutral context, replacement registration, and change tracking. It also owns the errors guard: a file with an error-severity parser diagnostic is not formatted; a node at an error-severity compile diagnostic's location is returned as written without visiting its children, and the gaps on both sides of it stay; warning-severity ones (`#warning`) do not block formatting, so extensions add no `ContainsDiagnostics` checks. Shared walker bookkeeping preserves structural levels and current immediate-parent context across replacements; extensions query rather than maintain it.
-- Scheduling traverses visitors and applies results. Syntax-specific pipelines and width decisions stay in extensions—not rewriter per-kind loops, child-exclusion traversal, or precomputed trigger booleans.
-
-### Traversal
-
-Establish owned layout and child-start baselines before visiting children. Every owner uses shared `VisitTwice`: owned layout → child traversal → owned reconciliation. Analysis skips reconciliation and stops below a changed owner. Invisible wrappers are traversal-only.
-
-A different order or reconciliation needs a concrete kind-specific dependency and review before orchestration changes. Child interior rules remain with their formatter. This permits no convergence loops, phase protocol, or final context interface.
+- **Syntax formatters** own triggers, action order, inline spacing, joining, layout/width policy, multiline prediction, direct-child baselines, and edits to their node's tokens/trivia and immediate-child placement. Direct list entries are immediate children; their interiors belong to their own owners.
+- **Child formatting:** Stage 3 traversal invokes each child's own formatter. Parent formatters place immediate children and query them read-only through `FormatContext`, leaving child interior formatting to the child's owner. Repair missing child support in the child's formatter.
+- **Read-only queries and explicit layout:** formatters stay stateless and interact with the tree exclusively through `FormatContext` operations (reusing `BoundaryLayout`). They observe only their own node and immediate children.
+- **Inspection exceptions:** parent/ancestor inspection and parent-type branching require strong justification and explicit human approval before implementation. Show the concrete case, why `FormatContext` queries are insufficient, and the smallest observation scope. Extending approved scope requires review.
+- **The engine** owns token/gap storage, stage orchestration, frozen regions, LCA diagnostic attribution, and `TextChange` materialization. It also owns error and suppression guards: a file with an error-severity parser diagnostic is not formatted; compile-error nodes and `#pragma warning disable ASCA0001` regions (including both bordering gaps) stay frozen; warning-severity diagnostics (`#warning`) do not block formatting, so formatters add no `ContainsDiagnostics` checks.
+- **Invisible wrappers** pass the structural baseline through unchanged, with no independent formatting or diagnostic attribution; traversal still invokes their supported children.
+- **No ad-hoc scheduling:** syntax-specific pipelines and width decisions stay in formatters and shared syntax-family helpers, not per-kind engine loops or multi-pass convergence retries.
 
 ## Implementation shape
 
-- **Syntax-class grouping:** define behavior/support per `SyntaxKind`; group implementation, tests, and delivery by concrete Roslyn `*Syntax` class. Use one formatter/suite for all its kinds: `RecordDeclarationSyntax` covers `RecordDeclaration` and `RecordStructDeclaration`. A shared base class does not combine concrete classes.
+- **Syntax-class grouping:** define behavior/support per `SyntaxKind`; group implementation, tests, and delivery by concrete Roslyn `*Syntax` class. Use one `SyntaxFormatter<TNode>` singleton and test suite for all kinds of that class (`RecordDeclarationSyntax` covers `RecordDeclaration` and `RecordStructDeclaration`, registering both kinds in `FormatterRegistry`). A shared base class does not combine concrete classes.
 - Cover shared behavior once, representing each supported kind plus distinct behavior or registration/dispatch. Record deferred/unsupported scope.
-- Start with one extension file per class in `src/CodeAnalysis.CSharp/Extensions/`, keeping its entry point and local helpers together. Split only for readability.
-- Reuse shared operations before adding more. Callers still select eligible boundaries. Extend helpers for concrete behavior with focused tests and affected-caller checks; similar short local logic alone needs no extraction.
-- **Indentation diagnosis:** trace the actual failing Verify case: queried part → leading status → source → offset → result. Check [common rules](common-rules.md#structural-layout) and context queries before changing shared context/cache mechanisms. Isolated probes supplement, not replace, this trace.
-- Preserve readable code that fits the design. For existing mechanisms, consult [implementation notes](implementation-notes.md#shared-mechanisms) within these ownership constraints.
+- Place one formatter per concrete syntax class, keeping its singleton, contract overrides, and local helpers together; split only for readability.
+- Reuse `FormatContext` operations and shared syntax-family helpers (delimited comma-separated lists, control-flow statements/headers/bodies, declaration headers/bodies/members, type declarations) before adding new helpers. Callers still select eligible boundaries; similar short local logic alone needs no extraction.
+- **Indentation diagnosis:** trace the actual failing Verify case: queried part → line-leading status → `GetChildBaseline` `(Source, Offset)` chain up the connected tree → resolved baseline. Check [common rules](common-rules.md#structural-layout) and `GetChildBaseline` overrides before changing shared baseline logic. Isolated probes supplement, not replace, this trace.
+- Preserve readable code that fits the design. For internal engine mechanics and shared helpers, consult [implementation notes](implementation-notes.md#shared-mechanisms) within these ownership constraints.
 
 ## Operation documentation
 
@@ -37,8 +86,7 @@ Show the operation's own effect: complete Before/After examples for transformati
 
 ## Enforcement
 
-No automated architecture checks exist: ownership is enforced by review. Output tests neither establish ownership nor grant exceptions. Before changing a principle or adding an exception, present the conflict to the human and record approved scope.
-
-For each claimed architectural exception, quote the human's approval, cite its source, and state its scope. Reviewers verify the source rather than the implementer's interpretation. Test approval or "implement it" alone grants no exception.
-
-Review the full visitor-to-extension call sequence, including helpers, against agreed ownership/order. Hiding a pipeline in a helper or parent extension does not establish ownership. Keep kind-specific decisions and deferred work in the owning issue/PR.
+- **Automated checks:** a registry-completeness test asserts that `FormatterRegistry` matches `StructuralHonesty.SupportedKinds` 1:1 with matching `TNode` types. Debug assertions verify gap writes match their owning node's boundary.
+- **Review enforcement:** behavioral ownership, stage ordering, and inspection exceptions are enforced by review. Output tests neither establish ownership nor grant exceptions. Before changing a principle or adding an exception, present the conflict to the human and record approved scope.
+- For each claimed architectural exception, quote the human's approval, cite its source, and state its scope. Reviewers verify the source rather than the implementer's interpretation. Test approval or "implement it" alone grants no exception.
+- Review the full formatter call sequence across all contract methods and shared helpers against agreed ownership and stage order. Hiding a pipeline in a helper or parent formatter does not establish ownership. Keep kind-specific decisions and deferred work in the owning issue/PR.

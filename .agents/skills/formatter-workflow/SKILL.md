@@ -15,8 +15,8 @@ A **defect class** is the root shape behind a found defect, such as a parent dec
 
 Read the issue, dependencies, diff, review history, and human-referenced threads. Recover approved behavior and architecture before proposing changes. Identify this delivery's hosts/interactions and the last human-reviewed commit.
 
-- **Scope:** use [syntax-class grouping](references/architecture.md#implementation-shape). Change only the selected class's tokens/trivia and immediate-child placement, including direct list-entry starts. Child interiors belong to their own owners, extensions, and suites; existing child support or composition fixtures do not expand this scope. Include class/kinds/hosts in delegated briefs. At both diff reviews, identify each changed region's owning syntax and boundary.
-- **Reuse:** find analogous extensions, helpers, and tests; reuse implemented logic and identify the behavior differences. Separate restructuring from behavior corrections.
+- **Scope:** use [syntax-class grouping](references/architecture.md#implementation-shape). Change only the selected class's tokens/trivia and immediate-child placement, including direct list-entry starts. Child interiors belong to their own owners, formatters, and suites; existing child support or composition fixtures do not expand this scope. Include class/kinds/hosts in delegated briefs. At both diff reviews, identify each changed region's owning syntax and boundary.
+- **Reuse:** find analogous formatters, shared helpers, and tests; reuse implemented logic and identify the behavior differences. Separate restructuring from behavior corrections.
 - **Child prerequisites:** verify that required child support exists or has an owning ticket; create/link a missing one and put child-interior requirements there. If missing support blocks a parent case, defer that case with a linked dependency and continue independent work.
 
 Reuse existing issues; use native child issues/dependencies where useful. A parent issue must encompass the child's deliverable; discovery during its audit does not establish parenthood. Follow tracker selection/claim rules for new work; an existing assignment does not block an explicitly requested resumption. Pause only for unresolved decisions, human diff review, or blockers.
@@ -46,7 +46,7 @@ Retain useful cases, consolidate duplicates, correct wrong expectations explicit
 
 ### Organization and fixtures
 
-- Put tests in `tests/CodeAnalysis.CSharp.Tests/Syntax/<SyntaxClass>/`, dropping the `Syntax` suffix (`RecordDeclarationSyntax` → `RecordDeclaration`). Keep structural-baseline unit tests in `WalkerTests.cs`, outside TestArea validation.
+- Put tests in `tests/CodeAnalysis.CSharp.Tests/Syntax/<SyntaxClass>/`, dropping the `Syntax` suffix (`RecordDeclarationSyntax` → `RecordDeclaration`). Keep structural-baseline unit tests (verifying `FormatContext.GetBaseline` / `GetChildBaseline`) in the class folder, outside TestArea validation.
 - Group by behavioral claim: `LayoutTests.cs`, `WidthTests.cs`, optional `HostTests.cs`. Create only populated categories. `TriviaTests.cs` requires syntax-specific trivia behavior beyond shared mechanics. Width boundaries belong under Width even when settings expose them.
 - Use complete literal fixtures, separate parameterless cases, and existing analyzer/fixer/configuration helpers. Use Verify for syntax-kind behavior and unit tests for shared utilities. Defaults are one incremental fix and one Fix All iteration; use `WithFixIterations` only for explicit overrides.
 - Every Verify test carries a typed `[TestArea]`; use `NoAction` for unchanged cases. Investigate metadata collisions rather than add arbitrary tags or delete cases.
@@ -68,13 +68,13 @@ Before retaining a case as blocked, probe it on the current branch. Separate out
 
 ## 4. Implement the reviewed scope
 
-Read the [architecture reference](references/architecture.md). Check the visitor/extension call sequence, including indirect helper calls, against approved decisions before editing and again before reporting completion. Reuse existing operations. Missing child formatting remains a dependency, not parent-owned work.
+Read the [architecture reference](references/architecture.md). Implement or update the class's stateless `SyntaxFormatter<TNode>` singleton, register its supported kinds in `FormatterRegistry`, and reuse `FormatContext` operations and shared syntax-family helpers. Check the formatter's contract methods and helper call sequence against approved ownership and stage order before editing and again before reporting completion. Missing child formatting remains a dependency, not parent-owned work.
 
-Approved expectations are fallible. When one looks off, or reaching it takes machinery beyond the rules (a walker exception, extra state, a special case), stop and ask the human whether the expectation is wrong, showing the output the simple implementation gives. Keep the implementation simple; the expectation is what gets revisited.
+Approved expectations are fallible. When one looks off, or reaching it takes machinery beyond the rules (an ad-hoc baseline override, extra state, a special case), stop and ask the human whether the expectation is wrong, showing the output the simple implementation gives. Keep the implementation simple; the expectation is what gets revisited.
 
 New or changed tests, including helper/ownership tests, return to step 3 for human review before dependent implementation continues. Delegated implementation briefs must preserve this checkpoint.
 
-Run behavior and metadata checks, covering affected helpers and consumers, with compilation and fix stability through existing helpers. Remove completed-scope skips; give deferred cases specific linked reasons. Fix agreed requirements rather than weaken checks.
+Run behavior, metadata, and `FormatterRegistry` completeness checks, covering affected helpers and consumers, with compilation and fix stability through existing helpers. Remove completed-scope skips; give deferred cases specific linked reasons. Fix agreed requirements rather than weaken checks.
 
 **Pause for human review of the actual implementation diff and check results, separately from test review.** Behavior questions and rule changes return to step 2; changed expectations return to step 3.
 
