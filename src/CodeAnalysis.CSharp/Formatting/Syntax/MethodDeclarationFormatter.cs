@@ -452,7 +452,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
         context.ReformatBoundaries([GetLastHeaderSyntaxNode(node).AsSyntaxNodeOrToken(), node.ExpressionBody ?? throw new InvalidOperationException()], BoundaryLayout.Structural(indentCount + 1, newLineRequired));
 
     private static bool ReformatSemicolonBoundary(MethodDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        
+
         context.ReformatBoundary(node.ExpressionBody?.GetLastToken() ?? GetLastHeaderSyntaxNode(node).GetLastToken(), node.SemicolonToken, BoundaryLayout.Structural(indentCount, breakRequired: false));
 
     private static SyntaxNode GetLastHeaderSyntaxNode(MethodDeclarationSyntax node) =>

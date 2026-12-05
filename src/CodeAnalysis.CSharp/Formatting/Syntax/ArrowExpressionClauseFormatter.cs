@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
-using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -41,24 +36,24 @@ internal sealed class ArrowExpressionClauseFormatter : SyntaxFormatter<ArrowExpr
     internal static ArrowExpressionClauseFormatter Instance { get; } = new();
 
     protected override void ReformatLayout(ArrowExpressionClauseSyntax node, FormatContext context)
+    {
+        bool leadingArrow = context.IsLeading(node);
+        uint continuationIndentCount = context.GetBaseline(node) + (leadingArrow ? 0u : 1u);
+        bool expressionWillBeMultiline = !leadingArrow && context.WillBeMultiline(node.Expression);
+
+        if (leadingArrow)
         {
-            bool leadingArrow = context.IsLeading(node);
-            uint continuationIndentCount = context.GetBaseline(node) + (leadingArrow ? 0u : 1u);
-            bool expressionWillBeMultiline = !leadingArrow && context.WillBeMultiline(node.Expression);
-
-            if (leadingArrow)
-            {
-                _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
-            }
-
-            _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount + (leadingArrow ? 1u : 0u), breakRequired: false));
-
-            if (!leadingArrow
-                && (!context.OnSameLine(node.ArrowToken, node.Expression) || expressionWillBeMultiline || context.IsMaxLineLengthExceeded(node.ArrowToken)))
-            {
-                _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount, breakRequired: true));
-            }
+            _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
         }
+
+        _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount + (leadingArrow ? 1u : 0u), breakRequired: false));
+
+        if (!leadingArrow
+            && (!context.OnSameLine(node.ArrowToken, node.Expression) || expressionWillBeMultiline || context.IsMaxLineLengthExceeded(node.ArrowToken)))
+        {
+            _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount, breakRequired: true));
+        }
+    }
 
     protected override void NormalizeInlineSpacing(ArrowExpressionClauseSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));

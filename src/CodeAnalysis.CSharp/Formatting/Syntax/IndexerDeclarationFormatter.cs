@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
@@ -71,12 +69,10 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             return;
         }
 
-        bool nameChanged = false;
-
         if (CanWrap(node, context, GetNameToken(node), indentCount))
         {
-            nameChanged =
-                ReformatNamePlacement(node, context, indentCount);
+            bool nameChanged =
+        ReformatNamePlacement(node, context, indentCount);
 
             // The parameter list now continues the moved name's line, one level in.
             if (nameChanged)
@@ -281,7 +277,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         context.ReformatBoundaries([node.ParameterList.CloseBracketToken, child], BoundaryLayout.Structural(childIndentCount, newLineRequired));
 
     private static bool ReformatSemicolonBoundary(IndexerDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        node.ExpressionBody is not null && !node.SemicolonToken.IsMissing && 
+        node.ExpressionBody is not null && !node.SemicolonToken.IsMissing &&
         context.ReformatBoundary(node.ExpressionBody.GetLastToken(), node.SemicolonToken, BoundaryLayout.Structural(indentCount, breakRequired: false));
 
     protected override void NormalizeInlineSpacing(IndexerDeclarationSyntax node, FormatContext context) =>

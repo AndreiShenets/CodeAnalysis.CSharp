@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
@@ -183,8 +180,8 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
             bool leading =
                 context.IsLeading(clause)
                 || HasSeparatedInitializer(node, context)
-                || (MembersQueries.HasLineBreak(context.GetLeadingTrivia(clause)))
-                || (MembersQueries.HasLineBreak(context.GetTrailingTrivia(header)))
+                || MembersQueries.HasLineBreak(context.GetLeadingTrivia(clause))
+                || MembersQueries.HasLineBreak(context.GetTrailingTrivia(header))
                 || (
                     forWidth
                     && !context.IsMultiline(clause)

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
@@ -242,7 +241,7 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
     }
 
     private static bool ReformatSemicolonBoundary(OperatorDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        
+
         context.ReformatBoundary(node.ExpressionBody?.GetLastToken() ?? node.ParameterList.GetLastToken(), node.SemicolonToken, BoundaryLayout.Structural(indentCount, breakRequired: false));
 
     protected override void NormalizeInlineSpacing(OperatorDeclarationSyntax node, FormatContext context) =>

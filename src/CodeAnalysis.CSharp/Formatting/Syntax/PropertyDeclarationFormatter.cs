@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
@@ -273,7 +271,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
         context.ReformatBoundaries([clause.GetFirstToken().GetPreviousToken(), clause], BoundaryLayout.Structural(indentCount + 1, newLineRequired));
 
     private static bool ReformatSemicolonBoundary(PropertyDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        (node.Initializer as SyntaxNode ?? node.ExpressionBody) is { } preceding && !node.SemicolonToken.IsMissing && 
+        (node.Initializer as SyntaxNode ?? node.ExpressionBody) is { } preceding && !node.SemicolonToken.IsMissing &&
         context.ReformatBoundary(preceding.GetLastToken(), node.SemicolonToken, BoundaryLayout.Structural(indentCount, breakRequired: false));
 
     protected override void NormalizeInlineSpacing(PropertyDeclarationSyntax node, FormatContext context) =>

@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
-using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -45,19 +40,19 @@ internal sealed class ConstructorInitializerFormatter : SyntaxFormatter<Construc
     internal static ConstructorInitializerFormatter Instance { get; } = new();
 
     protected override void ReformatLayout(ConstructorInitializerSyntax node, FormatContext context)
+    {
+        uint keywordIndentCount = context.GetBaseline(node.ThisOrBaseKeyword);
+        uint openerIndentCount = context.GetBaseline(node.ArgumentList);
+
+        if (context.IsLeading(node.ColonToken))
         {
-            uint keywordIndentCount = context.GetBaseline(node.ThisOrBaseKeyword);
-            uint openerIndentCount = context.GetBaseline(node.ArgumentList);
-
-            if (context.IsLeading(node.ColonToken))
-            {
-                _ = context.JoinWhitespaceOnly(node.ColonToken, node.ThisOrBaseKeyword, InlineSeparator.Space);
-            }
-
-            _ = context.JoinWhitespaceOnly(node.ThisOrBaseKeyword, node.ArgumentList, InlineSeparator.None);
-            _ = context.ReformatBoundary(node.ColonToken, node.ThisOrBaseKeyword, BoundaryLayout.Structural(keywordIndentCount, breakRequired: false));
-            _ = context.ReformatBoundary(node.ThisOrBaseKeyword, node.ArgumentList, BoundaryLayout.Structural(openerIndentCount, breakRequired: false));
+            _ = context.JoinWhitespaceOnly(node.ColonToken, node.ThisOrBaseKeyword, InlineSeparator.Space);
         }
+
+        _ = context.JoinWhitespaceOnly(node.ThisOrBaseKeyword, node.ArgumentList, InlineSeparator.None);
+        _ = context.ReformatBoundary(node.ColonToken, node.ThisOrBaseKeyword, BoundaryLayout.Structural(keywordIndentCount, breakRequired: false));
+        _ = context.ReformatBoundary(node.ThisOrBaseKeyword, node.ArgumentList, BoundaryLayout.Structural(openerIndentCount, breakRequired: false));
+    }
 
     protected override void NormalizeInlineSpacing(ConstructorInitializerSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
