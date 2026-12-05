@@ -88,7 +88,7 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
         if (node.OpenBraceToken.RawKind != 0)
         {
             bool multiline =
-                context.IsMultilineAfterJoins(node.Keyword, context.LastToken(lastHeader), null, node.ConstraintClauses);
+                context.SpansLines(node.Keyword, context.LastToken(lastHeader));
 
             TypeDeclarationLayout.ReformatBody(
                 context,

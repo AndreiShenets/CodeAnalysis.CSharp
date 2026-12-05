@@ -56,8 +56,7 @@ internal static class SectionLayout
         SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
         SyntaxToken firstHeaderToken,
         SyntaxNodeOrToken precedingHeader,
-        uint sectionIndentCount,
-        ParameterListSyntax? emptyJoinList = null
+        uint sectionIndentCount
     )
     {
         if (clauses.Count == 0)
@@ -67,7 +66,7 @@ internal static class SectionLayout
 
         bool expanded =
             clauses.Count > 2
-            || context.IsMultilineAfterEmptyJoin(firstHeaderToken, context.LastToken(precedingHeader), emptyJoinList)
+            || context.SpansLines(firstHeaderToken, context.LastToken(precedingHeader))
             || HasSeparatedClause(context, clauses);
 
         List<SyntaxNodeOrToken> parts = [precedingHeader];
@@ -132,92 +131,6 @@ internal static class SectionLayout
 
         return context.ReformatBoundaries(parts, BoundaryLayout.Structural(sectionIndentCount, breakRequired: true));
     }
-
-    /// <summary>
-    /// Tests whether the range from <paramref name="first"/> through <paramref name="last"/> spans lines outside an
-    /// empty parameter list that will join to <c>()</c>.
-    /// </summary>
-    internal static bool IsMultilineAfterEmptyJoin(
-        this FormatContext context,
-        SyntaxToken first,
-        SyntaxToken last,
-        ParameterListSyntax? list
-    ) =>
-        list is null
-        || list.SpanStart < first.SpanStart
-        || list.Span.End > last.Span.End
-        || !context.IsSingleLineAfterEmptyJoin(list)
-            ? context.SpansLines(first, last)
-            : (list.OpenParenToken != first && context.SpansLines(first, list.OpenParenToken))
-                || (list.CloseParenToken != last && context.SpansLines(list.CloseParenToken, last));
-
-    /// <summary>
-    /// Tests whether the range spans lines outside parts that will join: a single-line-after-join parameter list, a
-    /// single-line base list and constraints that will be single-line.
-    /// </summary>
-    internal static bool IsMultilineAfterJoins(
-        this FormatContext context,
-        SyntaxToken first,
-        SyntaxToken last,
-        ParameterListSyntax? list,
-        SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
-        BaseListSyntax? singleLineBaseList = null
-    )
-    {
-        List<SyntaxNode> joined = [];
-
-        if (list is not null && Contains(list) && context.IsSingleLineAfterEmptyJoin(list))
-        {
-            joined.Add(list);
-        }
-
-        if (singleLineBaseList is not null && Contains(singleLineBaseList))
-        {
-            joined.Add(singleLineBaseList);
-        }
-
-        foreach (TypeParameterConstraintClauseSyntax clause in clauses)
-        {
-            foreach (TypeParameterConstraintSyntax constraint in clause.Constraints)
-            {
-                if (Contains(constraint) && !context.WillBeMultiline(constraint))
-                {
-                    joined.Add(constraint);
-                }
-            }
-        }
-
-        joined.Sort(static (left, right) => left.SpanStart.CompareTo(right.SpanStart));
-
-        SyntaxToken start = first;
-
-        foreach (SyntaxNode child in joined)
-        {
-            SyntaxToken childFirst = child.GetFirstToken();
-
-            if (childFirst != start && context.SpansLines(start, childFirst))
-            {
-                return true;
-            }
-
-            start = child.GetLastToken();
-        }
-
-        return start != last && context.SpansLines(start, last);
-
-        bool Contains(SyntaxNode node) => node.SpanStart >= first.SpanStart && node.Span.End <= last.Span.End;
-    }
-
-    /// <summary>
-    /// Tests whether a parameter list is single-line, or empty with only whitespace and breaks inside, so it joins
-    /// to <c>()</c>.
-    /// </summary>
-    internal static bool IsSingleLineAfterEmptyJoin(this FormatContext context, ParameterListSyntax list) =>
-        !context.IsMultiline(list)
-        || (
-            list.Parameters.Count == 0
-            && context.IsWhitespaceOnlyGap(list.OpenParenToken, list.CloseParenToken)
-        );
 
     private static bool HasSeparatedClause(FormatContext context, SyntaxList<TypeParameterConstraintClauseSyntax> clauses)
     {

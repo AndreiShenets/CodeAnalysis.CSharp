@@ -300,22 +300,11 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
 
         uint constraintIndent = indent + (context.OnSameLine(first, node.Identifier) ? 1u : 2u);
 
-        _ = context.ReformatConstraintSection(
-            node.ConstraintClauses,
-            first,
-            node.ParameterList,
-            constraintIndent,
-            node.ParameterList
-        );
+        _ = context.ReformatConstraintSection(node.ConstraintClauses, first, node.ParameterList, constraintIndent);
     }
 
     private static bool HasMultilineHeaderOrBody(LocalFunctionStatementSyntax node, FormatContext context) =>
-        context.IsMultilineAfterJoins(
-            context.GetFirstHeaderToken(node),
-            node.GetLastToken(),
-            node.ParameterList,
-            node.ConstraintClauses
-        );
+        context.SpansLines(context.GetFirstHeaderToken(node), node.GetLastToken());
 
     private static void ReformatAttributes(LocalFunctionStatementSyntax node, FormatContext context, uint indent)
     {

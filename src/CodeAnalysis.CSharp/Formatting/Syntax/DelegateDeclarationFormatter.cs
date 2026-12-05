@@ -138,8 +138,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
             node.ConstraintClauses,
             first,
             node.ParameterList,
-            GetSectionIndent(node, context, indent),
-            node.ParameterList
+            GetSectionIndent(node, context, indent)
         );
 
         SyntaxNodeOrToken lastHeader =
@@ -150,7 +149,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         if (node.AttributeLists.Count > 0)
         {
             bool multiline =
-                context.IsMultilineAfterJoins(first, node.GetLastToken(), node.ParameterList, node.ConstraintClauses);
+                context.SpansLines(first, node.GetLastToken());
 
             _ = context.ReformatAttributeSequence(node, indent, multiline);
         }

@@ -280,7 +280,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
                 : null);
 
     private static bool HasMultilineHeaderOrBody(MethodDeclarationSyntax node, FormatContext context) =>
-            context.IsMultilineAfterJoins(GetFirstHeaderToken(node), node.GetLastToken(), node.ParameterList, node.ConstraintClauses);
+            context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken());
 
     private static bool HasExpandedConstraintSection(MethodDeclarationSyntax node, FormatContext context) =>
         node.ConstraintClauses.Any(
@@ -364,7 +364,12 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
         // Every clause shares the identifier's continuation baseline; interiors remain delegated.
 
         bool constraintsChanged =
-            context.ReformatConstraintSection(node.ConstraintClauses, GetFirstHeaderToken(node), node.ParameterList, GetSectionIndentCount(node, context, indentCount), node.ParameterList);
+            context.ReformatConstraintSection(
+                node.ConstraintClauses,
+                GetFirstHeaderToken(node),
+                node.ParameterList,
+                GetSectionIndentCount(node, context, indentCount)
+            );
 
         return changed || constraintsChanged;
     }

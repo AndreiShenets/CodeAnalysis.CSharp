@@ -23,6 +23,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </example>
 internal static class AnonymousFunctionExpressionFormatter
 {
+    /// <summary>
+    /// Joins a whitespace-only break before the parameter opener that follows a return type or a modifier, unless
+    /// the return type will be multiline. Runs in layout: each visit rejoins a break an earlier width step inserted,
+    /// then measures again.
+    /// </summary>
+    private static void JoinOpener(AnonymousFunctionExpressionSyntax node, FormatContext context)
+    {
+        (_, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
+
+        if (joinedOpener.RawKind != 0 && !context.ReturnTypeStaysMultiline(returnType))
+        {
+            _ = context.JoinWhitespaceOnly(context.PreviousToken(joinedOpener), joinedOpener, InlineSeparator.Space);
+        }
+    }
+
     internal static void ReformatLayout(
         AnonymousFunctionExpressionSyntax node,
         FormatContext context,
@@ -30,13 +45,10 @@ internal static class AnonymousFunctionExpressionFormatter
     )
     {
         uint indentCount = context.GetBaseline(node);
-        (ParameterListSyntax? list, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
+        (ParameterListSyntax? list, TypeSyntax? returnType, _) = GetSignature(node);
         bool multilineReturnType = context.ReturnTypeStaysMultiline(returnType);
 
-        if (joinedOpener.RawKind != 0 && !multilineReturnType)
-        {
-            _ = context.JoinWhitespaceOnly(context.PreviousToken(joinedOpener), joinedOpener, InlineSeparator.Space);
-        }
+        JoinOpener(node, context);
 
         PlaceStructure(node, context, header, list, returnType, multilineReturnType, indentCount);
 
@@ -91,6 +103,7 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             if (previous.RawKind != 0 && !context.OnSameLine(previous, part))
             {
+                // A width step may break before the opener; the next layout visit rejoins it.
                 bool joinedList = context.FirstToken(part) == joinedOpener && !multilineReturnType && context.CanJoin(part);
 
                 bool joinedExpression =
@@ -111,7 +124,7 @@ internal static class AnonymousFunctionExpressionFormatter
         if (multilineReturnType
             || (
                 node.Block is { } block
-                && RequiresSeparatedBlock(node, context, header[0], list, block, includeWidth)
+                && RequiresSeparatedBlock(node, context, header[0], block, includeWidth)
             )
         )
         {
@@ -227,15 +240,14 @@ internal static class AnonymousFunctionExpressionFormatter
             );
         }
 
-        PlaceAttributes(node, context, list, indentCount);
-        PlaceBody(node, context, header, list, indentCount);
-        PlaceAttributes(node, context, list, indentCount);
+        PlaceAttributes(node, context, indentCount);
+        PlaceBody(node, context, header, indentCount);
+        PlaceAttributes(node, context, indentCount);
     }
 
     private static void PlaceAttributes(
         AnonymousFunctionExpressionSyntax node,
         FormatContext context,
-        ParameterListSyntax? list,
         uint indentCount
     )
     {
@@ -247,11 +259,7 @@ internal static class AnonymousFunctionExpressionFormatter
         }
 
         bool split =
-            context.IsMultilineAfterEmptyJoin(
-                context.NextToken(attributes.Last().CloseBracketToken),
-                node.GetLastToken(),
-                list
-            )
+            context.SpansLines(context.NextToken(attributes.Last().CloseBracketToken), node.GetLastToken())
             || context.IsMaxLineLengthExceeded(attributes[0].OpenBracketToken);
 
         _ = context.NormalizeAttributeSequence(node, indentCount, split);
@@ -261,7 +269,6 @@ internal static class AnonymousFunctionExpressionFormatter
         AnonymousFunctionExpressionSyntax node,
         FormatContext context,
         IReadOnlyList<SyntaxNodeOrToken> header,
-        ParameterListSyntax? list,
         uint indentCount
     )
     {
@@ -301,7 +308,7 @@ internal static class AnonymousFunctionExpressionFormatter
             else if (lambda.Block is { } block)
             {
                 bool breakRequired =
-                    arrowLeading || RequiresSeparatedBlock(node, context, header[0], list, block, includeWidth: true);
+                    arrowLeading || RequiresSeparatedBlock(node, context, header[0], block, includeWidth: true);
 
                 _ = context.ReformatBoundary(
                     arrow,
@@ -312,7 +319,7 @@ internal static class AnonymousFunctionExpressionFormatter
         }
         else if (node.Block is { } block)
         {
-            bool breakRequired = RequiresSeparatedBlock(node, context, header[0], list, block, includeWidth: true);
+            bool breakRequired = RequiresSeparatedBlock(node, context, header[0], block, includeWidth: true);
 
             _ = context.ReformatBoundary(last, block, BoundaryLayout.Structural(indentCount, breakRequired));
         }
@@ -347,24 +354,22 @@ internal static class AnonymousFunctionExpressionFormatter
         AnonymousFunctionExpressionSyntax node,
         FormatContext context,
         SyntaxNodeOrToken firstHeader,
-        ParameterListSyntax? list,
         BlockSyntax block,
         bool includeWidth
     ) =>
-        IsMultilineAfterHeaderJoins(node, context, context.FirstToken(firstHeader), list)
+        SpansLinesBesideWidthOpenerBreak(node, context, context.FirstToken(firstHeader))
         || context.WillBeMultiline(block, includeWidth)
         || (includeWidth && context.IsMaxLineLengthExceeded(block.OpenBraceToken));
 
     /// <summary>
-    /// Tests whether the function spans lines once its whitespace-only break before a joining parameter opener and
-    /// an empty parameter list join.
+    /// Tests whether the function spans lines apart from a whitespace-only break before its parameter opener: a
+    /// width step may insert that break, and the next layout visit rejoins it.
     /// </summary>
-    /// <example><c>delegate</c> / <c>(int x) { }</c>: false.</example>
-    private static bool IsMultilineAfterHeaderJoins(
+    /// <example><c>static</c> / <c>(int a) =&gt; a</c>: false.</example>
+    private static bool SpansLinesBesideWidthOpenerBreak(
         AnonymousFunctionExpressionSyntax node,
         FormatContext context,
-        SyntaxToken first,
-        ParameterListSyntax? list
+        SyntaxToken first
     )
     {
         (_, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
@@ -378,8 +383,8 @@ internal static class AnonymousFunctionExpressionFormatter
 
         return joinsOpener
             ? context.SpansLines(first, context.PreviousToken(joinedOpener))
-                || context.IsMultilineAfterEmptyJoin(joinedOpener, last, list)
-            : context.IsMultilineAfterEmptyJoin(first, last, list);
+                || context.SpansLines(joinedOpener, last)
+            : context.SpansLines(first, last);
     }
 
     private static uint GetHeaderLineIndent(

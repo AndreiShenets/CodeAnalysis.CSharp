@@ -104,7 +104,7 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount, node.AttributeLists.Count > 0
-                    ? context.IsMultilineAfterEmptyJoin(GetFirstHeaderToken(node), node.GetLastToken(), node.ParameterList)
+                    ? context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken())
                     : null);
 
     }
@@ -141,7 +141,7 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
     }
 
     private static bool HasMultilineHeaderOrBody(DestructorDeclarationSyntax node, FormatContext context) =>
-            context.IsMultilineAfterEmptyJoin(GetFirstHeaderToken(node), node.GetLastToken(), node.ParameterList);
+            context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken());
 
     private static bool ReformatNamePlacement(DestructorDeclarationSyntax node, FormatContext context, uint indentCount)
     {

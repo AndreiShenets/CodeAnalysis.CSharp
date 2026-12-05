@@ -20,12 +20,7 @@ internal static class DeclarationLayout
             return false;
         }
 
-        bool multilineList =
-            list is ParameterListSyntax parameterList
-                ? !context.IsSingleLineAfterEmptyJoin(parameterList)
-                : context.IsMultiline(list);
-
-        return multilineList || context.IsMultilineReturnType(returnType);
+        return context.IsMultiline(list) || context.IsMultilineReturnType(returnType);
     }
 
     /// <summary>Predicts a header: a header part that stays multiline, and whether the signature stays multiline.</summary>

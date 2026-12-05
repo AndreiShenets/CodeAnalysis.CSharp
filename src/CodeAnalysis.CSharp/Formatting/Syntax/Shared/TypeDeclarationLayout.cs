@@ -91,23 +91,15 @@ internal static class TypeDeclarationLayout
             node.ConstraintClauses,
             prefix[0],
             node.BaseList?.AsSyntaxNodeOrToken() ?? GetHeaderBeforeBase(node),
-            GetSectionIndent(node, context, indent),
-            parameters
+            GetSectionIndent(node, context, indent)
         );
 
-        BaseListSyntax? joiningBase = baseStaysMultiline == false ? node.BaseList : null;
         SyntaxNodeOrToken lastHeader = GetLastHeaderPart(node);
 
         if (node.OpenBraceToken.RawKind != 0)
         {
             bool headerMultiline =
-                context.IsMultilineAfterJoins(
-                    prefix[0],
-                    context.LastToken(lastHeader),
-                    parameters,
-                    node.ConstraintClauses,
-                    joiningBase
-                );
+                context.SpansLines(prefix[0], context.LastToken(lastHeader));
 
             ReformatBody(context, lastHeader, node.OpenBraceToken, node.CloseBraceToken, node.Members, indent, headerMultiline);
         }
@@ -121,7 +113,7 @@ internal static class TypeDeclarationLayout
         if (node.AttributeLists.Count > 0)
         {
             bool multiline =
-                context.IsMultilineAfterJoins(prefix[0], node.GetLastToken(), parameters, node.ConstraintClauses, joiningBase);
+                context.SpansLines(prefix[0], node.GetLastToken());
 
             _ = context.ReformatAttributeSequence(node, indent, multiline);
         }
@@ -179,11 +171,7 @@ internal static class TypeDeclarationLayout
 
         bool required =
             !trailingColon
-            && (context.IsMultilineAfterEmptyJoin(
-                    context.GetFirstHeaderToken(node),
-                    context.LastToken(previous),
-                    GetParameters(node)
-                )
+            && (context.SpansLines(context.GetFirstHeaderToken(node), context.LastToken(previous))
                 || baseStaysMultiline == true
                 || (forWidth && context.IsTypeDeclarationPlacementWidthExceeded(node, list.ColonToken)));
 
