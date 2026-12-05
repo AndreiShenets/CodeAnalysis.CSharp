@@ -253,6 +253,38 @@ public class StagedFormatterTests
     }
 
     [Test]
+    public async Task Nested_overwidth_calls_format_in_one_pass()
+    {
+        const string Source =
+            """
+            class C
+            {
+                int M(int value) => Outer(Middle(Inner(value, value, value), Inner(value, value, value)), Middle(Inner(value, value, value), value));
+            }
+            """;
+
+        await AssertFormat(
+            Source,
+            """
+            class C
+            {
+                int M(
+                    int value
+                ) =>
+                    Outer(
+                        Middle(Inner(value, value, value), Inner(value, value, value)),
+                        Middle(Inner(value, value, value), value)
+                    );
+            }
+            """,
+            [
+                "ParameterList (int value)",
+                "ArrowExpressionClause => Outer(Middle(Inner(value, value, value), Inner(value, value, value)), Middle(Inner(value, value, value), value))"
+            ]
+        );
+    }
+
+    [Test]
     public async Task Width_prediction_is_recomputed_after_a_write_moves_the_line()
     {
         const string Source =
