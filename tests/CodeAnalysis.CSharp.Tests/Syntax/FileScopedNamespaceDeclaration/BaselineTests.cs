@@ -66,7 +66,6 @@ public class BaselineTests
         await Assert.That(parentFirst.GetBaseline(node)).IsEqualTo(0u);
         await Assert.That(parentFirst.GetBaseline(node.Name)).IsEqualTo(1u);
         await Assert.That(parentFirst.GetBaseline(node.SemicolonToken)).IsEqualTo(0u);
-        await Assert.That(parentFirst.GetLeadingTriviaBaseline(node.SemicolonToken)).IsEqualTo(0u);
         await Assert.That(parentFirst.GetBaseline(node.Usings[0])).IsEqualTo(0u);
         await Assert.That(parentFirst.GetBaseline(node.Members[0])).IsEqualTo(0u);
     }

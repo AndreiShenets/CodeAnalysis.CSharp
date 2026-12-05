@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -31,14 +32,10 @@ internal sealed partial class FormatContext
     {
         uint total = 0;
         SyntaxNodeOrToken current = part;
-        int steps = 0;
 
         while (current.RawKind != 0)
         {
-            if ((++steps & 0xFF) == 0)
-            {
-                CancellationToken.ThrowIfCancellationRequested();
-            }
+            CancellationToken.ThrowIfCancellationRequested();
 
             if (current.AsNode() is { } node)
             {
@@ -94,104 +91,6 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
-    /// The baseline of standalone comments before a part: closing braces and parentheses keep their comments one
-    /// level inside.
-    /// </summary>
-    internal uint GetLeadingTriviaBaseline(SyntaxNodeOrToken part)
-    {
-        uint baseline = GetBaseline(part);
-
-        return part.Kind() is SyntaxKind.CloseBraceToken or SyntaxKind.CloseParenToken
-            ? baseline + 1
-            : baseline;
-    }
-
-    /// <summary>
-    /// The early generic child arms every owner applies before its own late arms: attached parameter, type-parameter
-    /// and argument lists continue their preceding component; bodies, accessor and attribute lists and global
-    /// statements share their parent's level; constraint clauses continue the declaration name. Null otherwise.
-    /// </summary>
-    /// <remarks>
-    /// An owner's <see cref="ISyntaxFormatter.GetChildBaseline"/> returns its own arms that must win over these
-    /// first, then this result when present, then its remaining arms, then <see cref="GetDefaultChildBaseline"/>.
-    /// </remarks>
-    internal (SyntaxNodeOrToken Source, uint Offset)? GetAttachedChildBaseline(SyntaxNode parent, SyntaxNodeOrToken child)
-    {
-        switch (child.Kind())
-        {
-            case SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList
-                when !IsLineLeading(child):
-                return (GetPrecedingDirectComponent(parent, child), 0u);
-
-            case SyntaxKind.Block or SyntaxKind.AccessorList or SyntaxKind.AttributeList or SyntaxKind.GlobalStatement:
-                return (parent, 0u);
-
-            case SyntaxKind.TypeParameterConstraintClause:
-                return IsLineLeading(child)
-                    ? (GetDeclarationNameComponent(parent), 1u)
-                    : (GetPrecedingDirectComponent(parent, child), 0u);
-
-            default:
-                return null;
-        }
-    }
-
-    /// <summary>
-    /// The default child baseline: the attached arms, then an inline hop chain takes its line's level, inline code
-    /// continues its parent's level, and line-leading code adds one level.
-    /// </summary>
-    internal (SyntaxNodeOrToken Source, uint Offset) GetDefaultChildBaseline(SyntaxNode parent, SyntaxNodeOrToken child)
-    {
-        if (GetAttachedChildBaseline(parent, child) is { } attached)
-        {
-            return attached;
-        }
-
-        bool lineLeading = IsLineLeading(child);
-
-        // An inline access chain with hops takes the level of the line it starts on, so its hops lead their lines
-        // one level beyond that line, such as after a foreach header's in.
-        if (!lineLeading && child.AsNode() is ExpressionSyntax expression && expression.IsHopChainRoot())
-        {
-            return (GetLineLeadingToken(FirstToken(child)), 0u);
-        }
-
-        return !lineLeading || parent is GlobalStatementSyntax
-            ? (parent, 0u)
-            : (parent, 1u);
-    }
-
-    /// <summary>Returns the direct component of <paramref name="parent"/> just before <paramref name="part"/>.</summary>
-    internal static SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
-    {
-        SyntaxNodeOrToken preceding = parent;
-
-        // Attachment inherits a sibling's resolved start, never a closing line inside its interior.
-        foreach (SyntaxNodeOrToken component in parent.ChildNodesAndTokens())
-        {
-            if (component == part)
-            {
-                break;
-            }
-
-            preceding = component;
-        }
-
-        return preceding;
-    }
-
-    /// <summary>Returns the name component that a declaration's constraint clauses continue from.</summary>
-    internal static SyntaxNodeOrToken GetDeclarationNameComponent(SyntaxNode declaration) =>
-        declaration switch
-        {
-            MethodDeclarationSyntax method => method.Identifier,
-            LocalFunctionStatementSyntax function => function.Identifier,
-            TypeDeclarationSyntax type when type.Identifier.RawKind != 0 => type.Identifier,
-            DelegateDeclarationSyntax @delegate => @delegate.Identifier,
-            _ => declaration
-        };
-
-    /// <summary>
     /// Returns the first non-attribute token of an attributed host, so its header shares the host's structural
     /// start independently of breaks inside preceding attribute lists.
     /// </summary>
@@ -205,47 +104,6 @@ internal sealed partial class FormatContext
             : attributes[attributes.Count - 1].GetLastToken().GetNextToken();
     }
 
-    /// <summary>
-    /// Tests whether two header tokens will share a line once the header's parts join their own breaks: every break
-    /// between them sits inside a part whose owner will join it. Predicts without width.
-    /// </summary>
-    /// <example><c>int</c> / <c>[] M()</c>: true for <c>int</c> and <c>M</c>, since the array type joins.
-    /// <c>int</c> / <c>M()</c>: false, since the method keeps its own break.</example>
-    internal bool ConnectsAfterPartJoins(SyntaxNode declaration, SyntaxToken first, SyntaxToken last)
-    {
-        SyntaxToken token = first;
-
-        while (token.SpanStart < last.SpanStart)
-        {
-            CancellationToken.ThrowIfCancellationRequested();
-
-            SyntaxToken next = NextToken(token);
-
-            if (next.RawKind == 0)
-            {
-                break;
-            }
-
-            if (!OnSameLine(token, next))
-            {
-                SyntaxNode owner = token.Parent!;
-
-                while (!owner.Span.Contains(next.Span))
-                {
-                    owner = owner.Parent!;
-                }
-
-                if (owner == declaration || WillBeMultiline(owner, includeWidth: false))
-                {
-                    return false;
-                }
-            }
-
-            token = next;
-        }
-
-        return true;
-    }
 
     private (SyntaxNodeOrToken Source, uint Offset) GetRelation(SyntaxNodeOrToken part)
     {
@@ -289,7 +147,7 @@ internal sealed partial class FormatContext
 
         return FormatterRegistry.Get(parent) is { } formatter
             ? formatter.GetChildBaseline(parent, part, this)
-            : GetDefaultChildBaseline(parent, part);
+            : this.GetDefaultChildBaseline(parent, part);
     }
 
     /// <summary>

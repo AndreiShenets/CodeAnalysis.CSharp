@@ -200,7 +200,7 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         if (child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             return !context.IsLineLeading(child)
-                ? (FormatContext.GetPrecedingDirectComponent(parent, child), 0u)
+                ? (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u)
                 : context.GetDefaultChildBaseline(parent, child);
         }
 

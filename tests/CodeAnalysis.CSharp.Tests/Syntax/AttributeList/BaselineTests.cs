@@ -31,7 +31,6 @@ public class BaselineTests
         await Assert.That(baselines.GetBaseline(list.Attributes[1])).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(list.Attributes.GetSeparator(0))).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(0u);
-        await Assert.That(baselines.GetLeadingTriviaBaseline(list.CloseBracketToken)).IsEqualTo(0u);
     }
 
     [Test]

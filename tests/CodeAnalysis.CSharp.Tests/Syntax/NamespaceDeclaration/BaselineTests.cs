@@ -69,9 +69,7 @@ public class BaselineTests
         await Assert.That(parentFirst.GetBaseline(node.Name)).IsEqualTo(2u);
         await Assert.That(parentFirst.GetBaseline(node.OpenBraceToken)).IsEqualTo(1u);
         await Assert.That(parentFirst.GetBaseline(node.CloseBraceToken)).IsEqualTo(1u);
-        await Assert.That(parentFirst.GetLeadingTriviaBaseline(node.CloseBraceToken)).IsEqualTo(2u);
         await Assert.That(parentFirst.GetBaseline(node.SemicolonToken)).IsEqualTo(1u);
-        await Assert.That(parentFirst.GetLeadingTriviaBaseline(node.SemicolonToken)).IsEqualTo(1u);
         await Assert.That(parentFirst.GetBaseline(node.Members[0])).IsEqualTo(2u);
     }
 }

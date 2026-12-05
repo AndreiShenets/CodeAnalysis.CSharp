@@ -255,7 +255,7 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
         {
             return context.IsLineLeading(child)
                 ? (parent, 1u)
-                : (FormatContext.GetPrecedingDirectComponent(parent, child), 0u);
+                : (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u);
         }
 
         if (child.IsKind(SyntaxKind.SemicolonToken))
@@ -274,7 +274,7 @@ internal sealed class ConstructorDeclarationFormatter : SyntaxFormatter<Construc
         if (child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             return !context.IsLineLeading(child)
-                ? (FormatContext.GetPrecedingDirectComponent(parent, child), 0u)
+                ? (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u)
                 : context.GetDefaultChildBaseline(parent, child);
         }
 

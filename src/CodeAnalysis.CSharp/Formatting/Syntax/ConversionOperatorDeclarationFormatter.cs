@@ -275,7 +275,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
     )
     {
         if (child.Kind() is SyntaxKind.IdentifierToken or SyntaxKind.ThisKeyword or SyntaxKind.OperatorKeyword
-            && FormatContext.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
+            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
         {
             return context.IsLineLeading(child) ? (specifier, 1u) : (specifier.DotToken, 0u);
         }
@@ -284,7 +284,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
             && !context.IsLineLeading(child)
             && (child == parent.CheckedKeyword || child == parent.Type))
         {
-            return (FormatContext.GetPrecedingDirectComponent(parent, child), 0);
+            return (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0);
         }
 
         if (context.GetAttachedChildBaseline(parent, child) is { } attached)
@@ -308,7 +308,7 @@ internal sealed class ConversionOperatorDeclarationFormatter : SyntaxFormatter<C
         if (child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             return !context.IsLineLeading(child)
-                ? (FormatContext.GetPrecedingDirectComponent(parent, child), 0u)
+                ? (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u)
                 : context.GetDefaultChildBaseline(parent, child);
         }
 

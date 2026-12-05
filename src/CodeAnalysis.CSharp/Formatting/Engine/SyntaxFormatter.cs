@@ -1,3 +1,4 @@
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using System;
 using Microsoft.CodeAnalysis;
 

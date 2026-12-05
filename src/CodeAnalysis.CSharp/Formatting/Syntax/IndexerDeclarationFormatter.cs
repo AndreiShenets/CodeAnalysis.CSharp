@@ -303,7 +303,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
     )
     {
         if (child.Kind() is SyntaxKind.IdentifierToken or SyntaxKind.ThisKeyword or SyntaxKind.OperatorKeyword
-            && FormatContext.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
+            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
         {
             return context.IsLineLeading(child) ? (specifier, 1u) : (specifier.DotToken, 0u);
         }

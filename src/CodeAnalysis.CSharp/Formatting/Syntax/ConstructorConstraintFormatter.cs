@@ -57,7 +57,7 @@ internal sealed class ConstructorConstraintFormatter : SyntaxFormatter<Construct
     {
         uint openIndentCount = context.GetBaseline(node.OpenParenToken);
         uint closeIndentCount = context.GetBaseline(node.CloseParenToken);
-        uint commentIndentCount = context.GetLeadingTriviaBaseline(node.CloseParenToken);
+        uint commentIndentCount = closeIndentCount + 1;
 
         _ = context.ReformatHeaderBoundary(
             node.NewKeyword,

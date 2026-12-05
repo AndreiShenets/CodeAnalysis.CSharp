@@ -244,7 +244,7 @@ internal static class TypeDeclarationLayout
         {
             return context.IsLineLeading(child)
                 ? (parent.Identifier, 1u)
-                : (FormatContext.GetPrecedingDirectComponent(parent, child), 0u);
+                : (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u);
         }
 
         if (child == parent.Identifier)

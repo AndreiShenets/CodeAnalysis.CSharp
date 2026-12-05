@@ -105,7 +105,7 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
         {
             return context.IsLineLeading(child)
                 ? (parent, 1u)
-                : (FormatContext.GetPrecedingDirectComponent(parent, child), 0u);
+                : (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u);
         }
 
         return context.GetDefaultChildBaseline(parent, child);

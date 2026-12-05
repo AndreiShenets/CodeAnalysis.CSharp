@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Block;
 public class BaselineTests
 {
     [Test]
-    public async Task Leading_comments_before_closing_delimiters_use_content_indentation()
+    public async Task Closing_delimiters_use_their_owner_level()
     {
         MethodDeclarationSyntax method =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
@@ -17,10 +17,8 @@ public class BaselineTests
                 {
                     void M(
                         int value
-                        // End of parameters.
                     )
                     {
-                        // End of body.
                     }
                 }
                 """
@@ -29,14 +27,12 @@ public class BaselineTests
         StructuralBaselines baselines = new();
         BlockSyntax body = method.Body!;
 
-        await Assert.That(baselines.GetLeadingTriviaBaseline(body.CloseBraceToken)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(body.CloseBraceToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetLeadingTriviaBaseline(method.ParameterList.CloseParenToken)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(method.ParameterList.CloseParenToken)).IsEqualTo(1u);
     }
 
     [Test]
-    public async Task Leading_trivia_uses_code_baseline_for_other_nodes_and_delimiters()
+    public async Task Members_opening_braces_and_statements_use_structural_levels()
     {
         ClassDeclarationSyntax declaration =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -56,9 +52,9 @@ public class BaselineTests
         StructuralBaselines baselines = new();
         MethodDeclarationSyntax method = (MethodDeclarationSyntax)declaration.Members[0];
 
-        await Assert.That(baselines.GetLeadingTriviaBaseline(method)).IsEqualTo(1u);
-        await Assert.That(baselines.GetLeadingTriviaBaseline(method.Body!.OpenBraceToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetLeadingTriviaBaseline(method.Body.Statements[0].GetFirstToken())).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(method)).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(method.Body!.OpenBraceToken)).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(method.Body.Statements[0].GetFirstToken())).IsEqualTo(2u);
     }
 
     [Test]

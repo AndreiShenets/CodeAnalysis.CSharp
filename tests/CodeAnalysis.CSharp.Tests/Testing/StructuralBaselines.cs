@@ -17,8 +17,6 @@ internal sealed class StructuralBaselines
 
     internal uint GetBaseline(SyntaxNodeOrToken part) => GetContext(part).GetBaseline(part);
 
-    internal uint GetLeadingTriviaBaseline(SyntaxNodeOrToken part) => GetContext(part).GetLeadingTriviaBaseline(part);
-
     private FormatContext GetContext(SyntaxNodeOrToken part)
     {
         SyntaxNode root = part.SyntaxTree!.GetRoot();

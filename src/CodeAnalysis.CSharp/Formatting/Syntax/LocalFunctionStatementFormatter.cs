@@ -158,7 +158,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         {
             if (!lineLeading)
             {
-                return (FormatContext.GetPrecedingDirectComponent(parent, child), 0);
+                return (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0);
             }
 
             if (context.HasMultilineSignature(parent))
