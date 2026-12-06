@@ -7,4 +7,5 @@ internal static class DiagnosticIds
     internal const string Asca0003UnsortedUsings = "ASCA0003";
     internal const string Asca0004FinalNewline = "ASCA0004";
     internal const string Asca0005UnexpectedCharset = "ASCA0005";
+    internal const string Asca0006TrailingWhitespace = "ASCA0006";
 }

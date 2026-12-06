@@ -32,6 +32,12 @@ internal static class FormattingOptionsBinder
             ? insertFinalNewline
             : null;
 
+    /// <summary>Returns <c>false</c> when the setting is omitted or invalid, so trailing whitespace is not checked.</summary>
+    internal static bool GetTrimTrailingWhitespace(this AnalyzerConfigOptions options) =>
+        TryGetTrimmedValue(options, FormattingOptions.TrimTrailingWhitespaceOptionName, out string? value)
+        && bool.TryParse(value, out bool trimTrailingWhitespace)
+        && trimTrailingWhitespace;
+
     private static uint GetPositiveUintOrDefault(
         AnalyzerConfigOptions options,
         string optionName,
