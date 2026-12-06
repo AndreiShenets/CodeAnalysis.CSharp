@@ -1038,7 +1038,8 @@ internal static class GapTrivia
         trivia.IsEquivalentTo(SyntaxFactory.CarriageReturn)
         || (
             trivia.GetStructure() is DirectiveTriviaSyntax directive
-            && directive.EndOfDirectiveToken.TrailingTrivia.LastOrDefault().IsEquivalentTo(SyntaxFactory.CarriageReturn)
+            && directive.EndOfDirectiveToken.TrailingTrivia is { Count: > 0 } trailing
+            && trailing.Last().IsEquivalentTo(SyntaxFactory.CarriageReturn)
         )
         || GetFinalDocumentationBreak(trivia) is { Text: "\r" };
 
@@ -1080,7 +1081,8 @@ internal static class GapTrivia
         }
 
         if (trivia.GetStructure() is not DirectiveTriviaSyntax directive
-            || directive.EndOfDirectiveToken.TrailingTrivia.LastOrDefault() is not
+            || directive.EndOfDirectiveToken.TrailingTrivia is not { Count: > 0 } trailing
+            || trailing.Last() is not
             {
                 RawKind: (int)SyntaxKind.EndOfLineTrivia
             } finalBreak

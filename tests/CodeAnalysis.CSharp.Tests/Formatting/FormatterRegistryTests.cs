@@ -66,8 +66,7 @@ public class FormatterRegistryTests
     /// (documentation comments and directives).
     /// </summary>
     private static SyntaxKind[] GetNodeKinds() =>
-        Enum.GetValues(typeof(SyntaxKind))
-            .Cast<SyntaxKind>()
+        Enum.GetValues<SyntaxKind>()
             .Distinct()
             .Where(
                 static kind =>

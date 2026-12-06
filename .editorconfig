@@ -28,8 +28,7 @@ indent_size = 4
 
 [*.cs]
 indent_size = 4
-# tests are very sensitive to trailing whitespace, do not enable
-trim_trailing_whitespace = false
+max_line_length = 120
 
 # Analyzers and Fixers options for .cs files. ENSURE that they are below [*.cs] and no other file type definition included or between
 # If some options are commented then they are considered as non-critical or unnecessary.
@@ -71,9 +70,8 @@ dotnet_diagnostic.IDE0004.severity = warning
 
 # Remove unnecessary using directives
 # ! Unification, Readability
-# ToDo: Consider removing <NoWarn> when resolved: https://github.com/dotnet/aspnetcore/issues/47912
+# Note: CLI build enforcement requires <GenerateDocumentationFile>true</GenerateDocumentationFile> (dotnet/roslyn#41640)
 dotnet_diagnostic.IDE0005.severity = warning
-dotnet_diagnostic.EnableGenerateDocumentationFile.severity = none
 
 csharp_style_var_for_built_in_types = false
 csharp_style_var_when_type_is_apparent = false
@@ -155,7 +153,6 @@ dotnet_diagnostic.IDE0022.severity = none
 # Use expression body for conversion operators
 # Use expression body for operators
 # x Unification, Readability - use what ever you prefer, case by case decision
-csharp_style_expression_bodied_operators = true
 dotnet_diagnostic.IDE0023.severity = none
 dotnet_diagnostic.IDE0024.severity = none
 # Options
@@ -264,6 +261,10 @@ dotnet_diagnostic.IDE0042.severity = suggestion
 # Options
 #   csharp_style_deconstructed_variable_declaration=true
 
+# Invalid format string
+# ! Quality, Correctness
+dotnet_diagnostic.IDE0043.severity = warning
+
 # Add readonly modifier
 # ? Unification, Readability, Quality
 dotnet_diagnostic.IDE0044.severity = warning
@@ -330,11 +331,11 @@ dotnet_diagnostic.IDE0074.severity = suggestion
 #   dotnet_style_prefer_compound_assignment=true
 
 # Formatting rule
-# ? Unification, Readability
+# x Conflicts with ASCA0001 (Structural Honesty owns C# layout, indentation, spacing, wrapping, and blank-line rules).
+# Keep the two dotnet_* import sorting options below for IDE "Sort Usings" actions.
+dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
-csharp_indent_case_contents_when_block = false
-csharp_preserve_single_line_statements = false
-dotnet_diagnostic.IDE0055.severity = warning
+dotnet_diagnostic.IDE0055.severity = none
 # Options
 #   dotnet_sort_system_directives_first = true
 #   dotnet_separate_import_directive_groups = true
@@ -381,9 +382,6 @@ dotnet_diagnostic.IDE0055.severity = warning
 dotnet_diagnostic.IDE1006.severity = warning
 
 # Overriding roslyn styles
-
-# Whitespace options
-dotnet_style_allow_multiple_blank_lines_experimental = true
 
 # Static fields are PascalCase
 dotnet_naming_rule.static_fields_should_be_pascal_case.severity = warning
@@ -629,6 +627,12 @@ dotnet_diagnostic.IDE0130.severity = warning
 # Options
 #   dotnet_style_namespace_match_folder=true
 
+# Simplify object creation
+# x Visual Basic only
+dotnet_diagnostic.IDE0140.severity = none
+# Options
+#   visual_basic_style_prefer_simplified_object_creation=true
+
 # Prefer 'null' check over type check
 # ? Unification, Readability, Quality
 dotnet_diagnostic.IDE0150.severity = warning
@@ -652,9 +656,9 @@ dotnet_diagnostic.IDE0170.severity = warning
 #   csharp_style_prefer_extended_property_pattern=true
 
 # Use tuple to swap values
-# ? Refactoring - Unification, Readability
-csharp_style_prefer_tuple_swap=false
-dotnet_diagnostic.IDE0180.severity = suggestion
+# ? Refactoring only - case by case decision
+csharp_style_prefer_tuple_swap = true
+dotnet_diagnostic.IDE0180.severity = silent
 # Options
 #   csharp_style_prefer_tuple_swap=true
 
@@ -665,14 +669,14 @@ dotnet_diagnostic.IDE0200.severity = warning
 #   csharp_style_prefer_method_group_conversion=true
 
 # Convert to top-level statements
-# ? Refactoring - case by case decision
-dotnet_diagnostic.IDE0210.severity = suggestion
+# ? Refactoring only - case by case decision
+dotnet_diagnostic.IDE0210.severity = silent
 # Options
 #   csharp_style_prefer_top_level_statements=true
 
 # Convert to 'Program.Main' style program
-# ? Refactoring - case by case decision
-dotnet_diagnostic.IDE0211.severity = suggestion
+# ? Refactoring only - case by case decision
+dotnet_diagnostic.IDE0211.severity = silent
 # Options
 #   csharp_style_prefer_top_level_statements=true
 
@@ -681,6 +685,12 @@ dotnet_diagnostic.IDE0211.severity = suggestion
 dotnet_diagnostic.IDE0220.severity = warning
 # Options
 #   dotnet_style_prefer_foreach_explicit_cast_in_source=when_strongly_typed
+
+# Add explicit cast (surfaces hidden intermediate explicit casts like (Derived)(Base)x)
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0221.severity = warning
+# Options
+#   dotnet_style_prefer_non_hidden_explicit_cast_in_source=true
 
 # Use UTF-8 string literal
 # ? Unification, Readability
@@ -713,8 +723,8 @@ dotnet_diagnostic.IDE0251.severity = warning
 dotnet_diagnostic.IDE0280.severity = warning
 
 # Use primary constructor
-# ? Refactoring - enforcing primary constructors is a bad idea. At least before we have possibility to mark arguments as readonly
-csharp_style_prefer_primary_constructors=false
+# ? Refactoring only - enforcing primary constructors is a bad idea before readonly parameters exist
+csharp_style_prefer_primary_constructors = true
 dotnet_diagnostic.IDE0290.severity = silent
 # Options
 #   csharp_style_prefer_primary_constructors=true
@@ -765,9 +775,8 @@ dotnet_diagnostic.IDE0306.severity = suggestion
 #   dotnet_style_prefer_collection_expression=when_types_loosely_match
 
 # Make anonymous function static
-# x Unification, Readability, Quality - the analyzer doesn't work properly and doesn't raise warnings during builds. Also no fixer
-# ToDo: Try to enable later
-dotnet_diagnostic.IDE0320.severity = none
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0320.severity = warning
 # Options
 #   csharp_prefer_static_anonymous_function=true
 
@@ -784,17 +793,64 @@ dotnet_diagnostic.IDE0340.severity = warning
 #   csharp_style_prefer_unbound_generic_type_in_nameof=true
 
 # Use implicitly typed lambda
-# ? Refactoring - case by case decision
-csharp_style_prefer_implicitly_typed_lambda_expression=false
-dotnet_diagnostic.IDE0350.severity = suggestion
+# ? Refactoring only - case by case decision
+csharp_style_prefer_implicitly_typed_lambda_expression = true
+dotnet_diagnostic.IDE0350.severity = silent
 # Options
 #   csharp_style_prefer_implicitly_typed_lambda_expression=true
+
+# Simplify property accessor (C# 13+ field keyword: get { return field; } -> get;)
+# ? Unification, Readability
+dotnet_diagnostic.IDE0360.severity = warning
+# Options
+#   csharp_style_prefer_simple_property_accessors=true
+
+# Remove unnecessary null-forgiving operator (!)
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0370.severity = warning
+
+# Remove unnecessary 'unsafe' modifier
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0380.severity = warning
+
+# Make non-override async method without await synchronous
+# ? Refactoring only - case by case decision
+dotnet_diagnostic.IDE0390.severity = silent
+
+# Make override / interface-implementation async method without await synchronous
+# ? Refactoring only - removing async changes synchronous throw vs faulted Task behavior
+dotnet_diagnostic.IDE0391.severity = silent
+
+# Use labeled jump statement (C# 15+ break/continue <label> over goto or flag loops)
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0410.severity = suggestion
+# Options
+#   csharp_style_prefer_labeled_jump_statements=true
 
 # Use conditional delegate call
 # ? Unification, Readability, Quality
 dotnet_diagnostic.IDE1005.severity = warning
 # Options
 #   csharp_style_conditional_delegate_call=true
+
+# Experimental whitespace rules (IDE2000–IDE2006)
+# x IDE2000: multiple blank lines are intentionally allowed.
+# x IDE2001–IDE2006: superseded by ASCA0001.
+dotnet_diagnostic.IDE2000.severity = none
+dotnet_diagnostic.IDE2001.severity = none
+dotnet_diagnostic.IDE2002.severity = none
+dotnet_diagnostic.IDE2003.severity = none
+dotnet_diagnostic.IDE2004.severity = none
+dotnet_diagnostic.IDE2005.severity = none
+dotnet_diagnostic.IDE2006.severity = none
+# Options
+#   dotnet_style_allow_multiple_blank_lines_experimental=true
+#   csharp_style_allow_embedded_statements_on_same_line_experimental=true
+#   csharp_style_allow_blank_lines_between_consecutive_braces_experimental=true
+#   dotnet_style_allow_statement_immediately_after_block_experimental=true
+#   csharp_style_allow_blank_line_after_colon_in_constructor_initializer_experimental=true
+#   csharp_style_allow_blank_line_after_token_in_conditional_expression_experimental=true
+#   csharp_style_allow_blank_line_after_token_in_arrow_expression_clause_experimental=true
 
 # Implement with Copilot
 # x - not required and not always supported. Shouldn't be an analyzer at all from my point of view
@@ -804,8 +860,9 @@ dotnet_diagnostic.IDE3000.severity = none
 [**/Migrations/**.cs]
 # Auto-generated code - disabling conflicting analyzers as it seems there is no global switch to turn them off
 
-# Every style analyzer
+# Every style and formatting analyzer
 dotnet_analyzer_diagnostic.category-Style.severity = none
+dotnet_analyzer_diagnostic.category-Formatting.severity = none
 
 # Not applied with setting above for whatever reason
 dotnet_diagnostic.IDE0005.severity = none
@@ -815,7 +872,27 @@ dotnet_diagnostic.IDE0161.severity = none
 dotnet_diagnostic.IDE0300.severity = none
 
 [**/*.Tests**/**.cs]
-# Tests projects - tests can violate a lot of styling rules.
+# Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names).
 # Disabling conflicting analyzers as it seems there is no global switch to turn them off
 
 dotnet_diagnostic.IDE1006.severity = none
+dotnet_diagnostic.CA1707.severity = none
+
+# Test files with raw-string fixtures containing intentional trailing whitespace
+[tests/CodeAnalysis.CSharp.Tests/Formatting/GapTriviaTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/SharedRules/EntrySpacing/TriviaTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/LayoutTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/TriviaTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/BinaryExpression/HostTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs]
+trim_trailing_whitespace = false

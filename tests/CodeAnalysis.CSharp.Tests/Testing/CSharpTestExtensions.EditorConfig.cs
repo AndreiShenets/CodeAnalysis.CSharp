@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Testing;
@@ -22,7 +23,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxLineLength);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.MaxLineLengthOptionName, maxLineLength.ToString());
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.MaxLineLengthOptionName,
+                maxLineLength.ToString(CultureInfo.InvariantCulture)
+            );
+
             return test;
         }
 
@@ -38,7 +44,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(indentSize);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentSizeOptionName, indentSize.ToString());
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.IndentSizeOptionName,
+                indentSize.ToString(CultureInfo.InvariantCulture)
+            );
+
             return test;
         }
 
@@ -59,7 +70,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxLineLength);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.MaxLineLengthOptionName, maxLineLength.ToString());
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.MaxLineLengthOptionName,
+                maxLineLength.ToString(CultureInfo.InvariantCulture)
+            );
+
             return test;
         }
 
@@ -75,7 +91,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(indentSize);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentSizeOptionName, indentSize.ToString());
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.IndentSizeOptionName,
+                indentSize.ToString(CultureInfo.InvariantCulture)
+            );
+
             return test;
         }
 

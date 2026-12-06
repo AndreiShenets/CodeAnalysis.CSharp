@@ -23,7 +23,8 @@ public abstract class T<TAnalyzer, TFix>
 }
 
 // False positive IDE0051: The method is used inside extension blocks
-#pragma warning disable IDE0051
+// False positive CA1000: Static members in generic C# 14 extension<T> blocks
+#pragma warning disable IDE0051, CA1000
 public static partial class CSharpTestExtensions
 {
     extension<TAnalyzer>(TAnalyzer)
@@ -136,4 +137,4 @@ public static partial class CSharpTestExtensions
         }
     }
 }
-#pragma warning restore IDE0051
+#pragma warning restore IDE0051, CA1000

@@ -10,7 +10,9 @@ public enum Trigger { Unspecified, None, Multiline, JoinableBreak, OverWidth, Ch
 public enum Layout { Unspecified, SingleLine, Multiline }
 public enum ExpectedAction { Unspecified, NoAction, Normalize, Expand }
 public enum WidthPosition { Unspecified, NotRelevant, Below, At, Above }
+#pragma warning disable CA1720 // 'Single' denotes item cardinality, not System.Single
 public enum ItemCount { Unspecified, Empty, Single, Multiple }
+#pragma warning restore CA1720
 public enum Indentation { Space, Tab }
 public enum LineEnding { Infer, Lf, CrLf, Cr }
 

@@ -39,9 +39,10 @@
     <PropertyGroup Condition="'$(Docker)' != 'true'">
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+        <AnalysisLevel>latest-recommended</AnalysisLevel>
         <AnalysisModeStyle>All</AnalysisModeStyle>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-        <!-- EnableGenerateDocumentationFile relates to the https://github.com/dotnet/aspnetcore/issues/47912 issue -->
+        <!-- Required when IDE0005 is warning without GenerateDocumentationFile=true (dotnet/roslyn#41640) -->
         <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
     </PropertyGroup>
 
