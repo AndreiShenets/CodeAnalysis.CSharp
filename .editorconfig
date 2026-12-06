@@ -857,6 +857,20 @@ dotnet_diagnostic.IDE2006.severity = none
 dotnet_diagnostic.IDE3000.severity = none
 
 
+[**/Migrations/**.cs]
+# Auto-generated code - disabling conflicting analyzers as it seems there is no global switch to turn them off
+
+# Every style and formatting analyzer
+dotnet_analyzer_diagnostic.category-Style.severity = none
+dotnet_analyzer_diagnostic.category-Formatting.severity = none
+
+# Not applied with setting above for whatever reason
+dotnet_diagnostic.IDE0005.severity = none
+dotnet_diagnostic.IDE0022.severity = none
+dotnet_diagnostic.IDE0055.severity = none
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.IDE0300.severity = none
+
 [**/*.Tests**/**.cs]
 # Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names).
 # Disabling conflicting analyzers as it seems there is no global switch to turn them off
