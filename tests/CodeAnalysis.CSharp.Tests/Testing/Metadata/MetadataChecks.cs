@@ -25,6 +25,7 @@ public sealed class MetadataChecks
                 [typeof(GapTableTests)] = "Formatting engine gap-table units, not formatter Verify cases.",
                 [typeof(GapTriviaTests)] = "Formatting engine gap-trivia units, not formatter Verify cases.",
                 [typeof(StagedFormatterTests)] = "Formatting engine regressions, not formatter Verify cases.",
+                [typeof(FormatContextTests)] = "Formatting engine context units, not formatter Verify cases.",
                 [typeof(FormatterRegistryTests)] = "Formatter registry completeness, not formatter Verify cases.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };

@@ -192,7 +192,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
             // already continues the line where the list starts.
             if (!multilineSignature
                 && node.ParameterList.Parameters.Count > 0
-                && context.IsMaxLineLengthExceeded(node.ParameterList.OpenParenToken)
+                && context.WillBeMultiline(node.ParameterList)
             )
             {
                 _ = ReformatExpressionBodyPlacement(node, context, parameterListIndentCount, compactClause);

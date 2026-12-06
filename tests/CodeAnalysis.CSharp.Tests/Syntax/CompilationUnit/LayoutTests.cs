@@ -861,4 +861,37 @@ public partial class LayoutTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive | TriviaKind.LineComment,
+        FinalNewline = FinalNewline.Present
+    )]
+    public Task No_diagnostic_for_suppressed_region_open_to_the_file_end()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest();
+
+        // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
+        // suppression pass does not apply.
+        test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+
+        return test.VerifyAsync(
+            """
+            #pragma warning disable ASCA0001
+            class C { }
+            #pragma warning restore ASCA0001
+            #pragma warning disable ASCA0001
+                // suppressed comment at EOF
+
+            """
+        );
+    }
 }

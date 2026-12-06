@@ -246,7 +246,7 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
 
             if (!multilineSignature
                 && node.ParameterList.Parameters.Count > 0
-                && context.IsMaxLineLengthExceeded(node.ParameterList.OpenParenToken))
+                && context.WillBeMultiline(node.ParameterList))
             {
                 _ = context.ReformatBoundary(
                     headerEnd,

@@ -101,9 +101,27 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
             _ => context.GetDefaultChildBaseline(parent, child)
         });
 
-    private static bool WillChop(ParameterListSyntax node, FormatContext context, bool includeWidth) =>
-        includeWidth
-        && context.IsMaxLineLengthExceeded(node.OpenParenToken);
+    // A line that fits through a following arrow does not chop: the expression moves below the arrow, or the clause
+    // moves intact below the header.
+    private static bool WillChop(ParameterListSyntax node, FormatContext context, bool includeWidth)
+    {
+        if (!includeWidth)
+        {
+            return false;
+        }
+
+        ArrowExpressionClauseSyntax? expressionBody =
+            node.Parent switch
+            {
+                BaseMethodDeclarationSyntax method => method.ExpressionBody,
+                LocalFunctionStatementSyntax function => function.ExpressionBody,
+                _ => null
+            };
+
+        return expressionBody is not null && context.OnSameLine(node.OpenParenToken, expressionBody.ArrowToken)
+            ? context.IsMaxLineLengthExceeded(node.OpenParenToken, context.Root, expressionBody.ArrowToken)
+            : context.IsMaxLineLengthExceeded(node.OpenParenToken);
+    }
 
     private static InlineSeparator? InlineSeparatorFor(
         ParameterListSyntax node,

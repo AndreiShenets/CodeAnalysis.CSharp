@@ -7,7 +7,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TypeParameterConstraint
 
 public class BaselineTests
 {
-
     [Test]
     public async Task GetIndentCount_separated_constraints_continue_one_level_past_colon()
     {
