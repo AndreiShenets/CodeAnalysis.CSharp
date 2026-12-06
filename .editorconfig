@@ -858,10 +858,27 @@ dotnet_diagnostic.IDE3000.severity = none
 
 
 [**/*.Tests**/**.cs]
-# Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names)
-# and contain raw-string fixtures with intentional trailing whitespace.
+# Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names).
 # Disabling conflicting analyzers as it seems there is no global switch to turn them off
-trim_trailing_whitespace = false
 
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.CA1707.severity = none
+
+# Test files with raw-string fixtures containing intentional trailing whitespace
+[tests/CodeAnalysis.CSharp.Tests/Formatting/GapTriviaTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/SharedRules/EntrySpacing/TriviaTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/LayoutTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/TriviaTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/BinaryExpression/HostTests.cs]
+trim_trailing_whitespace = false
+
+[tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs]
+trim_trailing_whitespace = false
