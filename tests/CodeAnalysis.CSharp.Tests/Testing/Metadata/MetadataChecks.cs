@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.UsingDirectives;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
@@ -27,6 +28,8 @@ public sealed class MetadataChecks
                 [typeof(StagedFormatterTests)] = "Formatting engine regressions, not formatter Verify cases.",
                 [typeof(FormatContextTests)] = "Formatting engine context units, not formatter Verify cases.",
                 [typeof(FormatterRegistryTests)] = "Formatter registry completeness, not formatter Verify cases.",
+                [typeof(UnusedUsingTests)] = "ASCA0002 removes usings; it has no layout dimensions.",
+                [typeof(UnsortedUsingsTests)] = "ASCA0003 orders usings; it has no layout dimensions.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 

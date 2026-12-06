@@ -70,8 +70,8 @@ dotnet_diagnostic.IDE0004.severity = warning
 
 # Remove unnecessary using directives
 # ! Unification, Readability
-# Note: CLI build enforcement requires <GenerateDocumentationFile>true</GenerateDocumentationFile> (dotnet/roslyn#41640)
-dotnet_diagnostic.IDE0005.severity = warning
+# x Superseded by ASCA0002, which also works in CLI builds without <GenerateDocumentationFile>true</GenerateDocumentationFile> (dotnet/roslyn#41640)
+dotnet_diagnostic.IDE0005.severity = none
 
 csharp_style_var_for_built_in_types = false
 csharp_style_var_when_type_is_apparent = false
@@ -332,7 +332,7 @@ dotnet_diagnostic.IDE0074.severity = suggestion
 
 # Formatting rule
 # x Conflicts with ASCA0001 (Structural Honesty owns C# layout, indentation, spacing, wrapping, and blank-line rules).
-# Keep the two dotnet_* import sorting options below for IDE "Sort Usings" actions.
+# Keep the two dotnet_* import sorting options below so IDE "Sort Usings" actions match ASCA0003, which does not read them.
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 dotnet_diagnostic.IDE0055.severity = none

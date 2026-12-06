@@ -13,7 +13,7 @@ internal static class FormattingOptionsExtensions
             ? new string('\t', (int)count)
             : new string(' ', (int)(count * formattingOptions.IndentSize));
 
-    private static string GetLineEnding(
+    internal static string GetLineEnding(
         this FormattingOptions formattingOptions,
         SyntaxNode root,
         CancellationToken cancellationToken

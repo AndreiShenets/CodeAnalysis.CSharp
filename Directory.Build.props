@@ -42,8 +42,6 @@
         <AnalysisLevel>latest-recommended</AnalysisLevel>
         <AnalysisModeStyle>All</AnalysisModeStyle>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-        <!-- Required when IDE0005 is warning without GenerateDocumentationFile=true (dotnet/roslyn#41640) -->
-        <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
     </PropertyGroup>
 
     <!-- <Target Name="PreBuild" BeforeTargets="PreBuildEvent" Condition="'$(Configuration)'=='Debug'">

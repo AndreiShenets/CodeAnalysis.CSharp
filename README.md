@@ -8,6 +8,14 @@ The package intentionally exposes a minimal configuration surface using `.editor
 
 The latest LTS and STS releases: currently .NET 10 and .NET 11. Each release ships as its own package version built for that SDK's Roslyn, so reference the major version that matches your SDK: `10.*` for the .NET 10 SDK and `11.*` for the .NET 11 SDK. A floating `*` version resolves to the newest package, which an older SDK does not load.
 
+### Rules
+
+All rules are warnings by default and have a code fix.
+
+- `ASCA0001` — code layout follows structural honesty.
+- `ASCA0002` — a `using` directive is unused. It finds the same usings as `IDE0005` but also works in `dotnet build` without `GenerateDocumentationFile`, so turn `IDE0005` off. To see usages in documentation comments, such a build compiles the project in memory a second time. Files with `#if`-disabled code or compile errors are skipped; a `global using` is reported only when no project file has either.
+- `ASCA0003` — `using` directives are unsorted or have blank lines between them. The order is `global` usings, then namespaces, `static` usings and aliases, with `System` first and the rest alphabetical. It has no settings and matches the IDE's "Sort Usings" with `dotnet_sort_system_directives_first = true` and `dotnet_separate_import_directive_groups = false`. A list with a preprocessor directive inside it is skipped.
+
 ### Configuration
 
 Structural honesty reads its configuration from `.editorconfig` files. Example:
