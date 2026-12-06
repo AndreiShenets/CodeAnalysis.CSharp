@@ -58,18 +58,16 @@ internal sealed partial class FormatContext
     /// <example>In <c>a + b + c</c>, <c>a</c> and <c>a + b</c> return the whole expression.</example>
     private SyntaxNode GetSharedBeginningRoot(SyntaxNode node)
     {
+        if (_sharedBeginningRoots.TryGetValue(node, out SyntaxNode? cached))
+        {
+            return cached;
+        }
+
         List<SyntaxNode>? path = null;
         SyntaxNode current = node;
 
         while (true)
         {
-            if (_sharedBeginningRoots.TryGetValue(current, out SyntaxNode? cached))
-            {
-                current = cached;
-
-                break;
-            }
-
             if (current.Parent is not { } parent || FirstToken(current) != GetFirstHeaderToken(parent))
             {
                 break;
@@ -77,6 +75,13 @@ internal sealed partial class FormatContext
 
             (path ??= []).Add(current);
             current = parent;
+
+            if (_sharedBeginningRoots.TryGetValue(current, out SyntaxNode? parentRoot))
+            {
+                current = parentRoot;
+
+                break;
+            }
         }
 
         if (path is not null)
@@ -85,6 +90,10 @@ internal sealed partial class FormatContext
             {
                 _sharedBeginningRoots[member] = current;
             }
+        }
+        else
+        {
+            _sharedBeginningRoots[node] = current;
         }
 
         return current;
@@ -115,7 +124,8 @@ internal sealed partial class FormatContext
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
-        if (FirstToken(part) == GetFirstHeaderToken(parent))
+        // Nodes were already lifted past every shared beginning by GetSharedBeginningRoot.
+        if (part.IsToken && FirstToken(part) == GetFirstHeaderToken(parent))
         {
             return (parent, 0);
         }

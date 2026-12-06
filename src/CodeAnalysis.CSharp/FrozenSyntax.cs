@@ -58,10 +58,15 @@ internal static class FrozenSyntax
     /// <c>#pragma warning restore ASCA0001</c>: the span of <c>class A { }</c> and its line break.</example>
     internal static List<TextSpan> GetSuppressedRegions(this SyntaxNode root, CancellationToken cancellationToken)
     {
+        if (!root.ContainsDirectives)
+        {
+            return [];
+        }
+
         List<TextSpan> regions = [];
         int? start = null;
 
-        foreach (SyntaxTrivia trivia in root.DescendantTrivia())
+        foreach (SyntaxTrivia trivia in root.DescendantTrivia(static node => node.ContainsDirectives))
         {
             cancellationToken.ThrowIfCancellationRequested();
 

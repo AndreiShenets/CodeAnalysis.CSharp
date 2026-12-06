@@ -23,6 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 internal sealed class GapTable
 {
     private readonly Entry[] _entries;
+    private readonly int[] _starts;
+    private readonly int[] _ends;
     private readonly Dictionary<SyntaxToken, int> _indexes;
     private readonly int[] _tree;
     private HashSet<SyntaxNode>? _frozenNodes;
@@ -32,6 +34,8 @@ internal sealed class GapTable
     {
         Root = root;
         _entries = CollectEntries(root, cancellationToken);
+        _starts = new int[_entries.Length];
+        _ends = new int[_entries.Length];
         _indexes = new Dictionary<SyntaxToken, int>(_entries.Length);
         _tree = new int[_entries.Length * 2 + 1];
 
@@ -40,8 +44,11 @@ internal sealed class GapTable
         for (int index = 0; index < _entries.Length; index++)
         {
             ref Entry entry = ref _entries[index];
-            bool empty = IsEmptyGap(index);
+            TextSpan fullSpan = entry.Token.FullSpan;
+            bool empty = fullSpan.IsEmpty && index + 1 < _entries.Length;
 
+            _starts[index] = fullSpan.Start;
+            _ends[index] = fullSpan.End;
             _indexes[entry.Token] = index;
             entry.TrailingOwner = empty ? -1 : trailingOwner;
             trailingOwner = empty ? trailingOwner : index;
@@ -101,10 +108,11 @@ internal sealed class GapTable
     /// </summary>
     internal SyntaxToken GetFirstToken(SyntaxNode node)
     {
-        int end = node.FullSpan.End;
+        TextSpan span = node.FullSpan;
+        int end = span.End;
 
-        for (int index = FindFirstStartingAtOrAfter(node.FullSpan.Start);
-            index < _entries.Length && _entries[index].Token.FullSpan.End <= end;
+        for (int index = FindFirstStartingAtOrAfter(span.Start);
+            index < _entries.Length && _ends[index] <= end;
             index++)
         {
             if (!_entries[index].Token.Span.IsEmpty)
@@ -120,10 +128,11 @@ internal sealed class GapTable
     /// <summary>Returns <c>node.GetLastToken()</c> by position in O(log N).</summary>
     internal SyntaxToken GetLastToken(SyntaxNode node)
     {
-        int start = node.FullSpan.Start;
+        TextSpan span = node.FullSpan;
+        int start = span.Start;
 
-        for (int index = FindFirstEndingAfter(node.FullSpan.End) - 1;
-            index >= 0 && _entries[index].Token.FullSpan.Start >= start;
+        for (int index = FindFirstEndingAfter(span.End) - 1;
+            index >= 0 && _starts[index] >= start;
             index--)
         {
             if (!_entries[index].Token.Span.IsEmpty)
@@ -138,13 +147,13 @@ internal sealed class GapTable
     private int FindFirstStartingAtOrAfter(int position)
     {
         int low = 0;
-        int high = _entries.Length;
+        int high = _starts.Length;
 
         while (low < high)
         {
             int middle = low + (high - low) / 2;
 
-            if (_entries[middle].Token.FullSpan.Start < position)
+            if (_starts[middle] < position)
             {
                 low = middle + 1;
             }
@@ -160,13 +169,13 @@ internal sealed class GapTable
     private int FindFirstEndingAfter(int position)
     {
         int low = 0;
-        int high = _entries.Length;
+        int high = _ends.Length;
 
         while (low < high)
         {
             int middle = low + (high - low) / 2;
 
-            if (_entries[middle].Token.FullSpan.End <= position)
+            if (_ends[middle] <= position)
             {
                 low = middle + 1;
             }
@@ -550,7 +559,7 @@ internal sealed class GapTable
     /// <summary>Collects the tokens in order with their original trivia and token breaks.</summary>
     private static Entry[] CollectEntries(SyntaxNode root, CancellationToken cancellationToken)
     {
-        List<Entry> entries = new(256);
+        List<SyntaxToken> tokens = new(256);
         Stack<SyntaxNodeOrToken> stack = new();
         stack.Push(root);
 
@@ -562,17 +571,7 @@ internal sealed class GapTable
 
             if (item.IsToken)
             {
-                SyntaxToken token = item.AsToken();
-
-                entries.Add(
-                    new Entry
-                    {
-                        Token = token,
-                        Leading = token.LeadingTrivia,
-                        Trailing = token.TrailingTrivia,
-                        TokenBreak = ContainsLineBreak(token.Text)
-                    }
-                );
+                tokens.Add(item.AsToken());
 
                 continue;
             }
@@ -585,7 +584,23 @@ internal sealed class GapTable
             }
         }
 
-        return [.. entries];
+        Entry[] entries = new Entry[tokens.Count];
+
+        for (int index = 0; index < tokens.Count; index++)
+        {
+            SyntaxToken token = tokens[index];
+
+            entries[index] =
+                new Entry
+                {
+                    Token = token,
+                    Leading = token.LeadingTrivia,
+                    Trailing = token.TrailingTrivia,
+                    TokenBreak = ContainsLineBreak(token.Text)
+                };
+        }
+
+        return entries;
     }
 
     private bool ComputeGapBreak(int gapIndex)

@@ -32,4 +32,32 @@ public class StagedFormatterTests
 
         await Assert.That(actual).EndsWith("            or 4999;\n}");
     }
+
+    [Test]
+    public async Task Filtered_analysis_preserves_diagnostic_when_compile_error_keeps_line_overwidth()
+    {
+        const string Source =
+            """
+            class C
+            {
+                static int F(int a, int b) => a + b;
+                static int M() => F(12345, unknown         +   1);
+            }
+            """;
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(Source);
+        int filterStart = Source.IndexOf("12345", System.StringComparison.Ordinal);
+        TextSpan filterSpan = new(filterStart, "12345".Length);
+
+        List<(SyntaxNode Owner, TextSpan ReportedSpan)> reported =
+            StagedFormatter.Analyze(
+                tree.GetRoot(),
+                new FormattingOptions(48, IndentStyle.Space, 4, EndOfLine.Lf),
+                TestSemanticModels.Create(tree),
+                CancellationToken.None,
+                filterSpan
+            );
+
+        await Assert.That(reported.Count).IsEqualTo(1);
+    }
 }

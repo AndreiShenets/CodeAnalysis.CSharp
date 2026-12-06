@@ -51,7 +51,7 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     protected override void ReformatLayout(MemberAccessExpressionSyntax node, FormatContext context)
     {
         ExpressionSyntax root = node.GetAccessChainRoot();
-        ConnectedAccessChain chain = new(root, context);
+        ConnectedAccessChain chain = context.GetAccessChain(root);
         int hop = chain.FindCountedHop(node);
         uint hopIndent = context.GetBaseline(root) + 1;
         bool hopBreaks = hop > 0 && chain.WillBreakBefore(hop, includeWidth: true);

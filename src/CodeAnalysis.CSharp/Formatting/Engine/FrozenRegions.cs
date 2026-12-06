@@ -24,6 +24,21 @@ internal static class FrozenRegions
         GapTable gaps,
         SyntaxNode root,
         SemanticModel semanticModel,
+        CancellationToken cancellationToken,
+        bool includeErrorDiagnostics = true
+    )
+    {
+        HashSet<SyntaxNode> frozen =
+            includeErrorDiagnostics
+                ? CollectErrorNodes(root, semanticModel, cancellationToken)
+                : [];
+
+        Mark(gaps, root, frozen, cancellationToken);
+    }
+
+    internal static HashSet<SyntaxNode> CollectErrorNodes(
+        SyntaxNode root,
+        SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
     {
@@ -40,11 +55,28 @@ internal static class FrozenRegions
             }
         }
 
+        return frozen;
+    }
+
+    internal static void Mark(
+        GapTable gaps,
+        SyntaxNode root,
+        HashSet<SyntaxNode> frozen,
+        CancellationToken cancellationToken
+    )
+    {
+        List<TextSpan> suppressed = FrozenSyntax.GetSuppressedRegions(root, cancellationToken);
+
+        if (frozen.Count == 0 && suppressed.Count == 0)
+        {
+            return;
+        }
+
         bool[] frozenGaps = new bool[gaps.Count + 1];
         bool[] frozenTokens = new bool[gaps.Count];
         bool any = false;
 
-        foreach (TextSpan region in FrozenSyntax.GetSuppressedRegions(root, cancellationToken))
+        foreach (TextSpan region in suppressed)
         {
             foreach (SyntaxNode node in root.DescendantNodes(node => !region.Contains(node.Span)))
             {
