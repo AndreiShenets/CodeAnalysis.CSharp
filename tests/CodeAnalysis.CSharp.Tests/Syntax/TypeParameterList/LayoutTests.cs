@@ -189,14 +189,13 @@ public class LayoutTests
         typeof(TypeParameterListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
+        Trigger.JoinableBreak,
+        Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Comma join must not erase authored delimiter-span multiline shape"
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_comma_join_preserves_the_lists_only_authored_break_trigger() =>
+    public Task Fix_comma_join_removes_the_lists_only_break_and_keeps_it_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -205,10 +204,7 @@ public class LayoutTests
                 { }
                 """,
                 """
-                class C<
-                    T,
-                    U
-                >
+                class C<T, U>
                 { }
                 """
             );

@@ -49,11 +49,18 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
                 }
         );
 
+    /// <summary>Joins the colon to the pattern or <c>when</c> clause; layout separates it again when required.</summary>
+    protected override void Join(CasePatternSwitchLabelSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(
+            (SyntaxNode?)node.WhenClause ?? node.Pattern,
+            node.ColonToken,
+            InlineSeparator.None
+        );
+
     protected override void ReformatLayout(CasePatternSwitchLabelSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
         bool multilinePattern = context.WillBeMultiline(node.Pattern);
-        bool multilineWhen = node.WhenClause is { } filter && context.WillBeMultiline(filter);
         bool separatePattern = multilinePattern || !context.OnSameLine(node.Keyword, node.Pattern);
 
         _ = context.ReformatBoundary(
@@ -66,38 +73,30 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
 
         if (node.WhenClause is { } whenClause)
         {
+            bool whenBreaks =
+                separatePattern
+                || context.WillBeMultiline(whenClause, includeWidth: false)
+                || (
+                    context.OnSameLine(node.Pattern, whenClause)
+                    && context.IsMaxLineLengthExceeded(whenClause.WhenKeyword)
+                );
+
             _ = context.ReformatBoundary(
                 node.Pattern,
                 whenClause,
-                BoundaryLayout.Structural(indent, breakRequired: separatePattern || multilineWhen)
+                BoundaryLayout.Structural(indent, breakRequired: whenBreaks)
             );
 
-            separateColon = multilineWhen;
+            separateColon = context.WillBeMultiline(whenClause);
         }
 
         SyntaxNode beforeColon = (SyntaxNode?)node.WhenClause ?? node.Pattern;
-
-        if (!separateColon)
-        {
-            _ = context.JoinWhitespaceOnly(beforeColon, node.ColonToken, InlineSeparator.None);
-        }
 
         _ = context.ReformatBoundary(
             beforeColon,
             node.ColonToken,
             BoundaryLayout.Structural(indent, breakRequired: separateColon)
         );
-
-        if (node.WhenClause is { } current
-            && context.OnSameLine(node.Pattern, current)
-            && context.IsMaxLineLengthExceeded(current.WhenKeyword))
-        {
-            _ = context.ReformatBoundary(
-                node.Pattern,
-                current,
-                BoundaryLayout.Structural(indent, breakRequired: true)
-            );
-        }
     }
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

@@ -49,7 +49,7 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
         uint indentCount = context.GetBaseline(node);
 
         bool expanded =
-            !context.StayedOnSameLine(node.LessThanToken, node.GreaterThanToken);
+            !context.OnSameLine(node.LessThanToken, node.GreaterThanToken);
 
         _ = context.ReformatSeparatedList(
             node.LessThanToken,

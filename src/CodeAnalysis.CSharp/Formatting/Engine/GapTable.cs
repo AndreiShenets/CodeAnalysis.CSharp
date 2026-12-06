@@ -53,7 +53,6 @@ internal sealed class GapTable
             ref Entry entry = ref _entries[index];
 
             entry.GapBreak = ComputeGapBreak(index);
-            entry.AuthoredGapBreak = entry.GapBreak;
         }
 
         // Linear Fenwick construction over items: gap i at 2i, token i at 2i + 1 (1-based storage).
@@ -450,30 +449,6 @@ internal sealed class GapTable
     }
 
     /// <summary>
-    /// Tests whether two tokens shared a line in the original source, before any write: no authored break in any gap
-    /// or token strictly between their texts.
-    /// </summary>
-    internal bool WereOnSameLine(int left, int right)
-    {
-        if (left > right)
-        {
-            (left, right) = (right, left);
-        }
-
-        for (int index = left + 1; index <= right; index++)
-        {
-            ref Entry entry = ref _entries[index];
-
-            if (entry.AuthoredGapBreak || (index < right && ContainsLineBreak(entry.Token.Text)))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
     /// Tests whether the original source text from token <paramref name="first"/> through <paramref name="last"/>
     /// spanned lines before any write.
     /// </summary>
@@ -488,7 +463,33 @@ internal sealed class GapTable
         {
             ref Entry entry = ref _entries[index];
 
-            if ((index > first && entry.AuthoredGapBreak) || ContainsLineBreak(entry.Token.Text))
+            if ((index > first && ComputeOriginalGapBreak(index)) || ContainsLineBreak(entry.Token.Text))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool ComputeOriginalGapBreak(int gapIndex)
+    {
+        ref Entry entry = ref _entries[gapIndex];
+
+        if (entry.TrailingOwner is int owner and >= 0)
+        {
+            foreach (SyntaxTrivia trivia in _entries[owner].Token.TrailingTrivia)
+            {
+                if (ContainsLineBreak(trivia))
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (SyntaxTrivia trivia in entry.Token.LeadingTrivia)
+        {
+            if (ContainsLineBreak(trivia))
             {
                 return true;
             }
@@ -707,7 +708,6 @@ internal sealed class GapTable
         internal int TrailingOwner;
         internal bool TokenBreak;
         internal bool GapBreak;
-        internal bool AuthoredGapBreak;
         internal bool FrozenGap;
         internal bool FrozenToken;
     }

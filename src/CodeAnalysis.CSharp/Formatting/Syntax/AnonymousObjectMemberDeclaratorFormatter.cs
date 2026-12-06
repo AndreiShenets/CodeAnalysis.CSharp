@@ -37,6 +37,15 @@ internal sealed class AnonymousObjectMemberDeclaratorFormatter : SyntaxFormatter
     protected override void NormalizeInlineSpacing(AnonymousObjectMemberDeclaratorSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    /// <summary>Joins the value to an <c>=</c> that protective trivia keeps apart from its name.</summary>
+    protected override void Join(AnonymousObjectMemberDeclaratorSyntax node, FormatContext context)
+    {
+        if (node.NameEquals is { } name && context.StaysSeparated(name.Name, name.EqualsToken))
+        {
+            _ = context.JoinWhitespaceOnly(name, node.Expression, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(AnonymousObjectMemberDeclaratorSyntax node, FormatContext context)
     {
         if (node.NameEquals is not { } name)
@@ -46,9 +55,8 @@ internal sealed class AnonymousObjectMemberDeclaratorFormatter : SyntaxFormatter
 
         uint indent = context.GetBaseline(node);
 
-        if (context.WillBeMultiline(name))
+        if (context.WillBeMultiline(name, includeWidth: false))
         {
-            _ = context.JoinWhitespaceOnly(name, node.Expression, InlineSeparator.Space);
             _ = context.ReformatBoundary(name, node.Expression, BoundaryLayout.Structural(indent + 2, breakRequired: false));
             return;
         }

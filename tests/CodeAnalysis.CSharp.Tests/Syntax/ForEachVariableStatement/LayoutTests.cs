@@ -299,10 +299,7 @@ public class LayoutTests
                     )
                         continue;
 
-                    foreach (
-                        (var id, _)
-                        in pairs
-                    )
+                    foreach ((var id, _) in pairs)
                         continue;
                 }
             }

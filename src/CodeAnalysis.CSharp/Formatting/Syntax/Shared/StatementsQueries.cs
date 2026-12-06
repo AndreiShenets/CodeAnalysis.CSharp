@@ -77,7 +77,6 @@ internal static class StatementsQueries
             BoundaryLayout.Structural(bodyIndent, breakRequired: true)
         );
 
-        // A break the header's own Join removed still counts as authored.
         List<SyntaxNodeOrToken> headerParts = [node.OpenParenToken, .. variableParts, node.InKeyword, node.Expression];
 
         bool expanded =
@@ -87,7 +86,7 @@ internal static class StatementsQueries
         for (int index = 1; index < headerParts.Count; index++)
         {
             expanded |=
-                !context.StayedOnSameLine(
+                !context.OnSameLine(
                     context.LastToken(headerParts[index - 1]),
                     context.FirstToken(headerParts[index])
                 );
@@ -126,8 +125,7 @@ internal static class StatementsQueries
                 node.Expression,
                 node.CloseParenToken,
                 parenIndent,
-                required: expanded,
-                join: expanded ? null : InlineSeparator.None
+                required: expanded
             );
         }
 
@@ -135,14 +133,8 @@ internal static class StatementsQueries
             SyntaxNodeOrToken previous,
             SyntaxNodeOrToken part,
             uint partIndent,
-            bool required,
-            InlineSeparator? join = null
-        )
-        {
-            if (join is not { } separator || !context.JoinWhitespaceOnly(previous, part, separator))
-            {
-                _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(partIndent, required));
-            }
-        }
+            bool required
+        ) =>
+            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(partIndent, required));
     }
 }

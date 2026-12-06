@@ -83,8 +83,8 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
 
     protected override bool WillBeMultiline(ConditionalExpressionSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || !context.StayedOnSameLine(node.QuestionToken, node.WhenTrue.GetFirstToken())
-        || !context.StayedOnSameLine(node.ColonToken, node.WhenFalse.GetFirstToken())
+        || !context.OnSameLine(node.QuestionToken, node.WhenTrue.GetFirstToken())
+        || !context.OnSameLine(node.ColonToken, node.WhenFalse.GetFirstToken())
         || IsConditional(node.WhenTrue)
         || IsConditional(node.WhenFalse)
         || IsNested(node)

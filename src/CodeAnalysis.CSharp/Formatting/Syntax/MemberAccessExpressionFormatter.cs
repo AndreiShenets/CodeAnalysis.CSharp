@@ -34,8 +34,19 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     protected override void NormalizeInlineSpacing(MemberAccessExpressionSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    protected override void Join(MemberAccessExpressionSyntax node, FormatContext context) =>
+    /// <summary>Joins the name to the dot, and moves a break after a <c>!</c> hop prefix before it.</summary>
+    protected override void Join(MemberAccessExpressionSyntax node, FormatContext context)
+    {
         _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Name, InlineSeparator.None);
+
+        if (node.Expression is PostfixUnaryExpressionSyntax bang
+            && bang.IsKind(SyntaxKind.SuppressNullableWarningExpression)
+            && context.OnSameLine(bang.Operand, bang.OperatorToken)
+        )
+        {
+            context.MoveBreakBefore(bang.OperatorToken, node.OperatorToken);
+        }
+    }
 
     protected override void ReformatLayout(MemberAccessExpressionSyntax node, FormatContext context)
     {
@@ -53,11 +64,6 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
         )
         {
             leading = bang.OperatorToken;
-
-            if (context.OnSameLine(bang.Operand, leading))
-            {
-                context.MoveHopBreak(leading, node.OperatorToken);
-            }
         }
 
         if (hop > 0)

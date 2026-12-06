@@ -225,9 +225,17 @@ internal sealed partial class FormatContext
     internal bool ReformatLeadingTrivia(SyntaxNodeOrToken part, uint indentCount) =>
         ReformatLeadingTrivia(part, indentCount, indentCount);
 
-    /// <summary>Moves the whitespace-only break between a hop prefix and its dot before the prefix.</summary>
-    /// <example><c>a?</c> / <c>.b</c> becomes <c>a</c> / <c>?.b</c>.</example>
-    internal void MoveHopBreak(SyntaxToken prefix, SyntaxToken following)
+    /// <summary>
+    /// Moves the whitespace-only break between a prefix and the token after it before the prefix, joining them with
+    /// <paramref name="separator"/>.
+    /// </summary>
+    /// <example><c>a?</c> / <c>.b</c> becomes <c>a</c> / <c>?.b</c>; with one space, <c>T :</c> / <c>class</c>
+    /// becomes <c>T</c> / <c>: class</c>.</example>
+    internal void MoveBreakBefore(
+        SyntaxToken prefix,
+        SyntaxToken following,
+        InlineSeparator separator = InlineSeparator.None
+    )
     {
         int prefixIndex = Gaps.IndexOf(prefix);
 
@@ -244,7 +252,7 @@ internal sealed partial class FormatContext
                 .AddRange(GetTrailingTrivia(prefix))
                 .AddRange(GetLeadingTrivia(following));
 
-        if (JoinWhitespaceOnly(prefix, following, InlineSeparator.None) && !prefixLeads)
+        if (JoinWhitespaceOnly(prefix, following, separator) && !prefixLeads)
         {
             _ = Gaps.WriteGap(prefixIndex, trailing, GetLeadingTrivia(prefix));
         }

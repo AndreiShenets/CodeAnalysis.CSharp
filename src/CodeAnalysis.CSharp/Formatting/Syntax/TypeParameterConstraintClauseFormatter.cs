@@ -45,8 +45,27 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
                 }
         );
 
-    protected override void Join(TypeParameterConstraintClauseSyntax node, FormatContext context) =>
+    /// <summary>
+    /// Joins the list commas and the first constraint to the colon; a break after a trailing colon moves before it.
+    /// </summary>
+    protected override void Join(TypeParameterConstraintClauseSyntax node, FormatContext context)
+    {
         context.JoinListCommas(node.Constraints);
+
+        if (node.Constraints.Count == 0)
+        {
+            return;
+        }
+
+        if (context.OnSameLine(node.Name, node.ColonToken))
+        {
+            context.MoveBreakBefore(node.ColonToken, node.Constraints[0].GetFirstToken(), InlineSeparator.Space);
+        }
+        else
+        {
+            _ = context.JoinWhitespaceOnly(node.ColonToken, node.Constraints[0], InlineSeparator.Space);
+        }
+    }
 
     protected override void ReformatLayout(TypeParameterConstraintClauseSyntax node, FormatContext context)
     {
@@ -85,14 +104,6 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
     private const uint CompactTextLimit = 50;
 
-    private static void JoinFirstConstraint(TypeParameterConstraintClauseSyntax node, FormatContext context)
-    {
-        if (node.Constraints.Count > 0 && !context.OnSameLine(node.Name, node.ColonToken))
-        {
-            _ = context.JoinWhitespaceOnly(node.ColonToken, node.Constraints[0], InlineSeparator.Space);
-        }
-    }
-
     private static void ReformatCore(
         TypeParameterConstraintClauseSyntax node,
         FormatContext context,
@@ -100,7 +111,6 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
         bool expandForWidth
     )
     {
-        JoinFirstConstraint(node, context);
         bool expanded = expandForWidth || HasMultilineConstraintLayout(node, context);
         uint prefixIndentCount = indentCount + 1;
         uint constraintIndentCount = prefixIndentCount + 1;
@@ -129,8 +139,6 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
             previous = part;
         }
-
-        JoinFirstConstraint(node, context);
     }
 
     private static bool HasMultilineConstraintLayout(TypeParameterConstraintClauseSyntax node, FormatContext context)
@@ -140,7 +148,7 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
 
         foreach (SyntaxNodeOrToken part in parts)
         {
-            if (!context.StayedOnSameLine(context.LastToken(previous), context.FirstToken(part))
+            if (!context.OnSameLine(context.LastToken(previous), context.FirstToken(part))
                 || (part.AsNode() is TypeParameterConstraintSyntax constraint && ConstraintStaysMultiline(constraint, context))
             )
             {

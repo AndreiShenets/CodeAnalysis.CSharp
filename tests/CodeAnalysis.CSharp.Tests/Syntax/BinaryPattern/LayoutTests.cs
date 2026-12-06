@@ -217,8 +217,7 @@ public class LayoutTests
                 string M(int x) =>
                     x switch
                     {
-                        > 0
-                        and < 10
+                        > 0 and < 10
                             => "a",
 
                         < -100
