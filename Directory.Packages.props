@@ -11,6 +11,11 @@
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)"/>
     </ItemGroup>
 
+    <!-- Own published package, used to analyze this solution -->
+    <ItemGroup>
+        <PackageVersion Include="AndreiShenets.CodeAnalysis.CSharp" Version="11.0.1"/>
+    </ItemGroup>
+
     <!-- Required for tests only section -->
     <ItemGroup>
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4"/>
