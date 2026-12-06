@@ -894,4 +894,44 @@ public partial class LayoutTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(GlobalStatementSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task Fix_top_level_using_declaration_gaps_and_grouping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync(
+                """
+                ↓System.Console.WriteLine(1);
+                using System.IO.MemoryStream a = new();
+                await using System.IO.MemoryStream b = new();
+                using System.IO.MemoryStream c =
+                    new();
+                using System.IO.MemoryStream d = new();
+                System.Console.WriteLine(2);↑
+                """,
+                """
+                System.Console.WriteLine(1);
+
+                using System.IO.MemoryStream a = new();
+                await using System.IO.MemoryStream b = new();
+
+                using System.IO.MemoryStream c =
+                    new();
+
+                using System.IO.MemoryStream d = new();
+
+                System.Console.WriteLine(2);
+                """
+            );
 }
