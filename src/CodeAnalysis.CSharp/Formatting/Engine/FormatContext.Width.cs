@@ -451,7 +451,7 @@ internal sealed partial class FormatContext
             return true;
         }
 
-        if (IsWrittenMultiline(node) || BreaksChainHop(first, last))
+        if (Gaps.WereSpanningLines(first, last) || BreaksChainHop(first, last))
         {
             return false;
         }
@@ -459,13 +459,6 @@ internal sealed partial class FormatContext
         (hidden ??= []).Add((first, last));
 
         return true;
-    }
-
-    private static bool IsWrittenMultiline(SyntaxNode node)
-    {
-        FileLinePositionSpan span = node.SyntaxTree.GetLineSpan(node.Span);
-
-        return span.StartLinePosition.Line != span.EndLinePosition.Line;
     }
 
     /// <summary>Tests whether a chain hop's operator, or a <c>!</c> before one, leads its line within a range.</summary>

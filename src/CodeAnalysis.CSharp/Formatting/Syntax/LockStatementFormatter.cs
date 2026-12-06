@@ -135,7 +135,14 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.LockStatement
-            ? (parent, 0u)
-            : context.GetDefaultChildBaseline(parent, child);
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.LockKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.LockStatement
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

@@ -310,42 +310,13 @@ internal sealed class GapTable
         return _undo.Count;
     }
 
-    /// <summary>Tests whether the text differs from its state at <paramref name="checkpoint"/>.</summary>
-    internal bool HasChangesSince(int checkpoint)
-    {
-        if (_undo is null)
-        {
-            return false;
-        }
+    internal int UndoCount => _undo?.Count ?? 0;
 
-        HashSet<(int, bool)> seen = [];
-
-        for (int position = checkpoint; position < _undo.Count; position++)
-        {
-            UndoEntry entry = _undo[position];
-
-            if (!seen.Add((entry.Index, entry.IsToken)))
-            {
-                continue;
-            }
-
-            bool differs =
-                entry.IsToken
-                    ? GetTokenText(entry.Index) != (entry.TokenText ?? _entries[entry.Index].Token.Text)
-                    : !SameText(entry.Trailing, GetGapTrailing(entry.Index))
-                        || !SameText(entry.Leading, _entries[entry.Index].Leading);
-
-            if (differs)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    /// <summary>Discards recorded undo entries without rolling back writes.</summary>
+    internal void ClearUndo() => _undo?.Clear();
 
     /// <summary>Adds each gap or token written after <paramref name="checkpoint"/> to <paramref name="written"/>.</summary>
-    internal void CollectWritesSince(int checkpoint, HashSet<(int Index, bool IsToken)> written)
+    internal void CollectWritesSince(int checkpoint, List<(int Index, bool IsToken)> written)
     {
         if (_undo is null)
         {
@@ -356,33 +327,56 @@ internal sealed class GapTable
         {
             UndoEntry entry = _undo[position];
 
-            _ = written.Add((entry.Index, entry.IsToken));
+            written.Add((entry.Index, entry.IsToken));
         }
     }
 
     /// <summary>Tests whether any of <paramref name="written"/> now differs from the source text.</summary>
-    internal bool DiffersFromSource(HashSet<(int Index, bool IsToken)> written)
+    internal bool DiffersFromSource(List<(int Index, bool IsToken)> written)
     {
         foreach ((int index, bool isToken) in written)
         {
-            ref Entry entry = ref _entries[index];
-
-            bool differs =
-                isToken
-                    ? entry.TokenText is not null
-                    : !SameText(entry.Token.LeadingTrivia, entry.Leading)
-                        || (
-                            entry.TrailingOwner is int owner and >= 0
-                            && !SameText(_entries[owner].Token.TrailingTrivia, _entries[owner].Trailing)
-                        );
-
-            if (differs)
+            if (DiffersFromSource(index, isToken))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>Tests whether any gap or token written after <paramref name="checkpoint"/> now differs from the source text.</summary>
+    internal bool DiffersFromSourceSince(int checkpoint)
+    {
+        if (_undo is null)
+        {
+            return false;
+        }
+
+        for (int position = checkpoint; position < _undo.Count; position++)
+        {
+            UndoEntry entry = _undo[position];
+
+            if (DiffersFromSource(entry.Index, entry.IsToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool DiffersFromSource(int index, bool isToken)
+    {
+        ref Entry entry = ref _entries[index];
+
+        return isToken
+            ? entry.TokenText is not null
+            : !SameText(entry.Token.LeadingTrivia, entry.Leading)
+                || (
+                    entry.TrailingOwner is int owner and >= 0
+                    && !SameText(_entries[owner].Token.TrailingTrivia, _entries[owner].Trailing)
+                );
     }
 
     /// <summary>Restores every write recorded after <paramref name="checkpoint"/>, latest first.</summary>
@@ -477,6 +471,30 @@ internal sealed class GapTable
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Tests whether the original source text from token <paramref name="first"/> through <paramref name="last"/>
+    /// spanned lines before any write.
+    /// </summary>
+    internal bool WereSpanningLines(int first, int last)
+    {
+        if (last < first)
+        {
+            return false;
+        }
+
+        for (int index = first; index <= last; index++)
+        {
+            ref Entry entry = ref _entries[index];
+
+            if ((index > first && entry.AuthoredGapBreak) || ContainsLineBreak(entry.Token.Text))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Tests whether the text from token <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>

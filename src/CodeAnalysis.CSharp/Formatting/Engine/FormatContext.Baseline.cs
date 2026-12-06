@@ -114,131 +114,14 @@ internal sealed partial class FormatContext
             return (default, 0);
         }
 
-        return ApplyGuardedParentheses(parent, part, GetStructuralRelation(parent, part));
-    }
-
-    private (SyntaxNodeOrToken Source, uint Offset) GetStructuralRelation(SyntaxNode parent, SyntaxNodeOrToken part)
-    {
         // Resolve a shared beginning through the parent, never back through its own first token.
         if (FirstToken(part) == GetFirstHeaderToken(parent))
         {
             return (parent, 0);
         }
 
-        // A declaration or ref/scoped type sits on its host's line; an expanded header section of a for, using,
-        // fixed or foreach statement sits one level beyond the statement.
-        if (part.Kind() is SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType)
-        {
-            bool headerSection =
-                IsLineLeading(part)
-                && (
-                    (
-                        part.IsKind(SyntaxKind.VariableDeclaration)
-                        && parent is ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax
-                    )
-                    || (
-                        part.Kind() is SyntaxKind.RefType or SyntaxKind.ScopedType
-                        && parent is CommonForEachStatementSyntax
-                    )
-                );
-
-            return (parent, headerSection ? 1u : 0u);
-        }
-
         return FormatterRegistry.Get(parent.Kind()) is { } formatter
             ? formatter.GetChildBaseline(parent, part, this)
             : this.GetDefaultChildBaseline(parent, part);
     }
-
-    /// <summary>
-    /// Moves guarded control-flow, catch-filter and keyword-operand parentheses one level in. When protective trivia
-    /// keeps <c>(</c> below its keyword, <c>(</c> uses the owner baseline + 1 and parts through <c>)</c> that resolve
-    /// from the owner resolve from <c>(</c> instead; when protective trivia keeps <c>foreach</c> or <c>using</c>
-    /// below <c>await</c>, <c>(</c> follows that keyword's line.
-    /// </summary>
-    /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
-    /// <code>
-    /// while // keep
-    ///     (
-    ///         a
-    ///     )
-    ///     M();
-    /// </code></example>
-    private (SyntaxNodeOrToken Source, uint Offset) ApplyGuardedParentheses(
-        SyntaxNode parent,
-        SyntaxNodeOrToken part,
-        (SyntaxNodeOrToken Source, uint Offset) relation
-    )
-    {
-        (SyntaxToken keyword, SyntaxToken openParen, SyntaxToken closeParen) = GetGuardedParentheses(parent);
-
-        if (openParen.RawKind == 0)
-        {
-            return relation;
-        }
-
-        bool parenGuarded = !OnSameLine(keyword, openParen);
-
-        SyntaxToken awaitKeyword =
-            parent switch
-            {
-                CommonForEachStatementSyntax statement => statement.AwaitKeyword,
-                UsingStatementSyntax statement => statement.AwaitKeyword,
-                _ => default
-            };
-
-        bool keywordGuarded = awaitKeyword.RawKind != 0 && !OnSameLine(awaitKeyword, keyword);
-
-        if (!parenGuarded && !keywordGuarded)
-        {
-            return relation;
-        }
-
-        if (part == openParen)
-        {
-            return keywordGuarded
-                ? (keyword, parenGuarded ? 1u : 0u)
-                : (parent, 1u);
-        }
-
-        int start = FirstToken(part).SpanStart;
-        bool inside = start > openParen.SpanStart && start <= closeParen.SpanStart;
-
-        return inside && relation.Source == parent
-            ? (openParen, relation.Offset)
-            : relation;
-    }
-
-    private static (SyntaxToken Keyword, SyntaxToken OpenParen, SyntaxToken CloseParen) GetGuardedParentheses(
-        SyntaxNode parent
-    ) =>
-        parent switch
-        {
-            IfStatementSyntax statement => (statement.IfKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            WhileStatementSyntax statement
-                => (statement.WhileKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            DoStatementSyntax statement => (statement.WhileKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            ForStatementSyntax statement => (statement.ForKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            SwitchStatementSyntax statement
-                => (statement.SwitchKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            CommonForEachStatementSyntax statement
-                => (statement.ForEachKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            UsingStatementSyntax statement
-                => (statement.UsingKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            LockStatementSyntax statement => (statement.LockKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            FixedStatementSyntax statement
-                => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
-            CatchFilterClauseSyntax filter => (filter.WhenKeyword, filter.OpenParenToken, filter.CloseParenToken),
-#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-            UnsafeExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-#pragma warning restore RSEXPERIMENTAL006
-            CheckedExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            SizeOfExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            TypeOfExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            DefaultExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            MakeRefExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            RefTypeExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            RefValueExpressionSyntax expression => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
-            _ => default
-        };
 }

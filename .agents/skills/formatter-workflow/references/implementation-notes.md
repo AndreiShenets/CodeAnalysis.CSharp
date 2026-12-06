@@ -11,19 +11,19 @@ Before using a failing helper test to justify architecture changes, check that t
 ### Internal flat gap table
 
 - **Flat token collection:** tokens are collected iteratively via an explicit stack over `ChildNodesAndTokens()` into a contiguous array, giving $O(N)$ collection and $O(1)$ adjacent-token and gap-index lookup without Roslyn neighbor scans.
-- **`Version`-invalidated width memos:** the gap table increments a monotonic `Version` integer on every real edit. Structural `WillBeMultiline(node, includeWidth: false)` results memoize across the pass; width-sensitive `WillBeMultiline(node, includeWidth: true)` memos store `(result, version)` and recompute automatically when `Version` changes so inner nodes never reuse stale pre-wrap positions after an outer `Width reduction`.
+- **`Version`-invalidated prediction memos:** the gap table increments a monotonic `Version` integer on every real edit. `WillBeMultiline(node, includeWidth)` memos store `(result, version)` and recompute automatically when `Version` changes so inner nodes never reuse stale pre-wrap positions after an outer `Width reduction`.
 - **Fast whitespace-only path and `Protective trivia`:** whitespace-only gaps use a direct fast string path; gaps carrying comments, documentation comments, directives, or disabled text delegate to the protected-trivia handler (`ReformatBoundaryTrivia` policy).
 - **Precomputed frozen-gap bitset:** `#pragma warning disable ASCA0001` regions and compile-error nodes (including both bordering gaps) are precomputed once per tree into a frozen-gap bitset enforced centrally by every gap writer.
 - **Raw strings:** gaps adjacent to raw-string literal, text, and delimiter tokens stay frozen. `Raw-string indentation` applies via token text overrides in Stage 4 using value-preserving line-ending logic (including the bare-CR + LF zero-indent bailout).
 
 ### Structural baselines
 
-- `FormatContext.GetBaseline(part)` resolves **current-layout** indentation by walking `Parent` up the original connected tree and calling each ancestor's `GetChildBaseline(parent, child, context)` (with centralized cross-cutting rules such as guarded control-flow parentheses and shared header tokens). Layout-dependent relations are never cached; only layout-independent shared-beginning hops are, so long left-nested chains resolve in one step.
+- `FormatContext.GetBaseline(part)` resolves **current-layout** indentation by walking `Parent` up the original connected tree and calling each ancestor's `GetChildBaseline(parent, child, context)` (with shared header-token resolution in the engine and guarded control-flow/keyword parentheses in shared formatter helpers). Layout-dependent relations are never cached; only layout-independent shared-beginning hops are, so long left-nested chains resolve in one step.
 - For owned placement changes, formatters apply contract-relative offsets for the **target layout** directly through `BoundaryLayout`; `GetChildBaseline` reflects the current gap-table layout rather than predicting unapplied moves. Trace each baseline and offset to its structural source and owning rule.
 
 ### Diagnostic ownership and Fix All
 
-- **Rollback attribution:** analysis checks each node against the original text: it runs the node's own stages from a gap-table checkpoint, reports the node when its text changed (a gap reverting to original text is no change), rolls back, and skips the reported node's subtree. Only outermost changed owners (intersecting `FilterSpan` when provided) are reported.
+- **Rollback attribution:** stages 1 and 2 prepare the whole tree once, recording each node's written gaps; then analysis checks each node's Stage 3 `ReformatLayout` from a gap-table checkpoint, reports the node when any gap or token it wrote in Stage 1, 2, or 3 differs from the source text (a gap reverting to original text is no change), rolls back, and skips the reported node's subtree. Only outermost changed owners (intersecting `FilterSpan` when provided) are reported.
 - **No `FormatAfterChildren` escalation in analysis:** container blank-line reconciliation never escalates a child's expansion onto an enclosing container during analysis, keeping ASCA0001 diagnostics on the smallest meaningful syntax node.
 - **Per-document `FixAllProvider`:** document, project, and solution Fix All format each affected document once per invocation and apply its single sorted, non-overlapping `TextChange` batch.
 

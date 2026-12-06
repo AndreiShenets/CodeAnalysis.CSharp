@@ -145,15 +145,23 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() switch
-        {
-            SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => (parent, 0u),
-            _ when child.AsNode() is ExpressionSyntax expression
-                && context.IsLineLeading(child)
-                && (parent.Initializers.IndexOf(expression) > 0 || parent.Incrementors.IndexOf(expression) > 0)
-                => (parent, 2u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        };
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.ForKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() switch
+            {
+                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.VariableDeclaration => (parent, context.IsLineLeading(child) ? 1u : 0u),
+                _ when child.AsNode() is ExpressionSyntax expression
+                    && context.IsLineLeading(child)
+                    && (parent.Initializers.IndexOf(expression) > 0 || parent.Incrementors.IndexOf(expression) > 0)
+                    => (parent, 2u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static void ReformatHeader(ForStatementSyntax node, FormatContext context, uint indent, bool expanded)
     {

@@ -129,9 +129,16 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
-            ? (parent, 0u)
-            : context.GetDefaultChildBaseline(parent, child);
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.SwitchKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 
     private static void ReformatBody(SwitchStatementSyntax node, FormatContext context, uint indent)
     {

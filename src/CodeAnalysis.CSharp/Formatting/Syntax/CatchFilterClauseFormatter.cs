@@ -110,7 +110,14 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
-            ? (parent, 0u)
-            : context.GetDefaultChildBaseline(parent, child);
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.WhenKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

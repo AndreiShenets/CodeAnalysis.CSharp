@@ -33,7 +33,13 @@ internal static class ChildBaselines
                 when !context.IsLineLeading(child):
                 return (GetPrecedingDirectComponent(parent, child), 0u);
 
-            case SyntaxKind.Block or SyntaxKind.AccessorList or SyntaxKind.AttributeList or SyntaxKind.GlobalStatement:
+            case SyntaxKind.Block
+                or SyntaxKind.AccessorList
+                or SyntaxKind.AttributeList
+                or SyntaxKind.GlobalStatement
+                or SyntaxKind.VariableDeclaration
+                or SyntaxKind.ScopedType
+                or SyntaxKind.RefType:
                 return (parent, 0u);
 
             case SyntaxKind.TypeParameterConstraintClause:
@@ -73,6 +79,59 @@ internal static class ChildBaselines
         return !lineLeading || parent is GlobalStatementSyntax
             ? (parent, 0u)
             : (parent, 1u);
+    }
+
+    /// <summary>
+    /// Moves guarded control-flow, catch-filter and keyword-operand parentheses one level in. When protective trivia
+    /// keeps <c>(</c> below its keyword, <c>(</c> uses the owner baseline + 1 and parts through <c>)</c> that resolve
+    /// from the owner resolve from <c>(</c> instead; when protective trivia keeps <c>foreach</c> or <c>using</c>
+    /// below <c>await</c>, <c>(</c> follows that keyword's line.
+    /// </summary>
+    /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
+    /// <code>
+    /// while // keep
+    ///     (
+    ///         a
+    ///     )
+    ///     M();
+    /// </code></example>
+    internal static (SyntaxNodeOrToken Source, uint Offset) ApplyGuardedParentheses(
+        this FormatContext context,
+        SyntaxNode parent,
+        SyntaxNodeOrToken part,
+        SyntaxToken keyword,
+        SyntaxToken openParen,
+        SyntaxToken closeParen,
+        (SyntaxNodeOrToken Source, uint Offset) relation,
+        SyntaxToken awaitKeyword = default
+    )
+    {
+        if (openParen.RawKind == 0)
+        {
+            return relation;
+        }
+
+        bool parenGuarded = !context.OnSameLine(keyword, openParen);
+        bool keywordGuarded = awaitKeyword.RawKind != 0 && !context.OnSameLine(awaitKeyword, keyword);
+
+        if (!parenGuarded && !keywordGuarded)
+        {
+            return relation;
+        }
+
+        if (part == openParen)
+        {
+            return keywordGuarded
+                ? (keyword, parenGuarded ? 1u : 0u)
+                : (parent, 1u);
+        }
+
+        int start = context.FirstToken(part).SpanStart;
+        bool inside = start > openParen.SpanStart && start <= closeParen.SpanStart;
+
+        return inside && relation.Source == parent
+            ? (openParen, relation.Offset)
+            : relation;
     }
 
     /// <summary>Returns the direct component of <paramref name="parent"/> just before <paramref name="part"/>.</summary>

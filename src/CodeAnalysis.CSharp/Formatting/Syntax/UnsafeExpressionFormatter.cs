@@ -73,6 +73,5 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.CloseParenToken) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
 }
