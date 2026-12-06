@@ -47,6 +47,12 @@ internal sealed class ArrowExpressionClauseFormatter : SyntaxFormatter<ArrowExpr
     protected override void ReformatLayout(ArrowExpressionClauseSyntax node, FormatContext context)
     {
         bool leadingArrow = context.IsLeading(node);
+
+        if (leadingArrow)
+        {
+            _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
+        }
+
         uint continuationIndentCount = context.GetBaseline(node) + (leadingArrow ? 0u : 1u);
         bool expressionWillBeMultiline = !leadingArrow && context.WillBeMultiline(node.Expression);
 

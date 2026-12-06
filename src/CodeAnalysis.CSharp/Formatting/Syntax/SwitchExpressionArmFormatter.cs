@@ -128,6 +128,11 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
 
         bool leadingArrow = ArrowStartsLine(node, context);
 
+        if (leadingArrow)
+        {
+            _ = context.JoinWhitespaceOnly(arrow, node.Expression, InlineSeparator.Space);
+        }
+
         _ = context.ReformatBoundary(
             arrow,
             node.Expression,
