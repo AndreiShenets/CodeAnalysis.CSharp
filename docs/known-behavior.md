@@ -13,9 +13,3 @@ Behavior of ASCA0001 and its code fix that looks like a defect but is accepted. 
 ## Test coverage
 
 - **The Roslyn 5.9 build is compiled, not tested.** CI builds the LTS package against Roslyn 5.9, but the test suite runs only against Roslyn 5.12.
-
-## Not reproduced
-
-Reported by an audit and dropped because no minimal input reproduced it:
-
-- A conversion operator `=> new(value);` at `max_line_length = 25` that needs two passes.
