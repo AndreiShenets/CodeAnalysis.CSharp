@@ -19,8 +19,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// checked through an in-memory copy that parses them.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-internal sealed class UnusedUsingAnalyzer
-    : DiagnosticAnalyzer
+internal sealed class UnusedUsingAnalyzer : DiagnosticAnalyzer
 {
     private const string CompilerUnusedUsingId = "CS8019";
 
@@ -76,11 +75,7 @@ internal sealed class UnusedUsingAnalyzer
         {
             HashSet<TextSpan> unusedInProject = FindUnusedInProject(model, context.CancellationToken);
 
-            unused.RemoveAll(
-                directive =>
-                    IsGlobal(directive)
-                    && !unusedInProject.Contains(directive.Span)
-            );
+            unused.RemoveAll(directive => IsGlobal(directive) && !unusedInProject.Contains(directive.Span));
         }
 
         foreach (UsingDirectiveSyntax directive in unused)
@@ -117,9 +112,7 @@ internal sealed class UnusedUsingAnalyzer
     {
         Compilation compilation = model.Compilation;
 
-        if (compilation.SyntaxTrees
-            .Any(tree => HasDisabledCode(tree.GetRoot(cancellationToken)))
-        )
+        if (compilation.SyntaxTrees.Any(tree => HasDisabledCode(tree.GetRoot(cancellationToken))))
         {
             return [];
         }
@@ -144,24 +137,16 @@ internal sealed class UnusedUsingAnalyzer
     }
 
     private static bool HasUsings(SyntaxNode root) =>
-        root
-            .DescendantNodesAndSelf(
-                static node =>
-                    node
-                        is CompilationUnitSyntax
-                        or BaseNamespaceDeclarationSyntax
-            )
+        root.DescendantNodesAndSelf(static node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
             .Any(static node => node is UsingDirectiveSyntax);
 
     private static bool HasDisabledCode(SyntaxNode root) =>
         root.ContainsDirectives
-        && root.DescendantTrivia()
-            .Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
+        && root.DescendantTrivia().Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
 
     // The default severity ignores warnings that the project treats as errors.
     private static bool IsCompileError(Diagnostic diagnostic) =>
-        diagnostic.DefaultSeverity
-        == DiagnosticSeverity.Error;
+        diagnostic.DefaultSeverity == DiagnosticSeverity.Error;
 
     private static bool IsGlobal(UsingDirectiveSyntax directive) =>
         directive.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword);
@@ -189,19 +174,13 @@ internal sealed class UnusedUsingAnalyzer
                     .ToArray();
 
             return new DocumentedCopy(
-                compilation.RemoveAllSyntaxTrees()
-                    .AddSyntaxTrees(trees.Select(static tree => tree.Copy)),
+                compilation.RemoveAllSyntaxTrees().AddSyntaxTrees(trees.Select(static tree => tree.Copy)),
                 trees.ToDictionary(static tree => tree.Original, static tree => tree.Copy)
             );
         }
 
-        // RS1030 asks to reuse the analyzed compilation's model, which cannot answer for this copy.
-#pragma warning disable RS1030
-
-        internal SemanticModel GetSemanticModel(SyntaxTree original)
-            => _compilation.GetSemanticModel(_copies[original]);
-
-#pragma warning restore RS1030
+        internal SemanticModel GetSemanticModel(SyntaxTree original) =>
+            _compilation.GetSemanticModel(_copies[original]);
 
         private static SyntaxTree Parse(SyntaxTree tree, CancellationToken cancellationToken) =>
             CSharpSyntaxTree.ParseText(

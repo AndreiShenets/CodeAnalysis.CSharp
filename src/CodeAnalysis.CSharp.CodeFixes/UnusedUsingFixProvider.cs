@@ -48,11 +48,7 @@ internal sealed class UnusedUsingFixProvider()
 
             int end = directive.FullSpan.End;
 
-            if (start
-                != text.Lines
-                    .GetLineFromPosition(start)
-                    .Start
-            )
+            if (start != text.Lines.GetLineFromPosition(start).Start)
             {
                 // Code or a comment stays on this line, so its line break stays too.
                 end -= GetLineBreakLength(directive);
@@ -70,8 +66,7 @@ internal sealed class UnusedUsingFixProvider()
     {
         SyntaxTriviaList trailing = directive.GetTrailingTrivia();
 
-        return trailing.Count > 0
-            && trailing[trailing.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia)
+        return trailing.Count > 0 && trailing[trailing.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia)
             ? trailing[trailing.Count - 1].FullSpan.Length
             : 0;
     }

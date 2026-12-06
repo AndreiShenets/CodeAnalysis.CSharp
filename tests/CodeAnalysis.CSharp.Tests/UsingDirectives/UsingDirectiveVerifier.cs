@@ -43,30 +43,20 @@ internal sealed class UsingDirectiveVerifier<TAnalyzer, TFix>
     {
         ParsedDiagnosticMarkup markup = DiagnosticMarkupParser.Parse(code);
 
-        _test.TestState
-            .Sources
-            .Add(markup.Source);
+        _test.TestState.Sources.Add(markup.Source);
 
-        _test.FixedState
-            .Sources
-            .Add(fixedCode);
+        _test.FixedState.Sources.Add(fixedCode);
 
         foreach (string otherFile in OtherFiles)
         {
-            _test.TestState
-                .Sources
-                .Add(otherFile);
+            _test.TestState.Sources.Add(otherFile);
 
-            _test.FixedState
-                .Sources
-                .Add(otherFile);
+            _test.FixedState.Sources.Add(otherFile);
         }
 
         if (EditorConfig is not null)
         {
-            _test.TestState
-                .AnalyzerConfigFiles
-                .Add(("/0/.editorconfig", EditorConfig));
+            _test.TestState.AnalyzerConfigFiles.Add(("/0/.editorconfig", EditorConfig));
         }
 
         if (AllowCompilerErrors)
@@ -78,20 +68,17 @@ internal sealed class UsingDirectiveVerifier<TAnalyzer, TFix>
 
         foreach (ExpectedDiagnosticMarker marker in markup.Diagnostics)
         {
-            _test.TestState
-                .ExpectedDiagnostics
-                .Add(new DiagnosticResult(descriptor).WithSpan(marker.LineSpan));
+            _test.TestState.ExpectedDiagnostics.Add(new DiagnosticResult(descriptor).WithSpan(marker.LineSpan));
         }
 
-        _test.SolutionTransforms
-            .Add(
-                (solution, projectId) =>
-                    solution.WithProjectParseOptions(
-                        projectId,
-                        ((CSharpParseOptions)solution.GetProject(projectId)!.ParseOptions!)
-                            .WithDocumentationMode(DocumentationMode)
-                    )
-            );
+        _test.SolutionTransforms.Add(
+            (solution, projectId) =>
+                solution.WithProjectParseOptions(
+                    projectId,
+                    ((CSharpParseOptions)solution.GetProject(projectId)!.ParseOptions!)
+                        .WithDocumentationMode(DocumentationMode)
+                )
+        );
 
         if (SkipSuppressionCheck)
         {
@@ -100,16 +87,14 @@ internal sealed class UsingDirectiveVerifier<TAnalyzer, TFix>
 
         if (TreatWarningsAsErrors)
         {
-            _test.SolutionTransforms
-                .Add(
-                    (solution, projectId) =>
-                        solution.WithProjectCompilationOptions(
-                            projectId,
-                            solution.GetProject(projectId)
-                                !.CompilationOptions
-                                !.WithGeneralDiagnosticOption(ReportDiagnostic.Error)
-                        )
-                );
+            _test.SolutionTransforms.Add(
+                (solution, projectId) =>
+                    solution.WithProjectCompilationOptions(
+                        projectId,
+                        solution.GetProject(projectId)!.CompilationOptions!
+                            .WithGeneralDiagnosticOption(ReportDiagnostic.Error)
+                    )
+            );
         }
 
         await _test.RunAsync();

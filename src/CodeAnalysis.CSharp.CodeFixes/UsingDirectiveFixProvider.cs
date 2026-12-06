@@ -18,8 +18,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 /// Fixes the usings that diagnostics mark with one batch of text changes per document. Only reported usings change,
 /// so suppressed ones stay.
 /// </summary>
-internal abstract class UsingDirectiveFixProvider(string diagnosticId, string title)
-    : CodeFixProvider
+internal abstract class UsingDirectiveFixProvider(string diagnosticId, string title) : CodeFixProvider
 {
     public sealed override ImmutableArray<string> FixableDiagnosticIds { get; } = [diagnosticId];
 
