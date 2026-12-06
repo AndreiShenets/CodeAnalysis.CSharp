@@ -1,17 +1,16 @@
 name: Release
 
 on:
-  # Temporarily disabled: uncomment to enable automatic releases on pushes to main.
-  # push:
-  #   branches:
-  #     - main
-  #   paths:
-  #     - 'src/**'
-  #     - 'Directory.Build.props'
-  #     - 'Directory.Packages.props'
-  #     - 'README.md'
-  #     - 'GitVersion.yml'
-  #     - '.github/workflows/release.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'README.md'
+      - 'GitVersion.yml'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       publish:
