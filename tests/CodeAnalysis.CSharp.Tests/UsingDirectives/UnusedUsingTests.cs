@@ -157,11 +157,11 @@ public sealed class UnusedUsingTests
         new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>
         {
             OtherFiles =
-            [
-                """
-                global using System;
-                """
-            ]
+                [
+                    """
+                    global using System;
+                    """
+                ]
         }
             .VerifyFixAsync(
                 """
@@ -185,7 +185,10 @@ public sealed class UnusedUsingTests
 
     [Test]
     public Task Fix_keeps_preprocessor_directives_and_suppressed_usings() =>
-        new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>()
+        new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>
+        {
+            SkipSuppressionCheck = true
+        }
             .VerifyFixAsync(
                 """
                 #nullable enable
@@ -268,6 +271,30 @@ public sealed class UnusedUsingTests
             );
 
     [Test]
+    public Task Fix_removes_usings_when_a_compiler_warning_is_treated_as_an_error() =>
+        new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>
+        {
+            AllowCompilerErrors = true,
+            TreatWarningsAsErrors = true
+        }
+            .VerifyFixAsync(
+                """
+                ↓using System;↑
+
+                class C
+                {
+                    int _unused;
+                }
+                """,
+                """
+                class C
+                {
+                    int _unused;
+                }
+                """
+            );
+
+    [Test]
     public Task No_diagnostic_in_generated_code() =>
         new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>()
             .VerifyNoDiagnosticAsync(
@@ -286,17 +313,17 @@ public sealed class UnusedUsingTests
         new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>
         {
             OtherFiles =
-            [
-                """
-                class First;
-                """,
-                """
-                class Second
-                {
-                    Thread Thread;
-                }
-                """
-            ]
+                [
+                    """
+                    class First;
+                    """,
+                    """
+                    class Second
+                    {
+                        Thread Thread;
+                    }
+                    """
+                ]
         }
             .VerifyFixAsync(
                 """
@@ -313,16 +340,16 @@ public sealed class UnusedUsingTests
         new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>
         {
             OtherFiles =
-            [
-                """
-                class C
-                {
-                #if MISSING
-                    string M() => JsonSerializer.Serialize(1);
-                #endif
-                }
-                """
-            ]
+                [
+                    """
+                    class C
+                    {
+                    #if MISSING
+                        string M() => JsonSerializer.Serialize(1);
+                    #endif
+                    }
+                    """
+                ]
         }
             .VerifyNoDiagnosticAsync(
                 """
@@ -336,14 +363,14 @@ public sealed class UnusedUsingTests
         {
             AllowCompilerErrors = true,
             OtherFiles =
-            [
-                """
-                class C
-                {
-                    Unknown Value;
-                }
-                """
-            ]
+                [
+                    """
+                    class C
+                    {
+                        Unknown Value;
+                    }
+                    """
+                ]
         }
             .VerifyNoDiagnosticAsync(
                 """

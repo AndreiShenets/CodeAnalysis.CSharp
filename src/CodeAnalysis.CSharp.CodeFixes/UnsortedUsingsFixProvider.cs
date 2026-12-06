@@ -1,22 +1,65 @@
-using System.Collections.Immutable;
+using System.Collections.Generic;
 using System.Composition;
-using System.Threading.Tasks;
+using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
+using AndreiShenets.CodeAnalysis.CSharp.UsingDirectives;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 
-// Stub until the tests are reviewed (#581).
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UnsortedUsingsFixProvider))]
 [Shared]
-internal sealed class UnsortedUsingsFixProvider : CodeFixProvider
+internal sealed class UnsortedUsingsFixProvider()
+    : UsingDirectiveFixProvider(DiagnosticIds.Asca0003UnsortedUsings, "Sort usings")
 {
-    private static readonly ImmutableArray<string> StaticFixableDiagnosticIds = [DiagnosticIds.Asca0003UnsortedUsings];
+    /// <summary>Rewrites the whole list: each using moves with its comments to its own line, without blank lines.</summary>
+    protected override IEnumerable<TextChange> GetChanges(
+        SyntaxList<UsingDirectiveSyntax> usings,
+        ISet<UsingDirectiveSyntax> reported,
+        SourceText text
+    )
+    {
+        UsingDirectiveSyntax first = usings[0];
+        UsingDirectiveSyntax last = usings[usings.Count - 1];
 
-    public override ImmutableArray<string> FixableDiagnosticIds => StaticFixableDiagnosticIds;
+        int start = first.GetAttachedPart().Start;
 
-    public override Task RegisterCodeFixesAsync(CodeFixContext context) => Task.CompletedTask;
+        // The text after the last using's own content, usually its line break, stays at the end of the list.
+        int end = last.FullSpan.End;
 
-    public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
+        while (char.IsWhiteSpace(text[end - 1]))
+        {
+            end--;
+        }
+
+        IEnumerable<string> sorted =
+            usings
+                .OrderBy(static directive => directive, UsingDirectiveComparer.Instance)
+                .Select(directive => GetMovedText(directive, first, start, text).TrimEnd());
+
+        yield return new TextChange(TextSpan.FromBounds(start, end), string.Join(GetLineBreak(text), sorted));
+    }
+
+    private static string GetMovedText(
+        UsingDirectiveSyntax directive,
+        UsingDirectiveSyntax first,
+        int firstStart,
+        SourceText text
+    ) =>
+        directive == first
+            ? text.ToString(TextSpan.FromBounds(firstStart, directive.FullSpan.End))
+            : directive.GetLeadingTrivia().GetTextWithoutBlankLines()
+                + text.ToString(TextSpan.FromBounds(directive.SpanStart, directive.FullSpan.End));
+
+    private static string GetLineBreak(SourceText text)
+    {
+        TextLine line = text.Lines[0];
+
+        return line.End == line.EndIncludingLineBreak
+            ? "\n"
+            : text.ToString(TextSpan.FromBounds(line.End, line.EndIncludingLineBreak));
+    }
 }
