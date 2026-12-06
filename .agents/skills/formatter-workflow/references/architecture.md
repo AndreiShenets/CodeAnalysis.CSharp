@@ -47,6 +47,11 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
         SyntaxNodeOrToken child,
         FormatContext context
     ) => context.IsLineLeading(child) ? (parent, 1u) : (parent, 0u);
+
+    protected virtual (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        TNode node,
+        FormatContext context
+    ) => null;
 }
 ```
 
@@ -56,6 +61,7 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
 - **`FormatAfterChildren` (Stage 3, bottom-up, optional):** reconcile container spacing or blank lines after children expand. Never escalates a child's change onto an enclosing container during analysis.
 - **`WillBeMultiline`:** predict whether `node` will be multiline from its own layout rules (including its width steps when `includeWidth` is `true`) and direct-child queries through `FormatContext`. Unsupported kinds keep their breaks, answering from their current span or any direct child's prediction. An owner uses the same predicate for its own decisions.
 - **`GetChildBaseline`:** return `(Source, Offset)` for a direct child's `Structural baseline` relative to `parent`. The production default returns `(parent, 1u)` for `Line-leading code` and `(parent, 0u)` otherwise. `CompilationUnit` and `FileScopedNamespaceDeclaration` override to `(parent, 0u)`; override only where syntax placement rules differ. `FormatContext.GetBaseline` resolves baseline values uncached by walking `Parent` up the connected tree (caching only layout-independent shared-beginning roots).
+- **`GetWidthPriorityPair`:** optionally return `(Left, Right)` for competing horizontal children so Stage 3 visits `Right` before `Left` (default `null` = left-to-right).
 - **`FormatterRegistry`:** maps each supported `SyntaxKind` to its singleton `ISyntaxFormatter`, indexed by `SyntaxKind` for $O(1)$ dispatch.
 
 ## Ownership
