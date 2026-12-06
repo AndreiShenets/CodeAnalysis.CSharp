@@ -54,4 +54,17 @@ internal static class DiagnosticRules
             description: null,
             helpLinkUri: HelpLinkUri
         );
+
+    internal static DiagnosticDescriptor UnexpectedCharset { get; } =
+        new(
+            DiagnosticIds.Asca0005UnexpectedCharset,
+            title: "Unexpected file charset",
+            messageFormat: "Save the file as {0}",
+            category: "Formatting",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: null,
+            helpLinkUri: HelpLinkUri,
+            WellKnownDiagnosticTags.CompilationEnd
+        );
 }

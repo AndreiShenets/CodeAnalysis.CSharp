@@ -16,6 +16,7 @@ All rules are warnings by default and have a code fix.
 - `ASCA0002` — a `using` directive is unused. It finds the same usings as `IDE0005` but also works in `dotnet build` without `GenerateDocumentationFile`, so turn `IDE0005` off. To see usages in documentation comments, such a build compiles the project in memory a second time. Files with `#if`-disabled code or compile errors are skipped; a `global using` is reported only when no project file has either.
 - `ASCA0003` — `using` directives are unsorted or have blank lines between them. The order is `global` usings, then namespaces, `static` usings and aliases, with `System` first and the rest alphabetical. It has no settings and matches the IDE's "Sort Usings" with `dotnet_sort_system_directives_first = true` and `dotnet_separate_import_directive_groups = false`. A list with a preprocessor directive inside it is skipped.
 - `ASCA0004` — the end of the file does not match `insert_final_newline`. `true` requires a final newline and allows extra ones; `false` allows none. Without the setting, and in empty files, nothing is reported.
+- `ASCA0005` — a file is not saved in the `.editorconfig` `charset`. Only `utf-8` (no BOM) and `utf-8-bom` are checked. It reports in builds, not while typing, and `dotnet format` fixes it. Convert files in a legacy code page such as Windows-1252 by hand first: the code fix skips them, but the whitespace step of `dotnet format` guesses the code page and can corrupt non-ASCII text. With `charset = utf-8`, do not set the MSBuild `CodePage` property to `65001`, because every file then looks like it has a BOM.
 
 ### Configuration
 
@@ -29,6 +30,7 @@ max_line_length = 120
 indent_style = space
 indent_size = 4
 end_of_line = lf
+charset = utf-8
 ```
 
 Supported settings:
@@ -38,6 +40,7 @@ Supported settings:
 - `indent_size` with default `4` when omitted, invalid, or outside `1`–`16`
 - `end_of_line` with no package-specific default; when omitted or invalid, the formatter preserves inferred line endings from the input
 - `insert_final_newline` with no package-specific default; when omitted or invalid, the end of the file is not checked
+- `charset` with no default; read only by `ASCA0005`, which checks nothing when it is omitted or not a UTF-8 one
 
 Setting behavior:
 

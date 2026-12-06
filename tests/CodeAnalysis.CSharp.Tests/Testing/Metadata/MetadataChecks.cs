@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Charsets;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.FileEnd;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
@@ -32,6 +33,7 @@ public sealed class MetadataChecks
                 [typeof(UnusedUsingTests)] = "ASCA0002 removes usings; it has no layout dimensions.",
                 [typeof(UnsortedUsingsTests)] = "ASCA0003 orders usings; it has no layout dimensions.",
                 [typeof(FinalNewlineTests)] = "ASCA0004 checks the file end; it has no layout dimensions.",
+                [typeof(CharsetTests)] = "ASCA0005 checks file encodings; it has no layout dimensions.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 
