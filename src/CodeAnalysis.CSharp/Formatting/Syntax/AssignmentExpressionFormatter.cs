@@ -15,7 +15,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// there, taking a value it trailed across a whitespace-only break along. A separated value starts one level beyond
 /// a trailing operator, two levels beyond the baseline after a leading operator, or at the enclosing target's
 /// level for a chained-assignment target. A multiline or over-width value moves below a trailing operator,
-/// unless width alone cannot gain after a narrow target. The containing owner places the assignment's start
+/// unless the assignment is a leading discard (<c>_ =</c>) or width alone cannot gain after a narrow target.
+/// The containing owner places the assignment's start
 /// and end; operand interiors and inline spacing stay unchanged.
 /// </summary>
 /// <example>At assignment baseline 2 with default options and max_line_length = 20:
@@ -116,7 +117,10 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
         }
 
         bool breakRequired =
-            !leadingOperator && rightInline && (valueMultiline || CanSplitForWidth(node, context));
+            !leadingOperator
+            && rightInline
+            && !IsLeadingDiscard(node, context)
+            && (valueMultiline || CanSplitForWidth(node, context));
 
         uint rightIndent =
             leadingOperator
@@ -188,8 +192,14 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
     private static bool IsChainedTarget(AssignmentExpressionSyntax node) =>
         node.Parent is AssignmentExpressionSyntax outer && outer.Right == node;
 
+    private static bool IsLeadingDiscard(AssignmentExpressionSyntax node, FormatContext context) =>
+        node.IsKind(SyntaxKind.SimpleAssignmentExpression)
+        && node.Left is IdentifierNameSyntax { Identifier.ValueText: "_" }
+        && context.IsLeading(node);
+
     private static bool CanSplitForWidth(AssignmentExpressionSyntax node, FormatContext context) =>
-        context.GetTrailingTrivia(node.OperatorToken).All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+        !IsLeadingDiscard(node, context)
+        && context.GetTrailingTrivia(node.OperatorToken).All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
         && !context.FollowsNarrowLeftPart(node.Right.GetFirstToken())
         && context.IsMaxLineLengthExceeded(node.OperatorToken);
 }
