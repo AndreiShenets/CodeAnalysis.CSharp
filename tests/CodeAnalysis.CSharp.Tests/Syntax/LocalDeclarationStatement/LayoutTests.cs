@@ -27,8 +27,10 @@ public class LayoutTests
                 async System.Threading.Tasks.Task M(System.IO.Stream s)
                 {
                     const int A = 1;
+
                     using System.IO.Stream u = s;
                     await using System.IO.Stream t = s;
+
                     int x = A;
                 }
             }
@@ -108,6 +110,7 @@ public class LayoutTests
                 async System.Threading.Tasks.Task M(System.IO.Stream stream)
                 {
                     const int x = 1;
+
                     await using System.IO.Stream first = stream;
                     ↓using@Resource second = new();↑
                 }
@@ -121,6 +124,7 @@ public class LayoutTests
                 async System.Threading.Tasks.Task M(System.IO.Stream stream)
                 {
                     const int x = 1;
+
                     await using System.IO.Stream first = stream;
                     using @Resource second = new();
                 }
@@ -149,6 +153,7 @@ public class LayoutTests
                 async System.Threading.Tasks.Task M(System.IO.Stream stream)
                 {
                     ↓const  int x = 1	;↑
+
                     ↓await  using	System.IO.Stream first = stream  ;↑
                     ↓using  @Resource second = new()  ;↑
                 }
@@ -162,6 +167,7 @@ public class LayoutTests
                 async System.Threading.Tasks.Task M(System.IO.Stream stream)
                 {
                     const int x = 1;
+
                     await using System.IO.Stream first = stream;
                     using @Resource second = new();
                 }

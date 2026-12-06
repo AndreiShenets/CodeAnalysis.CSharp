@@ -330,4 +330,87 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task No_diagnostic_for_using_declaration_spacing_and_grouping() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.IO.Stream s)
+                {
+                    using System.IO.Stream a = s;
+                    await using System.IO.Stream b = s;
+
+                    using System.IO.Stream c = s;
+
+                    using System.IO.Stream d =
+                        s;
+
+                    using System.IO.Stream e = s;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task Fix_using_declaration_gaps_around_single_line_groups_and_multiline_usings() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.IO.Stream s)
+                ↓{
+                    System.GC.KeepAlive(s);
+                    using System.IO.Stream a = s;
+                    await using System.IO.Stream b = s;
+                    using System.IO.Stream c =
+                        s;
+                    using System.IO.Stream d = s;
+                    System.GC.KeepAlive(d);
+                }↑
+            }
+            """,
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.IO.Stream s)
+                {
+                    System.GC.KeepAlive(s);
+
+                    using System.IO.Stream a = s;
+                    await using System.IO.Stream b = s;
+
+                    using System.IO.Stream c =
+                        s;
+
+                    using System.IO.Stream d = s;
+
+                    System.GC.KeepAlive(d);
+                }
+            }
+            """
+        );
 }
