@@ -180,7 +180,7 @@ public sealed class CharsetTests
             };
 
         test.TestState.Sources.Add(SourceText.From(code, encoding));
-        test.TestState.AnalyzerConfigFiles.Add(("/0/.editorconfig", $"root = true\n[*.cs]\n{settings}\n"));
+        test.TestState.AnalyzerConfigFiles.Add(("/0/.editorconfig", editorConfig));
 
         test.FixedState.Sources.Add(SourceText.From(code, fixedEncoding));
 
