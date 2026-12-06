@@ -378,6 +378,24 @@ public sealed class TrailingWhitespaceTests
             );
 
     [Test]
+    public Task No_diagnostic_when_trimming_is_off_for_the_file() =>
+        new UsingDirectiveVerifier<TrailingWhitespaceAnalyzer, TrailingWhitespaceFixProvider>
+        {
+            EditorConfig =
+                """
+                root = true
+                [*]
+                trim_trailing_whitespace = true
+                [Test0.cs]
+                trim_trailing_whitespace = false
+                """
+        }
+            .VerifyNoDiagnosticAsync(
+                "class C;  
+"
+            );
+
+    [Test]
     public Task No_diagnostic_without_the_setting() =>
         new UsingDirectiveVerifier<TrailingWhitespaceAnalyzer, TrailingWhitespaceFixProvider>
         {
