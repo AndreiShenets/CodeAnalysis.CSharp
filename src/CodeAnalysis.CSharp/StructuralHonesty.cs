@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
-using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;

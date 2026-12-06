@@ -1,4 +1,3 @@
-using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;

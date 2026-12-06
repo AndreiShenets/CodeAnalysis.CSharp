@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 

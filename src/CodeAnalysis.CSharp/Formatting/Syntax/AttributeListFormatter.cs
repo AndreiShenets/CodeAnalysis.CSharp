@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;

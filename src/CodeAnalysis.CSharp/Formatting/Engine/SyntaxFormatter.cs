@@ -1,5 +1,4 @@
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
-using System;
 using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;

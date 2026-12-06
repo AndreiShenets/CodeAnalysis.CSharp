@@ -1,9 +1,7 @@
-using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using System;
 using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 
