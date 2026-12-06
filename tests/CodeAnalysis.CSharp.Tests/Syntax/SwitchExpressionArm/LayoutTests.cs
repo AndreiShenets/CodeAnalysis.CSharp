@@ -277,6 +277,10 @@ public class LayoutTests
                         ↓< 0
                         or > 999 => "outside"↑,
 
+                        ↓> 100
+                        and < 200 =>
+                            "middle"↑,
+
                         _ => "other"
                     };
             }
@@ -295,6 +299,10 @@ public class LayoutTests
                         < 0
                         or > 999
                             => "outside",
+
+                        > 100
+                        and < 200
+                            => "middle",
 
                         _ => "other"
                     };

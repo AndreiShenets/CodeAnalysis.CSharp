@@ -73,4 +73,42 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        MaxLineLength = 60
+    )]
+    public Task Fix_host_moved_leading_arrow_joins_expression_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(60)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int Compute<T>(T value) where T : struct, System.IComparable<T> =>
+                        value switch
+                        {
+                            _ => 0
+                        };↑
+                }
+                """,
+                """
+                class C
+                {
+                    int Compute<T>(T value)
+                        where T : struct, System.IComparable<T>
+                        => value switch
+                        {
+                            _ => 0
+                        };
+                }
+                """
+            );
 }
