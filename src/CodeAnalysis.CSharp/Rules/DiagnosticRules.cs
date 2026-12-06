@@ -67,4 +67,16 @@ internal static class DiagnosticRules
             helpLinkUri: HelpLinkUri,
             WellKnownDiagnosticTags.CompilationEnd
         );
+
+    internal static DiagnosticDescriptor TrailingWhitespace { get; } =
+        new(
+            DiagnosticIds.Asca0006TrailingWhitespace,
+            title: "Trailing whitespace",
+            messageFormat: "Remove trailing whitespace",
+            category: "Formatting",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: null,
+            helpLinkUri: HelpLinkUri
+        );
 }

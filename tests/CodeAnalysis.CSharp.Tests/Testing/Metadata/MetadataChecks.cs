@@ -6,6 +6,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Charsets;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.FileEnd;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.LineEnd;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.UsingDirectives;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
@@ -34,6 +35,7 @@ public sealed class MetadataChecks
                 [typeof(UnsortedUsingsTests)] = "ASCA0003 orders usings; it has no layout dimensions.",
                 [typeof(FinalNewlineTests)] = "ASCA0004 checks the file end; it has no layout dimensions.",
                 [typeof(CharsetTests)] = "ASCA0005 checks file encodings; it has no layout dimensions.",
+                [typeof(TrailingWhitespaceTests)] = "ASCA0006 trims line ends; it has no layout dimensions.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 
