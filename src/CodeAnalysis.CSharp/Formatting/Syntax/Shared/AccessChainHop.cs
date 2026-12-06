@@ -8,18 +8,9 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// that leads the hop line (<c>.</c>, <c>-&gt;</c>, <c>!</c> or <c>?</c>), its dot, and whether a
 /// <c>?</c> or <c>!</c> prefixes the dot.
 /// </summary>
-internal sealed class AccessChainHop(
-    ExpressionSyntax owner,
-    SyntaxToken leadingToken,
-    SyntaxToken dotToken,
-    bool prefixed
-)
-{
-    internal ExpressionSyntax Owner { get; } = owner;
-
-    internal SyntaxToken LeadingToken { get; } = leadingToken;
-
-    internal SyntaxToken DotToken { get; } = dotToken;
-
-    internal bool Prefixed { get; } = prefixed;
-}
+internal sealed record AccessChainHop(
+    ExpressionSyntax Owner,
+    SyntaxToken LeadingToken,
+    SyntaxToken DotToken,
+    bool Prefixed
+);
