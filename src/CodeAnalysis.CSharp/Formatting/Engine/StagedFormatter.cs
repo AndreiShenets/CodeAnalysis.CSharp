@@ -292,6 +292,8 @@ internal static class StagedFormatter
             {
                 if (children[index].AsNode() is { } child)
                 {
+                    // Children push in reverse onto a LIFO stack so they pop left-to-right;
+                    // swapping (left, right) here makes right format first so it reduces width before left measures.
                     if (swapped is var (left, right))
                     {
                         if (child == left)
