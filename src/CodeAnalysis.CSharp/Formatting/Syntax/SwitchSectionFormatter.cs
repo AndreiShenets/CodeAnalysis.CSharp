@@ -69,7 +69,7 @@ internal sealed class SwitchSectionFormatter : SyntaxFormatter<SwitchSectionSynt
 
             _ = context.ReformatBoundary(previous, statement, BoundaryLayout.BetweenStatements(statementIndent));
 
-            if (context.StaysMultiline(previous) || context.StaysMultiline(statement))
+            if (StatementLayout.RequiresGap(context, previous, statement))
             {
                 _ = context.EnsureBlankLines(previous, statement);
             }

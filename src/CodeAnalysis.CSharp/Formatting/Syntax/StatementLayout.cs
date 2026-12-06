@@ -1,3 +1,5 @@
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -20,4 +22,30 @@ internal static class StatementLayout
         statementIndent == 0
             ? 0
             : statementIndent - 1;
+
+    /// <summary>
+    /// Reports whether two adjacent statement entries (direct statements or <see cref="GlobalStatementSyntax"/>
+    /// wrappers) require a blank line between them: either stays multiline, or either is a <c>using</c> /
+    /// <c>await using</c> local declaration unless both are single-line <c>using</c> local declarations.
+    /// </summary>
+    /// <example>
+    /// <c>Init();</c> followed by <c>using var a = Open();</c> returns <see langword="true"/>;
+    /// <c>using var a = OpenA();</c> followed by <c>await using var b = OpenB();</c> returns <see langword="false"/>.
+    /// </example>
+    internal static bool RequiresGap(
+        FormatContext context,
+        SyntaxNode previous,
+        SyntaxNode following
+    ) =>
+        context.StaysMultiline(previous)
+        || context.StaysMultiline(following)
+        || (IsUsingLocalDeclaration(previous) != IsUsingLocalDeclaration(following));
+
+    /// <summary>
+    /// Reports whether <paramref name="node"/> (directly or as a <see cref="GlobalStatementSyntax"/> wrapper) is a
+    /// <c>using</c> or <c>await using</c> local declaration.
+    /// </summary>
+    internal static bool IsUsingLocalDeclaration(SyntaxNode node) =>
+        (node is GlobalStatementSyntax global ? global.Statement : node)
+            is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 };
 }
