@@ -14,4 +14,28 @@ internal static class DiagnosticRules
             isEnabledByDefault: true,
             description: null
         );
+
+    internal static DiagnosticDescriptor UnusedUsing { get; } =
+        new(
+            DiagnosticIds.Asca0002UnusedUsing,
+            title: "Unused using directive",
+            messageFormat: "Remove the unused using directive",
+            category: "Style",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: null,
+            helpLinkUri: null,
+            WellKnownDiagnosticTags.Unnecessary
+        );
+
+    internal static DiagnosticDescriptor UnsortedUsings { get; } =
+        new(
+            DiagnosticIds.Asca0003UnsortedUsings,
+            title: "Unsorted using directives",
+            messageFormat: "Sort using directives and remove blank lines between them",
+            category: "Style",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: null
+        );
 }
