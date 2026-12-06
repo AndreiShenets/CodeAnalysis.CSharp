@@ -13,22 +13,29 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
 public class FormatterRegistryTests
 {
     [Test]
-    public async Task Registered_kinds_match_supported_kinds()
+    public async Task Every_node_kind_has_a_formatter_or_is_explicitly_unsupported()
     {
-        SyntaxKind[] registered =
-            Enum.GetValues(typeof(SyntaxKind))
-                .Cast<SyntaxKind>()
-                .Distinct()
+        SyntaxKind[] nodeKinds = GetNodeKinds();
+
+        SyntaxKind[] missingFormatters =
+            nodeKinds
+                .Except(UnsupportedKinds.All)
+                .Where(static kind => FormatterRegistry.Get(kind) is null)
+                .ToArray();
+
+        SyntaxKind[] registeredExclusions =
+            UnsupportedKinds.All
                 .Where(static kind => FormatterRegistry.Get(kind) is not null)
-                .OrderBy(static kind => kind)
                 .ToArray();
 
-        SyntaxKind[] supported =
-            SupportedKinds.All
-                .OrderBy(static kind => kind)
+        SyntaxKind[] unknownExclusions =
+            UnsupportedKinds.All
+                .Except(nodeKinds)
                 .ToArray();
 
-        await Assert.That(registered).IsEquivalentTo(supported);
+        await Assert.That(missingFormatters).IsEmpty();
+        await Assert.That(registeredExclusions).IsEmpty();
+        await Assert.That(unknownExclusions).IsEmpty();
     }
 
     [Test]
@@ -37,7 +44,7 @@ public class FormatterRegistryTests
         Dictionary<SyntaxKind, Type> nodeTypes = CollectFixtureNodeTypes();
         List<string> mismatches = [];
 
-        foreach (SyntaxKind kind in SupportedKinds.All)
+        foreach (SyntaxKind kind in GetNodeKinds().Except(UnsupportedKinds.All))
         {
             Type? formatterNodeType = GetFormatterNodeType(FormatterRegistry.Get(kind));
 
@@ -53,6 +60,26 @@ public class FormatterRegistryTests
 
         await Assert.That(mismatches).IsEmpty();
     }
+
+    /// <summary>
+    /// Returns every kind Roslyn parses as a node: kinds that are neither tokens nor trivia, plus structured trivia
+    /// (documentation comments and directives).
+    /// </summary>
+    private static SyntaxKind[] GetNodeKinds() =>
+        Enum.GetValues(typeof(SyntaxKind))
+            .Cast<SyntaxKind>()
+            .Distinct()
+            .Where(
+                static kind =>
+                    kind is not (SyntaxKind.None or SyntaxKind.List)
+                    && !SyntaxFacts.IsAnyToken(kind)
+                    && (
+                        !SyntaxFacts.IsTrivia(kind)
+                        || SyntaxFacts.IsDocumentationCommentTrivia(kind)
+                        || SyntaxFacts.IsPreprocessorDirective(kind)
+                    )
+            )
+            .ToArray();
 
     /// <summary>Returns the <c>TNode</c> of the formatter's <see cref="SyntaxFormatter{TNode}"/> base.</summary>
     private static Type? GetFormatterNodeType(ISyntaxFormatter? formatter)
