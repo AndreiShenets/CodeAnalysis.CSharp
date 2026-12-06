@@ -169,10 +169,7 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
 
             if (part.IsKind(SyntaxKind.CloseParenToken))
             {
-                if (expanded || !context.JoinWhitespaceOnly(previous, part, InlineSeparator.None))
-                {
-                    Place(previous, part, indent, expanded);
-                }
+                Place(previous, part, indent, expanded);
             }
             else if (part.IsKind(SyntaxKind.CommaToken))
             {

@@ -56,8 +56,9 @@ public class LayoutTests
                 unsafe class C
                 {
                     delegate* unmanaged↓[Cdecl
+                        , SuppressGCTransition,
 
-                        , SuppressGCTransition]↑<int, void> callback;
+                        MemberFunction]↑<int, void> callback;
                 }
                 """,
                 """
@@ -65,7 +66,8 @@ public class LayoutTests
                 {
                     delegate* unmanaged[
                         Cdecl,
-                        SuppressGCTransition
+                        SuppressGCTransition,
+                        MemberFunction
                     ]<int, void> callback;
                 }
                 """

@@ -19,19 +19,6 @@ internal sealed partial class FormatContext
         || right.RawKind == 0
         || Gaps.OnSameLine(Gaps.IndexOf(left), Gaps.IndexOf(right));
 
-    /// <summary>
-    /// Tests whether the end of <paramref name="left"/> and the start of <paramref name="right"/> share a line both as
-    /// authored and in the current layout: a break the Join stage removed still separates them.
-    /// </summary>
-    /// <example>In <c>M(a</c> / <c>, b)</c>: <c>a</c> and <c>,</c> false even after the comma joins.</example>
-    internal bool StayedOnSameLine(SyntaxToken left, SyntaxToken right) =>
-        left.RawKind == 0
-        || right.RawKind == 0
-        || (
-            OnSameLine(left, right)
-            && Gaps.WereOnSameLine(Gaps.IndexOf(left), Gaps.IndexOf(right))
-        );
-
     /// <summary>Tests whether a part ends on the line where the next part starts.</summary>
     internal bool OnSameLine(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
         OnSameLine(LastToken(left), FirstToken(right));

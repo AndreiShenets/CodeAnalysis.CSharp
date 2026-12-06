@@ -43,6 +43,9 @@ internal sealed class AnonymousMethodExpressionFormatter : SyntaxFormatter<Anony
             _ => null
         };
 
+    protected override void Join(AnonymousMethodExpressionSyntax node, FormatContext context) =>
+        AnonymousFunctionExpressionFormatter.Join(node, context);
+
     protected override void ReformatLayout(AnonymousMethodExpressionSyntax node, FormatContext context) =>
         AnonymousFunctionExpressionFormatter.ReformatLayout(node, context, GetHeader(node));
 

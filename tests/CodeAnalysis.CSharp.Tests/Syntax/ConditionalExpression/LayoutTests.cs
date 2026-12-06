@@ -315,7 +315,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_trailing_or_lone_operators_lead_and_join_their_branches() =>
+    public Task Fix_trailing_operators_join_and_lone_operators_lead_with_their_branches() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -342,9 +342,7 @@ public class LayoutTests
                 void M(bool isA)
                 {
                     var trailing =
-                        isA
-                            ? 1
-                            : 2;
+                        isA ? 1 : 2;
 
                     var lone =
                         isA

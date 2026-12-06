@@ -25,16 +25,21 @@ internal static class AnonymousFunctionExpressionFormatter
 {
     /// <summary>
     /// Joins a whitespace-only break before the parameter opener that follows a return type or a modifier, unless
-    /// the return type will be multiline. Runs in layout: each visit rejoins a break an earlier width step inserted,
-    /// then measures again.
+    /// the return type will be multiline, and a leading lambda arrow to its expression body.
     /// </summary>
-    private static void JoinOpener(AnonymousFunctionExpressionSyntax node, FormatContext context)
+    internal static void Join(AnonymousFunctionExpressionSyntax node, FormatContext context)
     {
         (_, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
 
         if (joinedOpener.RawKind != 0 && !context.ReturnTypeStaysMultiline(returnType))
         {
             _ = context.JoinWhitespaceOnly(context.PreviousToken(joinedOpener), joinedOpener, InlineSeparator.Space);
+        }
+
+        if (node is LambdaExpressionSyntax { ExpressionBody: { } expression } lambda
+            && context.IsLineLeading(lambda.ArrowToken))
+        {
+            _ = context.JoinWhitespaceOnly(lambda.ArrowToken, expression, InlineSeparator.Space);
         }
     }
 
@@ -48,8 +53,6 @@ internal static class AnonymousFunctionExpressionFormatter
         (ParameterListSyntax? list, TypeSyntax? returnType, _) = GetSignature(node);
         bool multilineReturnType = context.ReturnTypeStaysMultiline(returnType);
 
-        JoinOpener(node, context);
-
         PlaceStructure(node, context, header, list, returnType, multilineReturnType, indentCount);
 
         if (list is { } parameters && FitsAfterParameterChopping(node, context, header[0], parameters, indentCount))
@@ -59,7 +62,36 @@ internal static class AnonymousFunctionExpressionFormatter
 
         int lastWidthPart = header.Count - 1 - (node is AnonymousMethodExpressionSyntax { ParameterList: not null } ? 1 : 0);
 
+        SyntaxToken opener =
+            multilineReturnType || list is not { Parameters.Count: > 0 }
+                ? default
+                : GetSignature(node).JoinedOpener;
+
+        int openerPart = -1;
+
+        // A width break before a choppable parameter list's opener is decided last, once the parts before it have
+        // broken: chopping the parameters may make it unnecessary.
         for (int index = lastWidthPart; index > 0; index--)
+        {
+            if (opener.RawKind != 0 && context.FirstToken(header[index]) == opener)
+            {
+                openerPart = index;
+                continue;
+            }
+
+            BreakForWidth(index);
+        }
+
+        bool fitsAfterChopping =
+            list is { } choppedParameters
+            && FitsAfterParameterChopping(node, context, header[0], choppedParameters, indentCount);
+
+        if (openerPart > 0 && !fitsAfterChopping)
+        {
+            BreakForWidth(openerPart);
+        }
+
+        void BreakForWidth(int index)
         {
             SyntaxNodeOrToken part = header[index];
             SyntaxToken first = context.FirstToken(part);
@@ -72,7 +104,7 @@ internal static class AnonymousFunctionExpressionFormatter
                 || (!multiline && context.FollowsNarrowLeftPart(first))
             )
             {
-                continue;
+                return;
             }
 
             _ = context.ReformatBoundary(
@@ -97,30 +129,12 @@ internal static class AnonymousFunctionExpressionFormatter
             return true;
         }
 
-        (ParameterListSyntax? list, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
+        (ParameterListSyntax? list, TypeSyntax? returnType, _) = GetSignature(node);
         bool multilineReturnType = context.ReturnTypeStaysMultiline(returnType);
-        SyntaxNodeOrToken previous = default;
 
-        foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+        if (context.HasBreakBetweenDirectParts(node))
         {
-            if (previous.RawKind != 0 && !context.OnSameLine(previous, part))
-            {
-                // A width step may break before the opener; the next layout visit rejoins it.
-                bool joinedList = context.FirstToken(part) == joinedOpener && !multilineReturnType && context.CanJoin(part);
-
-                bool joinedExpression =
-                    node is LambdaExpressionSyntax lambda
-                    && part.Is(lambda.ExpressionBody)
-                    && context.IsLineLeading(lambda.ArrowToken)
-                    && context.CanJoin(part);
-
-                if (!joinedList && !joinedExpression)
-                {
-                    return true;
-                }
-            }
-
-            previous = part;
+            return true;
         }
 
         if (multilineReturnType
@@ -295,11 +309,6 @@ internal static class AnonymousFunctionExpressionFormatter
             {
                 bool leading = arrowLeading || moveArrow;
 
-                if (leading)
-                {
-                    _ = context.JoinWhitespaceOnly(arrow, expression, InlineSeparator.Space);
-                }
-
                 bool expressionBreak =
                     !leading
                     && context.OnSameLine(arrow, expression)
@@ -357,35 +366,9 @@ internal static class AnonymousFunctionExpressionFormatter
         BlockSyntax block,
         bool includeWidth
     ) =>
-        SpansLinesBesideWidthOpenerBreak(node, context, context.FirstToken(firstHeader))
+        context.SpansLines(context.FirstToken(firstHeader), node.GetLastToken())
         || context.WillBeMultiline(block, includeWidth)
         || (includeWidth && context.IsMaxLineLengthExceeded(block.OpenBraceToken));
-
-    /// <summary>
-    /// Tests whether the function spans lines apart from a whitespace-only break before its parameter opener: a
-    /// width step may insert that break, and the next layout visit rejoins it.
-    /// </summary>
-    /// <example><c>static</c> / <c>(int a) =&gt; a</c>: false.</example>
-    private static bool SpansLinesBesideWidthOpenerBreak(
-        AnonymousFunctionExpressionSyntax node,
-        FormatContext context,
-        SyntaxToken first
-    )
-    {
-        (_, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
-        SyntaxToken last = node.GetLastToken();
-
-        bool joinsOpener =
-            joinedOpener.RawKind != 0
-            && joinedOpener != first
-            && context.CanJoin(joinedOpener)
-            && !context.ReturnTypeStaysMultiline(returnType);
-
-        return joinsOpener
-            ? context.SpansLines(first, context.PreviousToken(joinedOpener))
-                || context.SpansLines(joinedOpener, last)
-            : context.SpansLines(first, last);
-    }
 
     private static uint GetHeaderLineIndent(
         AnonymousFunctionExpressionSyntax node,

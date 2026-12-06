@@ -99,8 +99,8 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
-    /// Tests whether a delimited list is authored multiline: an authored break at an owned boundary, even one the list
-    /// joins, or an entry that will be multiline.
+    /// Tests whether a delimited list is authored multiline: a break at an owned boundary after the Join stage, or an
+    /// entry that will be multiline.
     /// </summary>
     internal bool IsAuthoredMultiline(
         SyntaxToken opener,
@@ -115,7 +115,7 @@ internal sealed partial class FormatContext
         {
             CancellationToken.ThrowIfCancellationRequested();
 
-            if (!StayedOnSameLine(previous, FirstToken(child)))
+            if (!OnSameLine(previous, FirstToken(child)))
             {
                 return true;
             }
@@ -128,7 +128,7 @@ internal sealed partial class FormatContext
             previous = LastToken(child);
         }
 
-        return !StayedOnSameLine(previous, closer);
+        return !OnSameLine(previous, closer);
     }
 
     /// <summary>Tests whether any two adjacent direct parts of a node are on different lines.</summary>

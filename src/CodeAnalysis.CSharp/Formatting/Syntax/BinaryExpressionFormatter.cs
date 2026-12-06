@@ -127,7 +127,7 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
             if (++operators >= ChopOperandLimit
                 || !context.OnSameLine(current.Left, current.OperatorToken)
-                || !context.StayedOnSameLine(current.OperatorToken, current.Right.GetFirstToken())
+                || !context.OnSameLine(current.OperatorToken, current.Right.GetFirstToken())
             )
             {
                 return true;

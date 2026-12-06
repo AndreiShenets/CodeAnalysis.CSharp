@@ -42,6 +42,10 @@ internal sealed class CaseSwitchLabelFormatter : SyntaxFormatter<CaseSwitchLabel
                 }
         );
 
+    /// <summary>Joins the colon to the value; layout separates it again when the label is separated.</summary>
+    protected override void Join(CaseSwitchLabelSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.Value, node.ColonToken, InlineSeparator.None);
+
     protected override void ReformatLayout(CaseSwitchLabelSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -53,11 +57,6 @@ internal sealed class CaseSwitchLabelFormatter : SyntaxFormatter<CaseSwitchLabel
             node.Value,
             BoundaryLayout.Structural(indent + 1, breakRequired: multiline)
         );
-
-        if (!separate)
-        {
-            _ = context.JoinWhitespaceOnly(node.Value, node.ColonToken, InlineSeparator.None);
-        }
 
         _ = context.ReformatBoundary(
             node.Value,

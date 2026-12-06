@@ -60,6 +60,15 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ => null
         };
 
+    /// <summary>Joins the alignment comma to the expression.</summary>
+    protected override void Join(InterpolationSyntax node, FormatContext context)
+    {
+        if (node.AlignmentClause is { } alignment)
+        {
+            _ = context.JoinWhitespaceOnly(node.Expression, alignment.CommaToken, InlineSeparator.None);
+        }
+    }
+
     protected override void ReformatLayout(InterpolationSyntax node, FormatContext context)
     {
         if (!WillBeMultiline(node, context, includeWidth: true))
@@ -69,11 +78,6 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
 
         uint indentCount = context.GetBaseline(node);
         SyntaxNode last = node.Expression;
-
-        if (node.AlignmentClause is { } alignment)
-        {
-            _ = context.JoinWhitespaceOnly(node.Expression, alignment.CommaToken, InlineSeparator.None);
-        }
 
         _ = context.ReformatBoundary(
             node.OpenBraceToken,

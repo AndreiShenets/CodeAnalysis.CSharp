@@ -47,6 +47,14 @@ internal sealed class SimpleLambdaExpressionFormatter : SyntaxFormatter<SimpleLa
             _ => null
         };
 
+    protected override void Join(SimpleLambdaExpressionSyntax node, FormatContext context)
+    {
+        if (node.AttributeLists.Count == 0)
+        {
+            AnonymousFunctionExpressionFormatter.Join(node, context);
+        }
+    }
+
     protected override void ReformatLayout(SimpleLambdaExpressionSyntax node, FormatContext context)
     {
         if (node.AttributeLists.Count == 0)

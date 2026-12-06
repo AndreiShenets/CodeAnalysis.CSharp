@@ -56,9 +56,10 @@ internal static class StagedFormatter
     /// <summary>
     /// Returns the outermost nodes whose own formatting changes the text, with their reported spans, pruned to
     /// <paramref name="filterSpan"/> when supplied. Stages 1 and 2 prepare the whole tree first, as when formatting.
-    /// Each node's layout is then checked against the prepared tree and rolled back; the node is reported when a gap
-    /// it wrote in any stage differs from the source, and its subtree is not checked. Trees with parser errors return
-    /// none.
+    /// Each node's layout is then checked against the prepared tree; the node is reported when a gap it wrote in any
+    /// stage differs from the source, its layout is rolled back, and its subtree is not checked. An unchanged layout is
+    /// kept, so descendants see their real position (a break the node's Join removed and its layout restored).
+    /// Trees with parser errors return none.
     /// </summary>
     /// <example>In <c>class C { void M( ) { } }</c>, the class reports when it moves its members; its members are
     /// then not checked.</example>
@@ -137,12 +138,10 @@ internal static class StagedFormatter
 
                 gaps.CollectWritesSince(checkpoint, written);
 
-                bool changed = gaps.DiffersFromSource(written);
-
-                gaps.Rollback(checkpoint);
-
-                if (changed)
+                if (gaps.DiffersFromSource(written))
                 {
+                    gaps.Rollback(checkpoint);
+
                     if (filterSpan is not { } filter || node.Span.IntersectsWith(filter))
                     {
                         reported.Add((node, GetReportedSpan(node, gaps)));

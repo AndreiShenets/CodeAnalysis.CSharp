@@ -54,6 +54,9 @@ internal sealed class ParenthesizedLambdaExpressionFormatter : SyntaxFormatter<P
             _ => null
         };
 
+    protected override void Join(ParenthesizedLambdaExpressionSyntax node, FormatContext context) =>
+        AnonymousFunctionExpressionFormatter.Join(node, context);
+
     protected override void ReformatLayout(ParenthesizedLambdaExpressionSyntax node, FormatContext context) =>
         AnonymousFunctionExpressionFormatter.ReformatLayout(node, context, GetHeader(node));
 

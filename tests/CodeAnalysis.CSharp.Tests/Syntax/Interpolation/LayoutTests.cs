@@ -255,10 +255,7 @@ public class LayoutTests
                         } end";
 
                     string comma =
-                        $"Value {
-                            name,
-                            10
-                        } end";
+                        $"Value {name,10} end";
 
                     string guarded =
                         $"Value {

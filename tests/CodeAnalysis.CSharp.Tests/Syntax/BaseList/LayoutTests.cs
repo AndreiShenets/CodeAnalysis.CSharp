@@ -134,15 +134,15 @@ public class LayoutTests
         typeof(BaseListSyntax),
         typeof(InterfaceDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
+        Trigger.JoinableBreak,
+        Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.MultipleBlankLines,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task Fix_unguarded_comma_joins_without_collapsing_list_or_editing_following_constraint() =>
+    public Task Fix_unguarded_comma_joins_keeping_list_inline_without_editing_following_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -156,8 +156,7 @@ public class LayoutTests
                 """,
                 """
                 interface I<T>
-                    : System.IDisposable,
-                        System.ICloneable /* exterior */
+                    : System.IDisposable, System.ICloneable /* exterior */
                     where T : class
                 { }
                 """

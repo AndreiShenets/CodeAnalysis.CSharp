@@ -153,9 +153,9 @@ public class WidthTests
                 """
                 unsafe class C
                 {
-                    delegate* unmanaged↓[Cdecl
+                    ↓delegate* unmanaged[Cdecl
 
-                        , SuppressGCTransition]↑↓<int, void>↑ callback;
+                        , SuppressGCTransition]<int, void> callback↑;
                 }
                 """,
                 """
@@ -164,7 +164,8 @@ public class WidthTests
                     delegate* unmanaged[
                         Cdecl,
                         SuppressGCTransition
-                    ]<int, void> callback;
+                    ]<int, void>
+                        callback;
                 }
                 """
             );

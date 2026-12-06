@@ -47,6 +47,10 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
         {
             _ = context.JoinWhitespaceOnly(node.SwitchKeyword, node.OpenParenToken, InlineSeparator.Space);
         }
+        else
+        {
+            _ = context.JoinWhitespaceOnly(node.SwitchKeyword, node.Expression, InlineSeparator.Space);
+        }
     }
 
     protected override void ReformatLayout(SwitchStatementSyntax node, FormatContext context)
@@ -88,11 +92,6 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
         }
         else
         {
-            if (!multiline)
-            {
-                _ = context.JoinWhitespaceOnly(node.SwitchKeyword, node.Expression, InlineSeparator.Space);
-            }
-
             bool separate = multiline || !context.OnSameLine(node.SwitchKeyword, expressionStart);
 
             _ = context.ReformatBoundary(

@@ -300,16 +300,10 @@ public class LayoutTests
                     )
                         continue;
 
-                    foreach (
-                        int item
-                        in values
-                    )
+                    foreach (int item in values)
                         continue;
 
-                    foreach (
-                        int item
-                        in values
-                    )
+                    foreach (int item in values)
                         continue;
 
                     foreach (

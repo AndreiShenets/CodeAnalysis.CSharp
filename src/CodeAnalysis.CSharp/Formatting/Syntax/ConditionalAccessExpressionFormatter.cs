@@ -42,6 +42,10 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
             _ = context.JoinWhitespaceOnly(node.Expression, node.OperatorToken, InlineSeparator.None);
             _ = context.JoinWhitespaceOnly(node.OperatorToken, node.WhenNotNull, InlineSeparator.None);
         }
+        else
+        {
+            context.MoveBreakBefore(node.OperatorToken, node.WhenNotNull.GetFirstToken());
+        }
     }
 
     protected override void ReformatLayout(ConditionalAccessExpressionSyntax node, FormatContext context)
@@ -64,8 +68,6 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
             && (chain.WillBreakBefore(hop, includeWidth: true) || chain.WillReceiverChopForWidth(hop));
 
         uint boundIndent = hopBreaks ? hopIndent : context.GetBaseline(node.WhenNotNull);
-
-        context.MoveHopBreak(question, node.WhenNotNull.GetFirstToken());
 
         _ = context.ReformatBoundary(node.Expression, question, BoundaryLayout.Structural(hopIndent, hopBreaks));
         _ = context.ReformatBoundary(question, node.WhenNotNull, BoundaryLayout.Structural(boundIndent, breakRequired: false));
