@@ -12,6 +12,7 @@ internal static class DiagnosticRules
             category: "Formatting",
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            description: null
+            description: null,
+            helpLinkUri: "https://github.com/AndreiShenets/CodeAnalysis.CSharp#readme"
         );
 }
