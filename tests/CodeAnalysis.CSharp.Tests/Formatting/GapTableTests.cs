@@ -81,7 +81,13 @@ public class GapTableTests
     [Test]
     public async Task Changes_apply_to_the_formatted_text()
     {
-        const string Source = "int a\n=\n1;";
+#pragma warning disable ASCA0001
+        const string Source =
+            "int a\n" +
+            "=\n" +
+            "1;";
+#pragma warning restore ASCA0001
+
         GapTable gaps = Create(Source);
         int equals = IndexOf(gaps, "=");
         int one = IndexOf(gaps, "1");

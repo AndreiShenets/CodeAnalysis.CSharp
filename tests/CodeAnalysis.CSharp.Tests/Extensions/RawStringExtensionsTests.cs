@@ -12,7 +12,16 @@ public class RawStringExtensionsTests
     [Test]
     public async Task ReplaceRawStringIndentation_empties_whitespace_only_line_between_line_feeds()
     {
-        string literal = ParseLiteral("\"\"\"\n        first\n  \n        last\n        \"\"\"");
+#pragma warning disable ASCA0001
+        string literal =
+            ParseLiteral(
+                "\"\"\"\n" +
+                "        first\n" +
+                "  \n" +
+                "        last\n" +
+                "        \"\"\""
+            );
+#pragma warning restore ASCA0001
 
         string? result =
             literal.ReplaceRawStringIndentation(
@@ -23,13 +32,30 @@ public class RawStringExtensionsTests
                 CancellationToken.None
             );
 
-        await Assert.That(result).IsEqualTo("\"\"\"\n    first\n\n    last\n    \"\"\"");
+#pragma warning disable ASCA0001
+        await Assert.That(result).IsEqualTo(
+            "\"\"\"\n" +
+            "    first\n" +
+            "\n" +
+            "    last\n" +
+            "    \"\"\""
+        );
+#pragma warning restore ASCA0001
     }
 
     [Test]
     public async Task ReplaceRawStringIndentation_keeps_new_indentation_between_bare_cr_and_lf()
     {
-        string literal = ParseLiteral("\"\"\"\n        first\r  \n        last\n        \"\"\"");
+#pragma warning disable ASCA0001
+        string literal =
+            ParseLiteral(
+                "\"\"\"\n" +
+                "        first\r" +
+                "  \n" +
+                "        last\n" +
+                "        \"\"\""
+            );
+#pragma warning restore ASCA0001
 
         string? result =
             literal.ReplaceRawStringIndentation(
@@ -40,13 +66,30 @@ public class RawStringExtensionsTests
                 CancellationToken.None
             );
 
-        await Assert.That(result).IsEqualTo("\"\"\"\n    first\r    \n    last\n    \"\"\"");
+#pragma warning disable ASCA0001
+        await Assert.That(result).IsEqualTo(
+            "\"\"\"\n" +
+            "    first\r" +
+            "    \n" +
+            "    last\n" +
+            "    \"\"\""
+        );
+#pragma warning restore ASCA0001
     }
 
     [Test]
     public async Task ReplaceRawStringIndentation_returns_null_when_bare_cr_and_lf_would_join_at_zero_indentation()
     {
-        string literal = ParseLiteral("\"\"\"\n    first\r  \n    last\n    \"\"\"");
+#pragma warning disable ASCA0001
+        string literal =
+            ParseLiteral(
+                "\"\"\"\n" +
+                "    first\r" +
+                "  \n" +
+                "    last\n" +
+                "    \"\"\""
+            );
+#pragma warning restore ASCA0001
 
         string? result =
             literal.ReplaceRawStringIndentation(
@@ -64,8 +107,15 @@ public class RawStringExtensionsTests
     [Test]
     public async Task ReplaceRawStringIndentation_keeps_new_indentation_after_bare_cr_in_opener()
     {
+#pragma warning disable ASCA0001
         InterpolatedStringExpressionSyntax node =
-            ParseInterpolated("$\"\"\"\r  \n        name: {1}\n        \"\"\"");
+            ParseInterpolated(
+                "$\"\"\"\r" +
+                "  \n" +
+                "        name: {1}\n" +
+                "        \"\"\""
+            );
+#pragma warning restore ASCA0001
 
         string startText = node.StringStartToken.Text;
         string text = ((InterpolatedStringTextSyntax)node.Contents[0]).TextToken.Text;
@@ -86,8 +136,15 @@ public class RawStringExtensionsTests
     [Test]
     public async Task ReplaceRawStringIndentation_keeps_new_indentation_before_lf_in_closer()
     {
+#pragma warning disable ASCA0001
         InterpolatedStringExpressionSyntax node =
-            ParseInterpolated("$\"\"\"\n        name: {1}\r  \n        \"\"\"");
+            ParseInterpolated(
+                "$\"\"\"\n" +
+                "        name: {1}\r" +
+                "  \n" +
+                "        \"\"\""
+            );
+#pragma warning restore ASCA0001
 
         string endText = node.StringEndToken.Text;
         string text = ((InterpolatedStringTextSyntax)node.Contents[^1]).TextToken.Text;

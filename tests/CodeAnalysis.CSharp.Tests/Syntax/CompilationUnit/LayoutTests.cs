@@ -616,6 +616,7 @@ public partial class LayoutTests
         // suppression pass does not apply.
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
+#pragma warning disable ASCA0001
         return test.VerifyAsync(
             "class C\n" +
             "{\n" +
@@ -642,6 +643,7 @@ public partial class LayoutTests
             "    }\n" +
             "}\n"
         );
+#pragma warning restore ASCA0001
     }
 
     [Test]
@@ -666,6 +668,7 @@ public partial class LayoutTests
         // suppression pass does not apply.
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
+#pragma warning disable ASCA0001
         return test.VerifyAsync(
             "↓class C\r\n" +
             "{\r\n" +
@@ -678,7 +681,8 @@ public partial class LayoutTests
             "        // after\r\n" +
             "        int b = 2;\r\n" +
             "    }\r\n" +
-            "}\r\n↑",
+            "}\r\n" +
+            "↑",
             "class C\n" +
             "{\n" +
             "    void M()\n" +
@@ -692,6 +696,7 @@ public partial class LayoutTests
             "    }\n" +
             "}\n"
         );
+#pragma warning restore ASCA0001
     }
 
     // Escaped: bare CR next to #pragma warning disable must not merge with the directive's LF into CRLF.
@@ -716,18 +721,21 @@ public partial class LayoutTests
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
+#pragma warning disable ASCA0001
         return test.VerifyAsync(
             "↓class A { }\n" +
             "\n" +
             "#pragma warning disable ASCA0001\n" +
             "class B { }\n" +
-            "#pragma warning restore ASCA0001\n↑",
+            "#pragma warning restore ASCA0001\n" +
+            "↑",
             "class A { }\r" +
             "\r" +
             "#pragma warning disable ASCA0001\n" +
             "class B { }\n" +
             "#pragma warning restore ASCA0001\n"
         );
+#pragma warning restore ASCA0001
     }
 
     // Escaped: bare CR on #pragma warning restore must not merge with the following normalized LF into CRLF.
@@ -752,18 +760,21 @@ public partial class LayoutTests
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
+#pragma warning disable ASCA0001
         return test.VerifyAsync(
             "#pragma warning disable ASCA0001\r" +
             "class A { }\r" +
             "#pragma warning restore ASCA0001\r" +
             "\r" +
-            "↓class B { }\r↑",
+            "↓class B { }\r" +
+            "↑",
             "#pragma warning disable ASCA0001\r" +
             "class A { }\r" +
             "#pragma warning restore ASCA0001\n" +
             "\n" +
             "class B { }\n"
         );
+#pragma warning restore ASCA0001
     }
 
     // Escaped: a whitespace-only line between CR and LF must stay a blank line rather than merging into CRLF.
@@ -787,6 +798,7 @@ public partial class LayoutTests
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
+#pragma warning disable ASCA0001
         return test.VerifyAsync(
             "class C\n" +
             "{\n" +
@@ -795,7 +807,8 @@ public partial class LayoutTests
             "#pragma warning disable ASCA0001\n" +
             "        int a = 1;\n" +
             "#pragma warning restore ASCA0001\n" +
-            "        // note\r  \n" +
+            "        // note\r" +
+            "  \n" +
             "        int b = 2;\n" +
             "    }↑\n" +
             "}\n",
@@ -812,6 +825,7 @@ public partial class LayoutTests
             "    }\n" +
             "}\n"
         );
+#pragma warning restore ASCA0001
     }
 
     [Test]

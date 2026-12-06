@@ -15,10 +15,22 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatBoundaryTrivia_preserves_grouping_whitespace_while_normalizing_owned_eols()
     {
+#pragma warning disable ASCA0001
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n    void M()\n    {\nSystem.Console.WriteLine(1);\r\n \t\r\n// next\r\n  \r\nreturn;\n}\n}"
+                "class C\n" +
+                "{\n" +
+                "    void M()\n" +
+                "    {\n" +
+                "System.Console.WriteLine(1);\r\n" +
+                " \t\r\n" +
+                "// next\r\n" +
+                "  \r\n" +
+                "return;\n" +
+                "}\n" +
+                "}"
             ).Body!;
+#pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
@@ -62,10 +74,21 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatBoundaryTrivia_uses_distinct_comment_and_token_baselines()
     {
+#pragma warning disable ASCA0001
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n    void M()\n    {\n\n/* end\r\n detail */\n\n}\n}"
+                "class C\n" +
+                "{\n" +
+                "    void M()\n" +
+                "    {\n" +
+                "\n" +
+                "/* end\r\n" +
+                " detail */\n" +
+                "\n" +
+                "}\n" +
+                "}"
             ).Body!;
+#pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.OpenBraceToken.ReformatBoundaryTrivia(
@@ -76,17 +99,37 @@ public sealed class GapTriviaTests
                 CancellationToken.None
             );
 
+#pragma warning disable ASCA0001
         await Assert.That(trailing.ToFullString() + leading.ToFullString())
-            .IsEqualTo("\n        /* end\r\n         detail */\n    ");
+            .IsEqualTo(
+                "\n" +
+                "        /* end\r\n" +
+                "         detail */\n" +
+                "    "
+            );
+#pragma warning restore ASCA0001
     }
 
     [Test]
     public async Task ReformatBoundaryTrivia_keeps_only_interior_directive_partitions()
     {
+#pragma warning disable ASCA0001
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n    void M()\n    {\n\n \t#region Empty \r\n \t\n\n  #endregion  \r\n\n}\n}"
+                "class C\n" +
+                "{\n" +
+                "    void M()\n" +
+                "    {\n" +
+                "\n" +
+                " \t#region Empty \r\n" +
+                " \t\n" +
+                "\n" +
+                "  #endregion  \r\n" +
+                "\n" +
+                "}\n" +
+                "}"
             ).Body!;
+#pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.OpenBraceToken.ReformatBoundaryTrivia(
@@ -97,8 +140,17 @@ public sealed class GapTriviaTests
                 CancellationToken.None
             );
 
+#pragma warning disable ASCA0001
         await Assert.That(trailing.ToFullString() + leading.ToFullString())
-            .IsEqualTo("\n \t#region Empty \r\n \t\n\n  #endregion  \r\n    ");
+            .IsEqualTo(
+                "\n" +
+                " \t#region Empty \r\n" +
+                " \t\n" +
+                "\n" +
+                "  #endregion  \r\n" +
+                "    "
+            );
+#pragma warning restore ASCA0001
     }
 
     [Test]
@@ -142,11 +194,27 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatBoundaryTrivia_preserves_directive_line_prefixes_and_mixed_endings_with_symbol()
     {
+#pragma warning disable ASCA0001
         SyntaxTree syntaxTree =
             CSharpSyntaxTree.ParseText(
-                "class C\n{\n    void M()\n\n \t#if FIRST  // choice\r\n\n // active\n\n  #else \r\n  disabled\r\n\n \t#endif  \r\n\n{ }\n}",
+                "class C\n" +
+                "{\n" +
+                "    void M()\n" +
+                "\n" +
+                " \t#if FIRST  // choice\r\n" +
+                "\n" +
+                " // active\n" +
+                "\n" +
+                "  #else \r\n" +
+                "  disabled\r\n" +
+                "\n" +
+                " \t#endif  \r\n" +
+                "\n" +
+                "{ }\n" +
+                "}",
                 new CSharpParseOptions(preprocessorSymbols: ["FIRST"])
             );
+#pragma warning restore ASCA0001
 
         MethodDeclarationSyntax node = syntaxTree.FindFirst<MethodDeclarationSyntax>();
 
@@ -159,13 +227,22 @@ public sealed class GapTriviaTests
                 cancellationToken: CancellationToken.None
             );
 
+#pragma warning disable ASCA0001
         await Assert
             .That(
                 trailing.ToFullString() + leading.ToFullString()
             )
             .IsEqualTo(
-                "\n \t#if FIRST  // choice\r\n    // active\n  #else \r\n  disabled\r\n\n \t#endif  \r\n    "
+                "\n" +
+                " \t#if FIRST  // choice\r\n" +
+                "    // active\n" +
+                "  #else \r\n" +
+                "  disabled\r\n" +
+                "\n" +
+                " \t#endif  \r\n" +
+                "    "
             );
+#pragma warning restore ASCA0001
     }
 
     [Test]
@@ -243,10 +320,17 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatLeadingTrivia_preserves_internal_endings_blank_lines_and_nonleading_tabs_while_shifting()
     {
+#pragma warning disable ASCA0001
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                " /* outer\r\n\t text\tinside\r\n\r \t \n  end\t*/\n class C { }"
+                " /* outer\r\n" +
+                "\t text\tinside\r\n" +
+                "\r" +
+                " \t \n" +
+                "  end\t*/\n" +
+                " class C { }"
             );
+#pragma warning restore ASCA0001
 
         (SyntaxTriviaList trivia, bool changed) =
             node.ReformatLeadingTrivia(
@@ -257,9 +341,17 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
+
+#pragma warning disable ASCA0001
         await Assert.That(trivia.ToFullString()).IsEqualTo(
-            "      /* outer\r\n         text\tinside\r\n\r \t \n       end\t*/\n      "
+            "      /* outer\r\n" +
+            "         text\tinside\r\n" +
+            "\r" +
+            " \t \n" +
+            "       end\t*/\n" +
+            "      "
         );
+#pragma warning restore ASCA0001
     }
 
     [Test]
@@ -424,10 +516,28 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatLeadingTrivia_preserves_exterior_gaps_and_disabled_text_and_moves_documentation_as_one_block()
     {
+#pragma warning disable ASCA0001
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n/* exterior\r\n\t keep\r\n\n end */\n\n/// <summary>\r\n/// Keep documentation.\r\n/// </summary>\r\nclass C { }"
+                "\n" +
+                "\n" +
+                "#if false\r\n" +
+                "  disabled\r\n" +
+                "\n" +
+                "\t text\r" +
+                "#endif\n" +
+                "\n" +
+                "/* exterior\r\n" +
+                "\t keep\r\n" +
+                "\n" +
+                " end */\n" +
+                "\n" +
+                "/// <summary>\r\n" +
+                "/// Keep documentation.\r\n" +
+                "/// </summary>\r\n" +
+                "class C { }"
             );
+#pragma warning restore ASCA0001
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.CrLf);
 
@@ -440,9 +550,28 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
+
+#pragma warning disable ASCA0001
         await Assert.That(trivia.ToFullString()).IsEqualTo(
-            "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n    /* exterior\r\n         keep\r\n\n     end */\n\n    /// <summary>\r\n    /// Keep documentation.\r\n    /// </summary>\r\n    "
+            "\n" +
+            "\n" +
+            "#if false\r\n" +
+            "  disabled\r\n" +
+            "\n" +
+            "\t text\r" +
+            "#endif\n" +
+            "\n" +
+            "    /* exterior\r\n" +
+            "         keep\r\n" +
+            "\n" +
+            "     end */\n" +
+            "\n" +
+            "    /// <summary>\r\n" +
+            "    /// Keep documentation.\r\n" +
+            "    /// </summary>\r\n" +
+            "    "
         );
+#pragma warning restore ASCA0001
 
         ClassDeclarationSyntax formatted =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
@@ -462,7 +591,15 @@ public sealed class GapTriviaTests
     [Test]
     public async Task EnsureBoundaryBlankLines_replaces_bare_cr_and_inserted_break_with_supplied_ending()
     {
-        SyntaxTree tree = CSharpSyntaxTree.ParseText("class A { }\n\nclass B { }\rclass C { }\n");
+#pragma warning disable ASCA0001
+        SyntaxTree tree =
+            CSharpSyntaxTree.ParseText(
+                "class A { }\n" +
+                "\n" +
+                "class B { }\r" +
+                "class C { }\n"
+            );
+#pragma warning restore ASCA0001
 
         ClassDeclarationSyntax[] classes = [.. tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()];
 
@@ -480,10 +617,20 @@ public sealed class GapTriviaTests
     [Test]
     public async Task EnsureBoundaryBlankLines_replaces_directive_bare_cr_next_to_inserted_break_with_supplied_ending()
     {
+#pragma warning disable ASCA0001
         SyntaxTree tree =
             CSharpSyntaxTree.ParseText(
-                "class C\n{\n    void A()\n    {\n    }\n    #region R\r    int b;\n    #endregion\n}\n"
+                "class C\n" +
+                "{\n" +
+                "    void A()\n" +
+                "    {\n" +
+                "    }\n" +
+                "    #region R\r" +
+                "    int b;\n" +
+                "    #endregion\n" +
+                "}\n"
             );
+#pragma warning restore ASCA0001
 
         MethodDeclarationSyntax method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
         FieldDeclarationSyntax field = tree.GetRoot().DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
@@ -495,17 +642,36 @@ public sealed class GapTriviaTests
                 CancellationToken.None
             );
 
-        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n    #region R\n\n    ");
+#pragma warning disable ASCA0001
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
+            "\n" +
+            "\n" +
+            "    #region R\n" +
+            "\n" +
+            "    "
+        );
+#pragma warning restore ASCA0001
     }
 
     // Escaped: a preserved LF after a documentation comment's own bare CR would read back as one CRLF.
     [Test]
     public async Task ReformatBoundaryTrivia_replaces_documentation_comment_bare_cr_before_preserved_blank_line()
     {
+#pragma warning disable ASCA0001
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n    void M()\n    {\n        int a = 0;\n        /// <summary>B</summary>\r\r        int b = 1;\n    }\n}"
+                "class C\n" +
+                "{\n" +
+                "    void M()\n" +
+                "    {\n" +
+                "        int a = 0;\n" +
+                "        /// <summary>B</summary>\r" +
+                "\r" +
+                "        int b = 1;\n" +
+                "    }\n" +
+                "}"
             ).Body!;
+#pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
@@ -525,8 +691,15 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatLeadingTrivia_moves_multiline_documentation_comment_as_one_block()
     {
+#pragma warning disable ASCA0001
         ClassDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>("/**\n * <summary>Hi</summary>\n */\nclass C { }");
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "/**\n" +
+                " * <summary>Hi</summary>\n" +
+                " */\n" +
+                "class C { }"
+            );
+#pragma warning restore ASCA0001
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
 
@@ -539,7 +712,15 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(trivia.ToFullString()).IsEqualTo("    /**\n     * <summary>Hi</summary>\n     */\n    ");
+
+#pragma warning disable ASCA0001
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            "    /**\n" +
+            "     * <summary>Hi</summary>\n" +
+            "     */\n" +
+            "    "
+        );
+#pragma warning restore ASCA0001
 
         ClassDeclarationSyntax formatted =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
@@ -558,10 +739,13 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatLeadingTrivia_moves_documentation_lines_split_by_unicode_line_breaks_as_one_block()
     {
+#pragma warning disable ASCA0001
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "/// <summary>\u2028/// Text.\u0085/// </summary>\nclass C { }"
+                "/// <summary>\u2028/// Text.\u0085/// </summary>\n" +
+                "class C { }"
             );
+#pragma warning restore ASCA0001
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
 
@@ -574,9 +758,13 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
+
+#pragma warning disable ASCA0001
         await Assert.That(trivia.ToFullString()).IsEqualTo(
-            "    /// <summary>\u2028    /// Text.\u0085    /// </summary>\n    "
+            "    /// <summary>\u2028    /// Text.\u0085    /// </summary>\n" +
+            "    "
         );
+#pragma warning restore ASCA0001
 
         ClassDeclarationSyntax formatted =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
@@ -778,10 +966,22 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatBoundaryTrivia_preserves_mixed_comment_endings_when_normalizing_owned_endings()
     {
+#pragma warning disable ASCA0001
         MethodDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n    void M() /* header\r\n\t keep\r end */\n\n/* body\r\n\n\t keep */\r{ }\n}"
+                "class C\n" +
+                "{\n" +
+                "    void M() /* header\r\n" +
+                "\t keep\r" +
+                " end */\n" +
+                "\n" +
+                "/* body\r\n" +
+                "\n" +
+                "\t keep */\r" +
+                "{ }\n" +
+                "}"
             );
+#pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
@@ -794,8 +994,21 @@ public sealed class GapTriviaTests
 
         await Assert.That(trailingChanged).IsTrue();
         await Assert.That(leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString()).IsEqualTo(" /* header\r\n\t keep\r end */\r\n");
-        await Assert.That(leading.ToFullString()).IsEqualTo("    /* body\r\n\n         keep */\r\n    ");
+
+#pragma warning disable ASCA0001
+        await Assert.That(trailing.ToFullString()).IsEqualTo(
+            " /* header\r\n" +
+            "\t keep\r" +
+            " end */\r\n"
+        );
+
+        await Assert.That(leading.ToFullString()).IsEqualTo(
+            "    /* body\r\n" +
+            "\n" +
+            "         keep */\r\n" +
+            "    "
+        );
+#pragma warning restore ASCA0001
     }
 
     [Test]
