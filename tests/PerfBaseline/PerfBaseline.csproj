@@ -15,6 +15,8 @@
         <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
         <!-- Measurement tooling, not product code: keep the build independent of the style gate. -->
         <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <CodeAnalysisTreatWarningsAsErrors>false</CodeAnalysisTreatWarningsAsErrors>
+        <EnableNETAnalyzers>false</EnableNETAnalyzers>
         <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
         <AnalysisModeStyle>None</AnalysisModeStyle>
     </PropertyGroup>
