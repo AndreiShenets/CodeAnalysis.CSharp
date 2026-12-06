@@ -87,7 +87,49 @@ internal static class StagedFormatter
             return [];
         }
 
-        GapTable gaps = CreateGapTable(root, semanticModel, cancellationToken);
+        (List<(SyntaxNode Owner, TextSpan ReportedSpan)> reported, bool hadEdits) =
+            AnalyzeCore(
+                root,
+                options,
+                semanticModel,
+                errorNodes: null,
+                filterSpan,
+                cancellationToken
+            );
+
+        // When no stage wrote any edit and no owner was reported, freezing error nodes cannot produce a diagnostic.
+        if (reported.Count == 0 && !hadEdits)
+        {
+            return reported;
+        }
+
+        HashSet<SyntaxNode> errorNodes = FrozenRegions.CollectErrorNodes(root, semanticModel, cancellationToken);
+
+        return errorNodes.Count == 0
+            ? reported
+            : AnalyzeCore(root, options, semanticModel, errorNodes, filterSpan, cancellationToken).Reported;
+    }
+
+    private static (List<(SyntaxNode Owner, TextSpan ReportedSpan)> Reported, bool HadEdits) AnalyzeCore(
+        SyntaxNode root,
+        FormattingOptions options,
+        SemanticModel semanticModel,
+        HashSet<SyntaxNode>? errorNodes,
+        TextSpan? filterSpan,
+        CancellationToken cancellationToken
+    )
+    {
+        GapTable gaps = new(root, cancellationToken);
+
+        if (errorNodes is null)
+        {
+            FrozenRegions.Mark(gaps, root, semanticModel, cancellationToken, includeErrorDiagnostics: false);
+        }
+        else
+        {
+            FrozenRegions.Mark(gaps, root, errorNodes, cancellationToken);
+        }
+
         FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
         List<(SyntaxNode, TextSpan)> reported = [];
 
@@ -177,7 +219,7 @@ internal static class StagedFormatter
             PushChildren(stack, node);
         }
 
-        return reported;
+        return (reported, gaps.HasEdits);
     }
 
     /// <summary>Records the gaps and tokens written since <paramref name="checkpoint"/> under <paramref name="node"/>.</summary>
@@ -258,19 +300,21 @@ internal static class StagedFormatter
         CancellationToken cancellationToken
     )
     {
-        Stack<(SyntaxNode Node, bool Exit)> stack = new();
-        stack.Push((root, false));
+        Stack<(SyntaxNode Node, ISyntaxFormatter? Formatter, bool Exit, int VersionBefore)> stack = new();
+        stack.Push((root, null, false, 0));
 
         while (stack.Count > 0)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNode node, bool exit) = stack.Pop();
-            ISyntaxFormatter? formatter = FormatterRegistry.Get(node.Kind());
+            (SyntaxNode node, ISyntaxFormatter? formatter, bool exit, int versionBefore) = stack.Pop();
 
             if (exit)
             {
-                formatter?.FormatAfterChildren(node, context);
+                if (gaps.Version != versionBefore)
+                {
+                    formatter!.FormatAfterChildren(node, context);
+                }
 
                 continue;
             }
@@ -280,9 +324,15 @@ internal static class StagedFormatter
                 continue;
             }
 
-            formatter?.ReformatLayout(node, context);
+            formatter = FormatterRegistry.Get(node.Kind());
 
-            stack.Push((node, true));
+            if (formatter is not null)
+            {
+                int entryVersion = gaps.Version;
+                formatter.ReformatLayout(node, context);
+
+                stack.Push((node, formatter, true, entryVersion));
+            }
 
             (SyntaxNode Left, SyntaxNode Right)? swapped = formatter?.GetWidthPriorityPair(node, context);
             ChildSyntaxList children = node.ChildNodesAndTokens();
@@ -305,7 +355,7 @@ internal static class StagedFormatter
                         }
                     }
 
-                    stack.Push((child, false));
+                    stack.Push((child, null, false, 0));
                 }
             }
         }

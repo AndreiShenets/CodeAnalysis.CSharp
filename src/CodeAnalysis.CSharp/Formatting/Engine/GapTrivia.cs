@@ -63,6 +63,24 @@ internal static class GapTrivia
             );
         }
 
+        if (!fileStart
+            && !gaps.GapHasBreak(gapIndex)
+            && !layout.BreakRequired
+            && IsWhitespaceOnly(trailingTrivia, leadingTrivia)
+        )
+        {
+            return (trailingTrivia, leadingTrivia);
+        }
+
+        if (!fileStart
+            && gaps.GapHasBreak(gapIndex)
+            && !gaps[gapIndex].IsKind(SyntaxKind.EndOfFileToken)
+            && IsCanonicalBrokenWhitespace(trailingTrivia, leadingTrivia, newLine, options, layout.CodeIndent)
+        )
+        {
+            return (trailingTrivia, leadingTrivia);
+        }
+
         int boundaryCount = trailingTrivia.Count + leadingTrivia.Count;
         int firstDirective = -1;
         int lastDirective = -1;
@@ -1212,6 +1230,77 @@ internal static class GapTrivia
             ? SyntaxFactory.ParseLeadingTrivia(result.ToString())
                 .First(static parsed => parsed.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
             : SyntaxFactory.Comment(result.ToString());
+    }
+
+    private static bool IsWhitespaceOnly(SyntaxTriviaList trailing, SyntaxTriviaList leading)
+    {
+        foreach (SyntaxTrivia trivia in trailing)
+        {
+            if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                return false;
+            }
+        }
+
+        foreach (SyntaxTrivia trivia in leading)
+        {
+            if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsCanonicalBrokenWhitespace(
+        SyntaxTriviaList trailing,
+        SyntaxTriviaList leading,
+        SyntaxTrivia newLine,
+        FormattingOptions options,
+        uint codeIndent
+    )
+    {
+        if (trailing.Count != 1
+            || !trailing[0].IsKind(SyntaxKind.EndOfLineTrivia)
+            || trailing[0].ToFullString() != newLine.ToFullString()
+        )
+        {
+            return false;
+        }
+
+        if (codeIndent == 0)
+        {
+            return leading.Count == 0;
+        }
+
+        if (leading.Count != 1 || !leading[0].IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            return false;
+        }
+
+        string text = leading[0].ToFullString();
+        char expectedChar = options.IndentStyle == IndentStyle.Tab ? '\t' : ' ';
+
+        int expectedLength =
+            options.IndentStyle == IndentStyle.Tab
+                ? (int)codeIndent
+                : (int)(codeIndent * options.IndentSize);
+
+        if (text.Length != expectedLength)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < text.Length; index++)
+        {
+            if (text[index] != expectedChar)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static bool IsEndOfLine(SyntaxTrivia trivia) =>

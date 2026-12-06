@@ -220,6 +220,26 @@ internal static class SampleScenarios
         List<Series> results = [];
 
         results.Add(PerDocument("Analyze (engine, formatted)", options, perDocument => AnalyzeAll(engine, formatted, CancellationToken.None, perDocument)));
+
+        results.Add(
+            PerDocument(
+                "Analyze (engine, formatted, fresh compilation)",
+                options,
+                perDocument =>
+                {
+                    Compilation fresh =
+                        CSharpCompilation.Create(
+                            formatted.Compilation.AssemblyName,
+                            formatted.Compilation.SyntaxTrees,
+                            formatted.Compilation.References,
+                            (CSharpCompilationOptions)formatted.Compilation.Options
+                        );
+
+                    return AnalyzeAll(engine, formatted with { Compilation = fresh }, CancellationToken.None, perDocument);
+                }
+            )
+        );
+
         results.Add(PerDocument("Analyze (engine, unformatted)", options, perDocument => AnalyzeAll(engine, unformatted, CancellationToken.None, perDocument)));
         results.Add(Driver("Analyze (driver, formatted)", engine, formatted, options));
         results.Add(Driver("Analyze (driver, unformatted)", engine, unformatted, options));
