@@ -113,8 +113,8 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
 
             if (previousStatement is not null
                 && (
-                    context.WillBeMultiline(previousStatement)
-                    || context.WillBeMultiline(statement)
+                    context.StaysMultiline(previousStatement)
+                    || context.StaysMultiline(statement)
                 )
             )
             {

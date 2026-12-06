@@ -94,6 +94,14 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>
+    /// Tests whether a node spans lines now and will stay multiline. Owners decide blank lines between siblings from
+    /// it: a sibling that becomes multiline only through its own width reductions gets its blank lines when the owner
+    /// reconciles after its children, so the diagnostic stays on that sibling.
+    /// </summary>
+    internal bool StaysMultiline(SyntaxNode node) =>
+        SpansLines(node.GetFirstToken(), node.GetLastToken()) && WillBeMultiline(node);
+
+    /// <summary>
     /// Tests whether a delimited list is authored multiline: a break at an owned boundary after the Join stage, or an
     /// entry that will be multiline.
     /// </summary>

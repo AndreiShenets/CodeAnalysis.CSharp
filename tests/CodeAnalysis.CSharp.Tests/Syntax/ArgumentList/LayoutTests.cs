@@ -262,16 +262,16 @@ public class LayoutTests
                 C OrderBy(int value) => this;
 
                 void M(C items, C other, int value)
-                ↓{
+                {
                     var plain = items.FilterBy(other.Settings.OrderBy(value));
-                    var named = items.FilterBy(nameof(other.Settings).Trim().Length);
+                    var named ↓= items.FilterBy(nameof(other.Settings).Trim().Length)↑;
 
                     var single =
-                        items.FilterBy(other.FilterBy(value).OrderBy(value));
+                        items.FilterBy↓(other.FilterBy(value).OrderBy(value))↑;
 
                     var nested =
                         items
-                            .FilterBy(other.FilterBy(value).OrderBy(value))
+                            .FilterBy↓(other.FilterBy(value).OrderBy(value))↑
                             .OrderBy(value);
 
                     var authored =
@@ -279,7 +279,7 @@ public class LayoutTests
                             other.FilterBy(value)
                                 .OrderBy(value)
                         );
-                }↑
+                }
             }
             """,
             """
