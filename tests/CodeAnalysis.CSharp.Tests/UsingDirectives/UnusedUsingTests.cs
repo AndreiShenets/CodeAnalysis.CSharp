@@ -128,6 +128,62 @@ public sealed class UnusedUsingTests
             );
 
     [Test]
+    public Task Fix_keeps_the_top_comment_without_a_blank_line_after_it() =>
+        new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>()
+            .VerifyFixAsync(
+                """
+                // Copyright
+                ↓using System.Text;↑
+                using System;
+
+                class C
+                {
+                    Type Type => typeof(C);
+                }
+                """,
+                """
+                // Copyright
+                using System;
+
+                class C
+                {
+                    Type Type => typeof(C);
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_keeps_the_top_comment_when_global_usings_replace_the_whole_list() =>
+        new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>
+        {
+            OtherFiles =
+            [
+                """
+                global using System;
+                """
+            ]
+        }
+            .VerifyFixAsync(
+                """
+                // Copyright
+                ↓using System;↑
+
+                class C
+                {
+                    Type Type => typeof(C);
+                }
+                """,
+                """
+                // Copyright
+
+                class C
+                {
+                    Type Type => typeof(C);
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_keeps_preprocessor_directives_and_suppressed_usings() =>
         new UsingDirectiveVerifier<UnusedUsingAnalyzer, UnusedUsingFixProvider>()
             .VerifyFixAsync(

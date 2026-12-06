@@ -183,6 +183,26 @@ public sealed class UnsortedUsingsTests
             );
 
     [Test]
+    public Task Fix_keeps_the_top_comment_without_a_blank_line_after_it() =>
+        new UsingDirectiveVerifier<UnsortedUsingsAnalyzer, UnsortedUsingsFixProvider>()
+            .VerifyFixAsync(
+                """
+                // Copyright
+                using System.Linq;
+                ↓using System;↑
+
+                class C;
+                """,
+                """
+                // Copyright
+                using System;
+                using System.Linq;
+
+                class C;
+                """
+            );
+
+    [Test]
     public Task Fix_keeps_preprocessor_directives_before_the_list_on_top() =>
         new UsingDirectiveVerifier<UnsortedUsingsAnalyzer, UnsortedUsingsFixProvider>()
             .VerifyFixAsync(

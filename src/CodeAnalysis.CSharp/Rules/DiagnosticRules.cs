@@ -33,7 +33,7 @@ internal static class DiagnosticRules
             DiagnosticIds.Asca0003UnsortedUsings,
             title: "Unsorted using directives",
             messageFormat: "Sort using directives and remove blank lines between them",
-            category: "Style",
+            category: "Formatting",
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             description: null
