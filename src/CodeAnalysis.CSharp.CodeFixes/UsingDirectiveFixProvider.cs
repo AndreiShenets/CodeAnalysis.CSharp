@@ -82,7 +82,14 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
                 .Select(diagnostic => root.FindUsing(diagnostic.Location.SourceSpan))
                 .OfType<UsingDirectiveSyntax>()
                 .GroupBy(static directive => directive.Parent!)
-                .SelectMany(list => GetChanges(list.Key.GetUsings(), new HashSet<UsingDirectiveSyntax>(list), text, lineEnding))
+                .SelectMany(list =>
+                    GetChanges(
+                        list.Key.GetUsings(),
+                        new HashSet<UsingDirectiveSyntax>(list),
+                        text,
+                        lineEnding
+                    )
+                )
                 .OrderBy(static change => change.Span.Start);
 
         return document.WithText(text.WithChanges(changes));

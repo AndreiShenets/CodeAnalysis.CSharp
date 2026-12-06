@@ -313,8 +313,7 @@ public sealed class UnsortedUsingsTests
         }
             .VerifyFixAsync(
                 "using System.Linq; ↓using System;↑",
-                "using System;
-" +
+                "using System;\r\n" +
                 "using System.Linq;"
             );
 #pragma warning restore ASCA0001
