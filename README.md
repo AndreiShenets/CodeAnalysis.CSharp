@@ -35,3 +35,5 @@ Setting behavior:
 - `indent_style` indentation style to be applied when reformatting
 - `indent_size` in case of `space` indentation style, the indentation size to be applied
 - `end_of_line` forces a specific line-ending style when set to `lf`, `cr`, or `crlf`; otherwise the formatter preserves inferred input line endings
+
+For a complete recommended `.editorconfig` pairing `ASCA0001` with standard .NET / Roslyn diagnostics (disabling conflicting `IDE0055` and `IDE2001`–`IDE2006`), see this repository's [`.editorconfig`](.editorconfig).

@@ -29,8 +29,6 @@ indent_size = 4
 [*.cs]
 indent_size = 4
 max_line_length = 120
-# tests are very sensitive to trailing whitespace, do not enable
-trim_trailing_whitespace = false
 
 # Analyzers and Fixers options for .cs files. ENSURE that they are below [*.cs] and no other file type definition included or between
 # If some options are commented then they are considered as non-critical or unnecessary.
@@ -820,8 +818,10 @@ dotnet_diagnostic.IDE3000.severity = none
 
 
 [**/*.Tests**/**.cs]
-# Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names).
+# Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names)
+# and contain raw-string fixtures with intentional trailing whitespace.
 # Disabling conflicting analyzers as it seems there is no global switch to turn them off
+trim_trailing_whitespace = false
 
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.CA1707.severity = none
