@@ -13,7 +13,9 @@ internal static class SectionLayout
 {
     /// <summary>
     /// Ensures a blank line between section entries that require one: different directive or member groups, a
-    /// class, or an entry that stays multiline. Directives, attribute lists and single-line members stay grouped.
+    /// class, a <c>using</c> local declaration adjacent to a non-<c>using</c> entry, or an entry that stays multiline.
+    /// Directives, attribute lists, consecutive single-line <c>using</c> local declarations, and single-line members
+    /// stay grouped.
     /// </summary>
     /// <example><c>void A() { }</c> / <c>void B()</c> / <c>{ }</c> gets a blank line before <c>void B()</c>.</example>
     internal static bool ReformatSectionGaps(
@@ -147,9 +149,13 @@ internal static class SectionLayout
             (SwitchSectionSyntax, SwitchSectionSyntax) =>
                 context.StaysMultiline(previous) || context.StaysMultiline(following),
             (AttributeListSyntax, AttributeListSyntax) => false,
+            (GlobalStatementSyntax, GlobalStatementSyntax) =>
+                StatementLayout.RequiresGap(context, previous, following),
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
                 previous is ClassDeclarationSyntax
                 || following is ClassDeclarationSyntax
+                || StatementLayout.IsUsingLocalDeclaration(previous)
+                || StatementLayout.IsUsingLocalDeclaration(following)
                 || context.StaysMultiline(previous)
                 || context.StaysMultiline(following),
             _ => true

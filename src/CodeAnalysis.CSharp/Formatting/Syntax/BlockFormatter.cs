@@ -9,7 +9,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 
 /// <summary>
 /// Owns a block's interior: statement starts one level in, the closing brace at the block baseline, and blank
-/// lines around statements that stay multiline. The host places the block itself through the gap before <c>{</c>.
+/// lines around statements that stay multiline or <c>using</c> / <c>await using</c> local declarations (keeping
+/// consecutive single-line ones grouped). The host places the block itself through the gap before <c>{</c>.
 /// </summary>
 /// <example>At block level 1:
 /// <code>
@@ -111,12 +112,7 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
 
             _ = context.ReformatBoundary(previous, statement, layout);
 
-            if (previousStatement is not null
-                && (
-                    context.StaysMultiline(previousStatement)
-                    || context.StaysMultiline(statement)
-                )
-            )
+            if (previousStatement is not null && StatementLayout.RequiresGap(context, previousStatement, statement))
             {
                 _ = context.EnsureBlankLines(previous, statement);
             }
