@@ -22,7 +22,7 @@ internal sealed partial class FormatContext
     {
         CancellationToken.ThrowIfCancellationRequested();
 
-        int version = Gaps.Version;
+        int version = _gaps.Version;
 
         if (_multiline.TryGetValue((node, includeWidth), out (bool Result, int Version) memo) && memo.Version == version)
         {

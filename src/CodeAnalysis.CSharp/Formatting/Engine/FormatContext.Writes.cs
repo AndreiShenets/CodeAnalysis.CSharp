@@ -29,7 +29,7 @@ internal sealed partial class FormatContext
         }
 
         (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
-            GapTrivia.ReformatBoundary(Gaps, gapIndex, layout, Options, NewLine, CancellationToken);
+            GapTrivia.ReformatBoundary(_gaps, gapIndex, layout, Options, _newLine, CancellationToken);
 
         return WriteGap(gapIndex, trailing, leading);
     }
@@ -142,7 +142,7 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        return GapTrivia.JoinWhitespaceOnly(Gaps, gapIndex, separator) is { } joined
+        return GapTrivia.JoinWhitespaceOnly(_gaps, gapIndex, separator) is { } joined
             && WriteGap(gapIndex, joined.Trailing, joined.Leading);
     }
 
@@ -160,9 +160,9 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        int gapIndex = Gaps.IndexOf(following);
+        int gapIndex = _gaps.IndexOf(following);
 
-        return Gaps.GapHasBreak(gapIndex) && !Gaps.IsFrozenGap(gapIndex) && GapTrivia.IsWhitespaceOnlyGap(Gaps, gapIndex);
+        return _gaps.GapHasBreak(gapIndex) && !_gaps.IsFrozenGap(gapIndex) && GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
     }
 
     /// <summary>
@@ -180,11 +180,11 @@ internal sealed partial class FormatContext
 
         (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
             GapTrivia.EnsureBlankLines(
-                Gaps,
+                _gaps,
                 gapIndex,
-                Gaps.GetGapTrailing(gapIndex),
-                Gaps.GetLeading(gapIndex),
-                NewLine,
+                _gaps.GetGapTrailing(gapIndex),
+                _gaps.GetLeading(gapIndex),
+                _newLine,
                 CancellationToken
             );
 
@@ -204,21 +204,21 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        int index = Gaps.IndexOf(first);
+        int index = _gaps.IndexOf(first);
 
         SyntaxTriviaList leading =
             GapTrivia.ReformatLeadingTrivia(
-                Gaps,
+                _gaps,
                 index,
                 Options.GetIndentation(commentIndentCount),
                 Options.GetIndentation(codeIndentCount),
                 Options.IndentStyle,
                 Options.IndentSize,
-                NewLine,
+                _newLine,
                 CancellationToken
             );
 
-        return WriteGap(index, Gaps.GetGapTrailing(index), leading);
+        return WriteGap(index, _gaps.GetGapTrailing(index), leading);
     }
 
     /// <summary>Reindents a part's leading comments and first token at one level.</summary>
@@ -237,9 +237,9 @@ internal sealed partial class FormatContext
         InlineSeparator separator = InlineSeparator.None
     )
     {
-        int prefixIndex = Gaps.IndexOf(prefix);
+        int prefixIndex = _gaps.IndexOf(prefix);
 
-        if (Gaps.IsFrozenGap(prefixIndex) || !CanJoin(following))
+        if (_gaps.IsFrozenGap(prefixIndex) || !CanJoin(following))
         {
             return;
         }
@@ -248,18 +248,18 @@ internal sealed partial class FormatContext
         bool prefixLeads = IsLineLeading(prefix);
 
         SyntaxTriviaList trailing =
-            Gaps.GetGapTrailing(prefixIndex)
+            _gaps.GetGapTrailing(prefixIndex)
                 .AddRange(GetTrailingTrivia(prefix))
                 .AddRange(GetLeadingTrivia(following));
 
         if (JoinWhitespaceOnly(prefix, following, separator) && !prefixLeads)
         {
-            _ = Gaps.WriteGap(prefixIndex, trailing, GetLeadingTrivia(prefix));
+            _ = _gaps.WriteGap(prefixIndex, trailing, GetLeadingTrivia(prefix));
         }
     }
 
     /// <summary>Replaces a token's text, as value-preserving raw-string reindentation does.</summary>
-    internal bool WriteTokenText(SyntaxToken token, string text) => Gaps.WriteTokenText(Gaps.IndexOf(token), text);
+    internal bool WriteTokenText(SyntaxToken token, string text) => _gaps.WriteTokenText(_gaps.IndexOf(token), text);
 
     /// <summary>
     /// Stage 1: sets each same-line whitespace-only gap between the node's direct parts to the separator selected
@@ -298,15 +298,15 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        int gapIndex = Gaps.IndexOf(right);
+        int gapIndex = _gaps.IndexOf(right);
 
-        if (Gaps.IsFrozenGap(gapIndex) || Gaps.GapHasBreak(gapIndex))
+        if (_gaps.IsFrozenGap(gapIndex) || _gaps.GapHasBreak(gapIndex))
         {
             return false;
         }
 
-        SyntaxTriviaList trailing = Gaps.GetGapTrailing(gapIndex);
-        SyntaxTriviaList leading = Gaps.GetLeading(gapIndex);
+        SyntaxTriviaList trailing = _gaps.GetGapTrailing(gapIndex);
+        SyntaxTriviaList leading = _gaps.GetLeading(gapIndex);
 
         foreach (SyntaxTrivia trivia in trailing)
         {
@@ -337,9 +337,9 @@ internal sealed partial class FormatContext
     }
 
     private bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
-        Gaps.IsFrozenGap(gapIndex)
-            ? Gaps.WriteFrozenBoundary(gapIndex, trailing, leading)
-            : Gaps.WriteGap(gapIndex, trailing, leading);
+        _gaps.IsFrozenGap(gapIndex)
+            ? _gaps.WriteFrozenBoundary(gapIndex, trailing, leading)
+            : _gaps.WriteGap(gapIndex, trailing, leading);
 
     /// <summary>Returns the index of the gap between two adjacent parts, or -1 when the right part has no token.</summary>
     private int GapIndexBetween(SyntaxNodeOrToken left, SyntaxNodeOrToken right)
@@ -351,7 +351,7 @@ internal sealed partial class FormatContext
             return -1;
         }
 
-        int gapIndex = Gaps.IndexOf(following);
+        int gapIndex = _gaps.IndexOf(following);
 
         Debug.Assert(
             left.RawKind == 0
@@ -364,13 +364,13 @@ internal sealed partial class FormatContext
         return gapIndex;
     }
 
-    private int IndexOfLast(SyntaxNodeOrToken part) => Gaps.IndexOf(LastToken(part));
+    private int IndexOfLast(SyntaxNodeOrToken part) => _gaps.IndexOf(LastToken(part));
 
     private bool IsZeroWidthBetween(SyntaxNodeOrToken left, int gapIndex)
     {
         for (int index = IndexOfLast(left) + 1; index < gapIndex; index++)
         {
-            if (!Gaps[index].Span.IsEmpty)
+            if (!_gaps[index].Span.IsEmpty)
             {
                 return false;
             }

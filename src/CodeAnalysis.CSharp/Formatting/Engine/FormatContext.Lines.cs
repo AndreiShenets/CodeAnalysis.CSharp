@@ -17,7 +17,7 @@ internal sealed partial class FormatContext
     internal bool OnSameLine(SyntaxToken left, SyntaxToken right) =>
         left.RawKind == 0
         || right.RawKind == 0
-        || Gaps.OnSameLine(Gaps.IndexOf(left), Gaps.IndexOf(right));
+        || _gaps.OnSameLine(_gaps.IndexOf(left), _gaps.IndexOf(right));
 
     /// <summary>Tests whether a part ends on the line where the next part starts.</summary>
     internal bool OnSameLine(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
@@ -25,13 +25,13 @@ internal sealed partial class FormatContext
 
     /// <summary>Tests whether a token's own text spans lines, such as a verbatim or raw string.</summary>
     internal bool TokenSpansLines(SyntaxToken token) =>
-        token.RawKind != 0 && Gaps.TokenHasBreak(Gaps.IndexOf(token));
+        token.RawKind != 0 && _gaps.TokenHasBreak(_gaps.IndexOf(token));
 
     /// <summary>Tests whether the text from <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>
     internal bool SpansLines(SyntaxToken first, SyntaxToken last) =>
         first.RawKind != 0
         && last.RawKind != 0
-        && Gaps.SpansLines(Gaps.IndexOf(first), Gaps.IndexOf(last));
+        && _gaps.SpansLines(_gaps.IndexOf(first), _gaps.IndexOf(last));
 
     /// <summary>
     /// Tests whether a part starts its line with only whitespace before it on that line (the strict leading test).
@@ -42,7 +42,7 @@ internal sealed partial class FormatContext
     {
         SyntaxToken first = FirstToken(part);
 
-        return first.RawKind != 0 && GapTrivia.IsLeading(Gaps, Gaps.IndexOf(first));
+        return first.RawKind != 0 && GapTrivia.IsLeading(_gaps, _gaps.IndexOf(first));
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ internal sealed partial class FormatContext
     {
         int gapIndex = GapIndexBetween(left, right);
 
-        return gapIndex >= 0 && GapTrivia.IsWhitespaceOnlyGap(Gaps, gapIndex);
+        return gapIndex >= 0 && GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
     }
 
     /// <summary>
@@ -106,9 +106,9 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        int gapIndex = Gaps.IndexOf(secondStart);
+        int gapIndex = _gaps.IndexOf(secondStart);
 
-        return Gaps.IsFrozenGap(gapIndex) || !GapTrivia.IsWhitespaceOnlyGap(Gaps, gapIndex);
+        return _gaps.IsFrozenGap(gapIndex) || !GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
     }
 
     /// <summary>Tests whether a part has non-whitespace trivia in its own leading trivia list.</summary>

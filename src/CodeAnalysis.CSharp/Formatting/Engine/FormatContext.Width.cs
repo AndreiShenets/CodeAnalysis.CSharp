@@ -26,7 +26,7 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        int index = Gaps.IndexOf(token);
+        int index = _gaps.IndexOf(token);
 
         if (bound is null)
         {
@@ -51,9 +51,9 @@ internal sealed partial class FormatContext
         bool includeRetainedBoundaryTrivia = false
     )
     {
-        int index = Gaps.IndexOf(token);
+        int index = _gaps.IndexOf(token);
         bool bounded = last.RawKind != 0;
-        int lastIndex = bounded ? Gaps.IndexOf(last) : LastIndex(bound);
+        int lastIndex = bounded ? _gaps.IndexOf(last) : LastIndex(bound);
 
         return MeasureLineWidth(index, backwards: true, FirstIndex(bound), includeBoundaryTrivia: true)
             + MeasureLineWidth(index, backwards: false, lastIndex, includeBoundaryTrivia: !bounded)
@@ -75,16 +75,16 @@ internal sealed partial class FormatContext
     )
     {
         bool boundedPrefix = last.RawKind != 0;
-        int lastIndex = boundedPrefix ? Gaps.IndexOf(last) : LastIndex(bound);
-        int tokenIndex = Gaps.IndexOf(token);
+        int lastIndex = boundedPrefix ? _gaps.IndexOf(last) : LastIndex(bound);
+        int tokenIndex = _gaps.IndexOf(token);
         int first = tokenIndex;
         int boundFirst = FirstIndex(bound);
 
-        while (!GapTrivia.IsLeading(Gaps, first))
+        while (!GapTrivia.IsLeading(_gaps, first))
         {
             int previous = first - 1;
 
-            if (previous < boundFirst || previous < 0 || Gaps.CountBreaks(previous + 1, tokenIndex) > 0 || Gaps.TokenHasBreak(previous))
+            if (previous < boundFirst || previous < 0 || _gaps.CountBreaks(previous + 1, tokenIndex) > 0 || _gaps.TokenHasBreak(previous))
             {
                 return boundedPrefix
                     ? IsMaxLineLengthExceeded(token, bound, last, includeRetainedBoundaryTrivia)
@@ -113,9 +113,9 @@ internal sealed partial class FormatContext
     /// </summary>
     private long GetSyntaxWidth(SyntaxToken first, SyntaxToken last) =>
         MeasureLineWidth(
-            Gaps.IndexOf(first),
+            _gaps.IndexOf(first),
             backwards: false,
-            last.RawKind == 0 ? -1 : Gaps.IndexOf(last),
+            last.RawKind == 0 ? -1 : _gaps.IndexOf(last),
             includeBoundaryTrivia: false
         );
 
@@ -125,7 +125,7 @@ internal sealed partial class FormatContext
     /// </summary>
     internal bool IsSyntaxLineWidthExceeded(SyntaxNode node, SyntaxToken target, uint limit)
     {
-        int index = Gaps.IndexOf(target);
+        int index = _gaps.IndexOf(target);
         int first = Math.Max(FirstIndex(node), LineStartIndex(index));
         int last = Math.Min(LastIndex(node), LineEndIndex(index));
 
@@ -147,7 +147,7 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        int previousIndex = Gaps.IndexOf(previous);
+        int previousIndex = _gaps.IndexOf(previous);
         int lineStart = LineStartIndex(previousIndex);
 
         return MeasureLineWidth(lineStart, backwards: false, previousIndex, includeBoundaryTrivia: false)
@@ -166,7 +166,7 @@ internal sealed partial class FormatContext
     /// <summary>Returns the index of the first token starting on the line of the token at <paramref name="index"/>.</summary>
     private int LineStartIndex(int index)
     {
-        while (index > 0 && !Gaps.GapHasBreak(index) && !Gaps.TokenHasBreak(index - 1))
+        while (index > 0 && !_gaps.GapHasBreak(index) && !_gaps.TokenHasBreak(index - 1))
         {
             index--;
         }
@@ -177,7 +177,7 @@ internal sealed partial class FormatContext
     /// <summary>Returns the index of the last token starting on the line of the token at <paramref name="index"/>.</summary>
     private int LineEndIndex(int index)
     {
-        while (index + 1 < Gaps.Count && !Gaps.GapHasBreak(index + 1) && !Gaps.TokenHasBreak(index))
+        while (index + 1 < _gaps.Count && !_gaps.GapHasBreak(index + 1) && !_gaps.TokenHasBreak(index))
         {
             index++;
         }
@@ -185,14 +185,14 @@ internal sealed partial class FormatContext
         return index;
     }
 
-    private int FirstIndex(SyntaxNode node) => Gaps.IndexOf(node.GetFirstToken(includeZeroWidth: true));
+    private int FirstIndex(SyntaxNode node) => _gaps.IndexOf(node.GetFirstToken(includeZeroWidth: true));
 
-    private int LastIndex(SyntaxNode node) => Gaps.IndexOf(node.GetLastToken(includeZeroWidth: true));
+    private int LastIndex(SyntaxNode node) => _gaps.IndexOf(node.GetLastToken(includeZeroWidth: true));
 
     private long GetRetainedBoundaryTriviaWidth(int tokenIndex)
     {
         List<SyntaxTrivia> gap = [];
-        SyntaxTriviaList trailing = Gaps.GetTrailing(tokenIndex);
+        SyntaxTriviaList trailing = _gaps.GetTrailing(tokenIndex);
         bool trailingBreak = false;
 
         foreach (SyntaxTrivia trivia in trailing)
@@ -206,11 +206,11 @@ internal sealed partial class FormatContext
             gap.Add(trivia);
         }
 
-        int trailingGap = Gaps.GetTrailingGapIndex(tokenIndex);
+        int trailingGap = _gaps.GetTrailingGapIndex(tokenIndex);
 
-        if (trailingGap < Gaps.Count && !trailingBreak)
+        if (trailingGap < _gaps.Count && !trailingBreak)
         {
-            foreach (SyntaxTrivia trivia in Gaps.GetLeading(trailingGap))
+            foreach (SyntaxTrivia trivia in _gaps.GetLeading(trailingGap))
             {
                 if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
@@ -251,23 +251,23 @@ internal sealed partial class FormatContext
         long width = 0;
         bool first = true;
 
-        while (token >= 0 && token < Gaps.Count)
+        while (token >= 0 && token < _gaps.Count)
         {
             CancellationToken.ThrowIfCancellationRequested();
 
             bool lineEnded =
                 backwards
-                    ? (!first && AddTriviaWidth(Gaps.GetTrailing(token), backwards: true, ref width))
-                        || (!first && AddTextWidth(Gaps.GetTokenText(token), backwards: true, ref width))
+                    ? (!first && AddTriviaWidth(_gaps.GetTrailing(token), backwards: true, ref width))
+                        || (!first && AddTextWidth(_gaps.GetTokenText(token), backwards: true, ref width))
                         || (
                             (includeBoundaryTrivia || token != boundary)
-                            && AddTriviaWidth(Gaps.GetLeading(token), backwards: true, ref width)
+                            && AddTriviaWidth(_gaps.GetLeading(token), backwards: true, ref width)
                         )
-                    : (!first && AddTriviaWidth(Gaps.GetLeading(token), backwards: false, ref width))
-                        || AddTextWidth(Gaps.GetTokenText(token), backwards: false, ref width)
+                    : (!first && AddTriviaWidth(_gaps.GetLeading(token), backwards: false, ref width))
+                        || AddTextWidth(_gaps.GetTokenText(token), backwards: false, ref width)
                         || (
                             (includeBoundaryTrivia || token != boundary)
-                            && AddTriviaWidth(Gaps.GetTrailing(token), backwards: false, ref width)
+                            && AddTriviaWidth(_gaps.GetTrailing(token), backwards: false, ref width)
                         );
 
             if (lineEnded || token == boundary)
