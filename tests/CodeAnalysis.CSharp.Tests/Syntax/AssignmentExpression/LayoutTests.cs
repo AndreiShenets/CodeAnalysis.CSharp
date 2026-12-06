@@ -831,4 +831,39 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_leading_discard_assignment_with_inline_or_separated_multiline_value() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                static int Call(int a, int b) => a + b;
+
+                void M()
+                {
+                    _ = Call(
+                        1,
+                        2
+                    );
+
+                    _ =
+                        Call(
+                            1,
+                            2
+                        );
+                }
+            }
+            """
+        );
 }
