@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -33,7 +34,7 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
+            ReformatBoundary(
                 body.Statements[1],
                 BoundaryLayout.BetweenStatements(indentCount: 2),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -60,7 +61,7 @@ public sealed class GapTriviaTests
         CompilationUnitSyntax root = CSharpSyntaxTree.ParseText("class A { }\r\n// EOF\r\n").GetCompilationUnitRoot();
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            root.Members[0].GetLastToken().ReformatBoundaryTrivia(
+            ReformatBoundary(
                 root.EndOfFileToken,
                 BoundaryLayout.FileEnd(indentCount: 0),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -91,7 +92,7 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            body.OpenBraceToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 body.CloseBraceToken,
                 BoundaryLayout.EmptyBlock(codeIndent: 1, commentIndent: 2, breakRequired: true),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -132,7 +133,7 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            body.OpenBraceToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 body.CloseBraceToken,
                 BoundaryLayout.EmptyBlock(codeIndent: 1, commentIndent: 2, breakRequired: true),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -171,15 +172,13 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            node.ParameterList.Parameters[index: 0]
-                .GetLastToken()
-                .ReformatBoundaryTrivia(
-                    following: node.ParameterList.Parameters.GetSeparator(0),
-                    layout: BoundaryLayout.Attached(indentCount: 2, breakRequired: false),
-                    options: new FormattingOptions(120, IndentStyle.Space, 3, EndOfLine.Infer),
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    cancellationToken: CancellationToken.None
-                );
+            ReformatBoundary(
+                following: node.ParameterList.Parameters.GetSeparator(0),
+                layout: BoundaryLayout.Attached(indentCount: 2, breakRequired: false),
+                options: new FormattingOptions(120, IndentStyle.Space, 3, EndOfLine.Infer),
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
             """
@@ -219,7 +218,7 @@ public sealed class GapTriviaTests
         MethodDeclarationSyntax node = syntaxTree.FindFirst<MethodDeclarationSyntax>();
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -262,7 +261,8 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Tab, 3, EndOfLine.Infer),
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -298,7 +298,8 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Tab, 3, EndOfLine.Infer),
                 indentCount: 2,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -333,7 +334,8 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Space, 3, EndOfLine.Lf),
                 indentCount: 2,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -369,7 +371,8 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Tab, 3, EndOfLine.Infer),
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -403,7 +406,8 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Tab, 3, EndOfLine.Infer),
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -436,7 +440,7 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 3, EndOfLine.Infer),
@@ -470,7 +474,8 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Tab, 4, EndOfLine.Infer),
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -497,7 +502,8 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: new FormattingOptions(120, IndentStyle.Space, 1, EndOfLine.Infer),
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -542,7 +548,8 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.CrLf);
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\r\n"),
@@ -577,7 +584,8 @@ public sealed class GapTriviaTests
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
 
         (_, bool changedAgain) =
-            formatted.ReformatLeadingTrivia(
+            ReformatLeading(
+                formatted,
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\r\n"),
@@ -604,7 +612,7 @@ public sealed class GapTriviaTests
         ClassDeclarationSyntax[] classes = [.. tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()];
 
         (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
-            classes[1].CloseBraceToken.EnsureBoundaryBlankLines(
+            EnsureBlankLines(
                 classes[2].GetFirstToken(),
                 SyntaxFactory.EndOfLine("\n"),
                 CancellationToken.None
@@ -636,7 +644,7 @@ public sealed class GapTriviaTests
         FieldDeclarationSyntax field = tree.GetRoot().DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
 
         (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
-            method.GetLastToken().EnsureBoundaryBlankLines(
+            EnsureBlankLines(
                 field.GetFirstToken(),
                 SyntaxFactory.EndOfLine("\n"),
                 CancellationToken.None
@@ -674,7 +682,7 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
+            ReformatBoundary(
                 body.Statements[1],
                 BoundaryLayout.BetweenStatements(indentCount: 2),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -704,7 +712,8 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -726,7 +735,8 @@ public sealed class GapTriviaTests
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
 
         (_, bool changedAgain) =
-            formatted.ReformatLeadingTrivia(
+            ReformatLeading(
+                formatted,
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -750,7 +760,8 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(
+            ReformatLeading(
+                node,
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -770,7 +781,8 @@ public sealed class GapTriviaTests
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
 
         (_, bool changedAgain) =
-            formatted.ReformatLeadingTrivia(
+            ReformatLeading(
+                formatted,
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\n"),
@@ -803,7 +815,7 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            previous.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -850,7 +862,7 @@ public sealed class GapTriviaTests
             );
 
         (_, bool trailingChangedAgain, _, bool leadingChangedAgain) =
-            formatted.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: formatted.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -889,7 +901,7 @@ public sealed class GapTriviaTests
             ).FindFirst<MethodDeclarationSyntax>();
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
@@ -939,7 +951,7 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
@@ -984,7 +996,7 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.CrLf),
@@ -1034,7 +1046,7 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, IndentStyle.Tab, 4, EndOfLine.CrLf);
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            previous.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: following,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -1073,14 +1085,13 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, useTabs ? IndentStyle.Tab : IndentStyle.Space, 2, EndOfLine.Infer);
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.GetLastToken()
-                .ReformatBoundaryTrivia(
-                    following: node.Body,
-                    layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
-                    options: options,
-                    newLine: SyntaxFactory.EndOfLine(lineEnding),
-                    cancellationToken: CancellationToken.None
-                );
+            ReformatBoundary(
+                following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
+                options: options,
+                newLine: SyntaxFactory.EndOfLine(lineEnding),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailingChanged || leadingChanged).IsTrue();
         await Assert
@@ -1105,7 +1116,7 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
@@ -1140,7 +1151,7 @@ public sealed class GapTriviaTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            node.Modifiers[0].ReformatBoundaryTrivia(
+            ReformatBoundary(
                 following: node.Modifiers[1],
                 layout: BoundaryLayout.Structural(indentCount: 2, breakRequired: true),
                 options: options,
@@ -1170,14 +1181,14 @@ public sealed class GapTriviaTests
             );
 
         (_, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         await Assert.That(changed).IsFalse();
     }
@@ -1193,14 +1204,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1219,14 +1230,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "        ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1245,14 +1256,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1271,14 +1282,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1299,14 +1310,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1333,14 +1344,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1368,14 +1379,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1403,14 +1414,14 @@ public sealed class GapTriviaTests
             );
 
         (_, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         await Assert.That(changed).IsFalse();
     }
@@ -1429,14 +1440,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1464,14 +1475,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1499,14 +1510,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1534,14 +1545,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1569,14 +1580,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1605,14 +1616,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1644,14 +1655,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1686,14 +1697,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1729,14 +1740,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "        ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1773,14 +1784,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1815,14 +1826,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1853,14 +1864,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1888,15 +1899,15 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            ((SyntaxNodeOrToken)node.CloseBraceToken)
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    expectedLastIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node.CloseBraceToken,
+                expectedIndentation: "        ",
+                expectedLastIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1924,15 +1935,15 @@ public sealed class GapTriviaTests
             );
 
         (_, bool changed) =
-            ((SyntaxNodeOrToken)node.Body!.CloseBraceToken)
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    expectedLastIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node.Body!.CloseBraceToken,
+                expectedIndentation: "        ",
+                expectedLastIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
         await Assert.That(changed).IsFalse();
     }
 
@@ -1952,15 +1963,15 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            ((SyntaxNodeOrToken)node.CloseBraceToken)
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    expectedLastIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node.CloseBraceToken,
+                expectedIndentation: "        ",
+                expectedLastIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -1995,15 +2006,15 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    expectedLastIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "        ",
+                expectedLastIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2040,15 +2051,15 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "        ",
-                    expectedLastIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "        ",
+                expectedLastIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2079,14 +2090,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2105,14 +2116,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2131,14 +2142,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2157,14 +2168,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2185,14 +2196,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2219,14 +2230,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2254,14 +2265,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2289,14 +2300,14 @@ public sealed class GapTriviaTests
             );
 
         (_, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         await Assert.That(changed).IsFalse();
     }
@@ -2315,14 +2326,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2350,14 +2361,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2385,14 +2396,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2420,14 +2431,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2455,14 +2466,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2491,14 +2502,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2530,14 +2541,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2572,14 +2583,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2615,14 +2626,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2659,14 +2670,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: string.Empty,
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2701,14 +2712,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2739,14 +2750,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2778,14 +2789,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "    ",
+                indentStyle: IndentStyle.Space,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2820,14 +2831,14 @@ public sealed class GapTriviaTests
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: "\t",
-                    indentStyle: IndentStyle.Tab,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
+            ReformatLeading(
+                node,
+                expectedIndentation: "\t",
+                indentStyle: IndentStyle.Tab,
+                indentSize: 4,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
 
         string triviaAsString = triviaList.ToFullString();
 
@@ -2844,4 +2855,138 @@ public sealed class GapTriviaTests
             """
         );
     }
+
+    private static (
+        SyntaxTriviaList TrailingTrivia,
+        bool TrailingChanged,
+        SyntaxTriviaList LeadingTrivia,
+        bool LeadingChanged
+    ) ReformatBoundary(
+        SyntaxNodeOrToken following,
+        BoundaryLayout layout,
+        FormattingOptions options,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        GapTable gaps = CreateGaps(following.SyntaxTree!, cancellationToken);
+        int index = gaps.IndexOf(FirstToken(following));
+        SyntaxTriviaList trailing = gaps.GetGapTrailing(index);
+        SyntaxTriviaList leading = gaps.GetLeading(index);
+
+        (SyntaxTriviaList newTrailing, SyntaxTriviaList newLeading) =
+            GapTrivia.ReformatBoundary(
+                gaps,
+                index,
+                layout,
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        return (
+            newTrailing,
+            newTrailing.ToFullString() != trailing.ToFullString(),
+            newLeading,
+            newLeading.ToFullString() != leading.ToFullString()
+        );
+    }
+
+    private static (SyntaxTriviaList Trailing, SyntaxTriviaList Leading) EnsureBlankLines(
+        SyntaxToken following,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        GapTable gaps = CreateGaps(following.SyntaxTree!, cancellationToken);
+        int index = gaps.IndexOf(following);
+
+        return GapTrivia.EnsureBlankLines(
+            gaps,
+            index,
+            gaps.GetGapTrailing(index),
+            gaps.GetLeading(index),
+            newLine,
+            cancellationToken
+        );
+    }
+
+    private static (SyntaxTriviaList Trivia, bool Changed) ReformatLeading(
+        SyntaxNodeOrToken part,
+        FormattingOptions options,
+        uint indentCount,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    ) =>
+        ReformatLeading(
+            part,
+            options.GetIndentation(indentCount),
+            options.GetIndentation(indentCount),
+            options.IndentStyle,
+            options.IndentSize,
+            newLine,
+            cancellationToken
+        );
+
+    private static (SyntaxTriviaList Trivia, bool Changed) ReformatLeading(
+        SyntaxNodeOrToken part,
+        string expectedIndentation,
+        IndentStyle indentStyle,
+        uint indentSize,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    ) =>
+        ReformatLeading(
+            part,
+            expectedIndentation,
+            expectedIndentation,
+            indentStyle,
+            indentSize,
+            newLine,
+            cancellationToken
+        );
+
+    private static (SyntaxTriviaList Trivia, bool Changed) ReformatLeading(
+        SyntaxNodeOrToken part,
+        string expectedIndentation,
+        string expectedLastIndentation,
+        IndentStyle indentStyle,
+        uint indentSize,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        GapTable gaps = CreateGaps(part.SyntaxTree!, cancellationToken);
+        int index = gaps.IndexOf(FirstToken(part));
+        SyntaxTriviaList original = gaps.GetLeading(index);
+
+        SyntaxTriviaList trivia =
+            GapTrivia.ReformatLeadingTrivia(
+                gaps,
+                index,
+                expectedIndentation,
+                expectedLastIndentation,
+                indentStyle,
+                indentSize,
+                newLine,
+                cancellationToken
+            );
+
+        return (trivia, trivia.ToFullString() != original.ToFullString());
+    }
+
+    private static GapTable CreateGaps(SyntaxTree tree, CancellationToken cancellationToken)
+    {
+        SyntaxNode root = tree.GetRoot(cancellationToken);
+        GapTable gaps = new(root, cancellationToken);
+
+        FrozenRegions.Mark(gaps, root, TestSemanticModels.Create(tree), cancellationToken);
+
+        return gaps;
+    }
+
+    private static SyntaxToken FirstToken(SyntaxNodeOrToken part) =>
+        part.IsToken
+            ? part.AsToken()
+            : part.AsNode()!.GetFirstToken();
 }
