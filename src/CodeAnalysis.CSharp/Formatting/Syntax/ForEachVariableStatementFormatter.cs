@@ -53,11 +53,20 @@ internal sealed class ForEachVariableStatementFormatter : SyntaxFormatter<ForEac
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() switch
-        {
-            SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => (parent, 0u),
-            _ when child == parent.Expression && !context.IsLineLeading(child) && context.IsLineLeading(parent.InKeyword)
-                => (parent.InKeyword, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        };
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.ForEachKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() switch
+            {
+                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.RefType or SyntaxKind.ScopedType => (parent, context.IsLineLeading(child) ? 1u : 0u),
+                _ when child == parent.Expression && !context.IsLineLeading(child) && context.IsLineLeading(parent.InKeyword)
+                    => (parent.InKeyword, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            },
+            parent.AwaitKeyword
+        );
 }

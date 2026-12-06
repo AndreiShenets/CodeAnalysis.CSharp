@@ -30,6 +30,13 @@ internal static class StagedFormatter
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (root.ContainsParserErrors())
+        {
+            return [];
+        }
+
         GapTable gaps = CreateGapTable(root, semanticModel, cancellationToken);
         FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
         List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
@@ -37,14 +44,12 @@ internal static class StagedFormatter
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
             formatter.NormalizeInlineSpacing(node, context);
         }
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
             formatter.Join(node, context);
         }
 
@@ -87,21 +92,39 @@ internal static class StagedFormatter
         FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
         List<(SyntaxNode, TextSpan)> reported = [];
 
-        // Stages 1 and 2 prepare the whole tree as formatting does; each node keeps the gaps it wrote.
+        // Stages 1 and 2 prepare the whole tree as formatting does; each node keeps only the gaps it actually wrote.
         List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
-        Dictionary<SyntaxNode, HashSet<(int Index, bool IsToken)>> preparedWrites = [];
+        Dictionary<SyntaxNode, List<(int Index, bool IsToken)>>? preparedWrites = null;
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
-            context.CurrentOwner = node;
-            Prepare(node, gaps, preparedWrites, () => formatter.NormalizeInlineSpacing(node, context));
+            cancellationToken.ThrowIfCancellationRequested();
+
+            int checkpoint = gaps.Checkpoint();
+
+            formatter.NormalizeInlineSpacing(node, context);
+
+            if (gaps.UndoCount > checkpoint)
+            {
+                RecordPreparedWrites(node, gaps, checkpoint, ref preparedWrites);
+            }
         }
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
-            context.CurrentOwner = node;
-            Prepare(node, gaps, preparedWrites, () => formatter.Join(node, context));
+            cancellationToken.ThrowIfCancellationRequested();
+
+            int checkpoint = gaps.Checkpoint();
+
+            formatter.Join(node, context);
+
+            if (gaps.UndoCount > checkpoint)
+            {
+                RecordPreparedWrites(node, gaps, checkpoint, ref preparedWrites);
+            }
         }
+
+        gaps.ClearUndo();
 
         Stack<SyntaxNode> stack = new();
         stack.Push(root);
@@ -126,19 +149,18 @@ internal static class StagedFormatter
             {
                 int checkpoint = gaps.Checkpoint();
 
-                context.CurrentOwner = node;
-
                 formatter.ReformatLayout(node, context);
 
                 // A node changes the text when a gap it wrote, in preparation or layout, differs from the source.
-                HashSet<(int Index, bool IsToken)> written =
-                    preparedWrites.TryGetValue(node, out HashSet<(int Index, bool IsToken)>? prepared)
-                        ? [.. prepared]
-                        : [];
+                bool changed =
+                    (
+                        preparedWrites is not null
+                        && preparedWrites.TryGetValue(node, out List<(int Index, bool IsToken)>? prepared)
+                        && gaps.DiffersFromSource(prepared)
+                    )
+                    || gaps.DiffersFromSourceSince(checkpoint);
 
-                gaps.CollectWritesSince(checkpoint, written);
-
-                if (gaps.DiffersFromSource(written))
+                if (changed)
                 {
                     gaps.Rollback(checkpoint);
 
@@ -149,6 +171,8 @@ internal static class StagedFormatter
 
                     continue;
                 }
+
+                gaps.ClearUndo();
             }
 
             PushChildren(stack, node);
@@ -157,29 +181,23 @@ internal static class StagedFormatter
         return reported;
     }
 
-    /// <summary>Runs one preparation stage for a node and records the gaps and tokens it wrote.</summary>
-    private static void Prepare(
+    /// <summary>Records the gaps and tokens written since <paramref name="checkpoint"/> under <paramref name="node"/>.</summary>
+    private static void RecordPreparedWrites(
         SyntaxNode node,
         GapTable gaps,
-        Dictionary<SyntaxNode, HashSet<(int Index, bool IsToken)>> preparedWrites,
-        Action stage
+        int checkpoint,
+        ref Dictionary<SyntaxNode, List<(int Index, bool IsToken)>>? preparedWrites
     )
     {
-        int checkpoint = gaps.Checkpoint();
+        preparedWrites ??= [];
 
-        stage();
-
-        if (!preparedWrites.TryGetValue(node, out HashSet<(int Index, bool IsToken)>? written))
+        if (!preparedWrites.TryGetValue(node, out List<(int Index, bool IsToken)>? written))
         {
             written = [];
+            preparedWrites[node] = written;
         }
 
         gaps.CollectWritesSince(checkpoint, written);
-
-        if (written.Count > 0)
-        {
-            preparedWrites[node] = written;
-        }
     }
 
     /// <summary>
@@ -251,8 +269,6 @@ internal static class StagedFormatter
             (SyntaxNode node, bool exit) = stack.Pop();
             ISyntaxFormatter? formatter = FormatterRegistry.Get(node.Kind());
 
-            context.CurrentOwner = node;
-
             if (exit)
             {
                 formatter?.FormatAfterChildren(node, context);
@@ -269,12 +285,27 @@ internal static class StagedFormatter
 
             stack.Push((node, true));
 
+            (SyntaxNode Left, SyntaxNode Right)? swapped = formatter?.GetWidthPriorityPair(node, context);
             ChildSyntaxList children = node.ChildNodesAndTokens();
 
             for (int index = children.Count - 1; index >= 0; index--)
             {
                 if (children[index].AsNode() is { } child)
                 {
+                    // Children push in reverse onto a LIFO stack so they pop left-to-right;
+                    // swapping (left, right) here makes right format first so it reduces width before left measures.
+                    if (swapped is var (left, right))
+                    {
+                        if (child == left)
+                        {
+                            child = right;
+                        }
+                        else if (child == right)
+                        {
+                            child = left;
+                        }
+                    }
+
                     stack.Push((child, false));
                 }
             }

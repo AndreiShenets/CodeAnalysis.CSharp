@@ -135,7 +135,17 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.FixedStatement
-            ? (parent, 0u)
-            : context.GetDefaultChildBaseline(parent, child);
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.FixedKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() switch
+            {
+                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.FixedStatement => (parent, 0u),
+                SyntaxKind.VariableDeclaration => (parent, context.IsLineLeading(child) ? 1u : 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 }

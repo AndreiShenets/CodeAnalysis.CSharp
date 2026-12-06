@@ -25,7 +25,6 @@ internal sealed partial class FormatContext
     )
     {
         Gaps = gaps;
-        CurrentOwner = gaps.Root;
         Options = options;
         NewLine = newLine;
         _semanticModel = semanticModel;
@@ -43,13 +42,6 @@ internal sealed partial class FormatContext
 
     /// <summary>The root of the tree being formatted.</summary>
     internal SyntaxNode Root => Gaps.Root;
-
-    /// <summary>
-    /// The node whose formatter is deciding: the one being formatted, or the one whose multiline state is being
-    /// predicted; the root before any formatter runs. Width scans see reduced siblings of it and its ancestors as
-    /// written. It is ambient so the width queries formatters call do not each take the owner.
-    /// </summary>
-    internal SyntaxNode CurrentOwner { get; set; }
 
     /// <summary>
     /// Tests whether an expression is a static path prefix: a namespace or type that a member access qualifies,

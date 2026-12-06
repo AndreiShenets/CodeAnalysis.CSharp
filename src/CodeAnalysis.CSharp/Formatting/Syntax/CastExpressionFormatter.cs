@@ -75,4 +75,10 @@ internal sealed class CastExpressionFormatter : SyntaxFormatter<CastExpressionSy
         || context.StaysSeparated(node.Type, node.CloseParenToken)
         || context.WillBeMultiline(node.Type, includeWidth)
         || context.WillBeMultiline(node.Expression, includeWidth);
+
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        CastExpressionSyntax node,
+        FormatContext context
+    ) =>
+        (node.Type, node.Expression);
 }

@@ -179,4 +179,10 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
 
         return context.GetDefaultChildBaseline(parent, child);
     }
+
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        DelegateDeclarationSyntax node,
+        FormatContext context
+    ) =>
+        node.TypeParameterList is { } typeParameters ? (typeParameters, node.ParameterList) : null;
 }

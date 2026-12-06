@@ -87,6 +87,12 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
         return context.OnSameLine(first, last) ? first : last;
     }
 
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        ObjectCreationExpressionSyntax node,
+        FormatContext context
+    ) =>
+        node.ArgumentList is { } arguments ? (node.Type, arguments) : null;
+
     private static InlineSeparator? InlineSeparatorFor(
         ObjectCreationExpressionSyntax node,
         SyntaxNodeOrToken left,

@@ -6,14 +6,14 @@ Formatting and analysis run as a 4-stage pipeline over the original, unmodified 
 
 1. **Inline spacing:** normalize same-line whitespace-only gaps across the tree in one flat pass.
 2. **Unconditional Joining:** apply all width-free whitespace-only joins across the tree before layout starts.
-3. **Coupled layout and Structural baseline indentation:** traverse the tree top-down, children left to right, applying **Expansion**, **Chopping**, **Width reduction**, and structural indentation in place in the gap table. Width queries measure from the deciding node's perspective: a sibling on its line that was written single-line counts as written, so the rightmost eligible construct still reduces first. Optional bottom-up `FormatAfterChildren` runs after children finish for container spacing / blank-line reconciliation.
+3. **Coupled layout and Structural baseline indentation:** traverse the tree top-down, children left to right (swapping competing horizontal width pairs via `GetWidthPriorityPair` so the rightmost eligible construct reduces first without sibling masking), applying **Expansion**, **Chopping**, **Width reduction**, and structural indentation in place in the gap table. Optional bottom-up `FormatAfterChildren` runs after children finish for container spacing / blank-line reconciliation.
 4. **Materialization / Diagnostics:**
    - **Code fix:** emit one sorted, non-overlapping batch of `TextChange`s for every gap and raw-string token whose final text differs from the original source, applied once to the document `SourceText`. Fix All formats each affected document once per invocation.
-   - **Analysis:** after recording Stage 1 separators, visit nodes top-down; each node runs its own spacing, joins and layout against the original text, then rolls back. A node whose run changes the text is reported and its subtree skipped (pruned to `FilterSpan` when provided). No `FormatAfterChildren` escalation, so diagnostics stay on the smallest meaningful syntax node.
+   - **Analysis:** stages 1 and 2 prepare the whole tree once, recording each node's written gaps; then visit nodes top-down, running each node's Stage 3 `ReformatLayout` from a checkpoint. When any gap or token the node wrote in Stage 1, 2, or 3 differs from the original source, roll back its Stage 3 layout, report the node, and skip its subtree (pruned to `FilterSpan` when provided). An unchanged layout is kept so descendants see restored breaks. No `FormatAfterChildren` escalation, so diagnostics stay on the smallest meaningful syntax node.
 
 ## Syntax-owner contract
 
-Every `Supported construct` is implemented as a stateless singleton inheriting `SyntaxFormatter<TNode> : ISyntaxFormatter` (`netstandard2.0`-compatible; six virtual methods):
+Every `Supported construct` is implemented as a stateless singleton inheriting `SyntaxFormatter<TNode> : ISyntaxFormatter` (`netstandard2.0`-compatible; seven virtual methods):
 
 ```csharp
 internal interface ISyntaxFormatter
@@ -28,6 +28,7 @@ internal interface ISyntaxFormatter
         SyntaxNodeOrToken child,
         FormatContext context
     );
+    (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(SyntaxNode node, FormatContext context);
 }
 
 internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
@@ -46,15 +47,21 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
         SyntaxNodeOrToken child,
         FormatContext context
     ) => context.IsLineLeading(child) ? (parent, 1u) : (parent, 0u);
+
+    protected virtual (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        TNode node,
+        FormatContext context
+    ) => null;
 }
 ```
 
 - **`NormalizeInlineSpacing` (Stage 1):** set same-line whitespace-only gap separators owned by `node`.
 - **`Join` (Stage 2):** apply unconditional whitespace-only joins owned by `node`.
-- **`ReformatLayout` (Stage 3, top-down):** apply expansion, chopping, width reduction, and structural indentation on `node`'s owned boundaries before its children format (Stage 3 visits competing horizontal child siblings right-to-left).
+- **`ReformatLayout` (Stage 3, top-down):** apply expansion, chopping, width reduction, and structural indentation on `node`'s owned boundaries before its children format.
 - **`FormatAfterChildren` (Stage 3, bottom-up, optional):** reconcile container spacing or blank lines after children expand. Never escalates a child's change onto an enclosing container during analysis.
 - **`WillBeMultiline`:** predict whether `node` will be multiline from its own layout rules (including its width steps when `includeWidth` is `true`) and direct-child queries through `FormatContext`. Unsupported kinds keep their breaks, answering from their current span or any direct child's prediction. An owner uses the same predicate for its own decisions.
-- **`GetChildBaseline`:** return `(Source, Offset)` for a direct child's `Structural baseline` relative to `parent`. The production default returns `(parent, 1u)` for `Line-leading code` and `(parent, 0u)` otherwise. `CompilationUnit` and `FileScopedNamespaceDeclaration` override to `(parent, 0u)`; override only where syntax placement rules differ. `FormatContext.GetBaseline` resolves baselines uncached by walking `Parent` up the connected tree.
+- **`GetChildBaseline`:** return `(Source, Offset)` for a direct child's `Structural baseline` relative to `parent`. The production default returns `(parent, 1u)` for `Line-leading code` and `(parent, 0u)` otherwise. `CompilationUnit` and `FileScopedNamespaceDeclaration` override to `(parent, 0u)`; override only where syntax placement rules differ. `FormatContext.GetBaseline` resolves baseline values uncached by walking `Parent` up the connected tree (caching only layout-independent shared-beginning roots).
+- **`GetWidthPriorityPair`:** optionally return `(Left, Right)` for competing horizontal children so Stage 3 visits `Right` before `Left` (default `null` = left-to-right).
 - **`FormatterRegistry`:** maps each supported `SyntaxKind` to its singleton `ISyntaxFormatter`, indexed by `SyntaxKind` for $O(1)$ dispatch.
 
 ## Ownership
@@ -86,7 +93,7 @@ Show the operation's own effect: complete Before/After examples for transformati
 
 ## Enforcement
 
-- **Automated checks:** a registry-completeness test asserts that `FormatterRegistry` matches the test-only `SupportedKinds.All` list 1:1 with matching `TNode` types. Debug assertions verify gap writes match their owning node's boundary.
+- **Automated checks:** a registry-completeness test asserts that `FormatterRegistry` matches the test-only `SupportedKinds.All` list 1:1 with matching `TNode` types.
 - **Review enforcement:** behavioral ownership, stage ordering, and inspection exceptions are enforced by review. Output tests neither establish ownership nor grant exceptions. Before changing a principle or adding an exception, present the conflict to the human and record approved scope.
 - For each claimed architectural exception, quote the human's approval, cite its source, and state its scope. Reviewers verify the source rather than the implementer's interpretation. Test approval or "implement it" alone grants no exception.
 - Review the full formatter call sequence across all contract methods and shared helpers against agreed ownership and stage order. Hiding a pipeline in a helper or parent formatter does not establish ownership. Keep kind-specific decisions and deferred work in the owning issue/PR.

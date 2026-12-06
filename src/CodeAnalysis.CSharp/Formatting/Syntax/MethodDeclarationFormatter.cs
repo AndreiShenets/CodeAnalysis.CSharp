@@ -496,4 +496,10 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
 
         return (parent, offset);
     }
+
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        MethodDeclarationSyntax node,
+        FormatContext context
+    ) =>
+        node.TypeParameterList is { } typeParameters ? (typeParameters, node.ParameterList) : null;
 }

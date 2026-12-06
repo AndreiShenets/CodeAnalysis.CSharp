@@ -214,10 +214,7 @@ public class WidthTests
                     void M()
                     {
                         Use(
-                            (System.Func<
-                                bool,
-                                bool
-                            >)(
+                            (System.Func<bool, bool>)(
                                 x => !x
                             )
                         );

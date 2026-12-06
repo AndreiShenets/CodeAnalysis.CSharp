@@ -89,6 +89,14 @@ internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPoi
         || context.StaysSeparated(GetTokenBeforeParameterList(node), node.ParameterList)
         || context.WillBeMultiline(node.ParameterList, includeWidth);
 
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        FunctionPointerTypeSyntax node,
+        FormatContext context
+    ) =>
+        node.CallingConvention is { } convention
+            ? (convention, node.ParameterList)
+            : null;
+
     private static SyntaxToken GetTokenBeforeParameterList(FunctionPointerTypeSyntax node) =>
         node.CallingConvention?.GetLastToken() ?? node.AsteriskToken;
 }

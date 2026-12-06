@@ -147,7 +147,14 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.WhileKeyword or SyntaxKind.SemicolonToken
-            ? (parent, 0u)
-            : context.GetDefaultChildBaseline(parent, child);
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.WhileKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.WhileKeyword or SyntaxKind.SemicolonToken
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

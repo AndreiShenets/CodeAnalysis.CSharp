@@ -31,6 +31,12 @@ internal interface ISyntaxFormatter
         SyntaxNodeOrToken child,
         FormatContext context
     );
+
+    /// <summary>
+    /// Returns a competing horizontal child pair whose Stage 3 visit order swaps (<c>Right</c> before <c>Left</c>),
+    /// or <see langword="null"/> for the default left-to-right order.
+    /// </summary>
+    (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(SyntaxNode node, FormatContext context);
 }
 
 /// <summary>
@@ -61,6 +67,9 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
     ) =>
         GetChildBaseline((TNode)parent, child, context);
 
+    (SyntaxNode Left, SyntaxNode Right)? ISyntaxFormatter.GetWidthPriorityPair(SyntaxNode node, FormatContext context) =>
+        GetWidthPriorityPair((TNode)node, context);
+
     protected virtual void NormalizeInlineSpacing(TNode node, FormatContext context)
     {
     }
@@ -85,4 +94,7 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
         FormatContext context
     ) =>
         context.GetDefaultChildBaseline(parent, child);
+
+    protected virtual (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(TNode node, FormatContext context) =>
+        null;
 }

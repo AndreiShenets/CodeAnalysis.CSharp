@@ -163,7 +163,18 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.UsingStatement
-            ? (parent, 0u)
-            : context.GetDefaultChildBaseline(parent, child);
+        context.ApplyGuardedParentheses(
+            parent,
+            child,
+            parent.UsingKeyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken,
+            child.Kind() switch
+            {
+                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.UsingStatement => (parent, 0u),
+                SyntaxKind.VariableDeclaration => (parent, context.IsLineLeading(child) ? 1u : 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            },
+            parent.AwaitKeyword
+        );
 }

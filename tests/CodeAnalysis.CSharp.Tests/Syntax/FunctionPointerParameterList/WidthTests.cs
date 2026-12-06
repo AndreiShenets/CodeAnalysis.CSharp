@@ -164,7 +164,10 @@ public class WidthTests
                     delegate* unmanaged[
                         Cdecl,
                         SuppressGCTransition
-                    ]<int, void>
+                    ]<
+                        int,
+                        void
+                    >
                         callback;
                 }
                 """

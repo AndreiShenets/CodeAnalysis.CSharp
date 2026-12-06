@@ -114,6 +114,27 @@ internal static class KeywordParenthesesLayout
         context.StaysSeparated(keyword, openParen)
         || AreParenthesesMultiline(context, openParen, contents, closeParen, includeWidth);
 
+    /// <summary>
+    /// Resolves the child baseline for a keyword-operand expression (<c>typeof</c>, <c>sizeof</c>, <c>default</c>,
+    /// <c>checked</c>, <c>unsafe</c>, <c>__makeref</c>, <c>__reftype</c>, <c>__refvalue</c>), including guarded
+    /// parentheses when protective trivia keeps <c>(</c> below the keyword.
+    /// </summary>
+    internal static (SyntaxNodeOrToken Source, uint Offset) GetKeywordOperandChildBaseline(
+        this FormatContext context,
+        SyntaxNode parent,
+        SyntaxNodeOrToken child,
+        SyntaxToken keyword,
+        SyntaxToken openParen,
+        SyntaxToken closeParen
+    )
+    {
+        (SyntaxNodeOrToken Source, uint Offset) relation =
+            context.GetAttachedChildBaseline(parent, child)
+            ?? (child.Is(closeParen) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+
+        return context.ApplyGuardedParentheses(parent, child, keyword, openParen, closeParen, relation);
+    }
+
     private static BoundaryLayout EntryLayout(uint baseline, bool breakRequired) =>
         BoundaryLayout.Attached(baseline + 1, breakRequired)
             .WithCommentIndent(baseline + 1);

@@ -184,6 +184,12 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         return (parent, sameLine ? 0u : 1u);
     }
 
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        LocalFunctionStatementSyntax node,
+        FormatContext context
+    ) =>
+        node.TypeParameterList is { } typeParameters ? (typeParameters, node.ParameterList) : null;
+
     private static void ReformatStructure(
         LocalFunctionStatementSyntax node,
         FormatContext context,
