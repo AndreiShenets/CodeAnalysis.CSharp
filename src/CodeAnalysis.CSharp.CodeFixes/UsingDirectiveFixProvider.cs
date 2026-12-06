@@ -3,6 +3,8 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.UsingDirectives;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
@@ -50,7 +52,8 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
     protected abstract IEnumerable<TextChange> GetChanges(
         SyntaxList<UsingDirectiveSyntax> usings,
         ISet<UsingDirectiveSyntax> reported,
-        SourceText text
+        SourceText text,
+        string lineEnding
     );
 
     private async Task<Document> FixDocumentAsync(
@@ -68,12 +71,18 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
 
         SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
+        string lineEnding =
+            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+                .GetOptions(root.SyntaxTree)
+                .ToFormattingOptions()
+                .GetLineEnding(root, cancellationToken);
+
         IEnumerable<TextChange> changes =
             diagnostics
                 .Select(diagnostic => root.FindUsing(diagnostic.Location.SourceSpan))
                 .OfType<UsingDirectiveSyntax>()
                 .GroupBy(static directive => directive.Parent!)
-                .SelectMany(list => GetChanges(list.Key.GetUsings(), new HashSet<UsingDirectiveSyntax>(list), text))
+                .SelectMany(list => GetChanges(list.Key.GetUsings(), new HashSet<UsingDirectiveSyntax>(list), text, lineEnding))
                 .OrderBy(static change => change.Span.Start);
 
         return document.WithText(text.WithChanges(changes));

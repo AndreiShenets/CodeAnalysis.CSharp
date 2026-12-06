@@ -299,6 +299,26 @@ public sealed class UnsortedUsingsTests
                 """
             );
 
+#pragma warning disable ASCA0001
+    [Test]
+    public Task Fix_separates_usings_with_the_configured_line_ending() =>
+        new UsingDirectiveVerifier<UnsortedUsingsAnalyzer, UnsortedUsingsFixProvider>
+        {
+            EditorConfig =
+                """
+                root = true
+                [*.cs]
+                end_of_line = crlf
+                """
+        }
+            .VerifyFixAsync(
+                "using System.Linq; ↓using System;↑",
+                "using System;
+" +
+                "using System.Linq;"
+            );
+#pragma warning restore ASCA0001
+
     [Test]
     public Task No_diagnostic_in_generated_code() =>
         new UsingDirectiveVerifier<UnsortedUsingsAnalyzer, UnsortedUsingsFixProvider>()

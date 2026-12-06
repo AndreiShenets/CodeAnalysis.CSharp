@@ -22,7 +22,8 @@ internal sealed class UnusedUsingFixProvider()
     protected override IEnumerable<TextChange> GetChanges(
         SyntaxList<UsingDirectiveSyntax> usings,
         ISet<UsingDirectiveSyntax> reported,
-        SourceText text
+        SourceText text,
+        string lineEnding
     )
     {
         // Content after a file-scoped namespace or an extern alias keeps its separating blank line.

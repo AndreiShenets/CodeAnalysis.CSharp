@@ -59,8 +59,7 @@ internal sealed class UnusedUsingAnalyzer
         }
 
         SemanticModel model =
-            tree.Options.DocumentationMode
-            == DocumentationMode.None
+            tree.Options.DocumentationMode == DocumentationMode.None
                 ? documentedCopy.Value.GetSemanticModel(tree)
                 : context.SemanticModel;
 

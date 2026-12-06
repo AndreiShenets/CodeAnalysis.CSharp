@@ -19,7 +19,8 @@ internal sealed class UnsortedUsingsFixProvider()
     protected override IEnumerable<TextChange> GetChanges(
         SyntaxList<UsingDirectiveSyntax> usings,
         ISet<UsingDirectiveSyntax> reported,
-        SourceText text
+        SourceText text,
+        string lineEnding
     )
     {
         UsingDirectiveSyntax first = usings[0];
@@ -40,7 +41,7 @@ internal sealed class UnsortedUsingsFixProvider()
                 .OrderBy(static directive => directive, UsingDirectiveComparer.Instance)
                 .Select(directive => GetMovedText(directive, first, start, text).TrimEnd());
 
-        yield return new TextChange(TextSpan.FromBounds(start, end), string.Join(GetLineBreak(text), sorted));
+        yield return new TextChange(TextSpan.FromBounds(start, end), string.Join(lineEnding, sorted));
     }
 
     private static string GetMovedText(
@@ -53,13 +54,4 @@ internal sealed class UnsortedUsingsFixProvider()
             ? text.ToString(TextSpan.FromBounds(firstStart, directive.FullSpan.End))
             : directive.GetLeadingTrivia().GetTextWithoutBlankLines()
                 + text.ToString(TextSpan.FromBounds(directive.SpanStart, directive.FullSpan.End));
-
-    private static string GetLineBreak(SourceText text)
-    {
-        TextLine line = text.Lines[0];
-
-        return line.End == line.EndIncludingLineBreak
-            ? "\n"
-            : text.ToString(TextSpan.FromBounds(line.End, line.EndIncludingLineBreak));
-    }
 }
