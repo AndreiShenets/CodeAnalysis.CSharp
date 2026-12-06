@@ -6,6 +6,7 @@ internal sealed record FormattingOptions
     internal const string IndentStyleOptionName = "indent_style";
     internal const string IndentSizeOptionName = "indent_size";
     internal const string EndOfLineOptionName = "end_of_line";
+    internal const string InsertFinalNewlineOptionName = "insert_final_newline";
 
     internal const uint DefaultMaxLineLength = 120;
     internal const IndentStyle DefaultIndentStyle = IndentStyle.Space;

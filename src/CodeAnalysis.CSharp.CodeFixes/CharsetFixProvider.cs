@@ -20,7 +20,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 [Shared]
 internal sealed class CharsetFixProvider : CodeFixProvider
 {
-    public override ImmutableArray<string> FixableDiagnosticIds { get; } = [DiagnosticIds.Asca0004UnexpectedCharset];
+    public override ImmutableArray<string> FixableDiagnosticIds { get; } = [DiagnosticIds.Asca0005UnexpectedCharset];
 
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
@@ -36,7 +36,7 @@ internal sealed class CharsetFixProvider : CodeFixProvider
             CodeAction.Create(
                 "Save in the configured charset",
                 ct => FixDocumentAsync(document, ct),
-                $"AndreiShenets.CodeAnalysis.{DiagnosticIds.Asca0004UnexpectedCharset}"
+                $"AndreiShenets.CodeAnalysis.{DiagnosticIds.Asca0005UnexpectedCharset}"
             );
 
         context.RegisterCodeFix(codeAction, context.Diagnostics);

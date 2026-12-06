@@ -43,9 +43,21 @@ internal static class DiagnosticRules
             helpLinkUri: HelpLinkUri
         );
 
+    internal static DiagnosticDescriptor FinalNewline { get; } =
+        new(
+            DiagnosticIds.Asca0004FinalNewline,
+            title: "Final newline",
+            messageFormat: "Make the end of the file match insert_final_newline",
+            category: "Formatting",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: null,
+            helpLinkUri: HelpLinkUri
+        );
+
     internal static DiagnosticDescriptor UnexpectedCharset { get; } =
         new(
-            DiagnosticIds.Asca0004UnexpectedCharset,
+            DiagnosticIds.Asca0005UnexpectedCharset,
             title: "Unexpected file charset",
             messageFormat: "Save the file as {0}",
             category: "Formatting",
