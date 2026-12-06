@@ -42,4 +42,16 @@ internal static class DiagnosticRules
             description: null,
             helpLinkUri: HelpLinkUri
         );
+
+    internal static DiagnosticDescriptor FinalNewline { get; } =
+        new(
+            DiagnosticIds.Asca0004FinalNewline,
+            title: "Final newline",
+            messageFormat: "Make the end of the file match insert_final_newline",
+            category: "Formatting",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: null,
+            helpLinkUri: HelpLinkUri
+        );
 }

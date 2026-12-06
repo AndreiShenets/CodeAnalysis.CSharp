@@ -15,6 +15,7 @@ All rules are warnings by default and have a code fix.
 - `ASCA0001` — code layout follows structural honesty.
 - `ASCA0002` — a `using` directive is unused. It finds the same usings as `IDE0005` but also works in `dotnet build` without `GenerateDocumentationFile`, so turn `IDE0005` off. To see usages in documentation comments, such a build compiles the project in memory a second time. Files with `#if`-disabled code or compile errors are skipped; a `global using` is reported only when no project file has either.
 - `ASCA0003` — `using` directives are unsorted or have blank lines between them. The order is `global` usings, then namespaces, `static` usings and aliases, with `System` first and the rest alphabetical. It has no settings and matches the IDE's "Sort Usings" with `dotnet_sort_system_directives_first = true` and `dotnet_separate_import_directive_groups = false`. A list with a preprocessor directive inside it is skipped.
+- `ASCA0004` — the end of the file does not match `insert_final_newline`. `true` requires a final newline and allows extra ones; `false` allows none. Without the setting, and in empty files, nothing is reported.
 
 ### Configuration
 
@@ -36,6 +37,7 @@ Supported settings:
 - `indent_style` with default `space` when omitted or invalid
 - `indent_size` with default `4` when omitted, invalid, or outside `1`–`16`
 - `end_of_line` with no package-specific default; when omitted or invalid, the formatter preserves inferred line endings from the input
+- `insert_final_newline` with no package-specific default; when omitted or invalid, the end of the file is not checked
 
 Setting behavior:
 
@@ -43,5 +45,6 @@ Setting behavior:
 - `indent_style` indentation style to be applied when reformatting
 - `indent_size` in case of `space` indentation style, the indentation size to be applied
 - `end_of_line` forces a specific line-ending style when set to `lf`, `cr`, or `crlf`; otherwise the formatter preserves inferred input line endings
+- `insert_final_newline` requires (`true`) or forbids (`false`) a newline at the end of the file; a missing one is added with the `end_of_line` or inferred line ending
 
 For a complete recommended `.editorconfig` pairing this package with standard .NET / Roslyn diagnostics (disabling conflicting `IDE0055` and `IDE2001`–`IDE2006`), see this repository's [`.editorconfig`](.editorconfig).
