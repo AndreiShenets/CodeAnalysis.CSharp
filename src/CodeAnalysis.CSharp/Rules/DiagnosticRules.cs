@@ -4,6 +4,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Rules;
 
 internal static class DiagnosticRules
 {
+    private const string HelpLinkUri = "https://github.com/AndreiShenets/CodeAnalysis.CSharp#readme";
+
     internal static DiagnosticDescriptor StructurallyHonestLayout { get; } =
         new(
             DiagnosticIds.Asca0001StructuralHonesty,
@@ -13,7 +15,7 @@ internal static class DiagnosticRules
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             description: null,
-            helpLinkUri: "https://github.com/AndreiShenets/CodeAnalysis.CSharp#readme"
+            helpLinkUri: HelpLinkUri
         );
 
     internal static DiagnosticDescriptor UnusedUsing { get; } =
@@ -25,7 +27,7 @@ internal static class DiagnosticRules
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             description: null,
-            helpLinkUri: null,
+            helpLinkUri: HelpLinkUri,
             WellKnownDiagnosticTags.Unnecessary
         );
 
@@ -37,6 +39,7 @@ internal static class DiagnosticRules
             category: "Formatting",
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
-            description: null
+            description: null,
+            helpLinkUri: HelpLinkUri
         );
 }
