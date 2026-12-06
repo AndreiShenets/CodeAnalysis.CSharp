@@ -391,8 +391,7 @@ public sealed class TrailingWhitespaceTests
                 """
         }
             .VerifyNoDiagnosticAsync(
-                "class C;  
-"
+                "class C;  \n"
             );
 
     [Test]
