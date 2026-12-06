@@ -509,8 +509,8 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                [System.Obsolete] struct D<T>↓(
-                )↑ where T : class { }
+                ↓[System.Obsolete] struct D<T>(
+                ) where T : class { }↑
                 """,
                 """
                 [System.Obsolete]

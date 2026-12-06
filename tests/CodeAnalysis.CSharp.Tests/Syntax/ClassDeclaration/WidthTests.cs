@@ -596,8 +596,8 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                [System.Obsolete] class D<T>↓(
-                )↑ : System.Object where T : class { }
+                ↓[System.Obsolete] class D<T>(
+                ) : System.Object where T : class { }↑
                 """,
                 """
                 [System.Obsolete]

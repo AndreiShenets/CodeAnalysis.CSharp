@@ -1,6 +1,6 @@
 # Performance Testing Guide
 
-This document defines what we measure, how to run repeatable performance tests, and how to record results in `docs/performance/YYYY_MM_DD.md`.
+This document defines what we measure, how to run repeatable performance tests, and how to record results in `docs/performance/YYYY_MM_DD_HHmm.md`.
 
 ## Prerequisites
 
@@ -21,9 +21,9 @@ Every performance report covers four layers:
 1. **End-to-End Solution & CLI**
    - Full test suite: `dotnet test -c Release --no-build` (wall-clock duration + pass/skip counts).
    - `dotnet format analyzers` on `tests/Sample.Project` (reset `tests/Sample.Project` via `git checkout -- tests/Sample.Project` before each run).
-2. **`tests/Sample.Project` In-Process Breakdown** (`27` files, `123` diagnostics across `22` files)
+2. **`tests/Sample.Project` In-Process Breakdown** (`27` files, `100` diagnostics across `22` files)
    - Analysis — already formatted (`0` diagnostics, IDE steady state).
-   - Analysis — unformatted (`123` diagnostics).
+   - Analysis — unformatted (`100` diagnostics).
    - Single fix across all 27 files.
    - Fix All — per document.
    - Fix All — whole project (verify output matches single fix on 27/27 files and converges in 1 pass).
@@ -58,13 +58,13 @@ pwsh scripts/perf-baseline.ps1 -Steps Memory -OutDir artifacts/perf/run
 
 ## Recording Results
 
-Save each completed report in `docs/performance/` using the date prefix:
+Save each completed report in `docs/performance/` using the date and 24-hour local time prefix, so reports sort in run order:
 
 ```text
-docs/performance/YYYY_MM_DD.md
+docs/performance/YYYY_MM_DD_HHmm.md
 ```
 
-(If multiple distinct runs happen on the same date, add a short suffix such as `YYYY_MM_DD_staged.md`.)
+(An optional short suffix names the run, such as `YYYY_MM_DD_HHmm_staged.md`.)
 
 Every result file must record:
 1. **Header metadata**: date, git commit SHA / branch, CPU / RAM / OS, `.NET` SDK & runtime version, Roslyn version, build configuration (`Release`), and iteration count (`×5` median or `×1`).

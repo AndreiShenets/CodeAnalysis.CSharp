@@ -161,7 +161,7 @@ public class WidthTests
                         scoped System.Span<int> first ↓= default↑;
 
                         scoped ↓System
-                            .Span<int>↑ joined = default;
+                            .Span<int>↑ joined ↓= default↑;
                     }
                 }
                 """,

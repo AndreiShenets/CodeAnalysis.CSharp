@@ -208,6 +208,7 @@ public class LayoutTests
 
     // Escaped: whitespace-only content lines are the subject. A line shorter than the old closer
     // indentation decodes as empty and becomes empty; a longer one keeps its excess whitespace.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(LiteralExpressionSyntax),
@@ -222,11 +223,31 @@ public class LayoutTests
     )]
     public Task Fix_shift_keeps_decoded_whitespace_only_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\n{\n    string F =\n        ↓\"\"\"\n            first\n  \n                \n            last\n            \"\"\"↑;\n}\n",
-            "class C\n{\n    string F =\n        \"\"\"\n        first\n\n            \n        last\n        \"\"\";\n}\n"
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        ↓\"\"\"\n" +
+            "            first\n" +
+            "  \n" +
+            "                \n" +
+            "            last\n" +
+            "            \"\"\"↑;\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        \"\"\"\n" +
+            "        first\n" +
+            "\n" +
+            "            \n" +
+            "        last\n" +
+            "        \"\"\";\n" +
+            "}\n"
         );
+#pragma warning restore ASCA0001
 
     // Escaped: exact content line endings are the subject; they are part of the value.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(LiteralExpressionSyntax),
@@ -241,11 +262,27 @@ public class LayoutTests
     )]
     public Task Fix_shift_keeps_content_line_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\r\n{\r\n    string F =\r\n        ↓\"\"\"\r\n            first\n            second\r\n            \"\"\"↑;\r\n}\r\n",
-            "class C\r\n{\r\n    string F =\r\n        \"\"\"\r\n        first\n        second\r\n        \"\"\";\r\n}\r\n"
+            "class C\r\n" +
+            "{\r\n" +
+            "    string F =\r\n" +
+            "        ↓\"\"\"\r\n" +
+            "            first\n" +
+            "            second\r\n" +
+            "            \"\"\"↑;\r\n" +
+            "}\r\n",
+            "class C\r\n" +
+            "{\r\n" +
+            "    string F =\r\n" +
+            "        \"\"\"\r\n" +
+            "        first\n" +
+            "        second\r\n" +
+            "        \"\"\";\r\n" +
+            "}\r\n"
         );
+#pragma warning restore ASCA0001
 
     // Escaped: without whitespace between them, the bare CR and LF become one CRLF.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(LiteralExpressionSyntax),
@@ -261,11 +298,29 @@ public class LayoutTests
     )]
     public Task Fix_cr_lf_boundary_stays_separate_inside_literal() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\n{\n    string F =\n        ↓\"\"\"\n            first\r  \n            last\n            \"\"\"↑;\n}\n",
-            "class C\n{\n    string F =\n        \"\"\"\n        first\r        \n        last\n        \"\"\";\n}\n"
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        ↓\"\"\"\n" +
+            "            first\r" +
+            "  \n" +
+            "            last\n" +
+            "            \"\"\"↑;\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        \"\"\"\n" +
+            "        first\r" +
+            "        \n" +
+            "        last\n" +
+            "        \"\"\";\n" +
+            "}\n"
         );
+#pragma warning restore ASCA0001
 
     // At column zero there is no whitespace prefix the compiler can strip to keep the breaks apart.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(LiteralExpressionSyntax),
@@ -282,10 +337,18 @@ public class LayoutTests
     public Task No_diagnostic_when_cr_lf_boundary_cannot_survive_zero_indent() =>
         StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
-            .VerifyAsync("\"\"\"\n    first\r  \n    last\n    \"\"\".ToString();\n");
+            .VerifyAsync(
+                "\"\"\"\n" +
+                "    first\r" +
+                "  \n" +
+                "    last\n" +
+                "    \"\"\".ToString();\n"
+            );
+#pragma warning restore ASCA0001
 
     // Escaped: tab indentation is the subject. The closer's old indentation is replaced on every
     // line, so a tab prefix becomes the configured spaces without changing the value.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(LiteralExpressionSyntax),
@@ -300,7 +363,22 @@ public class LayoutTests
     )]
     public Task Fix_shift_replaces_tab_closer_indentation_on_every_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\n{\n    string F =\n        ↓\"\"\"\n\tfirst\n\t  nested\n\t\"\"\"↑;\n}\n",
-            "class C\n{\n    string F =\n        \"\"\"\n        first\n          nested\n        \"\"\";\n}\n"
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        ↓\"\"\"\n" +
+            "\tfirst\n" +
+            "\t  nested\n" +
+            "\t\"\"\"↑;\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        \"\"\"\n" +
+            "        first\n" +
+            "          nested\n" +
+            "        \"\"\";\n" +
+            "}\n"
         );
+#pragma warning restore ASCA0001
 }

@@ -123,8 +123,8 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        ↓case 1 +
-                                2:↑
+                        ↓case 1
+                                + 2:↑
                             break;
                     }
                 }

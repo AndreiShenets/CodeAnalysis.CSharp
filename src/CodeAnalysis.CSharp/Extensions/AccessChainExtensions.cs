@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
-/// <summary>Syntax queries for access chains; <see cref="AccessChain"/> holds the chain's layout model.</summary>
+/// <summary>Syntax queries for access chains.</summary>
 internal static class AccessChainExtensions
 {
     extension(ExpressionSyntax node)
@@ -27,11 +28,6 @@ internal static class AccessChainExtensions
             return current;
         }
 
-        /// <summary>Builds the model of the chain containing a node.</summary>
-        /// <example>For <c>items.FilterBy</c> in <c>items.FilterBy(value).OrderBy(value)</c>, the chain
-        /// <c>items.FilterBy(value).OrderBy(value)</c>.</example>
-        internal AccessChain GetAccessChain() => AccessChain.Create(node.GetAccessChainRoot());
-
         /// <summary>
         /// Tests whether an expression is the outermost expression of a chain with at least one member access or
         /// <c>?.</c> hop.
@@ -45,22 +41,38 @@ internal static class AccessChainExtensions
                 return false;
             }
 
-            return HasHop(node);
+            // Iterative, so a deep chain cannot overflow the stack.
+            Stack<ExpressionSyntax> pending = new();
+            pending.Push(node);
 
-            static bool HasHop(ExpressionSyntax? current) =>
-                current switch
+            while (pending.Count > 0)
+            {
+                switch (pending.Pop())
                 {
-                    MemberAccessExpressionSyntax => true,
-                    ConditionalAccessExpressionSyntax access =>
-                        access.GetConditionalBinding() is MemberBindingExpressionSyntax
-                        || HasHop(access.WhenNotNull)
-                        || HasHop(access.Expression),
-                    InvocationExpressionSyntax invocation => HasHop(invocation.Expression),
-                    ElementAccessExpressionSyntax access => HasHop(access.Expression),
-                    PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix
-                        => HasHop(postfix.Operand),
-                    _ => false
-                };
+                    case MemberAccessExpressionSyntax:
+                        return true;
+                    case ConditionalAccessExpressionSyntax access:
+                        if (access.GetConditionalBinding() is MemberBindingExpressionSyntax)
+                        {
+                            return true;
+                        }
+
+                        pending.Push(access.Expression);
+                        pending.Push(access.WhenNotNull);
+                        break;
+                    case InvocationExpressionSyntax invocation:
+                        pending.Push(invocation.Expression);
+                        break;
+                    case ElementAccessExpressionSyntax access:
+                        pending.Push(access.Expression);
+                        break;
+                    case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix:
+                        pending.Push(postfix.Operand);
+                        break;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -69,7 +81,7 @@ internal static class AccessChainExtensions
         /// </summary>
         /// <example><c>items</c> in <c>items.Count</c> and <c>items?.Count</c>: true. The argument in
         /// <c>Use(items)</c>: false.</example>
-        internal bool IsAccessChainLink(SyntaxNode child) =>
+        private bool IsAccessChainLink(SyntaxNode child) =>
             node switch
             {
                 MemberAccessExpressionSyntax access => access.Expression == child,
@@ -82,20 +94,6 @@ internal static class AccessChainExtensions
                 _ => false
             };
 
-        /// <summary>
-        /// Counts the chain segments of an expression that invoke something, <c>nameof(...)</c> included.
-        /// A non-chain expression has none.
-        /// </summary>
-        /// <example><c>other.FilterBy(value).OrderBy(value)</c> and <c>other.FilterBy(value).OrderBy(value)!</c>: 2.
-        /// <c>other.Settings.OrderBy(value)</c>: 1. <c>nameof(value)</c>: 1.</example>
-        internal int CountCallSegments() =>
-            node is InvocationExpressionSyntax
-                or MemberAccessExpressionSyntax
-                or ConditionalAccessExpressionSyntax
-                or ElementAccessExpressionSyntax
-                or PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression }
-                ? AccessChain.Create(node).CallSegmentCount
-                : 0;
     }
 
     extension(ConditionalAccessExpressionSyntax node)
@@ -132,19 +130,4 @@ internal static class AccessChainExtensions
         }
     }
 
-    extension(SyntaxNode block)
-    {
-        /// <summary>
-        /// Returns the chain a block (an argument list or bracketed argument list) is attached to, or null when its
-        /// host is not an invocation, element access or element binding.
-        /// </summary>
-        /// <example>For <c>(value)</c> in <c>Use(items.FilterBy(value))</c>, the chain <c>items.FilterBy(value)</c>;
-        /// for <c>[0]</c> in <c>fixed int buffer[4]</c>, null.</example>
-        internal AccessChain? GetAttachedAccessChain() =>
-            block.Parent is InvocationExpressionSyntax
-                or ElementAccessExpressionSyntax
-                or ElementBindingExpressionSyntax
-                ? ((ExpressionSyntax)block.Parent).GetAccessChain()
-                : null;
-    }
 }

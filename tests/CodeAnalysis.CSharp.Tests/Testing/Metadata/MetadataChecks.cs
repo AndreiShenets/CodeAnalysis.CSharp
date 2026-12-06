@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Formatting;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 public sealed class MetadataChecks
 {
-    // Formatter Verify cases require metadata. Extension units and syntax-class walker tests do not use Verify.
+    // Formatter Verify cases require metadata. Extension units and syntax-class baseline tests do not use Verify.
     [Test]
     public async Task Active_formatter_cases_have_valid_unique_metadata()
     {
@@ -22,7 +22,11 @@ public sealed class MetadataChecks
                 [typeof(IdentityTests)] = "Attribute identity and validity contract.",
                 [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
                 [typeof(TreeAnalysisTests)] = "Roslyn FilterSpan and diagnostic-selection integration; not formatter Verify cases.",
-                [typeof(ReplacementContextTests)] = "Shared replacement-context units, not formatter Verify cases.",
+                [typeof(GapTableTests)] = "Formatting engine gap-table units, not formatter Verify cases.",
+                [typeof(GapTriviaTests)] = "Formatting engine gap-trivia units, not formatter Verify cases.",
+                [typeof(StagedFormatterTests)] = "Formatting engine regressions, not formatter Verify cases.",
+                [typeof(FormatContextTests)] = "Formatting engine context units, not formatter Verify cases.",
+                [typeof(FormatterRegistryTests)] = "Formatter registry completeness, not formatter Verify cases.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 
@@ -36,7 +40,7 @@ public sealed class MetadataChecks
 
         foreach (Type type in formatterTestTypes)
         {
-            if (type.Name == "WalkerTests"
+            if (type.Name == "BaselineTests"
                 && type.Namespace is { } ns
                 && ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.", StringComparison.Ordinal)
             )

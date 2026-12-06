@@ -90,4 +90,40 @@ public class HostTests
             }
             """"
         );
+
+    // A raw string whose first content line starts with an interpolation moves with its opener.
+    [Test]
+    [TestArea(
+        typeof(InterpolatedStringExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_arrow_value_move_realigns_raw_string_starting_with_interpolation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """"
+            class C
+            {
+                string M(int x) ↓=>
+                        $"""
+                          {x} first
+                          text {x}
+                          """↑;
+            }
+            """",
+            """"
+            class C
+            {
+                string M(int x) =>
+                    $"""
+                    {x} first
+                    text {x}
+                    """;
+            }
+            """"
+        );
 }

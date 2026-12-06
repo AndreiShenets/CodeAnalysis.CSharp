@@ -6,7 +6,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 - Supported .NET: the latest LTS and STS releases (currently .NET 10 and .NET 11). Test fixtures compile against .NET 11 reference assemblies by default, so they use current language and runtime features directly.
 - When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs. Show max line length with `↓` if applicable.
-- Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test.
+- Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test. Write an escaped multiline string as one literal per line, each ending with its line-ending escape and a trailing `+`, and wrap the statement or test in `#pragma warning disable ASCA0001` / `restore` at column 0 so the formatter keeps the trailing operators.
 - Write `No_diagnostic_`/`No_diagnostics_`, `Fix_`, and `Diagnostic_` cases as separate, parameterless tests with complete literal fixtures. Do not use `[Arguments]` or other data-driven parameterization for these cases.
 
 ## Code formatting rules
@@ -47,4 +47,4 @@ Single-context: root `GLOSSARY.md` and `docs/adr/`. Before exploring domain conc
 
 ### Performance testing
 
-Before running benchmarks, profiling, or recording dated results (`docs/performance/YYYY_MM_DD.md`), read `docs/performance/README.md`.
+Before running benchmarks, profiling, or recording dated results (`docs/performance/YYYY_MM_DD_HHmm.md`), read `docs/performance/README.md`.

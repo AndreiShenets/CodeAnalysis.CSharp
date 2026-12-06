@@ -111,6 +111,7 @@ public class TriviaTests
         );
 
     // Escaped: the directive's own bare CR and the final bare CR are the subject.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(CompilationUnitSyntax),
@@ -129,11 +130,16 @@ public class TriviaTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "#nullable enable\r\r↓↑",
-                "#nullable enable\n\n"
+                "#nullable enable\r" +
+                "\r" +
+                "↓↑",
+                "#nullable enable\n" +
+                "\n"
             );
+#pragma warning restore ASCA0001
 
     // Escaped: the EM SPACE (\u2003) before the middle /// line is the subject.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(MethodDeclarationSyntax),
@@ -162,4 +168,5 @@ public class TriviaTests
             "    void M() { }\n" +
             "}\n"
         );
+#pragma warning restore ASCA0001
 }

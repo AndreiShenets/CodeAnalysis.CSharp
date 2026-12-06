@@ -227,13 +227,13 @@ internal static class SampleScenarios
 
         results.Add(
             PerDocument(
-                "Fix All (BatchFixer, Document scope per file)",
+                "Fix All (Document scope per file)",
                 options,
                 perDocument => FixAllDocuments(engine, unformatted, equivalenceKey, provider, CancellationToken.None, perDocument)
             )
         );
 
-        Series projectScope = new() { Scenario = "sample", Case = "Sample.Project", Size = $"{sample.UserDocuments.Length} files", Op = "Fix All (BatchFixer, Project scope)" };
+        Series projectScope = new() { Scenario = "sample", Case = "Sample.Project", Size = $"{sample.UserDocuments.Length} files", Op = "Fix All (Project scope)" };
         Solution? projectResult = null;
 
         Measure.Run(

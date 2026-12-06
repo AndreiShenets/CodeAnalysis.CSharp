@@ -99,6 +99,7 @@ public class LayoutTests
         );
 
     // Escaped: the opening CR and following LF belong to different tokens.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(InterpolatedStringExpressionSyntax),
@@ -115,11 +116,27 @@ public class LayoutTests
     )]
     public Task Fix_cr_lf_boundary_stays_separate_after_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\n{\n    string F =\n        ↓$\"\"\"\r  \n            name: {1}\n            \"\"\"↑;\n}\n",
-            "class C\n{\n    string F =\n        $\"\"\"\r        \n        name: {1}\n        \"\"\";\n}\n"
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        ↓$\"\"\"\r" +
+            "  \n" +
+            "            name: {1}\n" +
+            "            \"\"\"↑;\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        $\"\"\"\r" +
+            "        \n" +
+            "        name: {1}\n" +
+            "        \"\"\";\n" +
+            "}\n"
         );
+#pragma warning restore ASCA0001
 
     // Escaped: the final content CR and the closing delimiter's LF belong to different tokens.
+#pragma warning disable ASCA0001
     [Test]
     [TestArea(
         typeof(InterpolatedStringExpressionSyntax),
@@ -136,9 +153,24 @@ public class LayoutTests
     )]
     public Task Fix_cr_lf_boundary_stays_separate_before_closer() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\n{\n    string F =\n        ↓$\"\"\"\n            name: {1}\r  \n            \"\"\"↑;\n}\n",
-            "class C\n{\n    string F =\n        $\"\"\"\n        name: {1}\r        \n        \"\"\";\n}\n"
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        ↓$\"\"\"\n" +
+            "            name: {1}\r" +
+            "  \n" +
+            "            \"\"\"↑;\n" +
+            "}\n",
+            "class C\n" +
+            "{\n" +
+            "    string F =\n" +
+            "        $\"\"\"\n" +
+            "        name: {1}\r" +
+            "        \n" +
+            "        \"\"\";\n" +
+            "}\n"
         );
+#pragma warning restore ASCA0001
 
     [Test]
     [TestArea(

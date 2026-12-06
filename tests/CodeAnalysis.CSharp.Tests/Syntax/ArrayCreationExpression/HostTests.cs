@@ -13,26 +13,24 @@ public class HostTests
         typeof(ArrayCreationExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
+        Trigger.JoinableBreak,
+        Layout.SingleLine,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Inline = host sees the unjoined header"
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_joined_header_value_still_moves_below_inline_equals() =>
+    public Task Fix_joined_header_value_stays_after_inline_equals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                int[] value ↓= new
+                int[] value = ↓new
                     int[] { 1 }↑;
             }
             """,
             """
             class C
             {
-                int[] value =
-                    new int[] { 1 };
+                int[] value = new int[] { 1 };
             }
             """
         );

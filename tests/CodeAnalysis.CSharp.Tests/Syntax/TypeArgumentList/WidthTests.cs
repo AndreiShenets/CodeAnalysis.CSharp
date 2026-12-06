@@ -504,4 +504,36 @@ public class WidthTests
                 }
                 """
             );
+
+    // The joined omitted list adds no width: the joined line ends exactly at the limit.
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(TypeOfExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.At,
+        MaxLineLength = 41,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joined_omitted_list_ends_exactly_at_width_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(41)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    object t = typeof(System.Func↓<
+                            ,,,,>↑);
+                }
+                """,
+                """
+                class C
+                {
+                    object t = typeof(System.Func<,,,,>);
+                }
+                """
+            );
 }

@@ -10,15 +10,6 @@ Behavior of ASCA0001 and its code fix that looks like a defect but is accepted. 
 - **Comment contents are not analyzed.** A comment, documentation comment included, only realigns to the syntax indentation as one block: every line shifts by the same amount. What the shift means inside the comment, such as CDATA text in a `/** */` comment, is not considered.
 - **Only the supported language versions are targeted.** The formatter targets the C# versions of the supported .NET releases (.NET 10 and .NET 11). Output may use newer syntax, such as line breaks inside a non-verbatim interpolation, that fails under an older pinned `LangVersion` (CS8967 below C# 11).
 
-## Known limitations
-
-Performance work is planned; these are known and not new findings:
-
-- Multiline prediction cost doubles per nesting level.
-- A document-wide Fix All is slow, and spacing checks are quadratic on large collections.
-- Context rebuilds in `StructuralHonestyIndentationWalker.ReplaceInContext` cost about the tree depth per lookup.
-- A chain of about 1,000 or more binary operands overflows Roslyn's recursive rewriter. Its test is skipped.
-
 ## Test coverage
 
 - **The Roslyn 5.9 build is compiled, not tested.** CI builds the LTS package against Roslyn 5.9, but the test suite runs only against Roslyn 5.12.

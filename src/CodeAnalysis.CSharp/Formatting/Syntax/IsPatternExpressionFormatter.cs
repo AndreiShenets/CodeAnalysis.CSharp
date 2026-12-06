@@ -1,0 +1,126 @@
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
+
+/// <summary>
+/// Places <c>is</c> as a leading part of its pattern at the expression baseline B. A whitespace-only
+/// <c>is</c>/pattern break joins with one space, whether <c>is</c> trails or leads. When
+/// <see cref="WillMoveIs"/> selects it, an inline <c>is</c> moves with the joined pattern to its own line at
+/// B + 1. A leading <c>is</c> stays at B + 1 without gaps. Protective trivia after <c>is</c> keeps the
+/// pattern on its own line at B + 1. Expression and pattern interiors stay with their owners.
+/// </summary>
+/// <example>At baseline 2 with default options:
+/// <code>
+/// // Before:
+///         return person is {
+///             Name: "A",
+///             Age: &gt; 18
+///         };
+/// // After:
+///         return person
+///             is {
+///                 Name: "A",
+///                 Age: &gt; 18
+///             };
+/// // Before:
+///         return o is
+///
+///         not null;
+/// // After:
+///         return o is not null;
+/// </code></example>
+internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternExpressionSyntax>
+{
+    internal static IsPatternExpressionFormatter Instance { get; } = new();
+
+    protected override void NormalizeInlineSpacing(IsPatternExpressionSyntax node, FormatContext context) =>
+        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+
+    private static InlineSeparator? InlineSeparatorFor(
+        IsPatternExpressionSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
+        (left, right) switch
+        {
+            _ when left.Is(node.IsKeyword) => InlineSeparator.Space,
+            _ when left.Is(node.Expression) => InlineSeparator.Space,
+            _ => null
+        };
+
+    protected override void Join(IsPatternExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.IsKeyword, node.Pattern, InlineSeparator.Space);
+
+    protected override void ReformatLayout(IsPatternExpressionSyntax node, FormatContext context)
+    {
+        uint indentCount = context.GetBaseline(node);
+        bool isLeading = !context.OnSameLine(node.Expression, node.IsKeyword);
+
+        bool moveIs = !isLeading && WillMoveIs(node, context, includeWidth: true);
+
+        _ = context.ReformatBoundary(
+            node.Expression,
+            node.IsKeyword,
+            BoundaryLayout.Structural(indentCount + 1, moveIs)
+        );
+
+        _ = context.ReformatBoundary(
+            node.IsKeyword,
+            node.Pattern,
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
+    }
+
+    protected override bool WillBeMultiline(IsPatternExpressionSyntax node, FormatContext context, bool includeWidth) =>
+        context.IsMultilineByDirectParts(node, includeWidth)
+        || WillMoveIs(node, context, includeWidth);
+
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        IsPatternExpressionSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (child.Is(parent.Pattern) && !context.IsLineLeading(child) && context.IsLineLeading(parent.IsKeyword)
+            ? (parent.IsKeyword, 0u)
+            : context.GetDefaultChildBaseline(parent, child));
+
+    private const uint PatternTextLimit = 50;
+
+    private static bool WillMoveIs(IsPatternExpressionSyntax node, FormatContext context, bool includeWidth)
+    {
+        if (context.WillBeMultiline(node.Pattern, includeWidth))
+        {
+            return (
+                    !IsDelimited(node.Pattern)
+                    && !context.WillBeContinuationOnlyMultiline(node.Pattern)
+                )
+                || !context.FollowsNarrowLeftPart(node.IsKeyword);
+        }
+
+        return context.IsSyntaxWidthExceeded(
+                node.Pattern.GetFirstToken(),
+                node.Pattern.GetLastToken(),
+                PatternTextLimit
+            )
+            || (
+                includeWidth
+                && context.IsMaxLineLengthExceeded(node.IsKeyword)
+                && !context.FollowsNarrowLeftPart(node.IsKeyword)
+            );
+    }
+
+    private static bool IsDelimited(PatternSyntax pattern)
+    {
+        while (pattern is UnaryPatternSyntax unary)
+        {
+            pattern = unary.Pattern;
+        }
+
+        return pattern is RecursivePatternSyntax or ListPatternSyntax or ParenthesizedPatternSyntax;
+    }
+}

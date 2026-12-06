@@ -1,0 +1,54 @@
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
+
+internal static class TypesPatternsAndQueriesQueries
+{
+    /// <summary>Joins whitespace-only breaks immediately before list commas.</summary>
+    internal static void JoinListCommas<TNode>(this FormatContext context, SeparatedSyntaxList<TNode> entries)
+        where TNode : SyntaxNode
+    {
+        for (int index = 0; index < entries.SeparatorCount; index++)
+        {
+            _ = context.JoinWhitespaceOnly(entries[index], entries.GetSeparator(index), InlineSeparator.None);
+        }
+    }
+
+    /// <summary>Gets the baseline shared with a query keyword or its following operand.</summary>
+    internal static (SyntaxNodeOrToken Source, uint Offset) GetQueryClauseChildBaseline(
+        this FormatContext context,
+        SyntaxNodeOrToken child
+    )
+    {
+        SyntaxToken first = context.FirstToken(child);
+
+        return context.IsLineLeading(child)
+            ? (context.GetLineLeadingToken(context.PreviousToken(first)), 1u)
+            : (context.GetLineLeadingToken(first), 0u);
+    }
+
+    /// <summary>Tests whether a type provides the first header token of its enclosing statement or member.</summary>
+    internal static bool StartsHost(this FormatContext context, SyntaxNode type)
+    {
+        SyntaxToken first = type.GetFirstToken();
+
+        for (SyntaxNode? ancestor = type.Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            if (context.GetFirstHeaderToken(ancestor) != first)
+            {
+                return false;
+            }
+
+            if (ancestor is StatementSyntax or MemberDeclarationSyntax)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

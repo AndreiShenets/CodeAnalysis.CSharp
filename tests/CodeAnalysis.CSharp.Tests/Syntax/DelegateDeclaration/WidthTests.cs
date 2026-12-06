@@ -358,8 +358,8 @@ public class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                delegate void LongDelegate<T>↓(
-                )↑ where T : class;
+                ↓delegate void LongDelegate<T>(
+                ) where T : class;↑
                 """,
                 """
                 delegate void

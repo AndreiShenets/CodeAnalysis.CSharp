@@ -296,4 +296,61 @@ public class WidthTests
             }
             """
         );
+
+    // The line fits through the arrow, so the expression moves below it and the parameters stay compact.
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_line_fitting_through_the_arrow_keeps_parameters_compact_while_the_expression_moves_below() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M(int value) ↓=> Outer(Inner(value, value, value), Inner(value, value))↑;
+
+                    void N()
+                    {
+                        int L(int v) ↓=> v + 1000000000 + 2000000000 + 3000↑;
+                    }
+
+                    int Outer(int a, int b) => a;
+
+                    int Inner(params int[] a) => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    int M(int value) =>
+                        Outer(
+                            Inner(value, value, value),
+                            Inner(value, value)
+                        );
+
+                    void N()
+                    {
+                        int L(int v) =>
+                            v
+                            + 1000000000
+                            + 2000000000
+                            + 3000;
+                    }
+
+                    int Outer(int a, int b) => a;
+
+                    int Inner(params int[] a) => 0;
+                }
+                """
+            );
 }

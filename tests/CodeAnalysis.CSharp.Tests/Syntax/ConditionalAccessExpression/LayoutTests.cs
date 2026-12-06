@@ -500,4 +500,45 @@ public class LayoutTests
                 }
                 """
             );
+
+    // The split question after an #if line joins its binding; the directive stays in column zero.
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.JoinableBreak,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive | TriviaKind.DisabledText
+    )]
+    public Task Fix_split_question_after_directive_joins_binding_and_keeps_directive_in_column_zero() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object? M(string? s) =>
+                    ↓s
+            #if true
+                        ?
+                        .ToString()↑;
+            #else
+                        ;
+            #endif
+            }
+            """,
+            """
+            class C
+            {
+                object? M(string? s) =>
+                    s
+            #if true
+                        ?.ToString();
+            #else
+                        ;
+            #endif
+            }
+            """
+        );
 }

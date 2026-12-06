@@ -321,14 +321,14 @@ public class LayoutTests
         typeof(BinaryExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_trailing_operator_moves_to_leading_edge_in_every_kind() =>
+    public Task Fix_trailing_operator_break_joins_in_every_kind() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -431,92 +431,70 @@ public class LayoutTests
                 void M(int a, int b, bool p, bool q, object o, string s)
                 {
                     var add =
-                        a
-                        + b;
+                        a + b;
 
                     var subtract =
-                        a
-                        - b;
+                        a - b;
 
                     var multiply =
-                        a
-                        * b;
+                        a * b;
 
                     var divide =
-                        a
-                        / b;
+                        a / b;
 
                     var modulo =
-                        a
-                        % b;
+                        a % b;
 
                     var leftShift =
-                        a
-                        << b;
+                        a << b;
 
                     var rightShift =
-                        a
-                        >> b;
+                        a >> b;
 
                     var unsignedRightShift =
-                        a
-                        >>> b;
+                        a >>> b;
 
                     var logicalOr =
-                        p
-                        || q;
+                        p || q;
 
                     var logicalAnd =
-                        p
-                        && q;
+                        p && q;
 
                     var bitwiseOr =
-                        a
-                        | b;
+                        a | b;
 
                     var bitwiseAnd =
-                        a
-                        & b;
+                        a & b;
 
                     var exclusiveOr =
-                        a
-                        ^ b;
+                        a ^ b;
 
                     var equals =
-                        a
-                        == b;
+                        a == b;
 
                     var notEquals =
-                        a
-                        != b;
+                        a != b;
 
                     var lessThan =
-                        a
-                        < b;
+                        a < b;
 
                     var lessThanOrEqual =
-                        a
-                        <= b;
+                        a <= b;
 
                     var greaterThan =
-                        a
-                        > b;
+                        a > b;
 
                     var greaterThanOrEqual =
-                        a
-                        >= b;
+                        a >= b;
 
                     var isType =
-                        o
-                        is string;
+                        o is string;
 
                     var asType =
-                        o
-                        as string;
+                        o as string;
 
                     var coalesce =
-                        o
-                        ?? s;
+                        o ?? s;
                 }
             }
             """

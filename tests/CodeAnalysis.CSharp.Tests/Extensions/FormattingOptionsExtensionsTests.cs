@@ -48,8 +48,15 @@ public class FormattingOptionsExtensionsTests
     [Test]
     public async Task CreateEndOfLineTrivia_selects_first_ending_in_mixed_source()
     {
+#pragma warning disable ASCA0001
         SyntaxNode root =
-            CSharpSyntaxTree.ParseText("// first\r\ninterface I { }\ninterface J { }\rinterface K { }").GetRoot();
+            CSharpSyntaxTree.ParseText(
+                "// first\r\n" +
+                "interface I { }\n" +
+                "interface J { }\r" +
+                "interface K { }"
+            ).GetRoot();
+#pragma warning restore ASCA0001
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
