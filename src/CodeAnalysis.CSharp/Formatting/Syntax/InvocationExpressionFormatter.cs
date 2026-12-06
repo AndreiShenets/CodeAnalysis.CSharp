@@ -58,6 +58,26 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
             ? (context.GetLineLeadingToken(parent.Expression.GetLastToken()), context.IsLineLeading(child) ? 1u : 0u)
             : context.GetDefaultChildBaseline(parent, child);
 
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        InvocationExpressionSyntax node,
+        FormatContext context
+    ) =>
+        node.Expression is GenericNameSyntax
+            || (
+                node.Expression is MemberAccessExpressionSyntax { Name: GenericNameSyntax } access
+                && (
+                    access.Expression is not (
+                        MemberAccessExpressionSyntax
+                        or InvocationExpressionSyntax
+                        or ConditionalAccessExpressionSyntax
+                        or PostfixUnaryExpressionSyntax
+                    )
+                    || context.IsStaticPath(access.Expression)
+                )
+            )
+            ? (node.Expression, node.ArgumentList)
+            : null;
+
     private static InlineSeparator? InlineSeparatorFor(
         InvocationExpressionSyntax node,
         SyntaxNodeOrToken left,

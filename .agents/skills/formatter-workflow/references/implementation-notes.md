@@ -23,7 +23,7 @@ Before using a failing helper test to justify architecture changes, check that t
 
 ### Diagnostic ownership and Fix All
 
-- **Rollback attribution:** stages 1 and 2 prepare the whole tree once, recording each node's written gaps; then analysis checks each node's Stage 3 `ReformatLayout` from a gap-table checkpoint, reports the node when any gap or token it wrote in Stage 1, 2, or 3 differs from the source text (a gap reverting to original text is no change), rolls back, and skips the reported node's subtree. Only outermost changed owners (intersecting `FilterSpan` when provided) are reported.
+- **Rollback attribution:** stages 1 and 2 prepare the whole tree once, recording each node's written gaps; then analysis checks each node's Stage 3 `ReformatLayout` from a gap-table checkpoint. When any gap or token the node wrote in Stage 1, 2, or 3 differs from the source text (a gap reverting to original text is no change), analysis rolls back its Stage 3 layout, reports the node, and skips its subtree; unchanged layouts are kept so descendants see restored breaks. Only outermost changed owners (intersecting `FilterSpan` when provided) are reported.
 - **No `FormatAfterChildren` escalation in analysis:** container blank-line reconciliation never escalates a child's expansion onto an enclosing container during analysis, keeping ASCA0001 diagnostics on the smallest meaningful syntax node.
 - **Per-document `FixAllProvider`:** document, project, and solution Fix All format each affected document once per invocation and apply its single sorted, non-overlapping `TextChange` batch.
 

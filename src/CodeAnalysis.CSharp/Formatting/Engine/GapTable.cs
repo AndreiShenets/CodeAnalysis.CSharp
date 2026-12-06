@@ -448,56 +448,6 @@ internal sealed class GapTable
         return CountBreaks(left + 1, right) == 0;
     }
 
-    /// <summary>
-    /// Tests whether the original source text from token <paramref name="first"/> through <paramref name="last"/>
-    /// spanned lines before any write.
-    /// </summary>
-    internal bool WereSpanningLines(int first, int last)
-    {
-        if (last < first)
-        {
-            return false;
-        }
-
-        for (int index = first; index <= last; index++)
-        {
-            ref Entry entry = ref _entries[index];
-
-            if ((index > first && ComputeOriginalGapBreak(index)) || ContainsLineBreak(entry.Token.Text))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool ComputeOriginalGapBreak(int gapIndex)
-    {
-        ref Entry entry = ref _entries[gapIndex];
-
-        if (entry.TrailingOwner is int owner and >= 0)
-        {
-            foreach (SyntaxTrivia trivia in _entries[owner].Token.TrailingTrivia)
-            {
-                if (ContainsLineBreak(trivia))
-                {
-                    return true;
-                }
-            }
-        }
-
-        foreach (SyntaxTrivia trivia in entry.Token.LeadingTrivia)
-        {
-            if (ContainsLineBreak(trivia))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>Tests whether the text from token <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>
     internal bool SpansLines(int first, int last)
     {

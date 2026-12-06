@@ -48,4 +48,10 @@ internal sealed class PrimaryConstructorBaseTypeFormatter : SyntaxFormatter<Prim
         child == parent.ArgumentList && !context.IsLineLeading(child)
             ? (parent.Type, 0u)
             : context.GetDefaultChildBaseline(parent, child);
+
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        PrimaryConstructorBaseTypeSyntax node,
+        FormatContext context
+    ) =>
+        (node.Type, node.ArgumentList);
 }

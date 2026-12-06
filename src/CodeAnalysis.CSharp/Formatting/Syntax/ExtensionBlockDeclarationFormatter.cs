@@ -108,6 +108,14 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
         }
     }
 
+    protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
+        ExtensionBlockDeclarationSyntax node,
+        FormatContext context
+    ) =>
+        node.TypeParameterList is { } typeParameters && node.ParameterList is { } parameters
+            ? (typeParameters, parameters)
+            : null;
+
     private static SyntaxNodeOrToken GetHeaderBeforeSection(ExtensionBlockDeclarationSyntax node) =>
         node.ParameterList?.AsSyntaxNodeOrToken() ?? node.TypeParameterList?.AsSyntaxNodeOrToken() ?? node.Keyword;
 

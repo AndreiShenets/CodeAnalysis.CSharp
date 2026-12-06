@@ -44,14 +44,12 @@ internal static class StagedFormatter
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
             formatter.NormalizeInlineSpacing(node, context);
         }
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
             formatter.Join(node, context);
         }
 
@@ -101,7 +99,6 @@ internal static class StagedFormatter
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
 
             int checkpoint = gaps.Checkpoint();
 
@@ -116,7 +113,6 @@ internal static class StagedFormatter
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            context.CurrentOwner = node;
 
             int checkpoint = gaps.Checkpoint();
 
@@ -152,8 +148,6 @@ internal static class StagedFormatter
             if (FormatterRegistry.Get(node.Kind()) is { } formatter)
             {
                 int checkpoint = gaps.Checkpoint();
-
-                context.CurrentOwner = node;
 
                 formatter.ReformatLayout(node, context);
 
@@ -275,8 +269,6 @@ internal static class StagedFormatter
             (SyntaxNode node, bool exit) = stack.Pop();
             ISyntaxFormatter? formatter = FormatterRegistry.Get(node.Kind());
 
-            context.CurrentOwner = node;
-
             if (exit)
             {
                 formatter?.FormatAfterChildren(node, context);
@@ -293,12 +285,25 @@ internal static class StagedFormatter
 
             stack.Push((node, true));
 
+            (SyntaxNode Left, SyntaxNode Right)? swapped = formatter?.GetWidthPriorityPair(node, context);
             ChildSyntaxList children = node.ChildNodesAndTokens();
 
             for (int index = children.Count - 1; index >= 0; index--)
             {
                 if (children[index].AsNode() is { } child)
                 {
+                    if (swapped is var (left, right))
+                    {
+                        if (child == left)
+                        {
+                            child = right;
+                        }
+                        else if (child == right)
+                        {
+                            child = left;
+                        }
+                    }
+
                     stack.Push((child, false));
                 }
             }

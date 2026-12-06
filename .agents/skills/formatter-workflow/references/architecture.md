@@ -6,14 +6,14 @@ Formatting and analysis run as a 4-stage pipeline over the original, unmodified 
 
 1. **Inline spacing:** normalize same-line whitespace-only gaps across the tree in one flat pass.
 2. **Unconditional Joining:** apply all width-free whitespace-only joins across the tree before layout starts.
-3. **Coupled layout and Structural baseline indentation:** traverse the tree top-down, children left to right, applying **Expansion**, **Chopping**, **Width reduction**, and structural indentation in place in the gap table. Width queries measure from the deciding node's perspective: a sibling on its line that was written single-line counts as written, so the rightmost eligible construct still reduces first. Optional bottom-up `FormatAfterChildren` runs after children finish for container spacing / blank-line reconciliation.
+3. **Coupled layout and Structural baseline indentation:** traverse the tree top-down, children left to right (swapping competing horizontal width pairs via `GetWidthPriorityPair` so the rightmost eligible construct reduces first without sibling masking), applying **Expansion**, **Chopping**, **Width reduction**, and structural indentation in place in the gap table. Optional bottom-up `FormatAfterChildren` runs after children finish for container spacing / blank-line reconciliation.
 4. **Materialization / Diagnostics:**
    - **Code fix:** emit one sorted, non-overlapping batch of `TextChange`s for every gap and raw-string token whose final text differs from the original source, applied once to the document `SourceText`. Fix All formats each affected document once per invocation.
-   - **Analysis:** stages 1 and 2 prepare the whole tree once, recording each node's written gaps; then visit nodes top-down, running each node's Stage 3 `ReformatLayout` from a checkpoint and rolling back. A node is reported when any gap or token it wrote in Stage 1, 2, or 3 differs from the original source, and its subtree is skipped (pruned to `FilterSpan` when provided). No `FormatAfterChildren` escalation, so diagnostics stay on the smallest meaningful syntax node.
+   - **Analysis:** stages 1 and 2 prepare the whole tree once, recording each node's written gaps; then visit nodes top-down, running each node's Stage 3 `ReformatLayout` from a checkpoint. When any gap or token the node wrote in Stage 1, 2, or 3 differs from the original source, roll back its Stage 3 layout, report the node, and skip its subtree (pruned to `FilterSpan` when provided). An unchanged layout is kept so descendants see restored breaks. No `FormatAfterChildren` escalation, so diagnostics stay on the smallest meaningful syntax node.
 
 ## Syntax-owner contract
 
-Every `Supported construct` is implemented as a stateless singleton inheriting `SyntaxFormatter<TNode> : ISyntaxFormatter` (`netstandard2.0`-compatible; six virtual methods):
+Every `Supported construct` is implemented as a stateless singleton inheriting `SyntaxFormatter<TNode> : ISyntaxFormatter` (`netstandard2.0`-compatible; seven virtual methods):
 
 ```csharp
 internal interface ISyntaxFormatter
@@ -28,6 +28,7 @@ internal interface ISyntaxFormatter
         SyntaxNodeOrToken child,
         FormatContext context
     );
+    (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(SyntaxNode node, FormatContext context);
 }
 
 internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter

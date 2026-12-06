@@ -29,16 +29,11 @@ internal sealed partial class FormatContext
             return memo.Result;
         }
 
-        SyntaxNode outer = CurrentOwner;
-
-        CurrentOwner = node;
-
         bool result =
             FormatterRegistry.Get(node.Kind()) is { } formatter
                 ? formatter.WillBeMultiline(node, this, includeWidth)
                 : WillUnsupportedBeMultiline(node, includeWidth);
 
-        CurrentOwner = outer;
         _multiline[(node, includeWidth)] = (result, version);
 
         return result;
