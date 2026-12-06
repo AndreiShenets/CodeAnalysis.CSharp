@@ -58,7 +58,7 @@ internal static class TypeDeclarationLayout
     private static void ReformatStructure(
         TypeDeclarationSyntax node,
         FormatContext context,
-        IReadOnlyList<SyntaxToken> prefix,
+        List<SyntaxToken> prefix,
         uint indent,
         bool? baseStaysMultiline
     )
@@ -181,7 +181,7 @@ internal static class TypeDeclarationLayout
     private static bool ReformatIdentifierForWidth(
         TypeDeclarationSyntax node,
         FormatContext context,
-        IReadOnlyList<SyntaxToken> prefix,
+        List<SyntaxToken> prefix,
         uint indent
     )
     {

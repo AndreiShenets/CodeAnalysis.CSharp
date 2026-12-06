@@ -1,0 +1,370 @@
+# =============================================================================
+# Recommended .editorconfig for projects using AndreiShenets.CodeAnalysis.CSharp
+# =============================================================================
+# Pair with the following MSBuild properties in Directory.Build.props:
+#
+#   <PropertyGroup>
+#       <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+#       <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+#       <AnalysisLevel>latest-recommended</AnalysisLevel>
+#       <AnalysisModeStyle>All</AnalysisModeStyle>
+#       <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+#       <!-- Required when IDE0005 is warning without GenerateDocumentationFile=true (dotnet/roslyn#41640) -->
+#       <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
+#   </PropertyGroup>
+#
+# When running `dotnet format`, use `dotnet format style` and `dotnet format analyzers`
+# rather than `dotnet format whitespace` (or bare `dotnet format`), since ASCA0001
+# replaces Roslyn's whitespace formatter (IDE0055).
+
+root = true
+
+[*]
+indent_style = space
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+end_of_line = lf
+enforce_line_ending_style = true
+
+[*.{slnx,xml,json,props,targets,csproj}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+indent_size = 4
+max_line_length = 120
+
+# =============================================================================
+# Structural Honesty (ASCA0001) & Formatting
+# =============================================================================
+# ASCA0001 owns C# layout, indentation, spacing, wrapping, and blank-line rules.
+# IDE0055 is disabled because Roslyn's built-in whitespace formatter conflicts with ASCA0001.
+# Keep the two dotnet_* import sorting options for IDE "Sort Usings" actions.
+dotnet_diagnostic.IDE0055.severity = none
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# =============================================================================
+# Explicitly Disabled / Excluded Rules
+# =============================================================================
+# Experimental whitespace rules:
+# - IDE2000: multiple blank lines are intentionally allowed.
+# - IDE2001–IDE2006: superseded by ASCA0001.
+dotnet_diagnostic.IDE2000.severity = none
+dotnet_diagnostic.IDE2001.severity = none
+dotnet_diagnostic.IDE2002.severity = none
+dotnet_diagnostic.IDE2003.severity = none
+dotnet_diagnostic.IDE2004.severity = none
+dotnet_diagnostic.IDE2005.severity = none
+dotnet_diagnostic.IDE2006.severity = none
+
+# Qualification & type style (enforced via IDE0003 and IDE0008 instead):
+dotnet_diagnostic.IDE0007.severity = none
+dotnet_diagnostic.IDE0009.severity = none
+
+# Namespace style (enforced via IDE0161 file-scoped namespaces instead):
+dotnet_diagnostic.IDE0160.severity = none
+
+# Expression-bodied members (case-by-case author choice):
+dotnet_diagnostic.IDE0021.severity = none
+dotnet_diagnostic.IDE0022.severity = none
+dotnet_diagnostic.IDE0023.severity = none
+dotnet_diagnostic.IDE0024.severity = none
+dotnet_diagnostic.IDE0025.severity = none
+dotnet_diagnostic.IDE0026.severity = none
+dotnet_diagnostic.IDE0027.severity = none
+dotnet_diagnostic.IDE0061.severity = none
+
+# Case-by-case or undesired style rules:
+# - IDE0016: Use throw expression
+# - IDE0028: Use collection initializers (prefer IDE0300–IDE0306 suggestions)
+# - IDE0037: Use inferred member names
+# - IDE0058: Remove unused expression value (noisy `_ =`)
+# - IDE0073: Require file header
+dotnet_diagnostic.IDE0016.severity = none
+dotnet_diagnostic.IDE0028.severity = none
+dotnet_diagnostic.IDE0037.severity = none
+dotnet_diagnostic.IDE0058.severity = none
+dotnet_diagnostic.IDE0073.severity = none
+
+# Visual Basic-only & IDE-only Copilot rules:
+# - IDE0081 (ByVal), IDE0084 (IsNot), IDE0140 (VB New), IDE3000 (Copilot)
+dotnet_diagnostic.IDE0081.severity = none
+dotnet_diagnostic.IDE0084.severity = none
+dotnet_diagnostic.IDE0140.severity = none
+dotnet_diagnostic.IDE3000.severity = none
+
+# =============================================================================
+# Naming Rules (IDE1006)
+# =============================================================================
+dotnet_diagnostic.IDE1006.severity = warning
+
+# Static fields are PascalCase
+dotnet_naming_rule.static_fields_should_be_pascal_case.severity = warning
+dotnet_naming_rule.static_fields_should_be_pascal_case.symbols = static_fields
+dotnet_naming_rule.static_fields_should_be_pascal_case.style = static_field_style
+
+dotnet_naming_symbols.static_fields.applicable_kinds = field
+dotnet_naming_symbols.static_fields.required_modifiers = static
+
+dotnet_naming_style.static_field_style.capitalization = pascal_case
+
+# Constants are PascalCase
+dotnet_naming_rule.constants_should_be_pascal_case.severity = warning
+dotnet_naming_rule.constants_should_be_pascal_case.symbols = constants
+dotnet_naming_rule.constants_should_be_pascal_case.style = constant_style
+
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_style.constant_style.capitalization = pascal_case
+
+# Non-private fields are PascalCase
+dotnet_naming_rule.public_fields_should_be_pascal_case.severity = warning
+dotnet_naming_rule.public_fields_should_be_pascal_case.symbols = public_fields
+dotnet_naming_rule.public_fields_should_be_pascal_case.style = public_field_style
+
+dotnet_naming_symbols.public_fields.applicable_kinds = field
+dotnet_naming_symbols.public_fields.applicable_accessibilities = public, protected, internal, protected_internal, private_protected
+
+dotnet_naming_style.public_field_style.capitalization = pascal_case
+
+# Instance fields are _camelCase
+dotnet_naming_rule.instance_fields_should_be_camel_case.severity = warning
+dotnet_naming_rule.instance_fields_should_be_camel_case.symbols = instance_fields
+dotnet_naming_rule.instance_fields_should_be_camel_case.style = instance_field_style
+
+dotnet_naming_symbols.instance_fields.applicable_kinds = field
+
+dotnet_naming_style.instance_field_style.capitalization = camel_case
+dotnet_naming_style.instance_field_style.required_prefix = _
+
+# Locals and parameters are camelCase
+dotnet_naming_rule.locals_should_be_camel_case.severity = warning
+dotnet_naming_rule.locals_should_be_camel_case.symbols = locals_and_parameters
+dotnet_naming_rule.locals_should_be_camel_case.style = camel_case_style
+
+dotnet_naming_symbols.locals_and_parameters.applicable_kinds = parameter, local
+
+dotnet_naming_style.camel_case_style.capitalization = camel_case
+
+# Local functions are PascalCase
+dotnet_naming_rule.local_functions_should_be_pascal_case.severity = warning
+dotnet_naming_rule.local_functions_should_be_pascal_case.symbols = local_functions
+dotnet_naming_rule.local_functions_should_be_pascal_case.style = local_function_style
+
+dotnet_naming_symbols.local_functions.applicable_kinds = local_function
+
+dotnet_naming_style.local_function_style.capitalization = pascal_case
+
+# Async methods and local functions must have Async suffix
+dotnet_naming_rule.async_methods_and_local_functions_should_have_async_postfix.severity = warning
+dotnet_naming_rule.async_methods_and_local_functions_should_have_async_postfix.symbols = async_methods_and_local_functions
+dotnet_naming_rule.async_methods_and_local_functions_should_have_async_postfix.style = async_postfix_style
+
+dotnet_naming_symbols.async_methods_and_local_functions.applicable_kinds = method, local_function
+dotnet_naming_symbols.async_methods_and_local_functions.required_modifiers = async
+
+dotnet_naming_style.async_postfix_style.capitalization = pascal_case
+dotnet_naming_style.async_postfix_style.required_suffix = Async
+
+# Default: members are PascalCase
+dotnet_naming_rule.members_should_be_pascal_case.severity = warning
+dotnet_naming_rule.members_should_be_pascal_case.symbols = all_members
+dotnet_naming_rule.members_should_be_pascal_case.style = pascal_case_style
+
+dotnet_naming_symbols.all_members.applicable_kinds = *
+
+dotnet_naming_style.pascal_case_style.capitalization = pascal_case
+
+# =============================================================================
+# Code-Style Rules — Enforced (error / warning)
+# =============================================================================
+
+# Explicit types instead of var
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = false
+csharp_style_var_elsewhere = false
+dotnet_diagnostic.IDE0008.severity = warning
+
+# File-scoped namespaces
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Parentheses: strip redundant arithmetic parens, keep clarity parens for relational/other binary ops
+dotnet_style_parentheses_in_arithmetic_binary_operators = never_if_unnecessary
+dotnet_diagnostic.IDE0047.severity = warning
+dotnet_diagnostic.IDE0048.severity = warning
+
+# Simplification & qualification
+# IDE0001: Simplify name | IDE0002: Simplify member access | IDE0003: Remove this.
+# IDE0004: Remove unnecessary cast | IDE0005: Remove unnecessary using directives
+# IDE0011: Add braces | IDE0032: Use auto-implemented property | IDE0033: Explicit tuple name
+# IDE0049: Language keywords over framework type names | IDE0056: Index operator | IDE0057: Range operator
+# IDE0071: Simplify interpolation | IDE0075: Simplify conditional expression | IDE0082: typeof to nameof
+# IDE0120: Simplify LINQ | IDE0121: Simplify LINQ type check & cast | IDE0200: Remove unnecessary lambda
+# IDE0280: Use nameof | IDE0340: Unbound generic in nameof | IDE0360: Simplify property accessor (C# 13+ field)
+dotnet_diagnostic.IDE0001.severity = warning
+dotnet_diagnostic.IDE0002.severity = warning
+dotnet_diagnostic.IDE0003.severity = warning
+dotnet_diagnostic.IDE0004.severity = warning
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0011.severity = warning
+dotnet_diagnostic.IDE0032.severity = warning
+dotnet_diagnostic.IDE0033.severity = warning
+dotnet_diagnostic.IDE0049.severity = warning
+dotnet_diagnostic.IDE0056.severity = warning
+dotnet_diagnostic.IDE0057.severity = warning
+dotnet_diagnostic.IDE0071.severity = warning
+dotnet_diagnostic.IDE0075.severity = warning
+dotnet_diagnostic.IDE0082.severity = warning
+dotnet_diagnostic.IDE0120.severity = warning
+dotnet_diagnostic.IDE0121.severity = warning
+dotnet_diagnostic.IDE0200.severity = warning
+dotnet_diagnostic.IDE0280.severity = warning
+dotnet_diagnostic.IDE0340.severity = warning
+dotnet_diagnostic.IDE0360.severity = warning
+
+# Pattern matching & null checks
+# IDE0019/IDE0260: as + null check | IDE0020/IDE0038: is + cast | IDE0029/IDE0030/IDE0270: simplify null check
+# IDE0041: is null | IDE0078: pattern matching | IDE0083: not pattern | IDE0150: null check over type check
+# IDE0170: extended property pattern
+dotnet_diagnostic.IDE0019.severity = warning
+dotnet_diagnostic.IDE0020.severity = warning
+dotnet_diagnostic.IDE0029.severity = warning
+dotnet_diagnostic.IDE0030.severity = warning
+dotnet_diagnostic.IDE0038.severity = warning
+dotnet_diagnostic.IDE0041.severity = warning
+dotnet_diagnostic.IDE0078.severity = warning
+dotnet_diagnostic.IDE0083.severity = warning
+dotnet_diagnostic.IDE0150.severity = warning
+dotnet_diagnostic.IDE0170.severity = warning
+dotnet_diagnostic.IDE0260.severity = warning
+dotnet_diagnostic.IDE0270.severity = warning
+
+# Modifiers, structure & imports
+# IDE0036: Order modifiers | IDE0039: Local function over lambda | IDE0040: Accessibility modifiers
+# IDE0044: Readonly field | IDE0062: Static local function | IDE0063: Simple using statement
+# IDE0064: Make struct fields writable (error) | IDE0065: using placement (outside_namespace)
+# IDE0130: Namespace matches folder | IDE0250/IDE0251: readonly struct / member | IDE0320: Static lambda
+dotnet_diagnostic.IDE0036.severity = warning
+dotnet_diagnostic.IDE0039.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0062.severity = warning
+dotnet_diagnostic.IDE0063.severity = warning
+dotnet_diagnostic.IDE0064.severity = error
+dotnet_diagnostic.IDE0065.severity = warning
+dotnet_diagnostic.IDE0130.severity = warning
+dotnet_diagnostic.IDE0250.severity = warning
+dotnet_diagnostic.IDE0251.severity = warning
+dotnet_diagnostic.IDE0320.severity = warning
+
+# Unnecessary code & suppressions
+# IDE0035: Unreachable code | IDE0051/IDE0052: Unused/unread private member | IDE0059: Unnecessary assignment
+# IDE0060: Unused parameter | IDE0076/IDE0077: SuppressMessage validation | IDE0079: Unnecessary suppression
+# IDE0080/IDE0370: Unnecessary ! | IDE0110: Unnecessary discard | IDE0240/IDE0241: Nullable directive
+# IDE0380: Unnecessary unsafe modifier
+dotnet_diagnostic.IDE0035.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+dotnet_diagnostic.IDE0076.severity = warning
+dotnet_diagnostic.IDE0077.severity = warning
+dotnet_diagnostic.IDE0079.severity = warning
+dotnet_diagnostic.IDE0080.severity = warning
+dotnet_diagnostic.IDE0110.severity = warning
+dotnet_diagnostic.IDE0240.severity = warning
+dotnet_diagnostic.IDE0241.severity = warning
+dotnet_diagnostic.IDE0370.severity = warning
+dotnet_diagnostic.IDE0380.severity = warning
+
+# Correctness & modern C#
+# IDE0043: Invalid format string | IDE0070: HashCode.Combine | IDE0220/IDE0221: Explicit casts
+# IDE0230: UTF-8 string literal | IDE0330: System.Threading.Lock | IDE1005: Conditional delegate call
+dotnet_diagnostic.IDE0043.severity = warning
+dotnet_diagnostic.IDE0070.severity = warning
+dotnet_diagnostic.IDE0220.severity = warning
+dotnet_diagnostic.IDE0221.severity = warning
+dotnet_diagnostic.IDE0230.severity = warning
+dotnet_diagnostic.IDE0330.severity = warning
+dotnet_diagnostic.IDE1005.severity = warning
+
+# =============================================================================
+# Code-Style Rules — Suggestions (editor hint, non-breaking)
+# =============================================================================
+# IDE0010/IDE0072: Missing switch cases | IDE0017: Object initializer | IDE0018: Inline variable declaration
+# IDE0031: Null propagation | IDE0034: Simple default | IDE0042: Deconstruct tuple
+# IDE0045/IDE0046: Conditional expression | IDE0050: Anonymous type to tuple | IDE0053: Expression-bodied lambda
+# IDE0054/IDE0074: Compound assignment | IDE0066: Switch expression | IDE0090: Target-typed new()
+# IDE0100: Unnecessary equality | IDE0300–IDE0304/IDE0306: Collection expressions | IDE0410: Labeled jump (C# 15+)
+dotnet_diagnostic.IDE0010.severity = suggestion
+dotnet_diagnostic.IDE0017.severity = suggestion
+dotnet_diagnostic.IDE0018.severity = suggestion
+dotnet_diagnostic.IDE0031.severity = suggestion
+dotnet_diagnostic.IDE0034.severity = suggestion
+dotnet_diagnostic.IDE0042.severity = suggestion
+dotnet_diagnostic.IDE0045.severity = suggestion
+dotnet_diagnostic.IDE0046.severity = suggestion
+dotnet_diagnostic.IDE0050.severity = suggestion
+dotnet_diagnostic.IDE0053.severity = suggestion
+dotnet_diagnostic.IDE0054.severity = suggestion
+dotnet_diagnostic.IDE0066.severity = suggestion
+dotnet_diagnostic.IDE0072.severity = suggestion
+dotnet_diagnostic.IDE0074.severity = suggestion
+dotnet_diagnostic.IDE0090.severity = suggestion
+dotnet_diagnostic.IDE0100.severity = suggestion
+dotnet_diagnostic.IDE0300.severity = suggestion
+dotnet_diagnostic.IDE0301.severity = suggestion
+dotnet_diagnostic.IDE0302.severity = suggestion
+dotnet_diagnostic.IDE0303.severity = suggestion
+dotnet_diagnostic.IDE0304.severity = suggestion
+dotnet_diagnostic.IDE0306.severity = suggestion
+dotnet_diagnostic.IDE0410.severity = suggestion
+
+# =============================================================================
+# Code-Style Rules — Refactoring Only (silent: lightbulb without squiggles)
+# =============================================================================
+# Use tuple to swap values
+csharp_style_prefer_tuple_swap = true
+dotnet_diagnostic.IDE0180.severity = silent
+
+# Convert between top-level statements and Program.Main
+dotnet_diagnostic.IDE0210.severity = silent
+dotnet_diagnostic.IDE0211.severity = silent
+
+# Use primary constructor
+csharp_style_prefer_primary_constructors = true
+dotnet_diagnostic.IDE0290.severity = silent
+
+# Use collection expression for fluent chains
+dotnet_diagnostic.IDE0305.severity = silent
+
+# Use implicitly typed lambda
+csharp_style_prefer_implicitly_typed_lambda_expression = true
+dotnet_diagnostic.IDE0350.severity = silent
+
+# Make async method without await synchronous (non-override / override)
+dotnet_diagnostic.IDE0390.severity = silent
+dotnet_diagnostic.IDE0391.severity = silent
+
+# =============================================================================
+# Auto-Generated & Test Project Overrides
+# =============================================================================
+[**/Migrations/**.cs]
+# EF Core migrations are generated code.
+dotnet_analyzer_diagnostic.category-Style.severity = none
+dotnet_analyzer_diagnostic.category-Formatting.severity = none
+dotnet_diagnostic.IDE0005.severity = none
+dotnet_diagnostic.IDE0022.severity = none
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.IDE0300.severity = none
+
+[**/*.Tests**/**.cs]
+# Tests commonly use snake_case method names.
+dotnet_diagnostic.IDE1006.severity = none
+dotnet_diagnostic.CA1707.severity = none

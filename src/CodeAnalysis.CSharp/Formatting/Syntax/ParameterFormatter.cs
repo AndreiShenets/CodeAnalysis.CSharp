@@ -126,7 +126,7 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
     private static bool FitsAfterDefaultSplit(
         ParameterSyntax node,
         FormatContext context,
-        IReadOnlyList<SyntaxNodeOrToken> header,
+        List<SyntaxNodeOrToken> header,
         uint indent
     )
     {
