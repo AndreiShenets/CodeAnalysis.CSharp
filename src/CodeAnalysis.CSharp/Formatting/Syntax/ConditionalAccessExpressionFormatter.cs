@@ -58,7 +58,7 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
         }
 
         ExpressionSyntax root = node.GetAccessChainRoot();
-        ConnectedAccessChain chain = new(root, context);
+        ConnectedAccessChain chain = context.GetAccessChain(root);
         int hop = chain.FindCountedHop(node);
         uint hopIndent = context.GetBaseline(root) + 1;
 

@@ -34,7 +34,7 @@ internal static class AccessAndCreationQueries
         if (node.Parent is InvocationExpressionSyntax or ElementAccessExpressionSyntax or ElementBindingExpressionSyntax)
         {
             ExpressionSyntax root = ((ExpressionSyntax)node.Parent).GetAccessChainRoot();
-            ConnectedAccessChain chain = new(root, context);
+            ConnectedAccessChain chain = context.GetAccessChain(root);
 
             if (chain.HasNestedCallChain(node))
             {
@@ -139,7 +139,7 @@ internal static class AccessAndCreationQueries
 
         bool HopBreaks(ExpressionSyntax hopOwner)
         {
-            chain ??= new ConnectedAccessChain(node.GetAccessChainRoot(), context);
+            chain ??= context.GetAccessChain(node.GetAccessChainRoot());
             int hop = chain.FindCountedHop(hopOwner);
 
             return hop > 0 && chain.WillBreakBefore(hop, includeWidth);
@@ -230,8 +230,13 @@ internal sealed class ConnectedAccessChain
 
         int staticHopCount = 0;
         int firstBlockHopCount = blocks.Count == 0 ? int.MaxValue : blocks[0].HopCount;
+        bool skipLoneInlineHop =
+            hops.Count == 1
+            && blocks.Count == 0
+            && !context.IsLineLeading(hops[0].LeadingToken);
 
-        while (staticHopCount < hops.Count
+        while (!skipLoneInlineHop
+            && staticHopCount < hops.Count
             && staticHopCount + 1 < firstBlockHopCount
             && hops[staticHopCount].Owner is MemberAccessExpressionSyntax access
             && context.IsStaticPath(access)
@@ -482,9 +487,82 @@ internal sealed class ConnectedAccessChain
             return false;
         }
 
-        ConnectedAccessChain nested = new(argument.Expression, _context);
+        // Static hops only precede the first block, so distinct call-segment count depends only on syntax.
+        int hopCount = 0;
+        int callSegmentCount = 0;
+        int lastBlockHop = -1;
+        Stack<(ExpressionSyntax? Node, bool IsCall, bool IsBlock, bool IsHop)> pending = new();
 
-        return nested._segments.Count(static segment => segment.IsCall) >= 2;
+        pending.Push((argument.Expression, false, false, false));
+
+        while (pending.Count > 0)
+        {
+            _context.CancellationToken.ThrowIfCancellationRequested();
+
+            (ExpressionSyntax? node, bool isCall, bool isBlock, bool isHop) = pending.Pop();
+
+            if (isHop)
+            {
+                hopCount++;
+                continue;
+            }
+
+            if (isBlock)
+            {
+                if (hopCount != lastBlockHop)
+                {
+                    lastBlockHop = hopCount;
+
+                    if (isCall && ++callSegmentCount >= 2)
+                    {
+                        return true;
+                    }
+                }
+
+                continue;
+            }
+
+            switch (node)
+            {
+                case InvocationExpressionSyntax invocation:
+                    pending.Push((null, true, true, false));
+                    pending.Push((invocation.Expression, false, false, false));
+                    break;
+
+                case ElementAccessExpressionSyntax element:
+                    pending.Push((null, false, true, false));
+                    pending.Push((element.Expression, false, false, false));
+                    break;
+
+                case MemberAccessExpressionSyntax member:
+                    pending.Push((null, false, false, true));
+                    pending.Push((member.Expression, false, false, false));
+                    break;
+
+                case PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                    pending.Push((postfix.Operand, false, false, false));
+                    break;
+
+                case ConditionalAccessExpressionSyntax conditional:
+                    pending.Push((conditional.WhenNotNull, false, false, false));
+                    pending.Push((conditional.Expression, false, false, false));
+                    break;
+
+                case MemberBindingExpressionSyntax:
+                    hopCount++;
+                    break;
+
+                case ElementBindingExpressionSyntax:
+                    if (hopCount != lastBlockHop)
+                    {
+                        lastBlockHop = hopCount;
+                    }
+
+                    break;
+            }
+        }
+
+        return false;
     }
 
     private int FindBlock(SyntaxNode block)
