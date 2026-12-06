@@ -40,18 +40,21 @@ internal sealed class ConstructorInitializerFormatter : SyntaxFormatter<Construc
 {
     internal static ConstructorInitializerFormatter Instance { get; } = new();
 
-    protected override void Join(ConstructorInitializerSyntax node, FormatContext context) =>
+    /// <summary>A leading colon joins its keyword; the keyword joins its argument list.</summary>
+    protected override void Join(ConstructorInitializerSyntax node, FormatContext context)
+    {
+        if (context.IsLeading(node.ColonToken))
+        {
+            _ = context.JoinWhitespaceOnly(node.ColonToken, node.ThisOrBaseKeyword, InlineSeparator.Space);
+        }
+
         _ = context.JoinWhitespaceOnly(node.ThisOrBaseKeyword, node.ArgumentList, InlineSeparator.None);
+    }
 
     protected override void ReformatLayout(ConstructorInitializerSyntax node, FormatContext context)
     {
         uint keywordIndentCount = context.GetBaseline(node.ThisOrBaseKeyword);
         uint openerIndentCount = context.GetBaseline(node.ArgumentList);
-
-        if (context.IsLeading(node.ColonToken))
-        {
-            _ = context.JoinWhitespaceOnly(node.ColonToken, node.ThisOrBaseKeyword, InlineSeparator.Space);
-        }
 
         _ = context.ReformatBoundary(node.ColonToken, node.ThisOrBaseKeyword, BoundaryLayout.Structural(keywordIndentCount, breakRequired: false));
         _ = context.ReformatBoundary(node.ThisOrBaseKeyword, node.ArgumentList, BoundaryLayout.Structural(openerIndentCount, breakRequired: false));

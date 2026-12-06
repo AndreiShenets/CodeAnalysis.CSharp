@@ -42,18 +42,21 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
             _ => null
         };
 
-    protected override void Join(BaseListSyntax node, FormatContext context) =>
+    /// <summary>A leading colon joins its first entry; list commas join their entries.</summary>
+    protected override void Join(BaseListSyntax node, FormatContext context)
+    {
+        if (context.IsLeading(node) && node.Types.Count > 0)
+        {
+            _ = context.JoinWhitespaceOnly(node.ColonToken, node.Types[0], InlineSeparator.Space);
+        }
+
         context.JoinListCommas(node.Types);
+    }
 
     protected override void ReformatLayout(BaseListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node) + 1;
         bool chopped = RequiresChopping(node, context);
-
-        if (context.IsLeading(node) && node.Types.Count > 0)
-        {
-            _ = context.JoinWhitespaceOnly(node.ColonToken, node.Types[0], InlineSeparator.Space);
-        }
 
         Normalize(node, context, indent, chopped);
 

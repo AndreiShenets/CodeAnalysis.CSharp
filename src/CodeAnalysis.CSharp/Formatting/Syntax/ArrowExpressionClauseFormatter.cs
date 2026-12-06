@@ -36,16 +36,20 @@ internal sealed class ArrowExpressionClauseFormatter : SyntaxFormatter<ArrowExpr
 {
     internal static ArrowExpressionClauseFormatter Instance { get; } = new();
 
+    /// <summary>A leading arrow joins its expression.</summary>
+    protected override void Join(ArrowExpressionClauseSyntax node, FormatContext context)
+    {
+        if (context.IsLeading(node))
+        {
+            _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(ArrowExpressionClauseSyntax node, FormatContext context)
     {
         bool leadingArrow = context.IsLeading(node);
         uint continuationIndentCount = context.GetBaseline(node) + (leadingArrow ? 0u : 1u);
         bool expressionWillBeMultiline = !leadingArrow && context.WillBeMultiline(node.Expression);
-
-        if (leadingArrow)
-        {
-            _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
-        }
 
         _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount + (leadingArrow ? 1u : 0u), breakRequired: false));
 

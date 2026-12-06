@@ -50,6 +50,15 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
             _ => null
         };
 
+    /// <summary>A leading arrow joins its result.</summary>
+    protected override void Join(SwitchExpressionArmSyntax node, FormatContext context)
+    {
+        if (ArrowStartsLine(node, context))
+        {
+            _ = context.JoinWhitespaceOnly(node.EqualsGreaterThanToken, node.Expression, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(SwitchExpressionArmSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
@@ -119,11 +128,6 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
         _ = context.ReformatBoundary(beforeArrow, arrow, BoundaryLayout.Structural(indentCount + 1, arrowBreak));
 
         bool leadingArrow = ArrowStartsLine(node, context);
-
-        if (leadingArrow)
-        {
-            _ = context.JoinWhitespaceOnly(arrow, node.Expression, InlineSeparator.Space);
-        }
 
         _ = context.ReformatBoundary(
             arrow,

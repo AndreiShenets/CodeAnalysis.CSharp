@@ -28,16 +28,20 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
     protected override void NormalizeInlineSpacing(EqualsValueClauseSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
+    /// <summary>A leading <c>=</c> joins its value.</summary>
+    protected override void Join(EqualsValueClauseSyntax node, FormatContext context)
+    {
+        if (context.IsLeading(node))
+        {
+            _ = context.JoinWhitespaceOnly(node.EqualsToken, node.Value, InlineSeparator.Space);
+        }
+    }
+
     protected override void ReformatLayout(EqualsValueClauseSyntax node, FormatContext context)
     {
         bool leadingEquals = context.IsLeading(node);
         uint indent = context.GetBaseline(node) + 1;
         bool valueMultiline = !leadingEquals && context.WillBeMultiline(node.Value);
-
-        if (leadingEquals)
-        {
-            _ = context.JoinWhitespaceOnly(node.EqualsToken, node.Value, InlineSeparator.Space);
-        }
 
         _ = context.ReformatBoundary(
             node.EqualsToken,
