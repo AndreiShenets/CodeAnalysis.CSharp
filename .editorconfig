@@ -1,6 +1,7 @@
 root = true
 
 [*]
+# Don't use tabs for indentation.
 indent_style = space
 charset = utf-8
 trim_trailing_whitespace = true
@@ -28,73 +29,321 @@ indent_size = 4
 [*.cs]
 indent_size = 4
 max_line_length = 120
-# Tests are sensitive to trailing whitespace in raw-string fixtures; do not enable here.
+# tests are very sensitive to trailing whitespace, do not enable
 trim_trailing_whitespace = false
 
-# =============================================================================
-# Structural Honesty (ASCA0001) & Formatting
-# =============================================================================
-# ASCA0001 owns C# layout, indentation, spacing, wrapping, and blank-line rules.
-# IDE0055 is disabled because Roslyn's built-in whitespace formatter conflicts with ASCA0001.
-# Keep the two dotnet_* import sorting options for IDE "Sort Usings" actions.
-dotnet_diagnostic.IDE0055.severity = none
-dotnet_sort_system_directives_first = true
-dotnet_separate_import_directive_groups = false
+# Analyzers and Fixers options for .cs files. ENSURE that they are below [*.cs] and no other file type definition included or between
+# If some options are commented then they are considered as non-critical or unnecessary.
+# '# !' above means that the option IS mandatory as brings some or a lot benefits
+# '# ?' above means that the option is NOT mandatory but brings some benefits
+# '# x' above also means that the option is intentionally disabled
 
-# =============================================================================
-# Explicitly Disabled / Excluded Rules
-# =============================================================================
-# Experimental whitespace rules:
-# - IDE2000: multiple blank lines are intentionally allowed.
-# - IDE2001–IDE2006: superseded by ASCA0001.
-dotnet_diagnostic.IDE2000.severity = none
-dotnet_diagnostic.IDE2001.severity = none
-dotnet_diagnostic.IDE2002.severity = none
-dotnet_diagnostic.IDE2003.severity = none
-dotnet_diagnostic.IDE2004.severity = none
-dotnet_diagnostic.IDE2005.severity = none
-dotnet_diagnostic.IDE2006.severity = none
 
-# Qualification & type style (enforced via IDE0003 and IDE0008 instead):
-dotnet_diagnostic.IDE0007.severity = none
+# Simplify name
+# IDE0001: 'System.IO.FileInfo' can be simplified to 'FileInfo'
+# ? Unification, Readability
+dotnet_diagnostic.IDE0001.severity = warning
+
+# Simplify member access - for example when StaticClass.C() and StaticClass can be stripped
+# ? Unification, Readability
+dotnet_diagnostic.IDE0002.severity = warning
+
+# Remove this. or me.
+# ? Unification, Readability
+dotnet_diagnostic.IDE0003.severity = warning
+# Options - all false
+#   dotnet_style_qualification_for_field
+#   dotnet_style_qualification_for_property
+#   dotnet_style_qualification_for_method)
+#   dotnet_style_qualification_for_event
+
+# Add this. or me.
+# x - bad practice
 dotnet_diagnostic.IDE0009.severity = none
+# Options - all false
+#   dotnet_style_qualification_for_field
+#   dotnet_style_qualification_for_property
+#   dotnet_style_qualification_for_method)
+#   dotnet_style_qualification_for_event
 
-# Namespace style (enforced via IDE0161 file-scoped namespaces instead):
-dotnet_diagnostic.IDE0160.severity = none
+# Remove unnecessary cast like int v = (int)0;
+# ! Unification, Readability
+dotnet_diagnostic.IDE0004.severity = warning
 
-# Expression-bodied members (case-by-case author choice):
+# Remove unnecessary using directives
+# ! Unification, Readability
+# Note: CLI build enforcement requires <GenerateDocumentationFile>true</GenerateDocumentationFile> (dotnet/roslyn#41640)
+dotnet_diagnostic.IDE0005.severity = warning
+
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = false
+csharp_style_var_elsewhere = false
+
+# Use var instead of explicit type
+# x - this is Type to var conversion
+dotnet_diagnostic.IDE0007.severity = none
+# Options - all false
+#   csharp_style_var_for_built_in_types
+#   csharp_style_var_when_type_is_apparent
+#   csharp_style_var_elsewhere
+
+# Use explicit type instead of var
+# ! Unification, Readability
+dotnet_diagnostic.IDE0008.severity = warning
+# Options - all false
+#   csharp_style_var_for_built_in_types
+#   csharp_style_var_when_type_is_apparent
+#   csharp_style_var_elsewhere
+
+
+# Add missing cases to switch statement
+# ? Refactoring - there can be the cases when it is intentional to omit cases. Might be enabled for some projects
+dotnet_diagnostic.IDE0010.severity = suggestion
+
+# Add braces
+# ! Unification, Readability
+dotnet_diagnostic.IDE0011.severity = warning
+# Options
+#   csharp_prefer_braces=true is default
+
+# Use throw expression
+# x - case by case decision
+dotnet_diagnostic.IDE0016.severity = none
+
+# Use object initializers
+# ? Refactoring
+dotnet_diagnostic.IDE0017.severity = suggestion
+# Options
+#   dotnet_style_object_initializer=true
+
+# Inline variable declaration
+# ? Refactoring
+dotnet_diagnostic.IDE0018.severity = suggestion
+# Options
+#   csharp_style_inlined_variable_declaration=true
+
+# Use pattern matching to avoid 'as' followed by a 'null' check
+# ? Unification, Readability
+dotnet_diagnostic.IDE0019.severity = warning
+# Options
+#   csharp_style_pattern_matching_over_as_with_null_check=true
+
+# Use pattern matching to avoid is check followed by a cast (with variable)
+# ? Unification, Readability
+dotnet_diagnostic.IDE0020.severity = warning
+# Options
+#   csharp_style_pattern_matching_over_is_with_cast_check=true
+
+# Use pattern matching to avoid is check followed by a cast (without variable)
+# ? Unification, Readability
+dotnet_diagnostic.IDE0038.severity = warning
+# Options
+#   csharp_style_pattern_matching_over_is_with_cast_check=true
+
+# Use expression body for constructors
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0021.severity = none
+# Options
+#   csharp_style_expression_bodied_constructors=false
+
+# Use expression body for methods
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0022.severity = none
+# Options
+#   csharp_style_expression_bodied_methods=false
+
+# Use expression body for conversion operators
+# Use expression body for operators
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0023.severity = none
 dotnet_diagnostic.IDE0024.severity = none
+# Options
+#   csharp_style_expression_bodied_operators=false
+
+# Use expression body for properties
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0025.severity = none
+# Options
+#   csharp_style_expression_bodied_properties=true
+
+# Use expression body for indexers
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0026.severity = none
+# Options
+#   csharp_style_expression_bodied_indexers=true
+
+# Use expression body for accessors
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0027.severity = none
-dotnet_diagnostic.IDE0061.severity = none
+# Options
+#   csharp_style_expression_bodied_accessors=true
 
-# Case-by-case or undesired style rules:
-# - IDE0016: Use throw expression
-# - IDE0028: Use collection initializers (prefer IDE0300–IDE0306 suggestions)
-# - IDE0037: Use inferred member names
-# - IDE0058: Remove unused expression value (noisy `_ =`)
-# - IDE0073: Require file header
-dotnet_diagnostic.IDE0016.severity = none
+# Use collection initializers or expressions
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0028.severity = none
+# Options
+#   dotnet_style_collection_initializer=true
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+
+# Null check can be simplified (IDE0029, IDE0030, and IDE0270)
+# ? Unification, Readability
+# Null check can be simplified (ternary conditional check)
+dotnet_diagnostic.IDE0029.severity = warning
+# Null check can be simplified (nullable ternary conditional check)
+dotnet_diagnostic.IDE0030.severity = warning
+# Null check can be simplified (if null check)
+dotnet_diagnostic.IDE0270.severity = warning
+# Options
+#   dotnet_style_coalesce_expression=true
+
+# Use null propagation
+# ? Unification, Readability
+dotnet_diagnostic.IDE0031.severity = suggestion
+# Options
+#   dotnet_style_null_propagation=true
+
+# Use auto-implemented property
+# ? Unification, Readability
+dotnet_diagnostic.IDE0032.severity = warning
+# Options
+#   dotnet_style_prefer_auto_properties=true
+
+# Use explicitly provided tuple name
+# ? Unification, Readability
+dotnet_diagnostic.IDE0033.severity = warning
+# Options
+#   dotnet_style_explicit_tuple_names=true
+
+# Simplify 'default' expression
+# ? Unification, Readability
+dotnet_diagnostic.IDE0034.severity = suggestion
+# Options
+#   csharp_prefer_simple_default_expression=true
+
+# Remove unreachable code
+# ? Unification, Readability
+dotnet_diagnostic.IDE0035.severity = warning
+
+# Order modifiers
+dotnet_diagnostic.IDE0036.severity = warning
+# Options
+#  csharp_preferred_modifier_order=
+#       public, private, protected, internal, file, static, extern, new, virtual, abstract, sealed, override,
+#       readonly, unsafe, required, volatile, async
+
+# Use inferred member names
+# x Unification, Readability - use what ever you prefer, case by case decision
 dotnet_diagnostic.IDE0037.severity = none
-dotnet_diagnostic.IDE0058.severity = none
-dotnet_diagnostic.IDE0073.severity = none
+# Options
+#   dotnet_style_prefer_inferred_tuple_names=true
+#   dotnet_style_prefer_inferred_anonymous_type_member_names=true
 
-# Visual Basic-only & IDE-only Copilot rules:
-# - IDE0081 (ByVal), IDE0084 (IsNot), IDE0140 (VB New), IDE3000 (Copilot)
-dotnet_diagnostic.IDE0081.severity = none
-dotnet_diagnostic.IDE0084.severity = none
-dotnet_diagnostic.IDE0140.severity = none
-dotnet_diagnostic.IDE3000.severity = none
+# Use local function instead of lambda
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0039.severity = warning
+# Options
+#   csharp_style_prefer_local_over_anonymous_function=true
 
-# =============================================================================
-# Naming Rules (IDE1006)
-# =============================================================================
+# Add accessibility modifiers
+# ? Unification, Readability
+dotnet_diagnostic.IDE0040.severity = warning
+# Options
+#   dotnet_style_require_accessibility_modifiers=for_non_interface_members
+
+# Use 'is null' check
+# ? Unification, Readability
+dotnet_diagnostic.IDE0041.severity = warning
+# Options
+#   dotnet_style_prefer_is_null_check_over_reference_equality_method=true`
+
+# Deconstruct variable declaration
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0042.severity = suggestion
+# Options
+#   csharp_style_deconstructed_variable_declaration=true
+
+# Invalid format string
+# ! Quality, Correctness
+dotnet_diagnostic.IDE0043.severity = warning
+
+# Add readonly modifier
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0044.severity = warning
+# Options
+#   dotnet_style_readonly_field=true
+
+# Use conditional expression for assignment
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0045.severity = suggestion
+# Options
+#   dotnet_style_prefer_conditional_expression_over_assignment=true
+
+# Use conditional expression for return
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0046.severity = suggestion
+# Options
+#   dotnet_style_prefer_conditional_expression_over_return=true
+
+# Parentheses preferences (IDE0047 and IDE0048)
+# ! Unification, Readability
+dotnet_style_parentheses_in_arithmetic_binary_operators=never_if_unnecessary
+# Remove unnecessary parentheses
+dotnet_diagnostic.IDE0047.severity = warning
+# Add parentheses for clarity
+dotnet_diagnostic.IDE0048.severity = warning
+# Options
+#   dotnet_style_parentheses_in_arithmetic_binary_operators=always_for_clarity
+#   dotnet_style_parentheses_in_relational_binary_operators=always_for_clarity
+#   dotnet_style_parentheses_in_other_binary_operators=always_for_clarity
+#   dotnet_style_parentheses_in_other_operators=never_if_unnecessary
+
+# Use language keywords instead of framework type names for type references
+# ? Unification, Readability
+dotnet_diagnostic.IDE0049.severity = warning
+# Options
+#   dotnet_style_predefined_type_for_locals_parameters_members=true
+#   dotnet_style_predefined_type_for_member_access=true
+
+# Convert anonymous type to tuple
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0050.severity = suggestion
+
+# Remove unused private member
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0051.severity = warning
+
+# Remove unread private member
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0052.severity = warning
+
+# Use expression body for lambdas
+# ? Refactoring, Unification, Readability
+dotnet_diagnostic.IDE0053.severity = suggestion
+# Options
+#   csharp_style_expression_bodied_lambdas=true
+
+# Use compound assignment
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0054.severity = suggestion
+# Use coalesce compound assignment
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0074.severity = suggestion
+# Options
+#   dotnet_style_prefer_compound_assignment=true
+
+# Formatting rule
+# x Conflicts with ASCA0001 (Structural Honesty owns C# layout, indentation, spacing, wrapping, and blank-line rules).
+# Keep the two dotnet_* import sorting options below for IDE "Sort Usings" actions.
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+dotnet_diagnostic.IDE0055.severity = none
+
+# Naming rule violation
+# ! Unification, Readability
 dotnet_diagnostic.IDE1006.severity = warning
+
+# Overriding roslyn styles
 
 # Static fields are PascalCase
 dotnet_naming_rule.static_fields_should_be_pascal_case.severity = warning
@@ -116,7 +365,7 @@ dotnet_naming_symbols.constants.required_modifiers = const
 
 dotnet_naming_style.constant_style.capitalization = pascal_case
 
-# Non-private fields are PascalCase
+# Non-Private fields are PascalCase
 dotnet_naming_rule.public_fields_should_be_pascal_case.severity = warning
 dotnet_naming_rule.public_fields_should_be_pascal_case.symbols = public_fields
 dotnet_naming_rule.public_fields_should_be_pascal_case.style = public_field_style
@@ -126,7 +375,7 @@ dotnet_naming_symbols.public_fields.applicable_accessibilities = public, protect
 
 dotnet_naming_style.public_field_style.capitalization = pascal_case
 
-# Instance fields are _camelCase
+# Instance fields are camelCase and start with _
 dotnet_naming_rule.instance_fields_should_be_camel_case.severity = warning
 dotnet_naming_rule.instance_fields_should_be_camel_case.symbols = instance_fields
 dotnet_naming_rule.instance_fields_should_be_camel_case.style = instance_field_style
@@ -154,7 +403,7 @@ dotnet_naming_symbols.local_functions.applicable_kinds = local_function
 
 dotnet_naming_style.local_function_style.capitalization = pascal_case
 
-# Async methods and local functions must have Async suffix
+# Async methods and local functions must have Async postfix
 dotnet_naming_rule.async_methods_and_local_functions_should_have_async_postfix.severity = warning
 dotnet_naming_rule.async_methods_and_local_functions_should_have_async_postfix.symbols = async_methods_and_local_functions
 dotnet_naming_rule.async_methods_and_local_functions_should_have_async_postfix.style = async_postfix_style
@@ -165,7 +414,7 @@ dotnet_naming_symbols.async_methods_and_local_functions.required_modifiers = asy
 dotnet_naming_style.async_postfix_style.capitalization = pascal_case
 dotnet_naming_style.async_postfix_style.required_suffix = Async
 
-# Default: members are PascalCase
+# By default, name items with PascalCase
 dotnet_naming_rule.members_should_be_pascal_case.severity = warning
 dotnet_naming_rule.members_should_be_pascal_case.symbols = all_members
 dotnet_naming_rule.members_should_be_pascal_case.style = pascal_case_style
@@ -174,182 +423,405 @@ dotnet_naming_symbols.all_members.applicable_kinds = *
 
 dotnet_naming_style.pascal_case_style.capitalization = pascal_case
 
-# =============================================================================
-# Code-Style Rules — Enforced (error / warning)
-# =============================================================================
 
-# Explicit types instead of var
-csharp_style_var_for_built_in_types = false
-csharp_style_var_when_type_is_apparent = false
-csharp_style_var_elsewhere = false
-dotnet_diagnostic.IDE0008.severity = warning
-
-# File-scoped namespaces
-csharp_style_namespace_declarations = file_scoped
-dotnet_diagnostic.IDE0161.severity = warning
-
-# Parentheses: strip redundant arithmetic parens, keep clarity parens for relational/other binary ops
-dotnet_style_parentheses_in_arithmetic_binary_operators = never_if_unnecessary
-dotnet_diagnostic.IDE0047.severity = warning
-dotnet_diagnostic.IDE0048.severity = warning
-
-# Simplification & qualification
-# IDE0001: Simplify name | IDE0002: Simplify member access | IDE0003: Remove this.
-# IDE0004: Remove unnecessary cast | IDE0005: Remove unnecessary using directives
-# IDE0011: Add braces | IDE0032: Use auto-implemented property | IDE0033: Explicit tuple name
-# IDE0049: Language keywords over framework type names | IDE0056: Index operator | IDE0057: Range operator
-# IDE0071: Simplify interpolation | IDE0075: Simplify conditional expression | IDE0082: typeof to nameof
-# IDE0120: Simplify LINQ | IDE0121: Simplify LINQ type check & cast | IDE0200: Remove unnecessary lambda
-# IDE0280: Use nameof | IDE0340: Unbound generic in nameof | IDE0360: Simplify property accessor (C# 13+ field)
-dotnet_diagnostic.IDE0001.severity = warning
-dotnet_diagnostic.IDE0002.severity = warning
-dotnet_diagnostic.IDE0003.severity = warning
-dotnet_diagnostic.IDE0004.severity = warning
-dotnet_diagnostic.IDE0005.severity = warning
-dotnet_diagnostic.IDE0011.severity = warning
-dotnet_diagnostic.IDE0032.severity = warning
-dotnet_diagnostic.IDE0033.severity = warning
-dotnet_diagnostic.IDE0049.severity = warning
+# Use index operator
+# ? Unification, Readability
 dotnet_diagnostic.IDE0056.severity = warning
+# Options
+#   csharp_style_prefer_index_operator=true
+
+# Use range operator
+# ? Unification, Readability
 dotnet_diagnostic.IDE0057.severity = warning
-dotnet_diagnostic.IDE0071.severity = warning
-dotnet_diagnostic.IDE0075.severity = warning
-dotnet_diagnostic.IDE0082.severity = warning
-dotnet_diagnostic.IDE0120.severity = warning
-dotnet_diagnostic.IDE0121.severity = warning
-dotnet_diagnostic.IDE0200.severity = warning
-dotnet_diagnostic.IDE0280.severity = warning
-dotnet_diagnostic.IDE0340.severity = warning
-dotnet_diagnostic.IDE0360.severity = warning
+# Options
+#   csharp_style_prefer_range_operator=true
 
-# Pattern matching & null checks
-# IDE0019/IDE0260: as + null check | IDE0020/IDE0038: is + cast | IDE0029/IDE0030/IDE0270: simplify null check
-# IDE0041: is null | IDE0078: pattern matching | IDE0083: not pattern | IDE0150: null check over type check
-# IDE0170: extended property pattern
-dotnet_diagnostic.IDE0019.severity = warning
-dotnet_diagnostic.IDE0020.severity = warning
-dotnet_diagnostic.IDE0029.severity = warning
-dotnet_diagnostic.IDE0030.severity = warning
-dotnet_diagnostic.IDE0038.severity = warning
-dotnet_diagnostic.IDE0041.severity = warning
-dotnet_diagnostic.IDE0078.severity = warning
-dotnet_diagnostic.IDE0083.severity = warning
-dotnet_diagnostic.IDE0150.severity = warning
-dotnet_diagnostic.IDE0170.severity = warning
-dotnet_diagnostic.IDE0260.severity = warning
-dotnet_diagnostic.IDE0270.severity = warning
+# Remove unnecessary expression value
+# x - strange result of the output when all expressions that return value are prefixed with a discard operator _ =
+dotnet_diagnostic.IDE0058.severity = none
+# Options
+#   csharp_style_unused_value_expression_statement_preference=discard_variable
 
-# Modifiers, structure & imports
-# IDE0036: Order modifiers | IDE0039: Local function over lambda | IDE0040: Accessibility modifiers
-# IDE0044: Readonly field | IDE0062: Static local function | IDE0063: Simple using statement
-# IDE0064: Make struct fields writable (error) | IDE0065: using placement (outside_namespace)
-# IDE0130: Namespace matches folder | IDE0250/IDE0251: readonly struct / member | IDE0320: Static lambda
-dotnet_diagnostic.IDE0036.severity = warning
-dotnet_diagnostic.IDE0039.severity = warning
-dotnet_diagnostic.IDE0040.severity = warning
-dotnet_diagnostic.IDE0044.severity = warning
-dotnet_diagnostic.IDE0062.severity = warning
-dotnet_diagnostic.IDE0063.severity = warning
-dotnet_diagnostic.IDE0064.severity = error
-dotnet_diagnostic.IDE0065.severity = warning
-dotnet_diagnostic.IDE0130.severity = warning
-dotnet_diagnostic.IDE0250.severity = warning
-dotnet_diagnostic.IDE0251.severity = warning
-dotnet_diagnostic.IDE0320.severity = warning
-
-# Unnecessary code & suppressions
-# IDE0035: Unreachable code | IDE0051/IDE0052: Unused/unread private member | IDE0059: Unnecessary assignment
-# IDE0060: Unused parameter | IDE0076/IDE0077: SuppressMessage validation | IDE0079: Unnecessary suppression
-# IDE0080/IDE0370: Unnecessary ! | IDE0110: Unnecessary discard | IDE0240/IDE0241: Nullable directive
-# IDE0380: Unnecessary unsafe modifier
-dotnet_diagnostic.IDE0035.severity = warning
-dotnet_diagnostic.IDE0051.severity = warning
-dotnet_diagnostic.IDE0052.severity = warning
+# Remove unnecessary value assignment
+# ? Unification, Readability, Quality
 dotnet_diagnostic.IDE0059.severity = warning
+# Options
+#   csharp_style_unused_value_assignment_preference=discard_variable
+
+# Remove unused parameter
+# ? Unification, Readability
 dotnet_diagnostic.IDE0060.severity = warning
-dotnet_diagnostic.IDE0076.severity = warning
-dotnet_diagnostic.IDE0077.severity = warning
-dotnet_diagnostic.IDE0079.severity = warning
-dotnet_diagnostic.IDE0080.severity = warning
-dotnet_diagnostic.IDE0110.severity = warning
-dotnet_diagnostic.IDE0240.severity = warning
-dotnet_diagnostic.IDE0241.severity = warning
-dotnet_diagnostic.IDE0370.severity = warning
-dotnet_diagnostic.IDE0380.severity = warning
+# Options
+#   dotnet_code_quality_unused_parameters=all
 
-# Correctness & modern C#
-# IDE0043: Invalid format string | IDE0070: HashCode.Combine | IDE0220/IDE0221: Explicit casts
-# IDE0230: UTF-8 string literal | IDE0330: System.Threading.Lock | IDE1005: Conditional delegate call
-dotnet_diagnostic.IDE0043.severity = warning
-dotnet_diagnostic.IDE0070.severity = warning
-dotnet_diagnostic.IDE0220.severity = warning
-dotnet_diagnostic.IDE0221.severity = warning
-dotnet_diagnostic.IDE0230.severity = warning
-dotnet_diagnostic.IDE0330.severity = warning
-dotnet_diagnostic.IDE1005.severity = warning
+# Use expression body for local functions
+# x Unification, Readability - case by case decision
+dotnet_diagnostic.IDE0061.severity = none
+# Options
+#   csharp_style_expression_bodied_local_functions=false
 
-# =============================================================================
-# Code-Style Rules — Suggestions (editor hint, non-breaking)
-# =============================================================================
-# IDE0010/IDE0072: Missing switch cases | IDE0017: Object initializer | IDE0018: Inline variable declaration
-# IDE0031: Null propagation | IDE0034: Simple default | IDE0042: Deconstruct tuple
-# IDE0045/IDE0046: Conditional expression | IDE0050: Anonymous type to tuple | IDE0053: Expression-bodied lambda
-# IDE0054/IDE0074: Compound assignment | IDE0066: Switch expression | IDE0090: Target-typed new()
-# IDE0100: Unnecessary equality | IDE0300–IDE0304/IDE0306: Collection expressions | IDE0410: Labeled jump (C# 15+)
-dotnet_diagnostic.IDE0010.severity = suggestion
-dotnet_diagnostic.IDE0017.severity = suggestion
-dotnet_diagnostic.IDE0018.severity = suggestion
-dotnet_diagnostic.IDE0031.severity = suggestion
-dotnet_diagnostic.IDE0034.severity = suggestion
-dotnet_diagnostic.IDE0042.severity = suggestion
-dotnet_diagnostic.IDE0045.severity = suggestion
-dotnet_diagnostic.IDE0046.severity = suggestion
-dotnet_diagnostic.IDE0050.severity = suggestion
-dotnet_diagnostic.IDE0053.severity = suggestion
-dotnet_diagnostic.IDE0054.severity = suggestion
+# Make local function static
+# ? Unification, Readability
+dotnet_diagnostic.IDE0062.severity = warning
+# Options
+#   csharp_prefer_static_local_function=true:suggestion
+
+# Use simple 'using' statement
+# ? Unification, Readability
+dotnet_diagnostic.IDE0063.severity = warning
+# Options
+#   csharp_prefer_simple_using_statement=true
+
+# Make struct fields writable
+# This rule detects structs that contain one or more readonly fields and also contain an assignment to this outside of
+# the constructor. The rule recommends converting readonly fields to non-read only, that is, writable. Marking such
+# struct fields as readonly can lead to unexpected behavior, because the value assigned to the field can change
+# when this is assigned outside the constructor.
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0064.severity = error
+
+# 'using' directive placement
+# ? Unification, Readability
+dotnet_diagnostic.IDE0065.severity = warning
+# Options
+#   csharp_using_directive_placement=outside_namespace
+
+# Use switch expression
+# ? Unification, Readability
 dotnet_diagnostic.IDE0066.severity = suggestion
-dotnet_diagnostic.IDE0072.severity = suggestion
-dotnet_diagnostic.IDE0074.severity = suggestion
-dotnet_diagnostic.IDE0090.severity = suggestion
-dotnet_diagnostic.IDE0100.severity = suggestion
-dotnet_diagnostic.IDE0300.severity = suggestion
-dotnet_diagnostic.IDE0301.severity = suggestion
-dotnet_diagnostic.IDE0302.severity = suggestion
-dotnet_diagnostic.IDE0303.severity = suggestion
-dotnet_diagnostic.IDE0304.severity = suggestion
-dotnet_diagnostic.IDE0306.severity = suggestion
-dotnet_diagnostic.IDE0410.severity = suggestion
+# Options
+#   csharp_style_prefer_switch_expression=true
 
-# =============================================================================
-# Code-Style Rules — Refactoring Only (silent: lightbulb without squiggles)
-# =============================================================================
+# Use 'System.HashCode.Combine'
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0070.severity = warning
+
+# Simplify interpolation
+dotnet_diagnostic.IDE0071.severity = warning
+# Options
+#   dotnet_style_prefer_simplified_interpolation=true
+
+# Add missing cases to switch expression
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0072.severity = suggestion
+
+# Require file header
+# x - not required
+dotnet_diagnostic.IDE0073.severity = none
+# Options
+#   file_header_template=unset
+
+# Simplify conditional expression
+# ? Unification, Readability
+dotnet_diagnostic.IDE0075.severity = warning
+# Options
+#   dotnet_style_prefer_simplified_boolean_expressions=true
+
+# Remove invalid global 'SuppressMessageAttribute' (IDE0076)
+# ? Quality
+dotnet_diagnostic.IDE0076.severity = warning
+
+# Avoid legacy format target in global 'SuppressMessageAttribute'
+# ? Quality
+dotnet_diagnostic.IDE0077.severity = warning
+
+# Use pattern matching (IDE0078 and IDE0260)
+# ? Unification, Readability
+dotnet_diagnostic.IDE0078.severity = warning
+dotnet_diagnostic.IDE0260.severity = warning
+# Options
+#   csharp_style_prefer_pattern_matching=true
+#   csharp_style_pattern_matching_over_as_with_null_check=true
+
+# Remove unnecessary suppression
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0079.severity = warning
+# Options
+#   dotnet_remove_unnecessary_suppression_exclusions=none -> Enables the rule for all rules (no exclusions)
+
+# Remove unnecessary suppression operator
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0080.severity = warning
+
+# Remove ByVal
+# x Visual Basic only
+dotnet_diagnostic.IDE0081.severity = none
+
+# Convert typeof to nameof
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0082.severity = warning
+
+# Use pattern matching (not operator)
+# ? Unification, Readability
+dotnet_diagnostic.IDE0083.severity = warning
+# Options
+#   csharp_style_prefer_not_pattern=true
+
+# Use pattern matching (IsNot operator)
+# x Visual Basic only
+dotnet_diagnostic.IDE0084.severity = none
+
+# Simplify new expression
+# ? Unification, Readability, Refactoring
+dotnet_diagnostic.IDE0090.severity = suggestion
+# Options
+#   csharp_style_implicit_object_creation_when_type_is_apparent=true
+
+# Remove unnecessary equality operator
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0100.severity = suggestion
+
+# Remove unnecessary discard
+# ? Unification, Readability
+dotnet_diagnostic.IDE0110.severity = warning
+
+# Simplify LINQ expression
+# ! Unification, Readability, Quality
+dotnet_diagnostic.IDE0120.severity = warning
+
+# Simplify LINQ type check and cast
+# ! Unification, Readability, Quality
+dotnet_diagnostic.IDE0121.severity = warning
+
+# Namespace does not match folder structure
+# ? Unification
+dotnet_diagnostic.IDE0130.severity = warning
+# Options
+#   dotnet_style_namespace_match_folder=true
+
+# Simplify object creation
+# x Visual Basic only
+dotnet_diagnostic.IDE0140.severity = none
+# Options
+#   visual_basic_style_prefer_simplified_object_creation=true
+
+# Prefer 'null' check over type check
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0150.severity = warning
+# Options
+#   csharp_style_prefer_null_check_over_type_check=true
+
+# Namespace declaration preferences (IDE0160 and IDE0161)
+# ? Unification, Readability
+csharp_style_namespace_declarations=file_scoped
+# Use block-scoped namespace
+dotnet_diagnostic.IDE0160.severity = none
+# Use file-scoped namespace
+dotnet_diagnostic.IDE0161.severity = warning
+# Options
+#   csharp_style_namespace_declarations=block_scoped
+
+# Simplify property pattern
+# ? Unification, Readability
+dotnet_diagnostic.IDE0170.severity = warning
+# Options
+#   csharp_style_prefer_extended_property_pattern=true
+
 # Use tuple to swap values
+# ? Refactoring only - case by case decision
 csharp_style_prefer_tuple_swap = true
 dotnet_diagnostic.IDE0180.severity = silent
+# Options
+#   csharp_style_prefer_tuple_swap=true
 
-# Convert between top-level statements and Program.Main
+# Remove unnecessary lambda expression
+# ? Unification, Readability
+dotnet_diagnostic.IDE0200.severity = warning
+# Options
+#   csharp_style_prefer_method_group_conversion=true
+
+# Convert to top-level statements
+# ? Refactoring only - case by case decision
 dotnet_diagnostic.IDE0210.severity = silent
+# Options
+#   csharp_style_prefer_top_level_statements=true
+
+# Convert to 'Program.Main' style program
+# ? Refactoring only - case by case decision
 dotnet_diagnostic.IDE0211.severity = silent
+# Options
+#   csharp_style_prefer_top_level_statements=true
+
+# Add explicit cast in foreach loop
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0220.severity = warning
+# Options
+#   dotnet_style_prefer_foreach_explicit_cast_in_source=when_strongly_typed
+
+# Add explicit cast (surfaces hidden intermediate explicit casts like (Derived)(Base)x)
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0221.severity = warning
+# Options
+#   dotnet_style_prefer_non_hidden_explicit_cast_in_source=true
+
+# Use UTF-8 string literal
+# ? Unification, Readability
+dotnet_diagnostic.IDE0230.severity = warning
+# Options
+#   csharp_style_prefer_utf8_string_literals=true
+
+# Nullable directive is redundant
+# ? Unification, Readability
+dotnet_diagnostic.IDE0240.severity = warning
+
+# Nullable directive is unnecessary
+# ? Unification, Readability
+dotnet_diagnostic.IDE0241.severity = warning
+
+# Struct can be made 'readonly'
+# ? Quality
+dotnet_diagnostic.IDE0250.severity = warning
+# Options
+#   csharp_style_prefer_readonly_struct=true
+
+# Struct member can be made 'readonly'
+# ? Quality
+dotnet_diagnostic.IDE0251.severity = warning
+# Options
+#   csharp_style_prefer_readonly_struct_member=true
+
+# Use 'nameof'
+# ? Unification, Readability
+dotnet_diagnostic.IDE0280.severity = warning
 
 # Use primary constructor
+# ? Refactoring only - enforcing primary constructors is a bad idea before readonly parameters exist
 csharp_style_prefer_primary_constructors = true
 dotnet_diagnostic.IDE0290.severity = silent
+# Options
+#   csharp_style_prefer_primary_constructors=true
 
-# Use collection expression for fluent chains
+# Use collection expression for array
+# What is the difference between this and IDE0028? Probably the lack of the dotnet_style_collection_initializer option
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0300.severity = suggestion
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Use collection expression for empty
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0301.severity = suggestion
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Use collection expression for stackalloc
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0302.severity = suggestion
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Use collection expression for Create() - for example when using ImmutableArray.Create()
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0303.severity = suggestion
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Use collection expression for builder - for example when using ImmutableArray.CreateBuilder()
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0304.severity = suggestion
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Use collection expression for fluent
+#   This rule flags places where a collection is built in a fluent manner, that is, where methods like Add(), AddRange(),
+#   AsSpan(), ToList(), and ToArray() are chained
+# x Unification, Readability, Quality - results to ugly unreadable code - case by case decision
 dotnet_diagnostic.IDE0305.severity = silent
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Use collection expression for new
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0306.severity = suggestion
+# Options
+#   dotnet_style_prefer_collection_expression=when_types_loosely_match
+
+# Make anonymous function static
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0320.severity = warning
+# Options
+#   csharp_prefer_static_anonymous_function=true
+
+# Prefer 'System.Threading.Lock'
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0330.severity = warning
+# Options
+#   csharp_prefer_system_threading_lock=true
+
+# Use unbound generic type
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0340.severity = warning
+# Options
+#   csharp_style_prefer_unbound_generic_type_in_nameof=true
 
 # Use implicitly typed lambda
+# ? Refactoring only - case by case decision
 csharp_style_prefer_implicitly_typed_lambda_expression = true
 dotnet_diagnostic.IDE0350.severity = silent
+# Options
+#   csharp_style_prefer_implicitly_typed_lambda_expression=true
 
-# Make async method without await synchronous (non-override / override)
+# Simplify property accessor (C# 13+ field keyword: get { return field; } -> get;)
+# ? Unification, Readability
+dotnet_diagnostic.IDE0360.severity = warning
+# Options
+#   csharp_style_prefer_simple_property_accessors=true
+
+# Remove unnecessary null-forgiving operator (!)
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0370.severity = warning
+
+# Remove unnecessary 'unsafe' modifier
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE0380.severity = warning
+
+# Make non-override async method without await synchronous
+# ? Refactoring only - case by case decision
 dotnet_diagnostic.IDE0390.severity = silent
+
+# Make override / interface-implementation async method without await synchronous
+# ? Refactoring only - removing async changes synchronous throw vs faulted Task behavior
 dotnet_diagnostic.IDE0391.severity = silent
 
-# =============================================================================
-# Test Projects Overrides
-# =============================================================================
+# Use labeled jump statement (C# 15+ break/continue <label> over goto or flag loops)
+# ? Refactoring - case by case decision
+dotnet_diagnostic.IDE0410.severity = suggestion
+# Options
+#   csharp_style_prefer_labeled_jump_statements=true
+
+# Use conditional delegate call
+# ? Unification, Readability, Quality
+dotnet_diagnostic.IDE1005.severity = warning
+# Options
+#   csharp_style_conditional_delegate_call=true
+
+# Experimental whitespace rules (IDE2000–IDE2006)
+# x IDE2000: multiple blank lines are intentionally allowed.
+# x IDE2001–IDE2006: superseded by ASCA0001.
+dotnet_diagnostic.IDE2000.severity = none
+dotnet_diagnostic.IDE2001.severity = none
+dotnet_diagnostic.IDE2002.severity = none
+dotnet_diagnostic.IDE2003.severity = none
+dotnet_diagnostic.IDE2004.severity = none
+dotnet_diagnostic.IDE2005.severity = none
+dotnet_diagnostic.IDE2006.severity = none
+# Options
+#   dotnet_style_allow_multiple_blank_lines_experimental=true
+#   csharp_style_allow_embedded_statements_on_same_line_experimental=true
+#   csharp_style_allow_blank_lines_between_consecutive_braces_experimental=true
+#   dotnet_style_allow_statement_immediately_after_block_experimental=true
+#   csharp_style_allow_blank_line_after_colon_in_constructor_initializer_experimental=true
+#   csharp_style_allow_blank_line_after_token_in_conditional_expression_experimental=true
+#   csharp_style_allow_blank_line_after_token_in_arrow_expression_clause_experimental=true
+
+# Implement with Copilot
+# x - not required and not always supported. Shouldn't be an analyzer at all from my point of view
+dotnet_diagnostic.IDE3000.severity = none
+
+
 [**/*.Tests**/**.cs]
-# Tests use descriptive snake_case method names (Fix_..., No_diagnostic_...).
+# Tests projects - tests can violate a lot of styling rules (e.g. snake_case method names).
+# Disabling conflicting analyzers as it seems there is no global switch to turn them off
+
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.CA1707.severity = none
