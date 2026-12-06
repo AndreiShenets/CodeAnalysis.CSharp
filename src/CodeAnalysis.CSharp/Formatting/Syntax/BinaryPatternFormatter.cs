@@ -38,6 +38,10 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
                 }
         );
 
+    /// <summary>The operator joins its right operand; a guarded break keeps the operator trailing.</summary>
+    protected override void Join(BinaryPatternSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Right, InlineSeparator.Space);
+
     protected override void ReformatLayout(BinaryPatternSyntax node, FormatContext context)
     {
         if (!WillChop(GetUnitRoot(node), context, includeWidth: true))
@@ -49,13 +53,10 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
 
         bool operatorStaysTrailing =
             context.OnSameLine(node.Left, node.OperatorToken)
-            && !context.OnSameLine(node.OperatorToken, node.Right)
-            && !context.JoinWhitespaceOnly(node.OperatorToken, node.Right, InlineSeparator.Space);
+            && !context.OnSameLine(node.OperatorToken, node.Right);
 
         if (!operatorStaysTrailing)
         {
-            _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Right, InlineSeparator.Space);
-
             _ = context.ReformatBoundary(
                 node.Left,
                 node.OperatorToken,
@@ -122,7 +123,7 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
 
             if (++operators >= ChopOperandLimit
                 || !context.OnSameLine(current.Left, current.OperatorToken)
-                || !context.OnSameLine(current.OperatorToken, current.Right)
+                || !context.StayedOnSameLine(current.OperatorToken, current.Right.GetFirstToken())
             )
             {
                 return true;

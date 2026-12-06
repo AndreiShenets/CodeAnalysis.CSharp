@@ -59,6 +59,13 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             _ => null
         };
 
+    /// <summary>Each operator joins its branch; a guarded break keeps the operator trailing.</summary>
+    protected override void Join(ConditionalExpressionSyntax node, FormatContext context)
+    {
+        _ = context.JoinWhitespaceOnly(node.QuestionToken, node.WhenTrue, InlineSeparator.Space);
+        _ = context.JoinWhitespaceOnly(node.ColonToken, node.WhenFalse, InlineSeparator.Space);
+    }
+
     protected override void ReformatLayout(ConditionalExpressionSyntax node, FormatContext context)
     {
         if (!WillBeMultiline(node, context, includeWidth: true))
@@ -67,8 +74,8 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         }
 
         uint indentCount = context.GetBaseline(node) + 1;
-        bool questionTrailing = JoinBranch(node.Condition, node.QuestionToken, node.WhenTrue, context);
-        bool colonTrailing = JoinBranch(node.WhenTrue, node.ColonToken, node.WhenFalse, context);
+        bool questionTrailing = StaysTrailing(node.Condition, node.QuestionToken, node.WhenTrue, context);
+        bool colonTrailing = StaysTrailing(node.WhenTrue, node.ColonToken, node.WhenFalse, context);
 
         PlaceBranch(node.Condition, node.QuestionToken, node.WhenTrue, questionTrailing, indentCount, context);
         PlaceBranch(node.WhenTrue, node.ColonToken, node.WhenFalse, colonTrailing, indentCount, context);
@@ -76,6 +83,8 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
 
     protected override bool WillBeMultiline(ConditionalExpressionSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDirectParts(node, includeWidth)
+        || !context.StayedOnSameLine(node.QuestionToken, node.WhenTrue.GetFirstToken())
+        || !context.StayedOnSameLine(node.ColonToken, node.WhenFalse.GetFirstToken())
         || IsConditional(node.WhenTrue)
         || IsConditional(node.WhenFalse)
         || IsNested(node)
@@ -110,14 +119,13 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
 
     private const uint ChopTextLimit = 50;
 
-    private static bool JoinBranch(
+    private static bool StaysTrailing(
         ExpressionSyntax before,
         SyntaxToken operatorToken,
         ExpressionSyntax branch,
         FormatContext context
     ) =>
         !context.OnSameLine(operatorToken, branch)
-        && !context.JoinWhitespaceOnly(operatorToken, branch, InlineSeparator.Space)
         && context.OnSameLine(before, operatorToken);
 
     private static void PlaceBranch(

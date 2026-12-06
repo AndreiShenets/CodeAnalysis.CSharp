@@ -37,6 +37,10 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
             _ => null
         };
 
+    /// <summary>The operator joins its right operand; a guarded break keeps the operator trailing.</summary>
+    protected override void Join(BinaryExpressionSyntax node, FormatContext context) =>
+        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Right, InlineSeparator.Space);
+
     protected override void ReformatLayout(BinaryExpressionSyntax node, FormatContext context)
     {
         BinaryExpressionSyntax root = GetUnitRoot(node);
@@ -51,7 +55,6 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
         bool operatorStaysTrailing =
             !context.OnSameLine(node.OperatorToken, node.Right)
-            && !context.JoinWhitespaceOnly(node.OperatorToken, node.Right, InlineSeparator.Space)
             && operatorInline;
 
         if (!operatorStaysTrailing)
@@ -124,7 +127,7 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
             if (++operators >= ChopOperandLimit
                 || !context.OnSameLine(current.Left, current.OperatorToken)
-                || !context.OnSameLine(current.OperatorToken, current.Right)
+                || !context.StayedOnSameLine(current.OperatorToken, current.Right.GetFirstToken())
             )
             {
                 return true;
