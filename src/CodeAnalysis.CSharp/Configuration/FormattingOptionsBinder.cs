@@ -25,6 +25,13 @@ internal static class FormattingOptionsBinder
             lineEnding: GetLineEnding(options)
         );
 
+    /// <summary>Returns <c>null</c> when the setting is omitted or invalid, so the end of the file is not checked.</summary>
+    internal static bool? GetInsertFinalNewline(this AnalyzerConfigOptions options) =>
+        TryGetTrimmedValue(options, FormattingOptions.InsertFinalNewlineOptionName, out string? value)
+            && bool.TryParse(value, out bool insertFinalNewline)
+            ? insertFinalNewline
+            : null;
+
     private static uint GetPositiveUintOrDefault(
         AnalyzerConfigOptions options,
         string optionName,
