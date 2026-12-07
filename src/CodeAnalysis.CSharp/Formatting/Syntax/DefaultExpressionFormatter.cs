@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         default(int)
 /// </code></example>
-internal sealed class DefaultExpressionFormatter : SyntaxFormatter<DefaultExpressionSyntax>
+internal sealed class DefaultExpressionFormatter
+    : SyntaxFormatter<DefaultExpressionSyntax>
 {
     internal static DefaultExpressionFormatter Instance { get; } = new();
 
@@ -69,5 +70,11 @@ internal sealed class DefaultExpressionFormatter : SyntaxFormatter<DefaultExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

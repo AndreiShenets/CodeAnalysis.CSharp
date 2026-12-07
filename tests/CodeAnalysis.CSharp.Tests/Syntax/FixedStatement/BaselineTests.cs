@@ -32,13 +32,27 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        FixedStatementSyntax statement = (FixedStatementSyntax)method.Body!.Statements[0];
-        FixedStatementSyntax braced = (FixedStatementSyntax)method.Body!.Statements[1];
+
+        FixedStatementSyntax statement =
+            (FixedStatementSyntax)method.Body
+                !.Statements[0];
+
+        FixedStatementSyntax braced =
+            (FixedStatementSyntax)method.Body
+                !.Statements[1];
+
         BlockSyntax body = (BlockSyntax)braced.Statement;
 
         await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Declaration)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Declaration))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(body)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(body.Statements[0])).IsEqualTo(3u);
@@ -63,7 +77,11 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        FixedStatementSyntax outer = (FixedStatementSyntax)method.Body!.Statements[0];
+
+        FixedStatementSyntax outer =
+            (FixedStatementSyntax)method.Body
+                !.Statements[0];
+
         FixedStatementSyntax inner = (FixedStatementSyntax)outer.Statement;
 
         await Assert.That(baselines.GetBaseline(outer)).IsEqualTo(2u);
@@ -92,11 +110,23 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        FixedStatementSyntax statement = (FixedStatementSyntax)method.Body!.Statements[0];
 
-        await Assert.That(baselines.GetBaseline(statement.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Declaration)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(3u);
+        FixedStatementSyntax statement =
+            (FixedStatementSyntax)method.Body
+                !.Statements[0];
+
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Declaration))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
     }
 }

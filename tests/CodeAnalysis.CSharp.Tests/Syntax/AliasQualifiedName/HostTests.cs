@@ -12,26 +12,30 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AliasQualifiedName;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(UsingDirectiveSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(UsingDirectiveSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_using_alias_targets_join_separator_boundaries()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["Library"])
-            )
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference.CreateFromFile(
+                    typeof(StructuralHonestyAnalyzer).Assembly.Location,
+                    MetadataReferenceProperties.Assembly.WithAliases(["Library"])
+                )
+            );
 
         return test.VerifyAsync(
             """
@@ -52,15 +56,17 @@ public class HostTests
     }
 
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(MemberAccessExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(MemberAccessExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_access_receiver_joins_separator_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

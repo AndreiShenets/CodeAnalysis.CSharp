@@ -13,10 +13,12 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 internal static class AccessAndCreationQueries
 {
     internal static bool CanJoinLoneEquals(FormatContext context, EqualsValueClauseSyntax clause) =>
-        !context.OnSameLine(clause.EqualsToken, clause.Value) && context.CanJoin(clause.EqualsToken);
+        !context.OnSameLine(clause.EqualsToken, clause.Value)
+        && context.CanJoin(clause.EqualsToken);
 
     internal static bool CanJoinLoneEquals(FormatContext context, SyntaxToken equalsToken) =>
-        context.GetTrailingTrivia(equalsToken).Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+        context.GetTrailingTrivia(equalsToken)
+            .Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia))
         && context.CanJoin(equalsToken);
 
     internal static bool WillChopArguments(
@@ -26,12 +28,18 @@ internal static class AccessAndCreationQueries
         bool includeWidth
     )
     {
-        if (node.Arguments.Any(argument => context.WillBeMultiline(argument, includeWidth)))
+        if (node.Arguments
+            .Any(argument => context.WillBeMultiline(argument, includeWidth))
+        )
         {
             return true;
         }
 
-        if (node.Parent is InvocationExpressionSyntax or ElementAccessExpressionSyntax or ElementBindingExpressionSyntax)
+        if (node.Parent
+            is InvocationExpressionSyntax
+            or ElementAccessExpressionSyntax
+            or ElementBindingExpressionSyntax
+        )
         {
             ExpressionSyntax root = ((ExpressionSyntax)node.Parent).GetAccessChainRoot();
             ConnectedAccessChain chain = context.GetAccessChain(root);
@@ -41,13 +49,16 @@ internal static class AccessAndCreationQueries
                 return true;
             }
 
-            if (includeWidth && chain.IsBlockLineExceeded(node) is { } segmentExceeded)
+            if (includeWidth
+                && chain.IsBlockLineExceeded(node) is { } segmentExceeded
+            )
             {
                 return segmentExceeded;
             }
         }
 
-        return includeWidth && context.IsMaxLineLengthExceeded(opener);
+        return includeWidth
+            && context.IsMaxLineLengthExceeded(opener);
     }
 
     /// <summary>Predicts multiline layout without using the call stack to walk the receiver and binding spine.</summary>
@@ -100,12 +111,16 @@ internal static class AccessAndCreationQueries
                     break;
 
                 case ConditionalAccessExpressionSyntax conditional:
-                    bool memberBinding = conditional.GetConditionalBinding() is MemberBindingExpressionSyntax;
+                    bool memberBinding =
+                        conditional.GetConditionalBinding()
+                        is MemberBindingExpressionSyntax;
 
                     if (memberBinding
-                        ? context.HasBreakBetweenDirectParts(conditional) || HopBreaks(conditional)
+                        ? context.HasBreakBetweenDirectParts(conditional)
+                            || HopBreaks(conditional)
                         : context.StaysSeparated(conditional.Expression, conditional.OperatorToken)
-                            || context.StaysSeparated(conditional.OperatorToken, conditional.WhenNotNull))
+                            || context.StaysSeparated(conditional.OperatorToken, conditional.WhenNotNull)
+                    )
                     {
                         return true;
                     }
@@ -115,9 +130,11 @@ internal static class AccessAndCreationQueries
                     break;
 
                 case PostfixUnaryExpressionSyntax bang when bang.IsKind(SyntaxKind.SuppressNullableWarningExpression):
-                    if (bang.Parent is MemberAccessExpressionSyntax bangAccess && bangAccess.Expression == bang
+                    if (bang.Parent is MemberAccessExpressionSyntax bangAccess
+                        && bangAccess.Expression == bang
                         ? context.WillBeMultiline(bang, includeWidth: false)
-                        : context.StaysSeparated(bang.Operand, bang.OperatorToken))
+                        : context.StaysSeparated(bang.Operand, bang.OperatorToken)
+                    )
                     {
                         return true;
                     }
@@ -142,7 +159,8 @@ internal static class AccessAndCreationQueries
             chain ??= context.GetAccessChain(node.GetAccessChainRoot());
             int hop = chain.FindCountedHop(hopOwner);
 
-            return hop > 0 && chain.WillBreakBefore(hop, includeWidth);
+            return hop > 0
+                && chain.WillBreakBefore(hop, includeWidth);
         }
     }
 }
@@ -161,8 +179,23 @@ internal sealed class ConnectedAccessChain
         _context = context;
 
         List<AccessChainHop> hops = [];
-        List<(BaseArgumentListSyntax List, bool IsCall, int HopCount)> blocks = [];
-        Stack<(ExpressionSyntax? Node, ConditionalAccessExpressionSyntax? Conditional, BaseArgumentListSyntax? Block, AccessChainHop? Hop)> pending = new();
+
+        List<
+            (
+                BaseArgumentListSyntax List,
+                bool IsCall,
+                int HopCount
+            )
+        > blocks = [];
+
+        Stack<
+            (
+                ExpressionSyntax? Node,
+                ConditionalAccessExpressionSyntax? Conditional,
+                BaseArgumentListSyntax? Block,
+                AccessChainHop? Hop
+            )
+        > pending = new();
 
         pending.Push((root, null, null, null));
 
@@ -170,7 +203,12 @@ internal sealed class ConnectedAccessChain
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            (ExpressionSyntax? Node, ConditionalAccessExpressionSyntax? Conditional, BaseArgumentListSyntax? Block, AccessChainHop? Hop) part =
+            (
+                ExpressionSyntax? Node,
+                ConditionalAccessExpressionSyntax? Conditional,
+                BaseArgumentListSyntax? Block,
+                AccessChainHop? Hop
+            ) part =
                 pending.Pop();
 
             if (part.Hop is { } hop)
@@ -181,7 +219,14 @@ internal sealed class ConnectedAccessChain
 
             if (part.Block is { } block)
             {
-                blocks.Add((block, block.Parent is InvocationExpressionSyntax, hops.Count));
+                blocks.Add(
+                    (
+                        block,
+                        block.Parent is InvocationExpressionSyntax,
+                        hops.Count
+                    )
+                );
+
                 continue;
             }
 
@@ -189,7 +234,16 @@ internal sealed class ConnectedAccessChain
             {
                 case InvocationExpressionSyntax invocation:
                     pending.Push((null, null, invocation.ArgumentList, null));
-                    pending.Push((invocation.Expression, part.Conditional, null, null));
+
+                    pending.Push(
+                        (
+                            invocation.Expression,
+                            part.Conditional,
+                            null,
+                            null
+                        )
+                    );
+
                     break;
 
                 case ElementAccessExpressionSyntax element:
@@ -203,19 +257,39 @@ internal sealed class ConnectedAccessChain
                         && bang.IsKind(SyntaxKind.SuppressNullableWarningExpression);
 
                     SyntaxToken leading =
-                        prefixed ? ((PostfixUnaryExpressionSyntax)member.Expression).OperatorToken : member.OperatorToken;
+                        prefixed
+                            ? ((PostfixUnaryExpressionSyntax)member.Expression).OperatorToken
+                            : member.OperatorToken;
 
-                    pending.Push((null, null, null, new AccessChainHop(member, leading, member.OperatorToken, prefixed)));
+                    pending.Push(
+                        (
+                            null,
+                            null,
+                            null,
+                            new AccessChainHop(member, leading, member.OperatorToken, prefixed)
+                        )
+                    );
+
                     pending.Push((member.Expression, part.Conditional, null, null));
                     break;
 
-                case PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                case PostfixUnaryExpressionSyntax postfix
+                when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
                     pending.Push((postfix.Operand, part.Conditional, null, null));
                     break;
 
                 case ConditionalAccessExpressionSyntax conditional:
                     pending.Push((conditional.WhenNotNull, conditional, null, null));
-                    pending.Push((conditional.Expression, part.Conditional, null, null));
+
+                    pending.Push(
+                        (
+                            conditional.Expression,
+                            part.Conditional,
+                            null,
+                            null
+                        )
+                    );
+
                     break;
 
                 case MemberBindingExpressionSyntax binding when part.Conditional is { } conditional:
@@ -229,13 +303,19 @@ internal sealed class ConnectedAccessChain
         }
 
         int staticHopCount = 0;
-        int firstBlockHopCount = blocks.Count == 0 ? int.MaxValue : blocks[0].HopCount;
+
+        int firstBlockHopCount =
+            blocks.Count == 0
+                ? int.MaxValue
+                : blocks[0].HopCount;
+
         bool skipLoneInlineHop =
             hops.Count == 1
             && blocks.Count == 0
             && !context.IsLineLeading(hops[0].LeadingToken);
 
-        while (!skipLoneInlineHop
+        while (
+            !skipLoneInlineHop
             && staticHopCount < hops.Count
             && staticHopCount + 1 < firstBlockHopCount
             && hops[staticHopCount].Owner is MemberAccessExpressionSyntax access
@@ -260,7 +340,14 @@ internal sealed class ConnectedAccessChain
                     : root.GetLastToken();
         }
 
-        foreach ((BaseArgumentListSyntax block, bool isCall, int hopCount) in blocks)
+        foreach (
+            (
+                BaseArgumentListSyntax block,
+                bool isCall,
+                int hopCount
+            )
+            in blocks
+        )
         {
             Segment segment = _segments[Math.Max(0, hopCount - staticHopCount)];
 
@@ -287,7 +374,8 @@ internal sealed class ConnectedAccessChain
     }
 
     internal bool HasNestedCallChain(SyntaxNode block) =>
-        FindBlock(block) > 0 && ((BaseArgumentListSyntax)block).Arguments.Any(HasNestedCallChain);
+        FindBlock(block) > 0
+        && ((BaseArgumentListSyntax)block).Arguments.Any(HasNestedCallChain);
 
     internal bool WillBreakBefore(int index, bool includeWidth)
     {
@@ -312,7 +400,12 @@ internal sealed class ConnectedAccessChain
         _segments.Count == 2
         && index == 1
         && !WillBreakBefore(index, includeWidth: true)
-        && _segments[0].Blocks.Any(block => block is ArgumentListSyntax && _context.WillBeMultiline(block));
+        && _segments[0].Blocks
+            .Any(
+                block =>
+                    block is ArgumentListSyntax
+                    && _context.WillBeMultiline(block)
+            );
 
     internal bool? IsBlockLineExceeded(BaseArgumentListSyntax block)
     {
@@ -325,20 +418,30 @@ internal sealed class ConnectedAccessChain
 
         int start = index;
 
-        while (start > 0 && !WillBreakBefore(start, includeWidth: true))
+        while (
+            start > 0
+            && !WillBreakBefore(start, includeWidth: true)
+        )
         {
             start--;
         }
 
         int end = index + 1;
 
-        while (end < _segments.Count && !WillBreakBefore(end, includeWidth: true))
+        while (
+            end < _segments.Count
+            && !WillBreakBefore(end, includeWidth: true)
+        )
         {
             end++;
         }
 
         SyntaxToken first = _segments[start].FirstToken;
-        SyntaxToken last = end == _segments.Count ? default : _context.PreviousToken(_segments[end].FirstToken);
+
+        SyntaxToken last =
+            end == _segments.Count
+                ? default
+                : _context.PreviousToken(_segments[end].FirstToken);
 
         if (!_context.OnSameLine(first, block.GetFirstToken()))
         {
@@ -352,10 +455,14 @@ internal sealed class ConnectedAccessChain
                 : _context.IsMaxLineLengthExceeded(first, _context.Root, last);
         }
 
-        long indent = (long)(_context.GetBaseline(_root) + 1) * _context.Options.IndentSize;
+        long indent =
+            (long)(_context.GetBaseline(_root) + 1)
+            * _context.Options.IndentSize;
+
         uint maximum = _context.Options.MaxLineLength;
 
-        return indent > maximum || _context.IsSyntaxWidthExceeded(first, last, (uint)(maximum - indent));
+        return indent > maximum
+            || _context.IsSyntaxWidthExceeded(first, last, (uint)(maximum - indent));
     }
 
     private bool WillExpand(bool includeWidth)
@@ -412,7 +519,12 @@ internal sealed class ConnectedAccessChain
         }
 
         return segment.Blocks.Count == 1
-            && (segment.Hop?.Prefixed == true || segment.Blocks[0].Arguments.Any(HasNestedCallChain));
+            && (
+                segment.Hop?.Prefixed == true
+                || segment.Blocks[0]
+                    .Arguments
+                    .Any(HasNestedCallChain)
+            );
     }
 
     private bool IsSegmentMultiline(Segment segment, bool includeWidth)
@@ -459,12 +571,13 @@ internal sealed class ConnectedAccessChain
                     owner = owner.Parent!;
                 }
 
-                if (owner is MemberAccessExpressionSyntax
-                        or ConditionalAccessExpressionSyntax
-                        or MemberBindingExpressionSyntax
-                        or InvocationExpressionSyntax
-                        or ElementAccessExpressionSyntax
-                        or PostfixUnaryExpressionSyntax
+                if (owner
+                    is MemberAccessExpressionSyntax
+                    or ConditionalAccessExpressionSyntax
+                    or MemberBindingExpressionSyntax
+                    or InvocationExpressionSyntax
+                    or ElementAccessExpressionSyntax
+                    or PostfixUnaryExpressionSyntax
                     || _context.WillBeMultiline(owner, includeWidth)
                 )
                 {
@@ -478,11 +591,17 @@ internal sealed class ConnectedAccessChain
 
     internal bool HasNestedCallChain(ArgumentSyntax argument)
     {
-        if (argument.Expression is not (InvocationExpressionSyntax
-            or MemberAccessExpressionSyntax
-            or ConditionalAccessExpressionSyntax
-            or ElementAccessExpressionSyntax
-            or PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression }))
+        if (argument.Expression
+            is not (
+                InvocationExpressionSyntax
+                or MemberAccessExpressionSyntax
+                or ConditionalAccessExpressionSyntax
+                or ElementAccessExpressionSyntax
+                or PostfixUnaryExpressionSyntax {
+                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                }
+            )
+        )
         {
             return false;
         }
@@ -491,7 +610,15 @@ internal sealed class ConnectedAccessChain
         int hopCount = 0;
         int callSegmentCount = 0;
         int lastBlockHop = -1;
-        Stack<(ExpressionSyntax? Node, bool IsCall, bool IsBlock, bool IsHop)> pending = new();
+
+        Stack<
+            (
+                ExpressionSyntax? Node,
+                bool IsCall,
+                bool IsBlock,
+                bool IsHop
+            )
+        > pending = new();
 
         pending.Push((argument.Expression, false, false, false));
 
@@ -499,7 +626,13 @@ internal sealed class ConnectedAccessChain
         {
             _context.CancellationToken.ThrowIfCancellationRequested();
 
-            (ExpressionSyntax? node, bool isCall, bool isBlock, bool isHop) = pending.Pop();
+            (
+                ExpressionSyntax? node,
+                bool isCall,
+                bool isBlock,
+                bool isHop
+            )
+                = pending.Pop();
 
             if (isHop)
             {
@@ -539,7 +672,8 @@ internal sealed class ConnectedAccessChain
                     pending.Push((member.Expression, false, false, false));
                     break;
 
-                case PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                case PostfixUnaryExpressionSyntax postfix
+                when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
                     pending.Push((postfix.Operand, false, false, false));
                     break;
 

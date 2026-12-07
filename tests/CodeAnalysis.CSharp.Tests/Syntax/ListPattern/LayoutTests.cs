@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ListPattern;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_empty_designated_and_canonical_multiline_lists() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -52,17 +54,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_multiline_list_chops_joins_commas_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -101,17 +105,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_trailing_comma_is_kept_and_closer_comment_uses_entry_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -151,18 +157,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Separated designation"
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine,
+            ExplicitUniqueAttribute = "Separated designation"
+        )
+    ]
     public Task Fix_separated_designation_uses_pattern_baseline_plus_one_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -197,16 +205,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_at_list_delimiters_commas_and_designation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -226,16 +236,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_at_list_delimiters_commas_and_designation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -257,16 +269,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_nested_pattern_with_separated_designation_expands_outer_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -291,15 +305,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(ArgumentListSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(ArgumentListSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_joinable_entry_break_keeps_pattern_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

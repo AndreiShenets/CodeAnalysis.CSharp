@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BinaryPattern;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 24,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 24,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_full_line_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(24)
@@ -40,19 +42,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 23,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 23,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_over_width_chops_whole_unit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
@@ -85,18 +90,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_unary_break_in_compact_threshold_places_operands_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -124,18 +132,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 28
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 28
+        )
+    ]
     public Task Fix_joinable_operand_break_measures_the_unit_as_joined() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

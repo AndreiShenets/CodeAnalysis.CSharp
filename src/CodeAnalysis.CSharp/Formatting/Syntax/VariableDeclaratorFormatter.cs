@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         = 1;
 /// }
 /// </code></example>
-internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDeclaratorSyntax>
+internal sealed class VariableDeclaratorFormatter
+    : SyntaxFormatter<VariableDeclaratorSyntax>
 {
     internal static VariableDeclaratorFormatter Instance { get; } = new();
 
@@ -37,7 +38,9 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
             _ = context.JoinWhitespaceOnly(node.Identifier, arguments, InlineSeparator.None);
         }
 
-        if (node.Initializer is { } initializer && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer.EqualsToken))
+        if (node.Initializer is { } initializer
+            && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer.EqualsToken)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.Identifier, initializer, InlineSeparator.Space);
         }
@@ -49,7 +52,11 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
 
         if (((SyntaxNode?)node.ArgumentList ?? node.Initializer) is { } child)
         {
-            _ = context.ReformatBoundary(node.Identifier, child, BoundaryLayout.Structural(indent, breakRequired: false));
+            _ = context.ReformatBoundary(
+                node.Identifier,
+                child,
+                BoundaryLayout.Structural(indent, breakRequired: false)
+            );
         }
     }
 

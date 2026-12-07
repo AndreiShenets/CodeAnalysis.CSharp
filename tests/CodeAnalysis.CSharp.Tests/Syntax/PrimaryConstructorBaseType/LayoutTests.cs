@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PrimaryConstructorBaseT
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PrimaryConstructorBaseTypeSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_fitting_arguments_in_multiline_header_and_base_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -36,19 +38,22 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(PrimaryConstructorBaseTypeSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_guarded_opener_uses_nested_entry_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class B(int value) { }
@@ -77,18 +82,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PrimaryConstructorBaseTypeSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_attachment_preserves_multiline_type_and_argument_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface IMarker { }
@@ -124,16 +132,18 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(BaseListSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(PrimaryConstructorBaseTypeSyntax),
+            typeof(BaseListSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_excess_whitespace_before_argument_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

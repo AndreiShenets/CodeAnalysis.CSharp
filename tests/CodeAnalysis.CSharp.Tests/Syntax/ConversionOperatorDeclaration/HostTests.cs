@@ -9,17 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConversionOperatorDecla
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ConversionOperatorDeclarationSyntax),
-        typeof(StructDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ConversionOperatorDeclarationSyntax),
+            typeof(StructDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_confirmed_header_continuation_and_attached_list_use_one_structural_context() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 struct S

@@ -12,18 +12,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CompilationUnit;
 public partial class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_child_expansion_reconciles_root_spacing_without_broadening_diagnostics() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓namespace N { struct A { } }↑
@@ -40,27 +43,31 @@ public partial class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_preserves_multiple_blank_lines_at_all_root_sections_and_file_edges()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["First", "Second"])
-            )
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference.CreateFromFile(
+                    typeof(StructuralHonestyAnalyzer).Assembly.Location,
+                    MetadataReferenceProperties.Assembly.WithAliases(["First", "Second"])
+                )
+            );
 
         return test.VerifyAsync(
             """
@@ -122,25 +129,31 @@ public partial class LayoutTests
     // Require blank lines around classes and multiline statements; using directives do not trigger them.
     // Preserve existing larger gaps.
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_all_root_child_groups_from_single_line()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference
+                    .CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location)
+                    .WithAliases(["First", "Second"])
+            );
 
         return test.VerifyAsync(
             """
@@ -164,25 +177,31 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_adds_section_and_class_gaps_without_separating_multiline_usings()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference
+                    .CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location)
+                    .WithAliases(["First", "Second"])
+            );
 
         return test.VerifyAsync(
             """
@@ -224,17 +243,19 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task Fix_after_pragma_restore_leaves_suppressed_region_and_its_boundaries()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -263,16 +284,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(ClassDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(ClassDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task Fix_after_pragma_restore_inside_a_declaration_formats_the_rest_of_it()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -301,16 +324,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task Fix_after_pragma_restore_inside_a_block_formats_the_statements_after_it()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -351,16 +376,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task No_diagnostic_for_suppressed_block_opener_when_the_block_ends_after_the_restore()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
@@ -387,16 +414,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task No_diagnostic_for_comment_in_a_suppressed_region_without_code()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
@@ -417,16 +446,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(MethodDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task Fix_after_pragma_restore_places_member_and_keeps_its_suppressed_attribute_as_written()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -459,16 +490,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(MethodDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task No_diagnostic_for_suppressed_declaration_header_after_its_attribute()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
@@ -496,16 +529,18 @@ public partial class LayoutTests
 
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclarationSyntax),
-        typeof(LocalDeclarationStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclarationSyntax),
+            typeof(LocalDeclarationStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task Fix_after_indented_pragma_restore_spaces_the_first_statement()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -545,17 +580,19 @@ public partial class LayoutTests
 
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_after_pragma_restore_below_blank_line_indents_the_first_statement()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -596,17 +633,19 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive,
-        Gaps = Gap.WhitespaceOnlyLines
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive,
+            Gaps = Gap.WhitespaceOnlyLines
+        )
+    ]
     public Task Fix_whitespace_only_line_after_pragma_restore_becomes_empty()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -647,22 +686,26 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        Trivia = TriviaKind.Directive,
-        InputEndOfLine = InputLineEnding.CrLf
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.LineEndingMismatch,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            EndOfLine = LineEnding.Lf,
+            Trivia = TriviaKind.Directive,
+            InputEndOfLine = InputLineEnding.CrLf
+        )
+    ]
     public Task Fix_line_endings_after_pragma_restore_take_configured_line_ending()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("lf");
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithEndOfLine("lf");
 
         // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
         // suppression pass does not apply.
@@ -701,23 +744,27 @@ public partial class LayoutTests
 
     // Escaped: bare CR next to #pragma warning disable must not merge with the directive's LF into CRLF.
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Cr,
-        Trivia = TriviaKind.Directive,
-        Gaps = Gap.SingleBlankLine,
-        InputEndOfLine = InputLineEnding.Lf
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.LineEndingMismatch,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            EndOfLine = LineEnding.Cr,
+            Trivia = TriviaKind.Directive,
+            Gaps = Gap.SingleBlankLine,
+            InputEndOfLine = InputLineEnding.Lf
+        )
+    ]
     public Task Fix_bare_cr_next_to_pragma_disable_keeps_blank_line_in_one_pass()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("cr");
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithEndOfLine("cr");
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
@@ -740,23 +787,27 @@ public partial class LayoutTests
 
     // Escaped: bare CR on #pragma warning restore must not merge with the following normalized LF into CRLF.
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        Trivia = TriviaKind.Directive,
-        Gaps = Gap.SingleBlankLine,
-        InputEndOfLine = InputLineEnding.Cr
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.LineEndingMismatch,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            EndOfLine = LineEnding.Lf,
+            Trivia = TriviaKind.Directive,
+            Gaps = Gap.SingleBlankLine,
+            InputEndOfLine = InputLineEnding.Cr
+        )
+    ]
     public Task Fix_bare_cr_after_pragma_restore_keeps_blank_line_under_lf()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("lf");
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithEndOfLine("lf");
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
@@ -779,18 +830,20 @@ public partial class LayoutTests
 
     // Escaped: a whitespace-only line between CR and LF must stay a blank line rather than merging into CRLF.
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive | TriviaKind.LineComment,
-        Gaps = Gap.WhitespaceOnlyLines,
-        InputEndOfLine = InputLineEnding.Mixed
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive | TriviaKind.LineComment,
+            Gaps = Gap.WhitespaceOnlyLines,
+            InputEndOfLine = InputLineEnding.Mixed
+        )
+    ]
     public Task Fix_whitespace_only_line_between_cr_and_lf_after_pragma_restore_keeps_blank_line()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -829,16 +882,18 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive | TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive | TriviaKind.LineComment
+        )
+    ]
     public Task Fix_indented_trailing_comment_after_pragma_restore()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -863,17 +918,19 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Directive | TriviaKind.LineComment,
-        FinalNewline = FinalNewline.Present
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Directive | TriviaKind.LineComment,
+            FinalNewline = FinalNewline.Present
+        )
+    ]
     public Task No_diagnostic_for_suppressed_region_open_to_the_file_end()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
@@ -896,19 +953,22 @@ public partial class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(GlobalStatementSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(GlobalStatementSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_top_level_using_declaration_gaps_and_grouping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

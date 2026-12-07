@@ -9,15 +9,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParenthesizedExpression
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ParenthesizedExpressionSyntax),
-        typeof(BinaryExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedExpressionSyntax),
+            typeof(BinaryExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_predicted_multiline_first_operand_after_return_chops_unit_and_closes_at_statement_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -47,15 +49,17 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedExpressionSyntax),
-        typeof(BinaryExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedExpressionSyntax),
+            typeof(BinaryExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_right_operand_after_leading_operator_uses_operator_level_as_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -88,15 +92,17 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_equals_value_moves_predicted_multiline_parentheses_below_equals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

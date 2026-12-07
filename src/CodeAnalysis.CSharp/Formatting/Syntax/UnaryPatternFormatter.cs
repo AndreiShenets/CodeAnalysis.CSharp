@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return o is not // keep
 ///             int;
 /// </code></example>
-internal sealed class UnaryPatternFormatter : SyntaxFormatter<UnaryPatternSyntax>
+internal sealed class UnaryPatternFormatter
+    : SyntaxFormatter<UnaryPatternSyntax>
 {
     internal static UnaryPatternFormatter Instance { get; } = new();
 

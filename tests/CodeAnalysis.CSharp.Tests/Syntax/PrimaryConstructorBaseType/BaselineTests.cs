@@ -32,14 +32,39 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.Arguments.GetSeparator(0))).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.Arguments[0])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.Arguments[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.OpenParenToken)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(
+                baselines.GetBaseline(
+                    entry.ArgumentList
+                        .Arguments
+                        .GetSeparator(0)
+                )
+            )
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.Arguments[0]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.Arguments[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.OpenParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(entry.ArgumentList)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(entry.Type)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(entry.Type.GetLastToken())).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.Type.GetLastToken()))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(entry)).IsEqualTo(3u);
     }
 
@@ -69,10 +94,28 @@ public class BaselineTests
 
         await Assert.That(baselines.GetBaseline(entry.Type)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(entry.ArgumentList)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.OpenParenToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.Arguments[0])).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.Arguments.GetSeparator(0))).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken)).IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.OpenParenToken))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.Arguments[0]))
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(
+                baselines.GetBaseline(
+                    entry.ArgumentList
+                        .Arguments
+                        .GetSeparator(0)
+                )
+            )
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken))
+            .IsEqualTo(4u);
     }
 
     [Test]
@@ -95,7 +138,11 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(entry.ArgumentList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(entry.Type)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(entry)).IsEqualTo(2u);
     }
@@ -118,8 +165,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.Arguments[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken)).IsEqualTo(1u);
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.Arguments[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(entry.ArgumentList)).IsEqualTo(1u);
         await Assert.That(baselines.GetBaseline(entry.Type)).IsEqualTo(1u);
     }
@@ -144,7 +197,11 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(entry.ArgumentList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(entry.ArgumentList.CloseParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(entry.Type)).IsEqualTo(2u);
     }
 }

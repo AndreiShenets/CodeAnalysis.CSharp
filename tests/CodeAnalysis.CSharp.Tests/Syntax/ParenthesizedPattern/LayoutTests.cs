@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParenthesizedPattern;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(ParenthesizedPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_parentheses_and_canonical_multiline_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -47,15 +49,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_content_starts_after_open_paren_and_close_paren_uses_parentheses_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -89,15 +93,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedPatternSyntax),
-        typeof(UnaryPatternSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedPatternSyntax),
+            typeof(UnaryPatternSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_content_predicted_multiline_expands_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -134,17 +140,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_authored_break_at_either_boundary_takes_canonical_shape_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -182,16 +190,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_excess_whitespace_inside_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

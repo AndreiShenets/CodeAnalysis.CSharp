@@ -9,15 +9,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.FunctionPointerParamete
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(FunctionPointerParameterSyntax),
-        typeof(FunctionPointerParameterListSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerParameterSyntax),
+            typeof(FunctionPointerParameterListSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task No_diagnostic_for_inline_separated_and_multiline_type_entries() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
@@ -41,19 +43,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FunctionPointerParameterSyntax),
-        typeof(FunctionPointerParameterListSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerParameterSyntax),
+            typeof(FunctionPointerParameterListSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_type_uses_entry_continuation_without_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -84,17 +89,20 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FunctionPointerParameterSyntax),
-        typeof(FunctionPointerParameterListSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerParameterSyntax),
+            typeof(FunctionPointerParameterListSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_type_separates_from_modifiers_without_changing_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -123,17 +131,20 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FunctionPointerParameterSyntax),
-        typeof(FunctionPointerParameterListSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerParameterSyntax),
+            typeof(FunctionPointerParameterListSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_at_modifiers_and_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

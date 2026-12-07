@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BracketedParameterList;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_detached_guarded_opener_supplies_continuation_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -45,16 +47,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_list_baseline_follows_continued_name_after_single_line_and_multiline_types() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

@@ -30,7 +30,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         items
 ///             !.Next;
 /// </code></example>
-internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixUnaryExpressionSyntax>
+internal sealed class PostfixUnaryExpressionFormatter
+    : SyntaxFormatter<PostfixUnaryExpressionSyntax>
 {
     internal static PostfixUnaryExpressionFormatter Instance { get; } = new();
 
@@ -68,7 +69,11 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
         }
     }
 
-    protected override bool WillBeMultiline(PostfixUnaryExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PostfixUnaryExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         (
             StartsAccessChainHop(node)
                 ? context.IsMultilineByDefault(node, includeWidth)
@@ -87,7 +92,9 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
             return attached;
         }
 
-        return child.IsKind(SyntaxKind.ExclamationToken) && context.IsLineLeading(child) && StartsAccessChainHop(parent)
+        return child.IsKind(SyntaxKind.ExclamationToken)
+            && context.IsLineLeading(child)
+            && StartsAccessChainHop(parent)
             ? (parent.GetAccessChainRoot(), 1u)
             : context.GetDefaultChildBaseline(parent, child);
     }

@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.UsingDirective;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 32
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 32
+        )
+    ]
     public Task No_diagnostic_for_overlong_nonalias_imports_including_global_and_static_forms() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(32)
@@ -32,16 +34,18 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 44
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 44
+        )
+    ]
     public Task No_diagnostic_for_alias_at_maximum_width() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(44)
@@ -52,18 +56,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 43
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 43
+        )
+    ]
     public Task Fix_alias_one_character_over_width_moves_only_the_intact_target() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
                 """
@@ -76,19 +83,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 41,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 41,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_semicolon_joins_before_continued_alias_width_measurement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(41)
             .VerifyAsync(
                 """
@@ -105,19 +115,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Trivia = TriviaKind.BlockComment | TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Trivia = TriviaKind.BlockComment | TriviaKind.LineComment
+        )
+    ]
     public Task Fix_alias_width_includes_boundary_and_trailing_comments_without_moving_them() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -130,18 +143,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 32
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 32
+        )
+    ]
     public Task Fix_alias_target_moves_once_without_splitting_an_unavoidably_overlong_target() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -154,41 +170,47 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 32
-    )]
-    public Task No_diagnostic_for_already_separated_or_authored_leading_equals_targets_and_unavoidably_overlong_alias_header() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(32)
-            .VerifyAsync(
-                """
-                using LongAliasWithAnIntentionallyLongName =
-                    System.Collections.Specialized;
-                using Text
-                    = System.Collections.Specialized;
-                """
-            );
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 32
+        )
+    ]
+    public Task
+        No_diagnostic_for_already_separated_or_authored_leading_equals_targets_and_unavoidably_overlong_alias_header() =>
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(32)
+                .VerifyAsync(
+                    """
+                    using LongAliasWithAnIntentionallyLongName =
+                        System.Collections.Specialized;
+                    using Text
+                        = System.Collections.Specialized;
+                    """
+                );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 44
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(NamespaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 44
+        )
+    ]
     public Task Fix_alias_width_includes_nested_host_indentation_and_uses_its_continuation_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -213,18 +235,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 60
-    )]
+    [
+        TestArea(
+            typeof(UsingDirectiveSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 60
+        )
+    ]
     public Task Fix_joinable_alias_qualified_break_places_overlong_target_and_type_arguments_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """

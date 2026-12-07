@@ -22,7 +22,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             { Age: &gt; 18 }
 /// </code></example>
-internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyPatternClauseSyntax>
+internal sealed class PropertyPatternClauseFormatter
+    : SyntaxFormatter<PropertyPatternClauseSyntax>
 {
     internal static PropertyPatternClauseFormatter Instance { get; } = new();
 
@@ -59,7 +60,11 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         );
     }
 
-    protected override bool WillBeMultiline(PropertyPatternClauseSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PropertyPatternClauseSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenBraceToken,
             node.Subpatterns.GetWithSeparators(),
@@ -70,8 +75,12 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
             node.Subpatterns.Count > 0
             && (
                 context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit)
-                || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
-                || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBraceToken))
+                || node.Subpatterns
+                    .Any(entry => context.WillBeMultiline(entry, includeWidth))
+                || (
+                    includeWidth
+                    && context.IsMaxLineLengthExceeded(node.OpenBraceToken)
+                )
             )
         );
 
@@ -80,7 +89,9 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.CloseBraceToken ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.CloseBraceToken
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 
     private const uint CompactTextLimit = 50;
 }

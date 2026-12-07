@@ -9,17 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PrimaryConstructorBaseT
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(PrimaryConstructorBaseTypeSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_joins_record_base_type_to_empty_and_nonempty_argument_lists() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 record B(int Value = 0);

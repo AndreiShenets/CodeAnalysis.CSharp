@@ -124,7 +124,9 @@ public class RawStringExtensionsTests
             text.ReplaceRawStringIndentation(
                 startText[^1],
                 '{',
-                node.StringEndToken.Text.GetLastLineIndentation(),
+                node.StringEndToken
+                    .Text
+                    .GetLastLineIndentation(),
                 "    ",
                 CancellationToken.None
             );
@@ -162,7 +164,9 @@ public class RawStringExtensionsTests
     }
 
     private static string ParseLiteral(string source) =>
-        ((LiteralExpressionSyntax)SyntaxFactory.ParseExpression(source)).Token.Text;
+        ((LiteralExpressionSyntax)SyntaxFactory.ParseExpression(source))
+            .Token
+            .Text;
 
     private static InterpolatedStringExpressionSyntax ParseInterpolated(string source) =>
         (InterpolatedStringExpressionSyntax)SyntaxFactory.ParseExpression(source);

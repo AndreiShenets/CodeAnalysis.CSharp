@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParenthesizedLambdaExpr
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_attributed_block_and_leading_arrow_lambdas() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -49,16 +51,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_motivating_multiline_parameter_list_moves_arrow_body_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -90,17 +94,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_block_body_starts_own_line_at_lambda_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -144,17 +150,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_misplaced_attribute_header_parameter_list_and_body_boundaries_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -190,16 +198,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_attribute_sequence_splits_for_multiline_sequence_or_lambda() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -242,17 +252,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_multiline_expression_body_moves_below_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -281,16 +293,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_leading_arrow_joins_expression_and_trailing_arrow_uses_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -327,74 +341,79 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QualifiedNameSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
-    )]
-    public Task Fix_multiline_generic_return_type_separates_modifier_and_parameter_list_without_changing_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M()
+    [
+        TestArea(
+            typeof(QualifiedNameSyntax),
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty
+        )
+    ]
+    public Task
+        Fix_multiline_generic_return_type_separates_modifier_and_parameter_list_without_changing_type_interior() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                """
+                class C
                 {
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
-                        ↓static System.Collections.Generic.Dictionary<
+                    void M()
+                    {
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
+                            ↓static System.Collections.Generic.Dictionary<
+                                    string,
+                                    int
+                                > () => null↑;
+
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
+                            ↓System.Collections.Generic.Dictionary<
                                 string,
                                 int
                             > () => null↑;
-
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
-                        ↓System.Collections.Generic.Dictionary<
-                            string,
-                            int
-                        > () => null↑;
+                    }
                 }
-            }
-            """,
-            """
-            class C
-            {
-                void M()
+                """,
+                """
+                class C
                 {
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
-                        static
+                    void M()
+                    {
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
+                            static
+                                System.Collections.Generic.Dictionary<
+                                    string,
+                                    int
+                                >
+                                ()
+                                    => null;
+
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
                             System.Collections.Generic.Dictionary<
                                 string,
                                 int
                             >
                             ()
                                 => null;
-
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
-                        System.Collections.Generic.Dictionary<
-                            string,
-                            int
-                        >
-                        ()
-                            => null;
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_at_lambda_header_and_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -430,16 +449,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_at_lambda_header_and_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -475,17 +496,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_joinable_header_breaks_keep_lambdas_on_the_value_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

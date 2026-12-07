@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Interpolation;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InterpolationSyntax),
+            typeof(InterpolatedStringExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_single_line_canonical_multiline_and_formatted_interpolations() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -63,15 +65,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(InterpolationSyntax),
+            typeof(InterpolatedStringExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_expression_starts_after_open_brace_and_close_brace_uses_string_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -113,93 +117,98 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_predicted_multiline_expression_expands_interpolation_with_alignment_on_own_line_and_format_before_close_brace() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using System.Linq;
+    [
+        TestArea(
+            typeof(InterpolationSyntax),
+            typeof(InterpolatedStringExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
+    public Task
+        Fix_predicted_multiline_expression_expands_interpolation_with_alignment_on_own_line_and_format_before_close_brace() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                """
+                using System.Linq;
 
-            class C
-            {
-                void M(int[] items)
+                class C
                 {
-                    string value =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
+                    void M(int[] items)
+                    {
+                        string value =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
 
-                    string aligned =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10}↑ end";
+                        string aligned =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10}↑ end";
 
-                    string formatted =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
+                        string formatted =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
 
-                    string alignedFormatted =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
+                        string alignedFormatted =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
+                    }
                 }
-            }
-            """,
-            """
-            using System.Linq;
+                """,
+                """
+                using System.Linq;
 
-            class C
-            {
-                void M(int[] items)
+                class C
                 {
-                    string value =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First()
-                        } end";
+                    void M(int[] items)
+                    {
+                        string value =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First()
+                            } end";
 
-                    string aligned =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First(),
-                            10
-                        } end";
+                        string aligned =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First(),
+                                10
+                            } end";
 
-                    string formatted =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First():N0} end";
+                        string formatted =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First():N0} end";
 
-                    string alignedFormatted =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First(),
-                            10:N0} end";
+                        string alignedFormatted =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First(),
+                                10:N0} end";
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(InterpolationSyntax),
+            typeof(InterpolatedStringExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_authored_break_at_any_boundary_takes_canonical_shape_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -269,15 +278,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(InterpolationSyntax),
+            typeof(InterpolatedStringExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_at_braces_alignment_and_format() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -295,16 +306,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(InterpolationSyntax),
+            typeof(InterpolatedStringExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_multiline_interpolation_in_raw_string_at_content_level() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """"

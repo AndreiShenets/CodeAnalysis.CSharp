@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ArrayRankSpecifier;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_compact_omitted_guarded_and_canonical_ranks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -49,17 +51,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_whitespace_only_omitted_size_boundaries_join_without_separator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -85,18 +89,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_guarded_omitted_size_boundaries_stay_independently_at_rank_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -132,17 +138,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(ArrayCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(ArrayCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_authored_multiline_sized_rank_chops_one_size_per_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -188,17 +196,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(ArrayCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(ArrayCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_multiline_size_chops_rank_and_aligns_raw_string_with_moved_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -224,16 +234,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(ArrayTypeSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(ArrayTypeSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_at_rank_delimiters_and_commas() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -251,16 +263,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayRankSpecifierSyntax),
-        typeof(ArrayTypeSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ArrayRankSpecifierSyntax),
+            typeof(ArrayTypeSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_at_rank_delimiters_and_commas() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

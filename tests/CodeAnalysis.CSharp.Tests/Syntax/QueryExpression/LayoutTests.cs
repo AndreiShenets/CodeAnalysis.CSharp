@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.QueryExpression;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_short_select_and_group_queries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -36,16 +38,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.EntryCount,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_short_query_with_more_than_two_clauses_chops() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -77,16 +81,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_chopped_query_with_clauses_aligned_with_from() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -106,16 +112,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_authored_break_between_clauses_chops_whole_query() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -148,17 +156,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_body_start_uses_clause_baseline_and_removes_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -193,17 +203,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_comments_before_body_start_use_clause_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -239,16 +251,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_multiline_select_clause_chops_query_without_shifting_its_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -287,16 +301,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_short_single_line_query_with_continuation_chops() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -329,16 +345,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_excess_whitespace_between_from_clause_and_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -366,16 +384,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(QueryExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(QueryExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_missing_whitespace_between_from_clause_and_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

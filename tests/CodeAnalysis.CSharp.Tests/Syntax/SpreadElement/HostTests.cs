@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.SpreadElement;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(SpreadElementSyntax),
-        typeof(CollectionExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(SpreadElementSyntax),
+            typeof(CollectionExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_predicted_multiline_operand_expands_collection_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

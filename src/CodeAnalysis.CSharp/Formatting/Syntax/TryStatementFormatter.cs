@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>try { } finally { }</c> that fits on its line is unchanged (<c>Changed = false</c>).
 /// </example>
-internal sealed class TryStatementFormatter : SyntaxFormatter<TryStatementSyntax>
+internal sealed class TryStatementFormatter
+    : SyntaxFormatter<TryStatementSyntax>
 {
     internal static TryStatementFormatter Instance { get; } = new();
 
@@ -46,7 +47,10 @@ internal sealed class TryStatementFormatter : SyntaxFormatter<TryStatementSyntax
 
         bool separate =
             context.WillBeMultiline(node, includeWidth: false)
-            || node.Block.Statements.Count > 0
+            || node.Block
+                .Statements
+                .Count
+                > 0
             || context.IsMaxLineLengthExceeded(node.TryKeyword, node);
 
         List<SyntaxNodeOrToken> parts = [node.TryKeyword, node.Block];

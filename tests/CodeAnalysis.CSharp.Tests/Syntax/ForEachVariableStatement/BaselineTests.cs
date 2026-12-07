@@ -33,14 +33,25 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        ForEachVariableStatementSyntax statement = (ForEachVariableStatementSyntax)method.Body!.Statements[0];
-        ForEachVariableStatementSyntax braced = (ForEachVariableStatementSyntax)method.Body!.Statements[1];
+
+        ForEachVariableStatementSyntax statement =
+            (ForEachVariableStatementSyntax)method.Body
+                !.Statements[0];
+
+        ForEachVariableStatementSyntax braced =
+            (ForEachVariableStatementSyntax)method.Body
+                !.Statements[1];
+
         BlockSyntax body = (BlockSyntax)braced.Statement;
 
         await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(statement.Variable)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(statement.InKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(body)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(body.Statements[0])).IsEqualTo(3u);
@@ -75,19 +86,53 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        ForEachVariableStatementSyntax guardedParen = (ForEachVariableStatementSyntax)method.Body!.Statements[0];
-        ForEachVariableStatementSyntax guardedForEach = (ForEachVariableStatementSyntax)method.Body!.Statements[1];
 
-        await Assert.That(baselines.GetBaseline(guardedParen.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedParen.Variable)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedParen.InKeyword)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedParen.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedParen.Statement)).IsEqualTo(3u);
+        ForEachVariableStatementSyntax guardedParen =
+            (ForEachVariableStatementSyntax)method.Body
+                !.Statements[0];
 
-        await Assert.That(baselines.GetBaseline(guardedForEach.ForEachKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedForEach.Variable)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedForEach.InKeyword)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedForEach.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedForEach.Statement)).IsEqualTo(3u);
+        ForEachVariableStatementSyntax guardedForEach =
+            (ForEachVariableStatementSyntax)method.Body
+                !.Statements[1];
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.OpenParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.Variable))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.InKeyword))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.Statement))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedForEach.ForEachKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedForEach.Variable))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedForEach.InKeyword))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedForEach.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedForEach.Statement))
+            .IsEqualTo(3u);
     }
 }

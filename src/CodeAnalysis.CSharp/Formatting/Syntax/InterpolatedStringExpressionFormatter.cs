@@ -31,7 +31,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// Before and after (unchanged): <c>$"Name: {name}"</c>, <c>$"""Name: {name}"""</c>.
 /// </example>
-internal sealed class InterpolatedStringExpressionFormatter : SyntaxFormatter<InterpolatedStringExpressionSyntax>
+internal sealed class InterpolatedStringExpressionFormatter
+    : SyntaxFormatter<InterpolatedStringExpressionSyntax>
 {
     internal static InterpolatedStringExpressionFormatter Instance { get; } = new();
 
@@ -65,14 +66,19 @@ internal sealed class InterpolatedStringExpressionFormatter : SyntaxFormatter<In
         ReadOnlySpan<char> oldIndentation = endText.GetLastLineIndentation();
         string newIndentation = context.GetRawStringCloserIndentation(node);
 
-        if (oldIndentation.SequenceEqual(newIndentation.AsSpan()) || context.IsFrozenToken(end))
+        if (oldIndentation.SequenceEqual(newIndentation.AsSpan())
+            || context.IsFrozenToken(end)
+        )
         {
             return;
         }
 
         SyntaxList<InterpolatedStringContentSyntax> contents = node.Contents;
         List<(SyntaxToken Token, string Text)> replacements = [];
-        bool indentsFirstInterpolation = contents.Count > 0 && contents[0] is InterpolationSyntax;
+
+        bool indentsFirstInterpolation =
+            contents.Count > 0
+            && contents[0] is InterpolationSyntax;
 
         if (indentsFirstInterpolation)
         {
@@ -101,14 +107,22 @@ internal sealed class InterpolatedStringExpressionFormatter : SyntaxFormatter<In
 
             string? aligned =
                 originalText.ReplaceRawStringIndentation(
-                    precedingLineBreak: index == 0 ? startText[startText.Length - 1] : null,
+                    precedingLineBreak:
+                        index == 0
+                            ? startText[startText.Length - 1]
+                            : null,
                     followingCharacter: index + 1 < contents.Count ? '{' : endText[0],
                     oldIndentation,
                     newIndentation,
                     context.CancellationToken
                 );
 
-            if (aligned is null || (aligned != originalText && context.IsFrozenToken(token)))
+            if (aligned is null
+                || (
+                    aligned != originalText
+                    && context.IsFrozenToken(token)
+                )
+            )
             {
                 return;
             }
@@ -147,8 +161,16 @@ internal sealed class InterpolatedStringExpressionFormatter : SyntaxFormatter<In
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.IsKind(SyntaxKind.Interpolation)
-            ? (parent, parent.StringStartToken.IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken)
-                && !context.IsLeading(parent) ? 1u : 0u)
-            : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.IsKind(SyntaxKind.Interpolation)
+                ? (
+                    parent,
+                    parent.StringStartToken
+                        .IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken)
+                    && !context.IsLeading(parent)
+                        ? 1u
+                        : 0u
+                )
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

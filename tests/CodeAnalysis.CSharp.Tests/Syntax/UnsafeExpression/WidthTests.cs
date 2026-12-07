@@ -12,16 +12,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.UnsafeExpression;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(UnsafeExpressionSyntax),
-        typeof(ReturnStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 30
-    )]
+    [
+        TestArea(
+            typeof(UnsafeExpressionSyntax),
+            typeof(ReturnStatementSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 30
+        )
+    ]
     public Task No_diagnostic_for_overwidth_single_line_content_without_own_width_break() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
@@ -42,18 +44,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UnsafeExpressionSyntax),
-        typeof(ReturnStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(UnsafeExpressionSyntax),
+            typeof(ReturnStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 40
+        )
+    ]
     public Task Fix_overwidth_content_chopping_for_width_expands_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
             .WithMaxLineLength(40)

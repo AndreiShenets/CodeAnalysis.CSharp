@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.LiteralExpression;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(LiteralExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(LiteralExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_raw_strings_aligned_with_their_opener() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """"
@@ -56,16 +58,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(LiteralExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(LiteralExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_closer_right_of_opener_shifts_closer_and_content_left() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -95,17 +99,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(LiteralExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "CloserLeftOfOpener"
-    )]
+    [
+        TestArea(
+            typeof(LiteralExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal,
+            ExplicitUniqueAttribute = "CloserLeftOfOpener"
+        )
+    ]
     public Task Fix_closer_left_of_opener_shifts_closer_and_content_right() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -137,16 +143,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(LiteralExpressionSyntax),
-        typeof(ReturnStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(LiteralExpressionSyntax),
+            typeof(ReturnStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_opener_after_code_aligns_closer_one_level_past_line_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -174,16 +182,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(LiteralExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(LiteralExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_utf8_raw_string_aligns_closer_and_content_with_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"

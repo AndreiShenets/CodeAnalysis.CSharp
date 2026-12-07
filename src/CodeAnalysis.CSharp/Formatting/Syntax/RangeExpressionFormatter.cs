@@ -28,7 +28,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return start // keep
 ///             ..end;
 /// </code></example>
-internal sealed class RangeExpressionFormatter : SyntaxFormatter<RangeExpressionSyntax>
+internal sealed class RangeExpressionFormatter
+    : SyntaxFormatter<RangeExpressionSyntax>
 {
     internal static RangeExpressionFormatter Instance { get; } = new();
 
@@ -64,7 +65,8 @@ internal sealed class RangeExpressionFormatter : SyntaxFormatter<RangeExpression
             _ = context.JoinWhitespaceOnly(
                 node.OperatorToken,
                 rightOperand,
-                node.OperatorToken.SeparatorKeepingTokens(rightOperand.GetFirstToken())
+                node.OperatorToken
+                    .SeparatorKeepingTokens(rightOperand.GetFirstToken())
             );
         }
     }

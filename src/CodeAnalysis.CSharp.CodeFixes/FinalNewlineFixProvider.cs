@@ -14,7 +14,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(FinalNewlineFixProvider))]
 [Shared]
-internal sealed class FinalNewlineFixProvider : CodeFixProvider
+internal sealed class FinalNewlineFixProvider
+    : CodeFixProvider
 {
     private const string Title = "Fix final newline";
 
@@ -66,7 +67,9 @@ internal sealed class FinalNewlineFixProvider : CodeFixProvider
 
         string replacement =
             span.IsEmpty
-                ? document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+                ? document.Project
+                    .AnalyzerOptions
+                    .AnalyzerConfigOptionsProvider
                     .GetOptions(root.SyntaxTree)
                     .ToFormattingOptions()
                     .GetLineEnding(root, cancellationToken)

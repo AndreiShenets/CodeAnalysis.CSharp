@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             items // keep
 ///                 [value]
 /// </code></example>
-internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<ElementAccessExpressionSyntax>
+internal sealed class ElementAccessExpressionFormatter
+    : SyntaxFormatter<ElementAccessExpressionSyntax>
 {
     internal static ElementAccessExpressionFormatter Instance { get; } = new();
 
@@ -43,7 +44,11 @@ internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<Element
         );
     }
 
-    protected override bool WillBeMultiline(ElementAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ElementAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -52,7 +57,10 @@ internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<Element
         FormatContext context
     ) =>
         child.Is(parent.ArgumentList)
-            ? (context.GetLineLeadingToken(parent.Expression.GetLastToken()), context.IsLineLeading(child) ? 1u : 0u)
+            ? (
+                context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 
     private static InlineSeparator? InlineSeparatorFor(

@@ -9,15 +9,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AliasQualifiedName;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task No_diagnostic_for_attached_separators() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -29,16 +31,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_whitespace_only_separator_boundaries_join_without_separator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -72,17 +76,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_protected_boundaries_place_the_following_part_at_name_line_level_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -109,16 +115,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.MultilineComment
+        )
+    ]
     public Task Fix_part_on_multiline_comment_final_line_separates_at_name_line_level_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -146,15 +154,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AliasQualifiedNameSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AliasQualifiedNameSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_around_alias_qualifier() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

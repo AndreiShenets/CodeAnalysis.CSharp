@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Parameter;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 57,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 57,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_entry_lines_exactly_at_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(57)
@@ -37,19 +39,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 56,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 56,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_entry_line_one_above_width_splits_attributes_before_header_parts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(56)
             .VerifyAsync(
                 """
@@ -74,19 +79,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 17,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 17,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_modifiers_move_right_to_left_while_first_part_stays() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(17)
             .VerifyAsync(
                 """
@@ -113,19 +121,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_default_split_precedes_name_move_and_narrow_modifier_keeps_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -156,19 +167,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_bracketed_list_chops_before_parameter_header_parts_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

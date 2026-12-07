@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.FromClause;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(FromClauseSyntax),
-        typeof(QueryExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(FromClauseSyntax),
+            typeof(QueryExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 40
+        )
+    ]
     public Task No_diagnostic_for_full_line_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
@@ -39,18 +41,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FromClauseSyntax),
-        typeof(QueryExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 39
-    )]
+    [
+        TestArea(
+            typeof(FromClauseSyntax),
+            typeof(QueryExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 39
+        )
+    ]
     public Task Fix_over_width_moves_in_part_below_from() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
@@ -83,19 +88,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ImplicitArrayCreationExpressionSyntax),
-        typeof(FromClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 36,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ImplicitArrayCreationExpressionSyntax),
+            typeof(FromClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 36,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_moved_implicit_array_source_places_braces_at_array_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """

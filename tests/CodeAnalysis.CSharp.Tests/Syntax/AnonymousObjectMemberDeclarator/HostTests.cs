@@ -9,15 +9,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AnonymousObjectMemberDe
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(AnonymousObjectMemberDeclaratorSyntax),
-        typeof(AnonymousObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AnonymousObjectMemberDeclaratorSyntax),
+            typeof(AnonymousObjectCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_predicted_multiline_value_expands_creation_and_moves_below_equals_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

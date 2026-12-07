@@ -38,7 +38,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     }
 /// }
 /// </code></example>
-internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDeclarationSyntax>
+internal sealed class IndexerDeclarationFormatter
+    : SyntaxFormatter<IndexerDeclarationSyntax>
 {
     internal static IndexerDeclarationFormatter Instance { get; } = new();
 
@@ -55,8 +56,10 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         // keeps the header together, and width reductions stay with the header's own steps.
         bool typeStaysMultiline =
             context.WillBeMultiline(node.Type, includeWidth: false);
+
         HeaderPrediction prediction =
             context.PredictHeader(node, GetFirstHeaderToken(node));
+
         uint parameterListIndentCount = context.GetBaseline(node.ParameterList);
 
         ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, parameterListIndentCount);
@@ -68,7 +71,8 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             return;
         }
 
-        if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
+        if (
+            context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
         )
         {
             return;
@@ -77,7 +81,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         if (CanWrap(node, context, GetNameToken(node), indentCount))
         {
             bool nameChanged =
-        ReformatNamePlacement(node, context, indentCount);
+                ReformatNamePlacement(node, context, indentCount);
 
             // The parameter list now continues the moved name's line, one level in.
             if (nameChanged)
@@ -114,10 +118,16 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 
             ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, parameterListIndentCount);
         }
-
     }
 
-    private static void ReformatStructure(IndexerDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline, HeaderPrediction prediction, uint parameterListIndentCount)
+    private static void ReformatStructure(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool typeStaysMultiline,
+        HeaderPrediction prediction,
+        uint parameterListIndentCount
+    )
     {
         _ = ReformatHeader(node, context, indentCount, typeStaysMultiline);
 
@@ -127,26 +137,47 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 
         if (node.AccessorList is { } accessorList)
         {
-            _ = ReformatChildStart(node, context, accessorList, indentCount, prediction.HeaderPartStaysMultiline
-                        || context.HasBreakBetweenDirectParts(node, GetFirstHeaderToken(node), accessorList.GetLastToken())
-                        || AccessorListFormatter.WillExpandForWidth(accessorList, context, node));
+            _ = ReformatChildStart(
+                node,
+                context,
+                accessorList,
+                indentCount,
+                prediction.HeaderPartStaysMultiline
+                || context.HasBreakBetweenDirectParts(node, GetFirstHeaderToken(node), accessorList.GetLastToken())
+                || AccessorListFormatter.WillExpandForWidth(accessorList, context, node)
+            );
         }
         else if (node.ExpressionBody is { } expressionBody)
         {
             // After a multiline signature, a compact clause continues the line where the bracket list starts.
             bool multilineSignature =
-                prediction.SignatureStaysMultiline && context.HasMultilineSignature(node);
+                prediction.SignatureStaysMultiline
+                && context.HasMultilineSignature(node);
 
-            _ = ReformatChildStart(node, context, expressionBody, (multilineSignature ? parameterListIndentCount : indentCount) + 1, (
-                        multilineSignature
-                        && !context.WillBeMultiline(expressionBody, includeWidth: false)
-                    )
-                    || IsJoinedArrowClauseOverWidth(node, context, expressionBody));
+            _ = ReformatChildStart(
+                node,
+                context,
+                expressionBody,
+                (
+                    multilineSignature
+                        ? parameterListIndentCount
+                        : indentCount
+                )
+                + 1,
+                (
+                    multilineSignature
+                    && !context.WillBeMultiline(expressionBody, includeWidth: false)
+                )
+                || IsJoinedArrowClauseOverWidth(node, context, expressionBody)
+            );
 
             // A parameter list whose line still exceeds once the arrow moves will chop as a child, so the arrow
             // already continues the line where the list starts.
             if (!multilineSignature
-                && node.ParameterList.Parameters.Count > 0
+                && node.ParameterList
+                    .Parameters
+                    .Count
+                    > 0
                 && context.IsMaxLineLengthExceeded(node.ParameterList.OpenBracketToken)
                 && node.ExpressionBody is { } placed
             )
@@ -163,7 +194,6 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount);
-
     }
 
     private static SyntaxToken GetFirstHeaderToken(IndexerDeclarationSyntax node) =>
@@ -172,18 +202,29 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             : node.Type.GetFirstToken();
 
     private static SyntaxToken GetNameToken(IndexerDeclarationSyntax node) =>
-        node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.ThisKeyword;
+        node.ExplicitInterfaceSpecifier
+            ?.GetFirstToken()
+        ?? node.ThisKeyword;
 
     private static bool HasCompactAccessorListOnHeaderLine(IndexerDeclarationSyntax node, FormatContext context) =>
         node.AccessorList is { } accessorList
         && !context.WillBeMultiline(accessorList, includeWidth: false)
         && context.OnSameLine(node.ParameterList.CloseBracketToken, accessorList.OpenBraceToken);
 
-    private static bool IsJoinedArrowClauseOverWidth(IndexerDeclarationSyntax node, FormatContext context, ArrowExpressionClauseSyntax clause) =>
+    private static bool IsJoinedArrowClauseOverWidth(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        ArrowExpressionClauseSyntax clause
+    ) =>
         context.OnSameLine(clause.ArrowToken, clause.Expression.GetFirstToken())
         && context.IsMaxLineLengthExceeded(clause.ArrowToken, node);
 
-    private static bool CanWrap(IndexerDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)
+    private static bool CanWrap(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        SyntaxToken first,
+        uint indentCount
+    )
     {
         if (!context.OnSameLine(first.GetPreviousToken(), first)
             || !context.IsMaxLineLengthExceeded(first, node)
@@ -204,17 +245,25 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         return context.IsMaxLineLengthExceeded(first, node, lineIndentCount);
     }
 
-    private static bool ReformatHeader(IndexerDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline)
+    private static bool ReformatHeader(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool typeStaysMultiline
+    )
     {
         bool headerStartChanged = false;
         SyntaxToken firstHeader = GetFirstHeaderToken(node);
 
-        if (node.AttributeLists.Count > 0 && context.IsLeading(firstHeader))
+        if (node.AttributeLists.Count > 0
+            && context.IsLeading(firstHeader)
+        )
         {
             // Declaration-leading trivia belongs to the attributes. Correct a separately
             // placed header token without altering attribute placement or exterior gaps.
             bool leadingChanged =
                 context.ReformatLeadingTrivia(firstHeader, indentCount);
+
             headerStartChanged |= leadingChanged;
         }
 
@@ -222,11 +271,16 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             [
                 .. node.Modifiers,
                 node.Type,
-                node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.ThisKeyword
+                node.ExplicitInterfaceSpecifier
+                    ?.AsSyntaxNodeOrToken()
+                ?? node.ThisKeyword
             ];
 
         bool changed =
-            context.ReformatBoundaries(components, BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                components,
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false)
+            );
 
         if (node.Type is not RefTypeSyntax
             && typeStaysMultiline
@@ -240,16 +294,27 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             }
 
             typeComponents.Add(node.Type);
-            typeComponents.Add(node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.ThisKeyword);
+
+            typeComponents.Add(
+                node.ExplicitInterfaceSpecifier
+                    ?.AsSyntaxNodeOrToken()
+                ?? node.ThisKeyword
+            );
 
             bool typeChanged =
-                context.ReformatBoundaries(typeComponents, BoundaryLayout.Structural(indentCount + 1, breakRequired: true));
+                context.ReformatBoundaries(
+                    typeComponents,
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: true)
+                );
 
             changed |= typeChanged;
         }
 
         bool openerChanged =
-            context.ReformatBoundaries([node.ThisKeyword, node.ParameterList], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                [node.ThisKeyword, node.ParameterList],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false)
+            );
 
         changed |= headerStartChanged || openerChanged;
 
@@ -268,31 +333,78 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
             );
 
         bool thisChanged =
-            context.ReformatBoundaries([node.ExplicitInterfaceSpecifier, node.ThisKeyword], BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                [
+                    node.ExplicitInterfaceSpecifier,
+                    node.ThisKeyword
+                ],
+                BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false)
+            );
 
         return changed || thisChanged;
     }
 
     private static bool ReformatNamePlacement(IndexerDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        context.ReformatBoundaries([node.Type, node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.ThisKeyword], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true));
+        context.ReformatBoundaries(
+            [
+                node.Type,
+                node.ExplicitInterfaceSpecifier
+                    ?.AsSyntaxNodeOrToken()
+                ?? node.ThisKeyword
+            ],
+            BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true)
+        );
 
     private static bool ReformatTypePlacement(IndexerDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        context.ReformatBoundaries([node.Modifiers.Last(), node.Type], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true));
+        context.ReformatBoundaries(
+            [node.Modifiers.Last(), node.Type],
+            BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true)
+        );
 
-    private static bool ReformatModifierPlacement(IndexerDeclarationSyntax node, FormatContext context, int index, uint indentCount) =>
-        context.ReformatBoundaries([node.Modifiers[index - 1], node.Modifiers[index]], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true));
+    private static bool ReformatModifierPlacement(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        int index,
+        uint indentCount
+    ) =>
+        context.ReformatBoundaries(
+            [node.Modifiers[index - 1], node.Modifiers[index]],
+            BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true)
+        );
 
-    private static bool ReformatChildStart(IndexerDeclarationSyntax node, FormatContext context, SyntaxNode child, uint childIndentCount, bool newLineRequired) =>
-        context.ReformatBoundaries([node.ParameterList.CloseBracketToken, child], BoundaryLayout.Structural(childIndentCount, newLineRequired));
+    private static bool ReformatChildStart(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        SyntaxNode child,
+        uint childIndentCount,
+        bool newLineRequired
+    ) =>
+        context.ReformatBoundaries(
+            [node.ParameterList.CloseBracketToken, child],
+            BoundaryLayout.Structural(childIndentCount, newLineRequired)
+        );
 
-    private static bool ReformatSemicolonBoundary(IndexerDeclarationSyntax node, FormatContext context, uint indentCount) =>
-        node.ExpressionBody is not null && !node.SemicolonToken.IsMissing &&
-        context.ReformatBoundary(node.ExpressionBody.GetLastToken(), node.SemicolonToken, BoundaryLayout.Structural(indentCount, breakRequired: false));
+    private static bool ReformatSemicolonBoundary(
+        IndexerDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount
+    ) =>
+        node.ExpressionBody is not null
+        && !node.SemicolonToken.IsMissing
+        && context.ReformatBoundary(
+            node.ExpressionBody.GetLastToken(),
+            node.SemicolonToken,
+            BoundaryLayout.Structural(indentCount, breakRequired: false)
+        );
 
     protected override void NormalizeInlineSpacing(IndexerDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(IndexerDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        IndexerDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
@@ -311,20 +423,31 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         FormatContext context
     )
     {
-        if (child.Kind() is SyntaxKind.IdentifierToken or SyntaxKind.ThisKeyword or SyntaxKind.OperatorKeyword
-            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
+        if (child.Kind()
+            is SyntaxKind.IdentifierToken
+            or SyntaxKind.ThisKeyword
+            or SyntaxKind.OperatorKeyword
+            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode()
+                is ExplicitInterfaceSpecifierSyntax specifier
+        )
         {
-            return context.IsLineLeading(child) ? (specifier, 1u) : (specifier.DotToken, 0u);
+            return context.IsLineLeading(child)
+                ? (specifier, 1u)
+                : (specifier.DotToken, 0u);
         }
 
         if (child.IsKind(SyntaxKind.ThisKeyword))
         {
-            return context.IsLineLeading(child) ? (parent, 1u) : (parent.Type, 0u);
+            return context.IsLineLeading(child)
+                ? (parent, 1u)
+                : (parent.Type, 0u);
         }
 
         if (child.IsKind(SyntaxKind.BracketedParameterList))
         {
-            return context.IsLineLeading(child) ? (parent, 1u) : (parent.ThisKeyword, 0u);
+            return context.IsLineLeading(child)
+                ? (parent, 1u)
+                : (parent.ThisKeyword, 0u);
         }
 
         if (context.GetAttachedChildBaseline(parent, child) is { } attached)
@@ -335,7 +458,8 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
         if (child.IsKind(SyntaxKind.ArrowExpressionClause)
             && context.IsLineLeading(child)
             && DeclarationLayout.GetSignatureList(parent) is { } signatureList
-            && context.HasMultilineSignature(parent))
+            && context.HasMultilineSignature(parent)
+        )
         {
             return (signatureList, 1);
         }

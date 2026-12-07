@@ -9,19 +9,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Parameter;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 25,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 25,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_ref_parameter_type_continues_below_modifier_after_method_name_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -47,16 +50,18 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_indexer_parameter_uses_bracketed_entry_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -87,16 +92,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_lambda_parameter_uses_expression_entry_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -135,16 +142,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParameterSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_parameters_without_type() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.EqualsValueClause;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(EqualsValueClauseSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 27
-    )]
+    [
+        TestArea(
+            typeof(EqualsValueClauseSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 27
+        )
+    ]
     public Task No_diagnostic_for_full_line_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(27)
@@ -32,18 +34,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(EqualsValueClauseSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 26
-    )]
+    [
+        TestArea(
+            typeof(EqualsValueClauseSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 26
+        )
+    ]
     public Task Fix_splits_after_trailing_equals_when_line_exceeds_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
@@ -62,18 +67,20 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(EqualsValueClauseSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 30,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(EqualsValueClauseSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 30,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_unavoidable_width_after_leading_or_separated_value() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)
@@ -91,19 +98,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(EqualsValueClauseSyntax),
-        typeof(VariableDeclaratorSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Trivia = TriviaKind.BlockComment,
-        MaxLineLength = 44
-    )]
+    [
+        TestArea(
+            typeof(EqualsValueClauseSyntax),
+            typeof(VariableDeclaratorSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Trivia = TriviaKind.BlockComment,
+            MaxLineLength = 44
+        )
+    ]
     public Task Fix_overwidth_value_moves_below_equals_with_trailing_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -122,19 +132,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(EqualsValueClauseSyntax),
-        typeof(VariableDeclaratorSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Trivia = TriviaKind.BlockComment,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(EqualsValueClauseSyntax),
+            typeof(VariableDeclaratorSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Trivia = TriviaKind.BlockComment,
+            MaxLineLength = 40
+        )
+    ]
     public Task Fix_moved_header_places_value_after_equals_comment_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

@@ -9,18 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.UsingStatement;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(UsingStatementSyntax),
-        typeof(GlobalStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(UsingStatementSyntax),
+            typeof(GlobalStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_top_level_using_chops_embedded_statement_from_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -33,16 +36,18 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UsingStatementSyntax),
-        typeof(WhileStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(UsingStatementSyntax),
+            typeof(WhileStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_using_nested_in_unbraced_while_uses_outer_body_level_as_its_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

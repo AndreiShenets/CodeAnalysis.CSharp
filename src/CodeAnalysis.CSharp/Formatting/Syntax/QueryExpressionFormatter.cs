@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// return from item in items
 ///     where item > 0 select item;
 /// </code></example>
-internal sealed class QueryExpressionFormatter : SyntaxFormatter<QueryExpressionSyntax>
+internal sealed class QueryExpressionFormatter
+    : SyntaxFormatter<QueryExpressionSyntax>
 {
     internal static QueryExpressionFormatter Instance { get; } = new();
 
@@ -46,7 +47,9 @@ internal sealed class QueryExpressionFormatter : SyntaxFormatter<QueryExpression
             return;
         }
 
-        uint indentCount = context.GetBaseline(node) + (context.IsLeading(node) ? 0u : 1u);
+        uint indentCount =
+            context.GetBaseline(node)
+            + (context.IsLeading(node) ? 0u : 1u);
 
         _ = context.ReformatBoundary(
             node.FromClause,
@@ -65,7 +68,8 @@ internal sealed class QueryExpressionFormatter : SyntaxFormatter<QueryExpression
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child == parent.Body && context.IsLineLeading(child)
+            child == parent.Body
+            && context.IsLineLeading(child)
                 ? (parent, context.IsLineLeading(parent) ? 0u : 1u)
                 : context.GetDefaultChildBaseline(parent, child)
         );
@@ -75,9 +79,13 @@ internal sealed class QueryExpressionFormatter : SyntaxFormatter<QueryExpression
 
     private static bool WillChop(QueryExpressionSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDefault(node, includeWidth)
-        || 1 + QueryBodyFormatter.CountParts(node.Body) > ChopClauseLimit
+        || 1 + QueryBodyFormatter.CountParts(node.Body)
+            > ChopClauseLimit
         || context.WillBeMultiline(node.FromClause, includeWidth)
         || context.WillBeMultiline(node.Body, includeWidth)
         || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.GetFirstToken()));
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        );
 }

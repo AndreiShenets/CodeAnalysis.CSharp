@@ -29,7 +29,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         yield  return  1  ;
 /// </code></example>
-internal sealed class YieldStatementFormatter : SyntaxFormatter<YieldStatementSyntax>
+internal sealed class YieldStatementFormatter
+    : SyntaxFormatter<YieldStatementSyntax>
 {
     internal static YieldStatementFormatter Instance { get; } = new();
 
@@ -62,9 +63,15 @@ internal sealed class YieldStatementFormatter : SyntaxFormatter<YieldStatementSy
             _ = context.ReformatBoundary(node.ReturnOrBreakKeyword, expression, continuation);
         }
 
-        SyntaxNodeOrToken last = (SyntaxNodeOrToken?)node.Expression ?? node.ReturnOrBreakKeyword;
+        SyntaxNodeOrToken last =
+            (SyntaxNodeOrToken?)node.Expression
+            ?? node.ReturnOrBreakKeyword;
 
-        _ = context.ReformatBoundary(last, node.SemicolonToken, BoundaryLayout.Structural(indent, breakRequired: false));
+        _ = context.ReformatBoundary(
+            last,
+            node.SemicolonToken,
+            BoundaryLayout.Structural(indent, breakRequired: false)
+        );
     }
 
     protected override bool WillBeMultiline(YieldStatementSyntax node, FormatContext context, bool includeWidth) =>

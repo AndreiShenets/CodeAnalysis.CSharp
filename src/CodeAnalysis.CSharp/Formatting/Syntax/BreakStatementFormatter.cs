@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         break // keep
 ///         ;
 /// </code></example>
-internal sealed class BreakStatementFormatter : SyntaxFormatter<BreakStatementSyntax>
+internal sealed class BreakStatementFormatter
+    : SyntaxFormatter<BreakStatementSyntax>
 {
     internal static BreakStatementFormatter Instance { get; } = new();
 

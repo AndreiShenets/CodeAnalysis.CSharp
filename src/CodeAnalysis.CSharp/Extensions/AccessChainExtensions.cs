@@ -20,7 +20,10 @@ internal static class AccessChainExtensions
         {
             ExpressionSyntax current = node;
 
-            while (current.Parent is ExpressionSyntax parent && parent.IsAccessChainLink(current))
+            while (
+                current.Parent is ExpressionSyntax parent
+                && parent.IsAccessChainLink(current)
+            )
             {
                 current = parent;
             }
@@ -36,7 +39,9 @@ internal static class AccessChainExtensions
         /// <c>items.Count.ToString()</c>, <c>GetItems()</c> and <c>items[0]</c>: false.</example>
         internal bool IsHopChainRoot()
         {
-            if (node.Parent is ExpressionSyntax parent && parent.IsAccessChainLink(node))
+            if (node.Parent is ExpressionSyntax parent
+                && parent.IsAccessChainLink(node)
+            )
             {
                 return false;
             }
@@ -51,8 +56,11 @@ internal static class AccessChainExtensions
                 {
                     case MemberAccessExpressionSyntax:
                         return true;
+
                     case ConditionalAccessExpressionSyntax access:
-                        if (access.GetConditionalBinding() is MemberBindingExpressionSyntax)
+                        if (access.GetConditionalBinding()
+                            is MemberBindingExpressionSyntax
+                        )
                         {
                             return true;
                         }
@@ -60,13 +68,20 @@ internal static class AccessChainExtensions
                         pending.Push(access.Expression);
                         pending.Push(access.WhenNotNull);
                         break;
+
                     case InvocationExpressionSyntax invocation:
                         pending.Push(invocation.Expression);
                         break;
+
                     case ElementAccessExpressionSyntax access:
                         pending.Push(access.Expression);
                         break;
-                    case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix:
+
+                    case
+                        PostfixUnaryExpressionSyntax {
+                            RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                        } postfix
+                    :
                         pending.Push(postfix.Operand);
                         break;
                 }
@@ -87,13 +102,18 @@ internal static class AccessChainExtensions
                 MemberAccessExpressionSyntax access => access.Expression == child,
                 InvocationExpressionSyntax invocation => invocation.Expression == child,
                 ElementAccessExpressionSyntax access => access.Expression == child,
-                PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } bang
+
+                PostfixUnaryExpressionSyntax {
+                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                } bang
                     => bang.Operand == child,
+
                 ConditionalAccessExpressionSyntax access
-                    => access.Expression == child || access.WhenNotNull == child,
+                    => access.Expression == child
+                        || access.WhenNotNull == child,
+
                 _ => false
             };
-
     }
 
     extension(ConditionalAccessExpressionSyntax node)
@@ -111,23 +131,27 @@ internal static class AccessChainExtensions
                     case InvocationExpressionSyntax invocation:
                         current = invocation.Expression;
                         break;
+
                     case ElementAccessExpressionSyntax element:
                         current = element.Expression;
                         break;
+
                     case MemberAccessExpressionSyntax member:
                         current = member.Expression;
                         break;
+
                     case PostfixUnaryExpressionSyntax postfix:
                         current = postfix.Operand;
                         break;
+
                     case ConditionalAccessExpressionSyntax conditional:
                         current = conditional.Expression;
                         break;
+
                     default:
                         return current;
                 }
             }
         }
     }
-
 }

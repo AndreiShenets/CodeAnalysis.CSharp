@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             with  (capacity: 10)
 /// </code></example>
-internal sealed class WithElementFormatter : SyntaxFormatter<WithElementSyntax>
+internal sealed class WithElementFormatter
+    : SyntaxFormatter<WithElementSyntax>
 {
     internal static WithElementFormatter Instance { get; } = new();
 

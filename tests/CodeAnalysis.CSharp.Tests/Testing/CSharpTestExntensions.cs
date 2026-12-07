@@ -25,6 +25,7 @@ public abstract class T<TAnalyzer, TFix>
 // False positive IDE0051: The method is used inside extension blocks
 // False positive CA1000: Static members in generic C# 14 extension<T> blocks
 #pragma warning disable IDE0051, CA1000
+
 public static partial class CSharpTestExtensions
 {
     extension<TAnalyzer>(TAnalyzer)
@@ -39,32 +40,39 @@ public static partial class CSharpTestExtensions
         public static Task VerifyAsync(string code, CancellationToken cancellationToken = default) =>
             CreateTest<TAnalyzer>().VerifyAsync(code, cancellationToken);
 
-        private static (string Source, IEnumerable<DiagnosticResult> ExpectedDiagnostics) GetExpectedDiagnostics(string code)
+        private static
+            (
+                string Source,
+                IEnumerable<DiagnosticResult> ExpectedDiagnostics
+            )
+            GetExpectedDiagnostics(string code)
         {
             ParsedDiagnosticMarkup markup = DiagnosticMarkupParser.Parse(code);
 
             TAnalyzer analyzer = new();
 
             ImmutableDictionary<string, DiagnosticDescriptor> supportedDiagnostics =
-                analyzer.SupportedDiagnostics.ToImmutableDictionary(
-                    static descriptor => descriptor.Id,
-                    StringComparer.Ordinal
-                );
+                analyzer.SupportedDiagnostics
+                    .ToImmutableDictionary(
+                        static descriptor => descriptor.Id,
+                        StringComparer.Ordinal
+                    );
 
             IEnumerable<DiagnosticResult> expectedDiagnosticResults =
-                markup.Diagnostics.Select(
-                    d =>
-                    {
-                        DiagnosticDescriptor descriptor =
-                            d.DiagnosticId switch
-                            {
-                                null => analyzer.SupportedDiagnostics.First(),
-                                _ => supportedDiagnostics[d.DiagnosticId]
-                            };
+                markup.Diagnostics
+                    .Select(
+                        d =>
+                        {
+                            DiagnosticDescriptor descriptor =
+                                d.DiagnosticId switch
+                                {
+                                    null => analyzer.SupportedDiagnostics.First(),
+                                    _ => supportedDiagnostics[d.DiagnosticId]
+                                };
 
-                        return new DiagnosticResult(descriptor).WithSpan(d.LineSpan);
-                    }
-                );
+                            return new DiagnosticResult(descriptor).WithSpan(d.LineSpan);
+                        }
+                    );
 
             return (markup.Source, expectedDiagnosticResults);
         }
@@ -89,7 +97,11 @@ public static partial class CSharpTestExtensions
     {
         public async Task VerifyAsync(string code, CancellationToken cancellationToken = default)
         {
-            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
+            (
+                string source,
+                IEnumerable<DiagnosticResult> expectedDiagnosticResults
+            )
+                = GetExpectedDiagnostics<TAnalyzer>(code);
 
             test.TestCode = source;
             test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
@@ -120,7 +132,11 @@ public static partial class CSharpTestExtensions
 
         public async Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default)
         {
-            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
+            (
+                string source,
+                IEnumerable<DiagnosticResult> expectedDiagnosticResults
+            )
+                = GetExpectedDiagnostics<TAnalyzer>(code);
 
             test.TestCode = source;
             test.FixedCode = fixedCode;

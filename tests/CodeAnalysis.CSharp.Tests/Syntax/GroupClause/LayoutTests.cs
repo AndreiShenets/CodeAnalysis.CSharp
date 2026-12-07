@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.GroupClause;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(GroupClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(GroupClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_inline_compact_anonymous_and_separated_by_parts() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -46,17 +48,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(GroupClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(GroupClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_by_part_uses_clause_baseline_plus_one_and_removes_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -91,17 +95,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(GroupClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(GroupClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_multiline_key_moves_by_part_and_key_below_by() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -137,16 +143,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(GroupClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(GroupClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_multiline_anonymous_object_key_moves_below_by() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -188,15 +196,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(GroupClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(GroupClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_missing_whitespace_at_element_by_keyword_and_key() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -228,15 +238,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(GroupClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(GroupClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_at_element_by_keyword_and_key() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

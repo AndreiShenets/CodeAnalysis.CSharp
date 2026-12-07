@@ -27,7 +27,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return await // value
 ///             t;
 /// </code></example>
-internal sealed class AwaitExpressionFormatter : SyntaxFormatter<AwaitExpressionSyntax>
+internal sealed class AwaitExpressionFormatter
+    : SyntaxFormatter<AwaitExpressionSyntax>
 {
     internal static AwaitExpressionFormatter Instance { get; } = new();
 

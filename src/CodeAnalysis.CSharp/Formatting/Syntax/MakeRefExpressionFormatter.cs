@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         __makeref(x)
 /// </code></example>
-internal sealed class MakeRefExpressionFormatter : SyntaxFormatter<MakeRefExpressionSyntax>
+internal sealed class MakeRefExpressionFormatter
+    : SyntaxFormatter<MakeRefExpressionSyntax>
 {
     internal static MakeRefExpressionFormatter Instance { get; } = new();
 
@@ -69,5 +70,11 @@ internal sealed class MakeRefExpressionFormatter : SyntaxFormatter<MakeRefExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

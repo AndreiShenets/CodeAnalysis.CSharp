@@ -27,7 +27,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         return  1  ;
 /// </code></example>
-internal sealed class ReturnStatementFormatter : SyntaxFormatter<ReturnStatementSyntax>
+internal sealed class ReturnStatementFormatter
+    : SyntaxFormatter<ReturnStatementSyntax>
 {
     internal static ReturnStatementFormatter Instance { get; } = new();
 

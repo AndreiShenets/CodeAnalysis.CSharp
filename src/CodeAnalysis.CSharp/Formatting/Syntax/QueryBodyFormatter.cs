@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>from item in items select item</c> is unchanged: its single-line body does not lead its line.
 /// </example>
-internal sealed class QueryBodyFormatter : SyntaxFormatter<QueryBodySyntax>
+internal sealed class QueryBodyFormatter
+    : SyntaxFormatter<QueryBodySyntax>
 {
     internal static QueryBodyFormatter Instance { get; } = new();
 
@@ -42,7 +43,9 @@ internal sealed class QueryBodyFormatter : SyntaxFormatter<QueryBodySyntax>
 
     protected override void ReformatLayout(QueryBodySyntax node, FormatContext context)
     {
-        if (!context.IsLeading(node) && !WillBeMultiline(node, context, includeWidth: true))
+        if (!context.IsLeading(node)
+            && !WillBeMultiline(node, context, includeWidth: true)
+        )
         {
             return;
         }
@@ -63,7 +66,8 @@ internal sealed class QueryBodyFormatter : SyntaxFormatter<QueryBodySyntax>
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ?? (parent, 0u);
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (parent, 0u);
 
     internal static int CountParts(QueryBodySyntax node) =>
         node.Clauses.Count

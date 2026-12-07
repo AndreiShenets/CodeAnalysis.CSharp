@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///     int [] [,] spaced;
 /// </code></example>
-internal sealed class ArrayTypeFormatter : SyntaxFormatter<ArrayTypeSyntax>
+internal sealed class ArrayTypeFormatter
+    : SyntaxFormatter<ArrayTypeSyntax>
 {
     internal static ArrayTypeFormatter Instance { get; } = new();
 
@@ -68,7 +69,9 @@ internal sealed class ArrayTypeFormatter : SyntaxFormatter<ArrayTypeSyntax>
 
         foreach (ArrayRankSpecifierSyntax rank in node.RankSpecifiers)
         {
-            if (context.StaysSeparated(previous, rank) || context.WillBeMultiline(rank, includeWidth))
+            if (context.StaysSeparated(previous, rank)
+                || context.WillBeMultiline(rank, includeWidth)
+            )
             {
                 return true;
             }

@@ -83,7 +83,8 @@ internal static class KeywordParenthesesLayout
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            changed |= context.ReformatBoundary(previous, content, EntryLayout(baseline, breakRequired: !content.IsToken));
+            changed |=
+                context.ReformatBoundary(previous, content, EntryLayout(baseline, breakRequired: !content.IsToken));
 
             previous = content;
         }
@@ -130,7 +131,11 @@ internal static class KeywordParenthesesLayout
     {
         (SyntaxNodeOrToken Source, uint Offset) relation =
             context.GetAttachedChildBaseline(parent, child)
-            ?? (child.Is(closeParen) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+            ?? (
+                child.Is(closeParen)
+                    ? (parent, 0u)
+                    : context.GetDefaultChildBaseline(parent, child)
+            );
 
         return context.ApplyGuardedParentheses(parent, child, keyword, openParen, closeParen, relation);
     }
@@ -158,7 +163,9 @@ internal static class KeywordParenthesesLayout
                 return true;
             }
 
-            if (content.AsNode() is { } child && context.WillBeMultiline(child, includeWidth))
+            if (content.AsNode() is { } child
+                && context.WillBeMultiline(child, includeWidth)
+            )
             {
                 return true;
             }

@@ -15,7 +15,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///         M(value: 1);
 /// </code></example>
-internal sealed class NameColonFormatter : SyntaxFormatter<NameColonSyntax>
+internal sealed class NameColonFormatter
+    : SyntaxFormatter<NameColonSyntax>
 {
     internal static NameColonFormatter Instance { get; } = new();
 

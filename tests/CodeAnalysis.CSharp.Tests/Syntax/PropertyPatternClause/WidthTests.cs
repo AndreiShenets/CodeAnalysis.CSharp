@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PropertyPatternClause;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(PropertyPatternClauseSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PropertyPatternClauseSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_fifty_characters_without_count_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -45,16 +47,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(PropertyPatternClauseSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PropertyPatternClauseSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -106,17 +110,19 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(PropertyPatternClauseSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 36,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PropertyPatternClauseSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 36,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_clause_at_maximum_width() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(36)
@@ -141,19 +147,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyPatternClauseSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 27,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PropertyPatternClauseSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 27,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_clause_still_overlong_after_arm_moves_arrow_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -199,18 +208,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyPatternClauseSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(PropertyPatternClauseSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_joinable_unary_break_in_compact_threshold_places_subpatterns_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -231,19 +243,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyPatternClauseSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 38,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(PropertyPatternClauseSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 38,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_joinable_nested_subpattern_colon_break_keeps_inner_clause_compact_when_joined_line_fits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """

@@ -20,14 +20,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///
 /// class B { }
 /// </code></example>
-internal sealed class CompilationUnitFormatter : SyntaxFormatter<CompilationUnitSyntax>
+internal sealed class CompilationUnitFormatter
+    : SyntaxFormatter<CompilationUnitSyntax>
 {
     internal static CompilationUnitFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(CompilationUnitSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(CompilationUnitSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        CompilationUnitSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Externs) => InlineSeparator.Space,
@@ -40,7 +45,12 @@ internal sealed class CompilationUnitFormatter : SyntaxFormatter<CompilationUnit
         _ = context.ReformatBoundaries(parts, BoundaryLayout.Grouped(indentCount: 0, breakRequired: true));
         _ = context.ReformatSectionGaps(node.ChildNodes());
 
-        SyntaxToken previous = node.ChildNodes().LastOrDefault()?.GetLastToken() ?? default;
+        SyntaxToken previous =
+            node.ChildNodes()
+                .LastOrDefault()
+                ?.GetLastToken()
+            ?? default;
+
         _ = context.ReformatBoundary(previous, node.EndOfFileToken, BoundaryLayout.FileEnd(indentCount: 0));
     }
 
@@ -48,5 +58,7 @@ internal sealed class CompilationUnitFormatter : SyntaxFormatter<CompilationUnit
         CompilationUnitSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
-    ) => context.GetAttachedChildBaseline(parent, child) ?? (parent, 0u);
+    ) =>
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (parent, 0u);
 }

@@ -24,8 +24,10 @@ public sealed class MetadataChecks
                 [typeof(FormattingOptionsBinderTests)] = "Shared settings binding, not formatter behavior.",
                 [typeof(DiscoveryTests)] = "Metadata discovery and controlled missing/collision/skip probes.",
                 [typeof(IdentityTests)] = "Attribute identity and validity contract.",
-                [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
-                [typeof(TreeAnalysisTests)] = "Roslyn FilterSpan and diagnostic-selection integration; not formatter Verify cases.",
+                [typeof(ConfigurationTests)] =
+                    "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
+                [typeof(TreeAnalysisTests)] =
+                    "Roslyn FilterSpan and diagnostic-selection integration; not formatter Verify cases.",
                 [typeof(GapTableTests)] = "Formatting engine gap-table units, not formatter Verify cases.",
                 [typeof(GapTriviaTests)] = "Formatting engine gap-trivia units, not formatter Verify cases.",
                 [typeof(StagedFormatterTests)] = "Formatting engine regressions, not formatter Verify cases.",
@@ -40,10 +42,15 @@ public sealed class MetadataChecks
             };
 
         Type[] formatterTestTypes =
-            typeof(MetadataChecks).Assembly.GetTypes()
-                .Where(type =>
-                    type.Namespace is not { } ns
-                    || !ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions", StringComparison.Ordinal)
+            typeof(MetadataChecks).Assembly
+                .GetTypes()
+                .Where(
+                    type =>
+                        type.Namespace is not { } ns
+                        || !ns.StartsWith(
+                            "AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions",
+                            StringComparison.Ordinal
+                        )
                 )
                 .ToArray();
 
@@ -70,6 +77,8 @@ public sealed class MetadataChecks
             Console.WriteLine("No active formatter cases; this scan provides no validated formatter coverage.");
         }
 
-        await Assert.That(string.Join(Environment.NewLine, report.Errors)).IsEqualTo(string.Empty);
+        await Assert
+            .That(string.Join(Environment.NewLine, report.Errors))
+            .IsEqualTo(string.Empty);
     }
 }

@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     System // namespace
 ///         .Int32 second;
 /// ]]></code></example>
-internal sealed class QualifiedNameFormatter : SyntaxFormatter<QualifiedNameSyntax>
+internal sealed class QualifiedNameFormatter
+    : SyntaxFormatter<QualifiedNameSyntax>
 {
     internal static QualifiedNameFormatter Instance { get; } = new();
 
@@ -62,6 +63,9 @@ internal sealed class QualifiedNameFormatter : SyntaxFormatter<QualifiedNameSynt
         FormatContext context
     ) =>
         child == parent.DotToken || child == parent.Right
-            ? (context.GetLineLeadingToken(parent.GetFirstToken()), context.IsLineLeading(child) ? 1u : 0u)
+            ? (
+                context.GetLineLeadingToken(parent.GetFirstToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 }

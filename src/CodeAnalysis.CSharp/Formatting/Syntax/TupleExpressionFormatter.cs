@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         (first: 1, second: 2)
 /// </code></example>
-internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpressionSyntax>
+internal sealed class TupleExpressionFormatter
+    : SyntaxFormatter<TupleExpressionSyntax>
 {
     internal static TupleExpressionFormatter Instance { get; } = new();
 
@@ -65,12 +66,14 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool ExceedsCompactWidth(TupleExpressionSyntax node, FormatContext context) =>
         context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);

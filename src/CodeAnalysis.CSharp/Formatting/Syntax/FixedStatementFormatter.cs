@@ -37,7 +37,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             *p = *q;
 /// </code>
 /// </example>
-internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSyntax>
+internal sealed class FixedStatementFormatter
+    : SyntaxFormatter<FixedStatementSyntax>
 {
     internal static FixedStatementFormatter Instance { get; } = new();
 
@@ -94,7 +95,9 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             node.Declaration,
@@ -102,7 +105,10 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
             BoundaryLayout.Structural(parenIndent, breakRequired: closerSeparated)
         );
 
-        uint bodyIndent = node.Statement is BlockSyntax or FixedStatementSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax or FixedStatementSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.CloseParenToken,
@@ -112,7 +118,10 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
@@ -143,7 +152,11 @@ internal sealed class FixedStatementFormatter : SyntaxFormatter<FixedStatementSy
             parent.CloseParenToken,
             child.Kind() switch
             {
-                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.FixedStatement => (parent, 0u),
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.FixedStatement
+                    => (parent, 0u),
+
                 SyntaxKind.VariableDeclaration => (parent, context.IsLineLeading(child) ? 1u : 0u),
                 _ => context.GetDefaultChildBaseline(parent, child)
             }

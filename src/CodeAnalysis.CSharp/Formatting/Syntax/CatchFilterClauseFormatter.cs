@@ -25,7 +25,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             )
 /// </code>
 /// </example>
-internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterClauseSyntax>
+internal sealed class CatchFilterClauseFormatter
+    : SyntaxFormatter<CatchFilterClauseSyntax>
 {
     internal static CatchFilterClauseFormatter Instance { get; } = new();
 
@@ -77,7 +78,9 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             node.FilterExpression,
@@ -87,7 +90,10 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
@@ -116,7 +122,9 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
             parent.WhenKeyword,
             parent.OpenParenToken,
             parent.CloseParenToken,
-            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
+            child.Kind()
+                is SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
                 ? (parent, 0u)
                 : context.GetDefaultChildBaseline(parent, child)
         );

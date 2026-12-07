@@ -29,7 +29,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// ]]></code>
 /// An inline entry such as <c>record R&lt;[A] T&gt;(int First, int Second);</c> does not start its line, so
 /// following parameter-list width never splits its attributes.</example>
-internal sealed class TypeParameterFormatter : SyntaxFormatter<TypeParameterSyntax>
+internal sealed class TypeParameterFormatter
+    : SyntaxFormatter<TypeParameterSyntax>
 {
     internal static TypeParameterFormatter Instance { get; } = new();
 

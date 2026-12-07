@@ -14,7 +14,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         { }
 /// </code>
 /// </example>
-internal sealed class CheckedStatementFormatter : SyntaxFormatter<CheckedStatementSyntax>
+internal sealed class CheckedStatementFormatter
+    : SyntaxFormatter<CheckedStatementSyntax>
 {
     internal static CheckedStatementFormatter Instance { get; } = new();
 

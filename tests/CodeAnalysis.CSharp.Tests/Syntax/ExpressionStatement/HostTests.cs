@@ -9,17 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ExpressionStatement;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ExpressionStatementSyntax),
-        typeof(GlobalStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExpressionStatementSyntax),
+            typeof(GlobalStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_top_level_terminator_joins_at_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -32,16 +35,18 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ExpressionStatementSyntax),
-        typeof(IfStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ExpressionStatementSyntax),
+            typeof(IfStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_embedded_guarded_terminator_uses_body_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -69,16 +74,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ExpressionStatementSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ExpressionStatementSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_switch_section_guarded_terminator_uses_entry_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

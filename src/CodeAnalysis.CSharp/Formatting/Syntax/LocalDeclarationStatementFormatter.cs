@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged: compact boundaries preserve inline spacing):
 /// const   int A = 1  ;
 /// </code></example>
-internal sealed class LocalDeclarationStatementFormatter : SyntaxFormatter<LocalDeclarationStatementSyntax>
+internal sealed class LocalDeclarationStatementFormatter
+    : SyntaxFormatter<LocalDeclarationStatementSyntax>
 {
     internal static LocalDeclarationStatementFormatter Instance { get; } = new();
 
@@ -67,7 +68,9 @@ internal sealed class LocalDeclarationStatementFormatter : SyntaxFormatter<Local
             BoundaryLayout.Structural(indent, breakRequired: false)
         );
 
-        if (parts.Count > 1 && !context.FitsAfterDeclaratorSplits(node.Declaration, node, indent))
+        if (parts.Count > 1
+            && !context.FitsAfterDeclaratorSplits(node.Declaration, node, indent)
+        )
         {
             _ = context.ReformatHeaderPartsForWidth(node, () => parts, indent);
         }

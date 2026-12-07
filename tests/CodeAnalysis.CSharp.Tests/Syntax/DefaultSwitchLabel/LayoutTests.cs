@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.DefaultSwitchLabel;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(DefaultSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(DefaultSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_inline_and_comment_guarded_colon_at_label_baseline() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -45,18 +47,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(DefaultSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(DefaultSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_whitespace_only_colon_break_joins_and_guarded_colon_uses_label_baseline_without_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -105,16 +109,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(DefaultSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(DefaultSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_excess_whitespace_at_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

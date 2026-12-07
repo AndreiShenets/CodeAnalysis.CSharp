@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BreakStatement;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(BreakStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(BreakStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_compact_and_guarded_terminators() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -43,17 +45,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BreakStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(BreakStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_whitespace_only_terminator_break_joins_but_comment_keeps_terminator_at_statement_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -96,15 +100,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BreakStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(BreakStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_before_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -134,18 +140,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BreakStatementSyntax),
-        typeof(IfStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(BreakStatementSyntax),
+            typeof(IfStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_label_name_uses_baseline_plus_one_and_terminator_break_joins() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -197,15 +205,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BreakStatementSyntax),
-        typeof(IfStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(BreakStatementSyntax),
+            typeof(IfStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_around_label_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -245,18 +255,21 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BreakStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BreakStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_semicolon_break_adds_no_blank_line_after_statement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

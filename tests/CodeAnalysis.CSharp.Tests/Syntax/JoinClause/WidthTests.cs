@@ -9,19 +9,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.JoinClause;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 50
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 50
+        )
+    ]
     public Task Fix_still_over_width_on_line_moves_equals_below_on_while_fitting_join_line_keeps_in() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -58,19 +61,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 40
+        )
+    ]
     public Task Fix_over_width_join_line_moves_in_part_last() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -115,16 +121,18 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        MaxLineLength = 30
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            MaxLineLength = 30
+        )
+    ]
     public Task No_diagnostic_for_chopped_equals_operand_after_multiline_on_key() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)

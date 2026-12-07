@@ -49,6 +49,7 @@ internal static class FormattingOptionsExtensions
             // SourceText also splits lines at U+0085, U+2028 and U+2029. They show up inside comments and
             // literals rather than as the file's line ending, so the inferred ending skips them.
             string lineBreak = sourceText.ToString(TextSpan.FromBounds(line.End, line.EndIncludingLineBreak));
+
             if (lineBreak is "\r\n" or "\n" or "\r")
             {
                 return lineBreak;

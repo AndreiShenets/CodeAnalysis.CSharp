@@ -27,7 +27,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         throw e // keep
 ///         ;
 /// </code></example>
-internal sealed class ThrowStatementFormatter : SyntaxFormatter<ThrowStatementSyntax>
+internal sealed class ThrowStatementFormatter
+    : SyntaxFormatter<ThrowStatementSyntax>
 {
     internal static ThrowStatementFormatter Instance { get; } = new();
 

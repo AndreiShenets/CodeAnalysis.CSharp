@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///     delegate * <int, void> spaced;
 /// ]]></code></example>
-internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPointerTypeSyntax>
+internal sealed class FunctionPointerTypeFormatter
+    : SyntaxFormatter<FunctionPointerTypeSyntax>
 {
     internal static FunctionPointerTypeFormatter Instance { get; } = new();
 
@@ -97,5 +98,7 @@ internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPoi
             : null;
 
     private static SyntaxToken GetTokenBeforeParameterList(FunctionPointerTypeSyntax node) =>
-        node.CallingConvention?.GetLastToken() ?? node.AsteriskToken;
+        node.CallingConvention
+            ?.GetLastToken()
+        ?? node.AsteriskToken;
 }

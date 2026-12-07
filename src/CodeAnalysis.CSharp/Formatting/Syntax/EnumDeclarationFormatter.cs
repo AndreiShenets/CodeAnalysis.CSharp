@@ -22,14 +22,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 /// enum E { A, B, C }
 /// </code></example>
-internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclarationSyntax>
+internal sealed class EnumDeclarationFormatter
+    : SyntaxFormatter<EnumDeclarationSyntax>
 {
     internal static EnumDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(EnumDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(EnumDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        EnumDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.EnumKeyword) => InlineSeparator.Space,
@@ -61,7 +66,11 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
         SyntaxToken first = context.GetFirstHeaderToken(node);
         SyntaxToken last = node.GetLastToken();
         bool preserveMultiline = context.WillBeMultilineByDirectParts(node, first, last, includeWidth: true);
-        bool? baseStaysMultiline = node.BaseList is { } list ? context.WillBeMultiline(list, includeWidth: false) : null;
+
+        bool? baseStaysMultiline =
+            node.BaseList is { } list
+                ? context.WillBeMultiline(list, includeWidth: false)
+                : null;
 
         ReformatStructure(node, context, indent, baseStaysMultiline, preserveMultiline);
 
@@ -79,9 +88,18 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
             && context.ReformatBoundary(node.EnumKeyword, node.Identifier, BoundaryLayout.Structural(indent + 1, true));
 
         bool prefixChanged =
-            context.ReformatHeaderPrefixForWidth(node, [.. node.Modifiers, node.EnumKeyword], node.Identifier, indent + 1);
+            context.ReformatHeaderPrefixForWidth(
+                node,
+                [.. node.Modifiers, node.EnumKeyword],
+                node.Identifier,
+                indent + 1
+            );
 
-        if (bodyChanged || baseChanged || identifierChanged || prefixChanged)
+        if (bodyChanged
+            || baseChanged
+            || identifierChanged
+            || prefixChanged
+        )
         {
             ReformatStructure(node, context, indent, baseStaysMultiline);
         }
@@ -96,7 +114,11 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
     )
     {
         _ = context.ReformatBoundaries(
-            [.. node.Modifiers, node.EnumKeyword, node.Identifier],
+            [
+                .. node.Modifiers,
+                node.EnumKeyword,
+                node.Identifier
+            ],
             BoundaryLayout.Structural(indent + 1, false)
         );
 
@@ -107,9 +129,14 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
 
     private static bool ExceedsCompactThreshold(EnumDeclarationSyntax node, FormatContext context, SyntaxToken first)
     {
-        SyntaxToken last = node.SemicolonToken.RawKind != 0 ? node.SemicolonToken : node.CloseBraceToken;
+        SyntaxToken last =
+            node.SemicolonToken.RawKind != 0
+                ? node.SemicolonToken
+                : node.CloseBraceToken;
 
-        if (node.Members.Count == 0 || context.HasBreakBetweenDirectParts(node, first, last))
+        if (node.Members.Count == 0
+            || context.HasBreakBetweenDirectParts(node, first, last)
+        )
         {
             return false;
         }
@@ -152,14 +179,28 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
 
         bool required =
             !trailingColon
-            && (headerMultiline
+            && (
+                headerMultiline
                 || baseStaysMultiline == true
-                || (forWidth && context.IsMaxLineLengthExceeded(list.ColonToken, node)));
+                || (
+                    forWidth
+                    && context.IsMaxLineLengthExceeded(list.ColonToken, node)
+                )
+            );
 
-        return context.ReformatBoundary(node.Identifier, list, BoundaryLayout.Structural(indent + (headerMultiline ? 2u : 1u), required));
+        return context.ReformatBoundary(
+            node.Identifier,
+            list,
+            BoundaryLayout.Structural(indent + (headerMultiline ? 2u : 1u), required)
+        );
     }
 
-    private static bool ReformatBody(EnumDeclarationSyntax node, FormatContext context, uint indent, bool forceExpansion)
+    private static bool ReformatBody(
+        EnumDeclarationSyntax node,
+        FormatContext context,
+        uint indent,
+        bool forceExpansion
+    )
     {
         bool bodyMultiline = context.SpansLines(node.OpenBraceToken, node.CloseBraceToken);
 
@@ -169,7 +210,9 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
 
         bool changed =
             context.ReformatBoundary(
-                node.BaseList?.AsSyntaxNodeOrToken() ?? node.Identifier,
+                node.BaseList
+                    ?.AsSyntaxNodeOrToken()
+                ?? node.Identifier,
                 node.OpenBraceToken,
                 BoundaryLayout.Structural(indent, expanded)
             );
@@ -191,7 +234,12 @@ internal sealed class EnumDeclarationFormatter : SyntaxFormatter<EnumDeclaration
 
         if (node.SemicolonToken.RawKind != 0)
         {
-            changed |= context.ReformatBoundary(node.CloseBraceToken, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+            changed |=
+                context.ReformatBoundary(
+                    node.CloseBraceToken,
+                    node.SemicolonToken,
+                    BoundaryLayout.Structural(indent, false)
+                );
         }
 
         return changed;

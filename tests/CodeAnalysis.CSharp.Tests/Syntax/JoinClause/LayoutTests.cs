@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.JoinClause;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_chopped_and_fully_separated_joins() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -51,16 +53,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_single_line_joins_always_put_on_and_into_on_own_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -99,17 +103,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_parts_use_clause_baseline_plus_one_equals_on_line_plus_one_and_into_join_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -152,17 +158,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_multiline_source_moves_in_part_and_source_below_in_and_puts_on_on_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -201,16 +209,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_missing_whitespace_in_join_header_and_keys() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -248,16 +258,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(JoinClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_excess_whitespace_in_join_header_and_keys() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

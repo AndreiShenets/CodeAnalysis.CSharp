@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.OrderByClause;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(OrderByClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(OrderByClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_syntax_width_over_fifty_chops_while_exactly_fifty_stays_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -66,19 +68,22 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(OrderByClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(OrderByClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 40
+        )
+    ]
     public Task Fix_over_width_chops_orderings_below_orderby() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -114,19 +119,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(OrderByClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(OrderByClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 30,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_member_break_in_ordering_chops_clause_without_breaking_short_second_ordering() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ObjectCreationExpressio
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(ObjectCreationExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 30,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task No_diagnostic_for_overlong_creation_without_owned_width_reduction() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)
@@ -41,19 +43,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 28,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ObjectCreationExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 28,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_overlong_initializer_moves_below_header_before_arguments_chop() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

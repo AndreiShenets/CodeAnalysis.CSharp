@@ -17,7 +17,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>when   a &gt; 99</c> is unchanged.
 /// </example>
-internal sealed class WhenClauseFormatter : SyntaxFormatter<WhenClauseSyntax>
+internal sealed class WhenClauseFormatter
+    : SyntaxFormatter<WhenClauseSyntax>
 {
     internal static WhenClauseFormatter Instance { get; } = new();
 
@@ -43,5 +44,6 @@ internal sealed class WhenClauseFormatter : SyntaxFormatter<WhenClauseSyntax>
         );
 
     protected override bool WillBeMultiline(WhenClauseSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDirectParts(node, includeWidth) || context.WillBeMultiline(node.Condition, includeWidth);
+        context.IsMultilineByDirectParts(node, includeWidth)
+        || context.WillBeMultiline(node.Condition, includeWidth);
 }

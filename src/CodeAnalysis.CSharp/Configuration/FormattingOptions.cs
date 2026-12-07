@@ -29,5 +29,4 @@ internal sealed record FormattingOptions
         IndentSize = indentSize;
         LineEnding = lineEnding;
     }
-
 }

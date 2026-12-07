@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Subpattern;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(SubpatternSyntax),
+            typeof(PropertyPatternClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_inline_extended_multiline_on_colon_line_and_guarded_patterns() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -55,16 +57,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(SubpatternSyntax),
+            typeof(PropertyPatternClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_after_name_and_expression_colons() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -104,17 +108,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(SubpatternSyntax),
+            typeof(PropertyPatternClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_whitespace_only_break_after_colon_joins_pattern_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -167,16 +173,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(SubpatternSyntax),
+            typeof(PropertyPatternClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_after_name_and_expression_colons() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -196,5 +204,4 @@ public class LayoutTests
             }
             """
         );
-
 }

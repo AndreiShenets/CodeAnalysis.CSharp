@@ -9,5 +9,9 @@ internal static class OperatorsQueries
 {
     /// <summary>Aligns the closer at the opener's level, or one level in when the opener follows code.</summary>
     internal static string GetRawStringCloserIndentation(this FormatContext context, SyntaxNode node) =>
-        context.Options.GetIndentation(context.GetBaseline(node) + (context.IsLeading(node) ? 0u : 1u));
+        context.Options
+            .GetIndentation(
+                context.GetBaseline(node)
+                + (context.IsLeading(node) ? 0u : 1u)
+            );
 }

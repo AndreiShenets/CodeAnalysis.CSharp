@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AssignmentExpression;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ArgumentSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ArgumentSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_argument_assignment_right_uses_argument_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -53,16 +55,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ConditionalAccessExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ConditionalAccessExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_null_conditional_assignment_right_uses_access_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -93,18 +97,21 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(InterpolationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 22
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(InterpolationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 22
+        )
+    ]
     public Task Fix_chained_assignment_in_expanding_interpolation_continues_targets_one_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """

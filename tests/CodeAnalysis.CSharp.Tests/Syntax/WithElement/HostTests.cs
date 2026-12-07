@@ -10,16 +10,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.WithElement;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(WithElementSyntax),
-        typeof(CollectionExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(WithElementSyntax),
+            typeof(CollectionExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_predicted_multiline_argument_list_expands_collection_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

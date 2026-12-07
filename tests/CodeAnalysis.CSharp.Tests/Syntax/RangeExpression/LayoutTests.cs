@@ -9,18 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.RangeExpression;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(RangeExpressionSyntax),
-        typeof(LocalDeclarationStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(RangeExpressionSyntax),
+            typeof(LocalDeclarationStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_whitespace_only_operator_breaks_join_but_comment_keeps_operator_at_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -58,16 +60,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(RangeExpressionSyntax),
-        typeof(LocalDeclarationStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(RangeExpressionSyntax),
+            typeof(LocalDeclarationStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_around_operator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -95,15 +99,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(RangeExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(RangeExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task No_diagnostic_for_space_keeping_range_operator_apart_from_dot_operand() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

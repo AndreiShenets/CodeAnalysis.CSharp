@@ -28,7 +28,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     System.Type type =
 ///         typeof(System.Tuple<,>);
 /// ]]></code></example>
-internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentListSyntax>
+internal sealed class TypeArgumentListFormatter
+    : SyntaxFormatter<TypeArgumentListSyntax>
 {
     internal static TypeArgumentListFormatter Instance { get; } = new();
 
@@ -38,8 +39,12 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
             (left, right) =>
                 (left, right) switch
                 {
-                    _ when left.IsSeparatorOf(node.Arguments) && right.IsIn(node.Arguments) =>
-                        InlineSeparator.Space,
+                    _
+                        when
+                            left.IsSeparatorOf(node.Arguments)
+                            && right.IsIn(node.Arguments)
+                        => InlineSeparator.Space,
+
                     _ when left.Is(node.LessThanToken) => InlineSeparator.None,
                     _ when left.IsIn(node.Arguments) => InlineSeparator.None,
                     _ when right.Is(node.GreaterThanToken) => InlineSeparator.None,
@@ -82,7 +87,10 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
 
                 for (int index = 1; index < tokens.Count; index++)
                 {
-                    uint indentation = index == tokens.Count - 1 ? indentCount : indentCount + 1;
+                    uint indentation =
+                        index == tokens.Count - 1
+                            ? indentCount
+                            : indentCount + 1;
 
                     _ = context.ReformatBoundary(
                         tokens[index - 1],
@@ -125,14 +133,15 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
 
     protected override bool WillBeMultiline(TypeArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         IsOmittedOnly(node)
-            ? !context.OnSameLine(node.LessThanToken, node.GreaterThanToken) && !HasWhitespaceOnlyInterior(node, context)
+            ? !context.OnSameLine(node.LessThanToken, node.GreaterThanToken)
+                && !HasWhitespaceOnlyInterior(node, context)
             : context.IsAuthoredMultiline(
                 node.LessThanToken,
                 node.Arguments.GetWithSeparators(),
                 node.GreaterThanToken,
                 includeWidth
             )
-            || (includeWidth && ExceedsWidth(node, context));
+                || (includeWidth && ExceedsWidth(node, context));
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         TypeArgumentListSyntax parent,
@@ -142,7 +151,13 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
         child.Kind() switch
         {
             SyntaxKind.GreaterThanToken => (parent, 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken) => (parent, 1u),
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
+                => (parent, 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
@@ -162,10 +177,15 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
     }
 
     private static List<SyntaxToken> GetOmittedTokens(TypeArgumentListSyntax node) =>
-        [node.LessThanToken, .. node.Arguments.GetSeparators(), node.GreaterThanToken];
+        [
+            node.LessThanToken,
+            .. node.Arguments.GetSeparators(),
+            node.GreaterThanToken
+        ];
 
     private static bool IsOmittedOnly(TypeArgumentListSyntax node) =>
-        node.Arguments.All(static entry => entry is OmittedTypeArgumentSyntax);
+        node.Arguments
+            .All(static entry => entry is OmittedTypeArgumentSyntax);
 
     private static bool ExceedsWidth(TypeArgumentListSyntax node, FormatContext context)
     {
@@ -213,7 +233,8 @@ internal sealed class TypeArgumentListFormatter : SyntaxFormatter<TypeArgumentLi
     {
         SyntaxNode? name = node.Parent;
 
-        while (name?.Parent is { } parent
+        while (
+            name?.Parent is { } parent
             && parent switch
             {
                 QualifiedNameSyntax qualified => qualified.Right == name,

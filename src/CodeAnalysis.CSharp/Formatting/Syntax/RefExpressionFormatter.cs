@@ -25,7 +25,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return ref // keep
 ///             r;
 /// </code></example>
-internal sealed class RefExpressionFormatter : SyntaxFormatter<RefExpressionSyntax>
+internal sealed class RefExpressionFormatter
+    : SyntaxFormatter<RefExpressionSyntax>
 {
     internal static RefExpressionFormatter Instance { get; } = new();
 

@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TupleExpression;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(TupleExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TupleExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_many_short_entries_and_exactly_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -34,16 +36,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(TupleExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TupleExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_three_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -67,17 +71,19 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(TupleExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 20,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TupleExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 20,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_overlong_compact_tuple_below_thresholds() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(20)
@@ -92,16 +98,18 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TupleExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TupleExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_entry_break_in_overwidth_tuple_expands_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

@@ -9,18 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.RecordDeclaration;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_single_clause_start_through_record_host() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record C<T>
@@ -35,16 +38,18 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_fitting_spellings_sections_and_body_forms() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -61,18 +66,21 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParameterListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_positional_parameter_join_removes_header_multiline_trigger() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record class C<T>
@@ -84,19 +92,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ParameterListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_protected_positional_opener_uses_flat_header_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record
@@ -112,18 +123,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_whitespace_only_type_parameter_opener_break_joins_name() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record class
@@ -143,17 +157,20 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_authored_modifier_and_record_keyword_breaks_use_one_continuation_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓public
@@ -182,18 +199,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BaseListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_multiline_base_placement_preserves_generic_and_argument_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 record B<T, U>(int Value);
@@ -214,18 +234,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterConstraintClauseSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_section_preserves_canonical_trailing_colon_base_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 record B(int Value);
@@ -247,18 +270,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_three_fitting_clauses_expand_section_and_move_compact_body_intact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record struct R<T, U, V> where T : class where U : struct where V : class { };↑
@@ -273,18 +299,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_mixed_clause_starts_expand_the_whole_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record class C<T, U> where T : class
@@ -298,19 +327,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.MultilineComment
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterConstraintClauseSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.MultilineComment
+        )
+    ]
     public Task Fix_sibling_starts_and_guarding_comment_use_section_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record struct R<T, U, V>
@@ -331,18 +363,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_multiline_clause_alone_expands_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record C<T> where T
@@ -356,18 +391,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(BaseListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_base_and_section_after_canonical_positional_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 record B(int Value);
@@ -392,18 +430,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterConstraintClauseSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_section_after_canonical_type_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record C<
@@ -422,18 +463,21 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(MemberDeclarationSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(MemberDeclarationSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_explicit_member_starts_move_body_without_synthesized_member_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record class Counter(int Value) { public int Other; public int Last; };↑
@@ -448,20 +492,23 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_empty_body_and_standalone_terminator_keep_authored_forms() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record C<T>
@@ -495,19 +542,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_comment_only_body_keeps_opener_comment_and_indents_closing_comment_inside() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record class C { // opener
@@ -524,19 +574,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.BlockComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.BlockComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_guarded_positional_semicolon_uses_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓record C(int Value)
@@ -551,19 +604,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        ExplicitUniqueAttribute = "Empty-interior join precedes host classification"
-    )]
+    [
+        TestArea(
+            typeof(ParameterListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            ExplicitUniqueAttribute = "Empty-interior join precedes host classification"
+        )
+    ]
     public Task Fix_empty_positional_parameter_join_precedes_attribute_section_and_body_classification() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 using System;
@@ -579,16 +635,18 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_at_attributes_header_and_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -626,16 +684,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(RecordDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_around_type_parameters_base_list_and_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

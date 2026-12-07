@@ -24,14 +24,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// extern alias Library // reference
 /// ;
 /// </code></example>
-internal sealed class ExternAliasDirectiveFormatter : SyntaxFormatter<ExternAliasDirectiveSyntax>
+internal sealed class ExternAliasDirectiveFormatter
+    : SyntaxFormatter<ExternAliasDirectiveSyntax>
 {
     internal static ExternAliasDirectiveFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ExternAliasDirectiveSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(ExternAliasDirectiveSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        ExternAliasDirectiveSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.ExternKeyword) => InlineSeparator.Space,
@@ -46,8 +51,13 @@ internal sealed class ExternAliasDirectiveFormatter : SyntaxFormatter<ExternAlia
     protected override void ReformatLayout(ExternAliasDirectiveSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
+
         _ = context.ReformatBoundaries(
-            [node.ExternKeyword, node.AliasKeyword, node.Identifier],
+            [
+                node.ExternKeyword,
+                node.AliasKeyword,
+                node.Identifier
+            ],
             BoundaryLayout.Structural(indent + 1, false)
         );
 

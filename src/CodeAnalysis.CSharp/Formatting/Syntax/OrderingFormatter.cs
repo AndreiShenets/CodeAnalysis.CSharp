@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// With max_line_length = 40, <c>customer.LastVisitDate descending</c> at 16 spaces (49 characters) becomes
 /// <c>customer.LastVisitDate</c> above <c>descending</c> one level in.
 /// </example>
-internal sealed class OrderingFormatter : SyntaxFormatter<OrderingSyntax>
+internal sealed class OrderingFormatter
+    : SyntaxFormatter<OrderingSyntax>
 {
     internal static OrderingFormatter Instance { get; } = new();
 

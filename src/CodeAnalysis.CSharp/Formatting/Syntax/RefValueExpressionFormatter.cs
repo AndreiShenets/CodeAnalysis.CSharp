@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         __refvalue(r, int)
 /// </code></example>
-internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpressionSyntax>
+internal sealed class RefValueExpressionFormatter
+    : SyntaxFormatter<RefValueExpressionSyntax>
 {
     internal static RefValueExpressionFormatter Instance { get; } = new();
 
@@ -47,7 +48,11 @@ internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpr
         };
 
     protected override void Join(RefValueExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression, node.Comma, node.Type]);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression, node.Comma, node.Type]
+        );
 
     protected override void ReformatLayout(RefValueExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -72,5 +77,11 @@ internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpr
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

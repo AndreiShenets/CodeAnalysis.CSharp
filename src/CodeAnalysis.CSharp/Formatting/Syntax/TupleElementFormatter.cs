@@ -28,7 +28,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         int  Count
 /// ]]></code></example>
-internal sealed class TupleElementFormatter : SyntaxFormatter<TupleElementSyntax>
+internal sealed class TupleElementFormatter
+    : SyntaxFormatter<TupleElementSyntax>
 {
     internal static TupleElementFormatter Instance { get; } = new();
 

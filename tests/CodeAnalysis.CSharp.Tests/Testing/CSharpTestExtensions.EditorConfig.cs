@@ -12,6 +12,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 // False positive IDE0051: The field is used in the string interpolation in the extension blocks
 #pragma warning disable IDE0051
+
 public static partial class CSharpTestExtensions
 {
     private const string FormattingOptionsEditorConfigFileName = "/0/.editorconfig";
@@ -36,7 +37,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(indentStyle);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentStyleOptionName, indentStyle);
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.IndentStyleOptionName,
+                indentStyle
+            );
+
             return test;
         }
 
@@ -83,7 +89,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(indentStyle);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentStyleOptionName, indentStyle);
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.IndentStyleOptionName,
+                indentStyle
+            );
+
             return test;
         }
 
@@ -117,12 +128,22 @@ public static partial class CSharpTestExtensions
 
             if (string.Equals(fileName, FormattingOptionsEditorConfigFileName, StringComparison.Ordinal))
             {
-                analyzerConfigFiles[index] = (fileName, SourceText.From(SetEditorConfigOption(content.ToString(), key, value)));
+                analyzerConfigFiles[index] =
+                    (
+                        fileName,
+                        SourceText.From(SetEditorConfigOption(content.ToString(), key, value))
+                    );
+
                 return;
             }
         }
 
-        analyzerConfigFiles.Add((FormattingOptionsEditorConfigFileName, SourceText.From(CreateEditorConfig(key, value))));
+        analyzerConfigFiles.Add(
+            (
+                FormattingOptionsEditorConfigFileName,
+                SourceText.From(CreateEditorConfig(key, value))
+            )
+        );
     }
 
     private static string CreateEditorConfig(string key, string value) =>

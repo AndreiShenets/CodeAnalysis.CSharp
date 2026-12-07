@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AssignmentExpression;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+        )
+    ]
     public Task No_diagnostic_for_inline_and_authored_operator_placements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -46,17 +48,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_multiline_right_below_trailing_or_beside_leading_operator() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -77,15 +81,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_target_moves_operator_below_at_target_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -138,17 +144,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_removes_right_gaps_after_trailing_operator_in_every_kind() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -249,17 +257,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_misaligned_leading_operator_uses_continuation_in_every_kind() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -357,16 +367,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_trailing_operator_moves_multiline_right_below_without_shifting_its_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -393,18 +405,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_lone_operator_joins_target_or_after_protected_target_joins_right() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -442,16 +456,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_operator_removes_target_gap_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -478,16 +494,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_trailing_comment_stays_after_operator_and_right_is_reindented() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -513,16 +531,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(AssignmentExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(AssignmentExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_chained_targets_sharing_one_continuation_level() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -544,15 +564,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(AssignmentExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(AssignmentExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_chained_assignment_staircase_aligns_targets() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -580,16 +602,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_around_assignment_operators() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -639,16 +663,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_around_assignment_operators() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -698,17 +724,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Comment after the trailing operator"
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment,
+            ExplicitUniqueAttribute = "Comment after the trailing operator"
+        )
+    ]
     public Task Fix_guarded_trailing_operator_after_multiline_target_moves_below_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -741,19 +769,22 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 50,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 50,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_value_below_guarded_leading_operator_places_arguments_at_value_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -790,17 +821,20 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_inline_switch_after_leading_operator_places_braces_at_the_operator_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -833,16 +867,18 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AssignmentExpressionSyntax),
+            typeof(ExpressionStatementSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_leading_discard_assignment_with_inline_or_separated_multiline_value() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

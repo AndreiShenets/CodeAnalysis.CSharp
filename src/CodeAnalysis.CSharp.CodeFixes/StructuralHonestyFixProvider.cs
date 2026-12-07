@@ -12,7 +12,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(StructuralHonestyFixProvider))]
 [Shared]
-internal sealed class StructuralHonestyFixProvider : CodeFixProvider
+internal sealed class StructuralHonestyFixProvider
+    : CodeFixProvider
 {
     private const string Title = "Fix structural honesty";
 
@@ -49,7 +50,10 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
         }
 
         AnalyzerConfigOptions configOptions =
-            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(root.SyntaxTree);
+            document.Project
+                .AnalyzerOptions
+                .AnalyzerConfigOptionsProvider
+                .GetOptions(root.SyntaxTree);
 
         SemanticModel? semanticModel =
             await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);

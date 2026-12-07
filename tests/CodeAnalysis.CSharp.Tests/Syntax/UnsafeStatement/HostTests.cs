@@ -9,18 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.UnsafeStatement;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(UnsafeStatementSyntax),
-        typeof(GlobalStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(UnsafeStatementSyntax),
+            typeof(GlobalStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_top_level_unsafe_places_block_at_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .WithAllowUnsafe()
             .VerifyAsync(

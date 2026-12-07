@@ -25,7 +25,10 @@ internal static class TypesPatternsAndQueriesQueries
         SyntaxToken first = context.FirstToken(child);
 
         return context.IsLineLeading(child)
-            ? (context.GetLineLeadingToken(context.PreviousToken(first)), 1u)
+            ? (
+                context.GetLineLeadingToken(context.PreviousToken(first)),
+                1u
+            )
             : (context.GetLineLeadingToken(first), 0u);
     }
 

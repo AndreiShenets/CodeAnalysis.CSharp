@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return n is >= // keep
 ///             0;
 /// </code></example>
-internal sealed class RelationalPatternFormatter : SyntaxFormatter<RelationalPatternSyntax>
+internal sealed class RelationalPatternFormatter
+    : SyntaxFormatter<RelationalPatternSyntax>
 {
     internal static RelationalPatternFormatter Instance { get; } = new();
 

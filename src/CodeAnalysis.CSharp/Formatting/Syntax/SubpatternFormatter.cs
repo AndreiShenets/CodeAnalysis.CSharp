@@ -22,7 +22,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///                 A: // keep
 ///                     3
 /// </code></example>
-internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
+internal sealed class SubpatternFormatter
+    : SyntaxFormatter<SubpatternSyntax>
 {
     internal static SubpatternFormatter Instance { get; } = new();
 
@@ -48,7 +49,9 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
         SyntaxToken colon = expressionColon.ColonToken;
         SyntaxToken patternStart = node.Pattern.GetFirstToken();
 
-        if (context.GetTrailingTrivia(colon).Count == 0 && context.GetLeadingTrivia(patternStart).Count == 0)
+        if (context.GetTrailingTrivia(colon).Count == 0
+            && context.GetLeadingTrivia(patternStart).Count == 0
+        )
         {
             _ = context.SetInlineSeparator(colon, patternStart, InlineSeparator.Space);
         }

@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_ranks_uses_type_baseline_or_plus_one_when_separated()
     {
         ArrayTypeSyntax[] types =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -35,11 +36,26 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(types[0].RankSpecifiers[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(types[0].RankSpecifiers[1])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(types[1].RankSpecifiers[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(types[1].RankSpecifiers[1])).IsEqualTo(2u);
+        await Assert
+            .That(baselines.GetBaseline(types[0].RankSpecifiers[0]))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[0].RankSpecifiers[1]))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[1].RankSpecifiers[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[1].RankSpecifiers[1]))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(types[2])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(types[2].RankSpecifiers[0])).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[2].RankSpecifiers[0]))
+            .IsEqualTo(3u);
     }
 }

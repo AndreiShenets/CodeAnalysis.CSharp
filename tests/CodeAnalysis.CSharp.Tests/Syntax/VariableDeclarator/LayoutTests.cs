@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.VariableDeclarator;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_inline_initializers_and_authored_leading_equals() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -39,16 +41,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_separated_initializer_uses_continuation_without_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -70,16 +74,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_later_declarator_initializer_continues_from_its_own_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -102,16 +108,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_initializer_start_preserves_multiline_value_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -133,17 +141,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BracketedArgumentListSyntax),
-        typeof(VariableDeclaratorSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(BracketedArgumentListSyntax),
+            typeof(VariableDeclaratorSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_fixed_buffer_inline_and_guarded_bracket() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
@@ -160,20 +170,23 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BracketedArgumentListSyntax),
-        typeof(VariableDeclaratorSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(BracketedArgumentListSyntax),
+            typeof(VariableDeclaratorSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_fixed_buffer_bracket_reattaches_unless_guarded_by_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -199,17 +212,19 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Lone equals joins the name"
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(FieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine,
+            ExplicitUniqueAttribute = "Lone equals joins the name"
+        )
+    ]
     public Task Fix_lone_equals_joins_name_and_value_moves_to_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -231,17 +246,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(VariableDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(VariableDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_missing_whitespace_before_initializer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -269,17 +287,20 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclaratorSyntax),
-        typeof(VariableDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclaratorSyntax),
+            typeof(VariableDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_before_initializer_and_fixed_buffer_bracket() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

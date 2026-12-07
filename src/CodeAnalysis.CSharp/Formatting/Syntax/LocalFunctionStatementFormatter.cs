@@ -32,7 +32,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     }
 /// }
 /// </code></example>
-internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFunctionStatementSyntax>
+internal sealed class LocalFunctionStatementFormatter
+    : SyntaxFormatter<LocalFunctionStatementSyntax>
 {
     internal static LocalFunctionStatementFormatter Instance { get; } = new();
 
@@ -63,7 +64,12 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
     protected override void Join(LocalFunctionStatementSyntax node, FormatContext context)
     {
         _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GreaterThanToken ?? node.Identifier, node.ParameterList);
+
+        _ = context.JoinListOpener(
+            node.TypeParameterList?.GreaterThanToken
+            ?? node.Identifier,
+            node.ParameterList
+        );
     }
 
     protected override void ReformatLayout(LocalFunctionStatementSyntax node, FormatContext context)
@@ -85,13 +91,19 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             return;
         }
 
-        if ((node.Body is not null || node.ExpressionBody is not null) && CanWrap(node.Identifier))
+        if ((
+            node.Body is not null
+            || node.ExpressionBody is not null
+        )
+            && CanWrap(node.Identifier)
+        )
         {
             if (context.ReformatBoundary(
-                    node.ReturnType,
-                    node.Identifier,
-                    BoundaryLayout.Structural(indent + 1, breakRequired: true)
-                ))
+                node.ReturnType,
+                node.Identifier,
+                BoundaryLayout.Structural(indent + 1, breakRequired: true)
+            )
+            )
             {
                 parameterIndent = indent + 1;
             }
@@ -99,7 +111,9 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             ReformatStructure(node, context, indent, multilineType, parameterIndent);
         }
 
-        if (node.Modifiers.Count > 0 && CanWrap(node.ReturnType.GetFirstToken()))
+        if (node.Modifiers.Count > 0
+            && CanWrap(node.ReturnType.GetFirstToken())
+        )
         {
             _ = context.ReformatBoundary(
                 node.Modifiers.Last(),
@@ -130,18 +144,27 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             ReformatStructure(node, context, indent, multilineType, parameterIndent);
         }
 
-        uint SectionIndent() => indent + (context.OnSameLine(firstHeader, node.Identifier) ? 1u : 2u);
+        uint SectionIndent() =>
+            indent
+            + (
+                context.OnSameLine(firstHeader, node.Identifier)
+                    ? 1u
+                    : 2u
+            );
 
         bool CanWrap(SyntaxToken part)
         {
             if (!context.OnSameLine(context.PreviousToken(part), part)
                 || !context.IsMaxLineLengthExceeded(part, node)
-                || context.FollowsNarrowLeftPart(part))
+                || context.FollowsNarrowLeftPart(part)
+            )
             {
                 return false;
             }
 
-            uint lineIndent = indent + (context.OnSameLine(firstHeader, part) ? 0u : 1u);
+            uint lineIndent =
+                indent
+                + (context.OnSameLine(firstHeader, part) ? 0u : 1u);
 
             return context.IsMaxLineLengthExceeded(part, node, lineIndent);
         }
@@ -164,7 +187,10 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         {
             if (!lineLeading)
             {
-                return (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0);
+                return (
+                    ChildBaselines.GetPrecedingDirectComponent(parent, child),
+                    0
+                );
             }
 
             if (context.HasMultilineSignature(parent))
@@ -188,7 +214,9 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
         LocalFunctionStatementSyntax node,
         FormatContext context
     ) =>
-        node.TypeParameterList is { } typeParameters ? (typeParameters, node.ParameterList) : null;
+        node.TypeParameterList is { } typeParameters
+            ? (typeParameters, node.ParameterList)
+            : null;
 
     private static void ReformatStructure(
         LocalFunctionStatementSyntax node,
@@ -200,7 +228,9 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
     {
         ReformatHeader(node, context, indent, multilineType);
 
-        SyntaxNode headerEnd = (SyntaxNode?)node.ConstraintClauses.LastOrDefault() ?? node.ParameterList;
+        SyntaxNode headerEnd =
+            (SyntaxNode?)node.ConstraintClauses.LastOrDefault()
+            ?? node.ParameterList;
 
         if (node.Body is null)
         {
@@ -226,8 +256,11 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             bool multilineSignature = context.HasMultilineSignature(node);
 
             bool separate =
-                node.ConstraintClauses.Any(clause =>
-                    !context.OnSameLine(context.PreviousToken(clause.WhereKeyword), clause.WhereKeyword))
+                node.ConstraintClauses
+                    .Any(
+                        clause =>
+                            !context.OnSameLine(context.PreviousToken(clause.WhereKeyword), clause.WhereKeyword)
+                    )
                 || (
                     !context.WillBeMultiline(expressionBody, includeWidth: false)
                     && (
@@ -236,7 +269,9 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
                     )
                 );
 
-            uint arrowIndent = (multilineSignature ? parameterIndent : indent) + 1;
+            uint arrowIndent =
+                (multilineSignature ? parameterIndent : indent)
+                + 1;
 
             _ = context.ReformatBoundary(
                 headerEnd,
@@ -245,8 +280,12 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             );
 
             if (!multilineSignature
-                && node.ParameterList.Parameters.Count > 0
-                && context.WillBeMultiline(node.ParameterList))
+                && node.ParameterList
+                    .Parameters
+                    .Count
+                    > 0
+                && context.WillBeMultiline(node.ParameterList)
+            )
             {
                 _ = context.ReformatBoundary(
                     headerEnd,
@@ -271,7 +310,9 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
     {
         SyntaxToken first = context.GetFirstHeaderToken(node);
 
-        if (node.AttributeLists.Count > 0 && context.IsLeading(first))
+        if (node.AttributeLists.Count > 0
+            && context.IsLeading(first)
+        )
         {
             _ = context.ReformatLeadingTrivia(first, indent);
         }
@@ -295,7 +336,9 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
 
         _ = context.ReformatBoundaries(parts, BoundaryLayout.Structural(indent + 1, breakRequired: false));
 
-        if (node.ReturnType is not RefTypeSyntax && multilineType)
+        if (node.ReturnType is not RefTypeSyntax
+            && multilineType
+        )
         {
             BoundaryLayout continuation = BoundaryLayout.Structural(indent + 1, breakRequired: true);
 
@@ -307,7 +350,13 @@ internal sealed class LocalFunctionStatementFormatter : SyntaxFormatter<LocalFun
             _ = context.ReformatBoundary(node.ReturnType, node.Identifier, continuation);
         }
 
-        uint constraintIndent = indent + (context.OnSameLine(first, node.Identifier) ? 1u : 2u);
+        uint constraintIndent =
+            indent
+            + (
+                context.OnSameLine(first, node.Identifier)
+                    ? 1u
+                    : 2u
+            );
 
         _ = context.ReformatConstraintSection(node.ConstraintClauses, first, node.ParameterList, constraintIndent);
     }

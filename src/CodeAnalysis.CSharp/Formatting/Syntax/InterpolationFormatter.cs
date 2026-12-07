@@ -38,7 +38,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             $"Value {name,10} end";
 /// </code></example>
-internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSyntax>
+internal sealed class InterpolationFormatter
+    : SyntaxFormatter<InterpolationSyntax>
 {
     internal static InterpolationFormatter Instance { get; } = new();
 
@@ -120,5 +121,9 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.CloseBraceToken) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.CloseBraceToken)
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

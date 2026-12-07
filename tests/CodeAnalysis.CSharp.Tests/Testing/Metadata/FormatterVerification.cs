@@ -32,7 +32,11 @@ internal static class FormatterVerification
         FormatterTestMetadata.ValidateCurrentCase(options, assertion);
     }
 
-    internal static async Task ValidateAsync(Project project, AssertionKind assertion, CancellationToken cancellationToken)
+    internal static async Task ValidateAsync(
+        Project project,
+        AssertionKind assertion,
+        CancellationToken cancellationToken
+    )
     {
         FormattingOptions options = await FormatterTestConfiguration.ReadAsync(project, cancellationToken);
 
@@ -44,7 +48,8 @@ internal static class FormatterVerification
     {
         TAnalyzer analyzer = new();
 
-        return test.TestState.WithInheritedValuesApplied(null, [])
+        return test.TestState
+            .WithInheritedValuesApplied(null, [])
             .WithProcessedMarkup(
                 test.MarkupOptions,
                 analyzer.SupportedDiagnostics.Length == 1
@@ -67,19 +72,29 @@ internal interface IFormatterVerification
     AssertionKind? Assertion { get; set; }
 }
 
-internal sealed class FormatterAnalyzerTest<TAnalyzer> : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>, IFormatterVerification
+internal sealed class FormatterAnalyzerTest<TAnalyzer>
+    : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>,
+        IFormatterVerification
     where TAnalyzer : DiagnosticAnalyzer, new()
 {
     public AssertionKind? Assertion { get; set; }
 
-    protected override async Task<(Compilation compilation, ImmutableArray<Diagnostic> generatorDiagnostics)> GetProjectCompilationAsync(
-        Project project,
-        IVerifier verifier,
-        CancellationToken cancellationToken
-    )
+    protected override async
+        Task<
+            (
+                Compilation compilation,
+                ImmutableArray<Diagnostic> generatorDiagnostics
+            )
+        >
+        GetProjectCompilationAsync(
+            Project project,
+            IVerifier verifier,
+            CancellationToken cancellationToken
+        )
     {
         AssertionKind assertion =
-            Assertion ?? FormatterVerification.GetAssertion(FormatterVerification.Evaluate<TAnalyzer>(this));
+            Assertion
+            ?? FormatterVerification.GetAssertion(FormatterVerification.Evaluate<TAnalyzer>(this));
 
         await FormatterVerification.ValidateAsync(project, assertion, cancellationToken);
 
@@ -88,7 +103,8 @@ internal sealed class FormatterAnalyzerTest<TAnalyzer> : CSharpAnalyzerTest<TAna
 }
 
 internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
-    : CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier>, IFormatterVerification
+    : CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier>,
+        IFormatterVerification
     where TAnalyzer : DiagnosticAnalyzer, new()
     where TFix : CodeFixProvider, new()
 {
@@ -100,21 +116,30 @@ internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
 
     public AssertionKind? Assertion { get; set; }
 
-    protected override async Task<(Compilation compilation, ImmutableArray<Diagnostic> generatorDiagnostics)> GetProjectCompilationAsync(
-        Project project,
-        IVerifier verifier,
-        CancellationToken cancellationToken
-    )
+    protected override async
+        Task<
+            (
+                Compilation compilation,
+                ImmutableArray<Diagnostic> generatorDiagnostics
+            )
+        >
+        GetProjectCompilationAsync(
+            Project project,
+            IVerifier verifier,
+            CancellationToken cancellationToken
+        )
     {
         SolutionState initial = FormatterVerification.Evaluate<TAnalyzer>(this);
 
         bool changesSource =
             FixedState.Sources.Count > 0
-            && !initial.Sources.Select(source => (source.filename, source.content.ToString()))
+            && !initial.Sources
+                .Select(source => (source.filename, source.content.ToString()))
                 .SequenceEqual(
-                    FixedState.Sources.Select(
-                        source => (source.filename, source.content.ToString())
-                    )
+                    FixedState.Sources
+                        .Select(
+                            source => (source.filename, source.content.ToString())
+                        )
                 );
 
         AssertionKind assertion =

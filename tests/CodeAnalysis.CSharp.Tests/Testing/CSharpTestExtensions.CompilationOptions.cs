@@ -23,49 +23,58 @@ public static partial class DiagnosticTestExtensions
 
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithPreprocessorSymbols(params string[] symbols)
         {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                {
-                    CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+            test.SolutionTransforms
+                .Add(
+                    (solution, projectId) =>
+                    {
+                        CSharpParseOptions parseOptions =
+                            solution.GetProject(projectId)?.ParseOptions
+                            as CSharpParseOptions
+                            ?? CSharpParseOptions.Default;
 
-                    return solution.WithProjectParseOptions(
-                        projectId,
-                        parseOptions.WithPreprocessorSymbols(symbols)
-                    );
-                }
-            );
+                        return solution.WithProjectParseOptions(
+                            projectId,
+                            parseOptions.WithPreprocessorSymbols(symbols)
+                        );
+                    }
+                );
 
             return test;
         }
 
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithLanguageVersion(LanguageVersion languageVersion)
         {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                {
-                    CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+            test.SolutionTransforms
+                .Add(
+                    (solution, projectId) =>
+                    {
+                        CSharpParseOptions parseOptions =
+                            solution.GetProject(projectId)?.ParseOptions
+                            as CSharpParseOptions
+                            ?? CSharpParseOptions.Default;
 
-                    return solution.WithProjectParseOptions(
-                        projectId,
-                        parseOptions.WithLanguageVersion(languageVersion)
-                    );
-                }
-            );
+                        return solution.WithProjectParseOptions(
+                            projectId,
+                            parseOptions.WithLanguageVersion(languageVersion)
+                        );
+                    }
+                );
 
             return test;
         }
 
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithAllowUnsafe()
         {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                    solution.WithProjectCompilationOptions(
-                        projectId,
-                        ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
-                    )
-            );
+            test.SolutionTransforms
+                .Add(
+                    (solution, projectId) =>
+                        solution.WithProjectCompilationOptions(
+                            projectId,
+                            (
+                                (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                            ).WithAllowUnsafe(true)
+                        )
+                );
 
             return test;
         }
@@ -86,49 +95,58 @@ public static partial class DiagnosticTestExtensions
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithPreprocessorSymbols(params string[] symbols)
         {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                {
-                    CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+            test.SolutionTransforms
+                .Add(
+                    (solution, projectId) =>
+                    {
+                        CSharpParseOptions parseOptions =
+                            solution.GetProject(projectId)?.ParseOptions
+                            as CSharpParseOptions
+                            ?? CSharpParseOptions.Default;
 
-                    return solution.WithProjectParseOptions(
-                        projectId,
-                        parseOptions.WithPreprocessorSymbols(symbols)
-                    );
-                }
-            );
+                        return solution.WithProjectParseOptions(
+                            projectId,
+                            parseOptions.WithPreprocessorSymbols(symbols)
+                        );
+                    }
+                );
 
             return test;
         }
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithLanguageVersion(LanguageVersion languageVersion)
         {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                {
-                    CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+            test.SolutionTransforms
+                .Add(
+                    (solution, projectId) =>
+                    {
+                        CSharpParseOptions parseOptions =
+                            solution.GetProject(projectId)?.ParseOptions
+                            as CSharpParseOptions
+                            ?? CSharpParseOptions.Default;
 
-                    return solution.WithProjectParseOptions(
-                        projectId,
-                        parseOptions.WithLanguageVersion(languageVersion)
-                    );
-                }
-            );
+                        return solution.WithProjectParseOptions(
+                            projectId,
+                            parseOptions.WithLanguageVersion(languageVersion)
+                        );
+                    }
+                );
 
             return test;
         }
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithAllowUnsafe()
         {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                    solution.WithProjectCompilationOptions(
-                        projectId,
-                        ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
-                    )
-            );
+            test.SolutionTransforms
+                .Add(
+                    (solution, projectId) =>
+                        solution.WithProjectCompilationOptions(
+                            projectId,
+                            (
+                                (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                            ).WithAllowUnsafe(true)
+                        )
+                );
 
             return test;
         }

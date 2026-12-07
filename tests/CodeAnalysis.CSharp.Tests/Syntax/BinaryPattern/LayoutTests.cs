@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BinaryPattern;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_inline_units_parenthesized_operands_and_canonical_chopped_unit() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -45,16 +47,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.EntryCount,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_more_than_three_operands_chops_whole_unit_of_mixed_and_or() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -89,16 +93,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_text_over_fifty_characters_chops_whole_unit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -136,15 +142,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_operand_chops_whole_unit_leaving_operand_interior_unchanged() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -181,16 +189,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_authored_break_inside_short_unit_chops_whole_unit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -232,15 +242,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_lone_operator_joins_right_operand() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -275,17 +287,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_misaligned_operators_align_with_first_operand_and_gaps_are_removed() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -324,17 +338,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_unprotected_trailing_operator_moves_while_commented_one_stays() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -370,16 +386,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_around_pattern_keywords() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -409,16 +427,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BinaryPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_around_pattern_keywords() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

@@ -14,7 +14,8 @@ internal static class MetadataFixture
     internal static Assembly Compile(string source)
     {
         string[] referencePaths =
-            ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
+                .Split(Path.PathSeparator)
                 .Concat(
                     [
                         typeof(TestAttribute).Assembly.Location,
@@ -35,6 +36,7 @@ internal static class MetadataFixture
             );
 
         using MemoryStream image = new();
+
         EmitResult result = compilation.Emit(image);
 
         if (!result.Success)

@@ -22,7 +22,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         b();
 ///     }
 /// </code></example>
-internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
+internal sealed class BlockFormatter
+    : SyntaxFormatter<BlockSyntax>
 {
     internal static BlockFormatter Instance { get; } = new();
 
@@ -33,11 +34,22 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
                 (left, right) switch
                 {
                     // An empty statement follows a brace with no space: {; }, { { }; }.
-                    _ when right.IsKind(SyntaxKind.EmptyStatement)
-                        && context.LastToken(left).Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken
+                    _
+                        when
+                            right.IsKind(SyntaxKind.EmptyStatement)
+                            && context.LastToken(left).Kind()
+                                is SyntaxKind.OpenBraceToken
+                                or SyntaxKind.CloseBraceToken
                         => InlineSeparator.None,
+
                     _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
-                    _ when left.IsIn(node.Statements) && right.IsIn(node.Statements) => InlineSeparator.Space,
+
+                    _
+                        when
+                            left.IsIn(node.Statements)
+                            && right.IsIn(node.Statements)
+                        => InlineSeparator.Space,
+
                     _ when right.Is(node.CloseBraceToken) => InlineSeparator.Space,
                     _ => null
                 }
@@ -76,7 +88,11 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
             // Statement starts have a structural level even before the block moves them; a nested block is a
             // statement here, not a host's body.
             _ when child.AsNode() is StatementSyntax => (parent, 1),
-            SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken => (parent, 0),
+
+            SyntaxKind.OpenBraceToken
+            or SyntaxKind.CloseBraceToken
+                => (parent, 0),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
@@ -112,7 +128,9 @@ internal sealed class BlockFormatter : SyntaxFormatter<BlockSyntax>
 
             _ = context.ReformatBoundary(previous, statement, layout);
 
-            if (previousStatement is not null && StatementLayout.RequiresGap(context, previousStatement, statement))
+            if (previousStatement is not null
+                && StatementLayout.RequiresGap(context, previousStatement, statement)
+            )
             {
                 _ = context.EnsureBlankLines(previous, statement);
             }

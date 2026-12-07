@@ -14,39 +14,52 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CompilationUnit;
 public partial class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Directive
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Directive
+        )
+    ]
     public Task Fix_all_file_based_app_root_child_groups_preserves_directive_header()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().AsConsoleApplication();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .AsConsoleApplication();
 
         // Exercise compiler trivia preservation; SDK package/project/include resolution is outside this test.
-        test.SolutionTransforms.Add(
-            (solution, projectId) =>
-            {
-                CSharpParseOptions parseOptions =
-                    (CSharpParseOptions)solution.GetProject(projectId)!.ParseOptions!;
+        test.SolutionTransforms
+            .Add(
+                (solution, projectId) =>
+                {
+                    CSharpParseOptions parseOptions =
+                        (CSharpParseOptions)solution.GetProject(projectId)!.ParseOptions!;
 
-                return solution.WithProjectParseOptions(
-                    projectId,
-                    parseOptions.WithFeatures([new KeyValuePair<string, string>("FileBasedProgram", "true")])
-                );
-            }
-        );
+                    return solution.WithProjectParseOptions(
+                        projectId,
+                        parseOptions.WithFeatures(
+                            [
+                                new KeyValuePair<string, string>("FileBasedProgram", "true")
+                            ]
+                        )
+                    );
+                }
+            );
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference
+                    .CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location)
+                    .WithAliases(["First", "Second"])
+            );
 
         return test.VerifyAsync(
             """

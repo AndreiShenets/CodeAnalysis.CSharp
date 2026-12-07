@@ -7,6 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 // False positive IDE0051: The field is used in the string interpolation in the extension blocks
 #pragma warning disable IDE0051
+
 public static partial class CSharpTestExtensions
 {
     private const string AdditionalFilePrefix = "/0/AdditionalFile";
@@ -16,13 +17,24 @@ public static partial class CSharpTestExtensions
     {
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithAdditionalFile(string content)
         {
-            test.AddAdditionalFile($"{AdditionalFilePrefix}{test.TestState.AdditionalFiles.Count}.txt", content);
+            test.AddAdditionalFile(
+                $"{AdditionalFilePrefix}{
+                    test.TestState
+                        .AdditionalFiles
+                        .Count
+                }.txt",
+                content
+            );
+
             return test;
         }
 
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> AddAdditionalFile(string fileName, string content)
         {
-            test.TestState.AdditionalFiles.Add((fileName, content));
+            test.TestState
+                .AdditionalFiles
+                .Add((fileName, content));
+
             return test;
         }
 
@@ -36,7 +48,9 @@ public static partial class CSharpTestExtensions
             return test;
         }
 
-        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> AddAdditionalFiles(params (string FileName, string Content)[] files)
+        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> AddAdditionalFiles(
+            params (string FileName, string Content)[] files
+        )
         {
             foreach ((string fileName, string content) in files)
             {
@@ -53,13 +67,24 @@ public static partial class CSharpTestExtensions
     {
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithAdditionalFile(string content)
         {
-            test.AddAdditionalFile($"{AdditionalFilePrefix}{test.TestState.AdditionalFiles.Count}.txt", content);
+            test.AddAdditionalFile(
+                $"{AdditionalFilePrefix}{
+                    test.TestState
+                        .AdditionalFiles
+                        .Count
+                }.txt",
+                content
+            );
+
             return test;
         }
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> AddAdditionalFile(string fileName, string content)
         {
-            test.TestState.AdditionalFiles.Add((fileName, content));
+            test.TestState
+                .AdditionalFiles
+                .Add((fileName, content));
+
             return test;
         }
 

@@ -31,7 +31,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///     ( int ,  long ) spaced;
 /// </code></example>
-internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
+internal sealed class TupleTypeFormatter
+    : SyntaxFormatter<TupleTypeSyntax>
 {
     internal static TupleTypeFormatter Instance { get; } = new();
 
@@ -101,9 +102,21 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
     ) =>
         child.Kind() switch
         {
-            SyntaxKind.CloseParenToken => (context.GetLineLeadingToken(parent.OpenParenToken), 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken)
-                => (context.GetLineLeadingToken(parent.OpenParenToken), 1u),
+            SyntaxKind.CloseParenToken =>
+                (
+                    context.GetLineLeadingToken(parent.OpenParenToken),
+                    0u
+                ),
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
+                => (
+                    context.GetLineLeadingToken(parent.OpenParenToken),
+                    1u
+                ),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

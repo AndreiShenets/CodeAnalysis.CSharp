@@ -20,7 +20,6 @@ internal sealed record DiagnosticMarkerOptions
         StartMarker = startMarker;
         EndMarker = endMarker;
     }
-
     // public void Deconstruct(out string startMarker, out string endMarker)
     // {
     //     startMarker = StartMarker;
@@ -63,7 +62,9 @@ internal static class DiagnosticMarkupParser
                 int nextStart = source.IndexOf(options.StartMarker, index, StringComparison.Ordinal);
                 int nextEnd = source.IndexOf(options.EndMarker, index, StringComparison.Ordinal);
 
-                if (nextStart >= 0 && (nextEnd < 0 || nextStart < nextEnd))
+                if (nextStart >= 0
+                    && (nextEnd < 0 || nextStart < nextEnd)
+                )
                 {
                     diagnosticId = source[index..nextStart];
                     index = nextStart + options.StartMarker.Length;
@@ -77,7 +78,9 @@ internal static class DiagnosticMarkupParser
             {
                 if (openMarkers.Count == 0)
                 {
-                    throw new InvalidOperationException($"Unexpected end marker '{options.EndMarker}' at index {index}.");
+                    throw new InvalidOperationException(
+                        $"Unexpected end marker '{options.EndMarker}' at index {index}."
+                    );
                 }
 
                 OpenMarker openMarker = openMarkers.Pop();
@@ -104,6 +107,7 @@ internal static class DiagnosticMarkupParser
                         openMarker.Order
                     )
                 );
+
                 continue;
             }
 
@@ -113,7 +117,9 @@ internal static class DiagnosticMarkupParser
 
         if (openMarkers.Count > 0)
         {
-            throw new InvalidOperationException($"Missing end marker '{options.EndMarker}' for one or more marked diagnostics.");
+            throw new InvalidOperationException(
+                $"Missing end marker '{options.EndMarker}' for one or more marked diagnostics."
+            );
         }
 
         return new ParsedDiagnosticMarkup(new string(builder.ToArray()), diagnostics);
@@ -126,11 +132,14 @@ internal static class DiagnosticMarkupParser
             return false;
         }
 
-        return string.CompareOrdinal(text, index, marker, 0, marker.Length) == 0;
+        return string.CompareOrdinal(text, index, marker, 0, marker.Length)
+            == 0;
     }
 
     private static string? NormalizeDiagnosticId(string? diagnosticId)
-        => string.IsNullOrWhiteSpace(diagnosticId) ? null : diagnosticId;
+        => string.IsNullOrWhiteSpace(diagnosticId)
+            ? null
+            : diagnosticId;
 
     private readonly record struct OpenMarker(string? DiagnosticId, int Start, int Order);
 }

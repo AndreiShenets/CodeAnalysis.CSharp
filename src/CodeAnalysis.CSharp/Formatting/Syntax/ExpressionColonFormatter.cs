@@ -15,7 +15,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///         bool a = c is { Inner.Length: 0 };
 /// </code></example>
-internal sealed class ExpressionColonFormatter : SyntaxFormatter<ExpressionColonSyntax>
+internal sealed class ExpressionColonFormatter
+    : SyntaxFormatter<ExpressionColonSyntax>
 {
     internal static ExpressionColonFormatter Instance { get; } = new();
 

@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// <c>join pair in items</c>, <c>on item equals pair</c> one level in, and <c>into pairs</c> at the clause
 /// baseline.
 /// </example>
-internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
+internal sealed class JoinClauseFormatter
+    : SyntaxFormatter<JoinClauseSyntax>
 {
     internal static JoinClauseFormatter Instance { get; } = new();
 
@@ -78,7 +79,9 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
             BoundaryLayout.Structural(indentCount + 2, breakRequired: false)
         );
 
-        bool equalsBreakRequired = keyMultiline || context.IsMaxLineLengthExceeded(node.OnKeyword);
+        bool equalsBreakRequired =
+            keyMultiline
+            || context.IsMaxLineLengthExceeded(node.OnKeyword);
 
         _ = context.ReformatBoundary(
             node.LeftExpression,
@@ -86,7 +89,9 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
             BoundaryLayout.Structural(indentCount + 2, equalsBreakRequired)
         );
 
-        uint keyIndentCount = indentCount + (context.IsLeading(node.EqualsKeyword) ? 3u : 2u);
+        uint keyIndentCount =
+            indentCount
+            + (context.IsLeading(node.EqualsKeyword) ? 3u : 2u);
 
         _ = context.ReformatBoundary(
             node.EqualsKeyword,
@@ -94,7 +99,9 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
             BoundaryLayout.Structural(keyIndentCount, keyMultiline)
         );
 
-        bool inBreakRequired = sourceMultiline || context.IsMaxLineLengthExceeded(node.JoinKeyword);
+        bool inBreakRequired =
+            sourceMultiline
+            || context.IsMaxLineLengthExceeded(node.JoinKeyword);
 
         _ = context.ReformatBoundary(
             node.Identifier,
@@ -102,7 +109,9 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
             BoundaryLayout.Structural(indentCount + 1, inBreakRequired)
         );
 
-        uint sourceIndentCount = indentCount + (context.IsLeading(node.InKeyword) ? 2u : 1u);
+        uint sourceIndentCount =
+            indentCount
+            + (context.IsLeading(node.InKeyword) ? 2u : 1u);
 
         _ = context.ReformatBoundary(
             node.InKeyword,
@@ -123,8 +132,19 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
         ?? (child.Kind(), context.IsLineLeading(child)) switch
         {
             (SyntaxKind.JoinIntoClause, _) => (parent, 0u),
-            (SyntaxKind.InKeyword or SyntaxKind.OnKeyword, true) => (parent, 1u),
-            (SyntaxKind.EqualsKeyword, true) => (context.GetLineLeadingToken(parent.OnKeyword), 1u),
+
+            (
+                SyntaxKind.InKeyword or SyntaxKind.OnKeyword,
+                true
+            )
+                => (parent, 1u),
+
+            (SyntaxKind.EqualsKeyword, true) =>
+                (
+                    context.GetLineLeadingToken(parent.OnKeyword),
+                    1u
+                ),
+
             _ => context.GetQueryClauseChildBaseline(child)
         };
 }

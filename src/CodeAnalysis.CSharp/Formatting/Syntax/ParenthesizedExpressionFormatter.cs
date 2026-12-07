@@ -28,7 +28,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         return (isA || isB) &amp;&amp; isC;
 /// </code></example>
-internal sealed class ParenthesizedExpressionFormatter : SyntaxFormatter<ParenthesizedExpressionSyntax>
+internal sealed class ParenthesizedExpressionFormatter
+    : SyntaxFormatter<ParenthesizedExpressionSyntax>
 {
     internal static ParenthesizedExpressionFormatter Instance { get; } = new();
 
@@ -69,7 +70,11 @@ internal sealed class ParenthesizedExpressionFormatter : SyntaxFormatter<Parenth
         );
     }
 
-    protected override bool WillBeMultiline(ParenthesizedExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ParenthesizedExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         !context.OnSameLine(node.OpenParenToken, node.Expression)
         || !context.OnSameLine(node.Expression, node.CloseParenToken)
         || context.WillBeMultiline(node.Expression, includeWidth);
@@ -80,5 +85,9 @@ internal sealed class ParenthesizedExpressionFormatter : SyntaxFormatter<Parenth
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.CloseParenToken) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.CloseParenToken)
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

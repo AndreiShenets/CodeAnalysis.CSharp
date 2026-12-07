@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.SwitchSection;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task No_diagnostic_for_chopped_labels_at_section_baseline_and_statements_one_level_in() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -65,17 +67,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_compact_sections_chop_statement_below_label_and_switch_separates_them() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -110,17 +114,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_inline_labels_and_statements_start_own_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -165,17 +171,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_misplaced_labels_and_statements_use_section_baselines_without_label_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -213,17 +221,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_multiline_statement_requires_blank_lines_while_single_line_statements_stay_grouped() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -265,17 +275,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Braced block statement"
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Braced block statement"
+        )
+    ]
     public Task Fix_block_statement_starts_one_level_in_and_is_separated_like_any_multiline_statement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -325,17 +337,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_standalone_comments_use_next_label_or_statement_baseline_and_colon_comment_stays() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -391,17 +405,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchSectionSyntax),
-        typeof(SwitchStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(SwitchSectionSyntax),
+            typeof(SwitchStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_joinable_unary_break_adds_no_blank_line_between_statements() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ArrayType;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ArrayTypeSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ArrayTypeSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_guarded_rank_continues_an_already_continued_return_type() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -47,15 +49,17 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayTypeSyntax),
-        typeof(ParameterSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ArrayTypeSyntax),
+            typeof(ParameterSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_parameter_type_rank_joins() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -78,17 +82,19 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayTypeSyntax),
-        typeof(TypeArgumentListSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ArrayTypeSyntax),
+            typeof(TypeArgumentListSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_type_argument_ranks_join_or_continue_the_entry_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -115,15 +121,17 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayTypeSyntax),
-        typeof(TypeOfExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ArrayTypeSyntax),
+            typeof(TypeOfExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_ranks_join_through_otherwise_unformatted_typeof() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -149,16 +157,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayTypeSyntax),
-        typeof(ArrayCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ArrayTypeSyntax),
+            typeof(ArrayCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_creation_type_ranks_keep_creation_owned_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -190,15 +200,17 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrayTypeSyntax),
-        typeof(StackAllocArrayCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ArrayTypeSyntax),
+            typeof(StackAllocArrayCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_stackalloc_type_rank_joins() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

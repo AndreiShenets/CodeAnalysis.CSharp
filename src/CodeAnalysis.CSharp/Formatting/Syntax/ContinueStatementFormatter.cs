@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         continue // keep
 ///         ;
 /// </code></example>
-internal sealed class ContinueStatementFormatter : SyntaxFormatter<ContinueStatementSyntax>
+internal sealed class ContinueStatementFormatter
+    : SyntaxFormatter<ContinueStatementSyntax>
 {
     internal static ContinueStatementFormatter Instance { get; } = new();
 

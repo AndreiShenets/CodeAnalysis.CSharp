@@ -29,7 +29,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             ..   items
 /// </code></example>
-internal sealed class SpreadElementFormatter : SyntaxFormatter<SpreadElementSyntax>
+internal sealed class SpreadElementFormatter
+    : SyntaxFormatter<SpreadElementSyntax>
 {
     internal static SpreadElementFormatter Instance { get; } = new();
 

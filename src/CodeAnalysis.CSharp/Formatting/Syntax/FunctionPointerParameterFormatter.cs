@@ -30,7 +30,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         ref  int
 /// ]]></code></example>
-internal sealed class FunctionPointerParameterFormatter : SyntaxFormatter<FunctionPointerParameterSyntax>
+internal sealed class FunctionPointerParameterFormatter
+    : SyntaxFormatter<FunctionPointerParameterSyntax>
 {
     internal static FunctionPointerParameterFormatter Instance { get; } = new();
 
@@ -73,7 +74,11 @@ internal sealed class FunctionPointerParameterFormatter : SyntaxFormatter<Functi
         }
     }
 
-    protected override bool WillBeMultiline(FunctionPointerParameterSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        FunctionPointerParameterSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDefault(node, includeWidth);
 
     private static List<SyntaxNodeOrToken> GetParts(FunctionPointerParameterSyntax node)

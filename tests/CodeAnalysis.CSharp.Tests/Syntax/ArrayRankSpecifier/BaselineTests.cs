@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_sizes_and_commas_uses_rank_plus_one_and_closer_rank_level()
     {
         ArrayRankSpecifierSyntax[] ranks =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -39,10 +40,23 @@ public class BaselineTests
         await Assert.That(baselines.GetBaseline(sized)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(sized.Sizes[0])).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(sized.Sizes[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(sized.Sizes.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(sized.CloseBracketToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(sized.Sizes.GetSeparator(0)))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(sized.CloseBracketToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(omitted)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(omitted.Sizes.GetSeparator(1))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(omitted.CloseBracketToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(omitted.Sizes.GetSeparator(1)))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(omitted.CloseBracketToken))
+            .IsEqualTo(1u);
     }
 }

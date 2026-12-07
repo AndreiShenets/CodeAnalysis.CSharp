@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ListPattern;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_fifty_characters_without_count_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -36,16 +38,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -82,17 +86,19 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 28,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 28,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_list_at_maximum_width() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(28)
@@ -111,19 +117,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 21,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(SwitchExpressionArmSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 21,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_list_still_overlong_after_arm_moves_arrow_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """
@@ -161,16 +170,18 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_overwidth_list_pattern_with_separated_slice_designation_reaches_stable_layout_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -212,19 +223,22 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ListPatternSyntax),
-        typeof(IsPatternExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ListPatternSyntax),
+            typeof(IsPatternExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_slice_designation_break_matches_single_line_layout() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

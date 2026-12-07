@@ -24,7 +24,9 @@ internal sealed partial class FormatContext
 
         int version = _gaps.Version;
 
-        if (_multiline.TryGetValue((node, includeWidth), out (bool Result, int Version) memo) && memo.Version == version)
+        if (_multiline.TryGetValue((node, includeWidth), out (bool Result, int Version) memo)
+            && memo.Version == version
+        )
         {
             return memo.Result;
         }
@@ -44,7 +46,8 @@ internal sealed partial class FormatContext
     /// multiline token such as a verbatim string.
     /// </summary>
     internal bool IsMultilineByDefault(SyntaxNode node, bool includeWidth) =>
-        IsMultilineByDirectParts(node, includeWidth) || HasMultilineChildToken(node);
+        IsMultilineByDirectParts(node, includeWidth)
+        || HasMultilineChildToken(node);
 
     /// <summary>Tests whether a node has a direct token whose text spans lines.</summary>
     private bool HasMultilineChildToken(SyntaxNode node)
@@ -77,12 +80,16 @@ internal sealed partial class FormatContext
 
             SyntaxToken first = FirstToken(part);
 
-            if (previous.RawKind != 0 && !OnSameLine(previous, first))
+            if (previous.RawKind != 0
+                && !OnSameLine(previous, first)
+            )
             {
                 return true;
             }
 
-            if (part.IsNode && WillBeMultiline(part.AsNode()!, includeWidth))
+            if (part.IsNode
+                && WillBeMultiline(part.AsNode()!, includeWidth)
+            )
             {
                 return true;
             }
@@ -99,7 +106,8 @@ internal sealed partial class FormatContext
     /// reconciles after its children, so the diagnostic stays on that sibling.
     /// </summary>
     internal bool StaysMultiline(SyntaxNode node) =>
-        SpansLines(node.GetFirstToken(), node.GetLastToken()) && WillBeMultiline(node);
+        SpansLines(node.GetFirstToken(), node.GetLastToken())
+        && WillBeMultiline(node);
 
     /// <summary>
     /// Tests whether a delimited list is authored multiline: a break at an owned boundary after the Join stage, or an
@@ -123,7 +131,9 @@ internal sealed partial class FormatContext
                 return true;
             }
 
-            if (child.IsNode && WillBeMultiline(child.AsNode()!, includeWidth))
+            if (child.IsNode
+                && WillBeMultiline(child.AsNode()!, includeWidth)
+            )
             {
                 return true;
             }
@@ -146,7 +156,9 @@ internal sealed partial class FormatContext
                 continue;
             }
 
-            if (previous.RawKind != 0 && !OnSameLine(previous, FirstToken(part)))
+            if (previous.RawKind != 0
+                && !OnSameLine(previous, FirstToken(part))
+            )
             {
                 return true;
             }
@@ -164,12 +176,17 @@ internal sealed partial class FormatContext
 
         foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
         {
-            if (part.FullSpan.IsEmpty || part.SpanStart < first.SpanStart || part.Span.End > last.Span.End)
+            if (part.FullSpan.IsEmpty
+                || part.SpanStart < first.SpanStart
+                || part.Span.End > last.Span.End
+            )
             {
                 continue;
             }
 
-            if (previous.RawKind != 0 && !OnSameLine(previous, FirstToken(part)))
+            if (previous.RawKind != 0
+                && !OnSameLine(previous, FirstToken(part))
+            )
             {
                 return true;
             }
@@ -198,8 +215,14 @@ internal sealed partial class FormatContext
     }
 
     /// <summary>Predicts a range of direct parts: a break between them, or one that will be multiline.</summary>
-    internal bool WillBeMultilineByDirectParts(SyntaxNode node, SyntaxToken first, SyntaxToken last, bool includeWidth) =>
-        HasBreakBetweenDirectParts(node, first, last) || HasPartThatWillBeMultiline(node, first, last, includeWidth);
+    internal bool WillBeMultilineByDirectParts(
+        SyntaxNode node,
+        SyntaxToken first,
+        SyntaxToken last,
+        bool includeWidth
+    ) =>
+        HasBreakBetweenDirectParts(node, first, last)
+        || HasPartThatWillBeMultiline(node, first, last, includeWidth);
 
     /// <summary>
     /// Predicts a statement whose whitespace-only break before its terminator joins: multiline only through its

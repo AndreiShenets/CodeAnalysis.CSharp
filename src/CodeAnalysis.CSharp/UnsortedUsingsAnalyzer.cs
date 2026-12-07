@@ -10,7 +10,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 /// <summary>Reports each using list that is out of order or contains blank lines, once per list.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-internal sealed class UnsortedUsingsAnalyzer : DiagnosticAnalyzer
+internal sealed class UnsortedUsingsAnalyzer
+    : DiagnosticAnalyzer
 {
     private static readonly ImmutableArray<DiagnosticDescriptor> StaticSupportedDiagnostics =
         [DiagnosticRules.UnsortedUsings];
@@ -32,7 +33,10 @@ internal sealed class UnsortedUsingsAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeContainer(SyntaxNodeAnalysisContext context)
     {
-        UsingDirectiveSyntax? unsorted = context.Node.GetUsings().FindFirstUnsorted();
+        UsingDirectiveSyntax? unsorted =
+            context.Node
+                .GetUsings()
+                .FindFirstUnsorted();
 
         if (unsorted is not null)
         {

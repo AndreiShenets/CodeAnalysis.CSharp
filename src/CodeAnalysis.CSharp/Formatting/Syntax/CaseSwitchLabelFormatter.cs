@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>case   1  :</c> is unchanged.
 /// </example>
-internal sealed class CaseSwitchLabelFormatter : SyntaxFormatter<CaseSwitchLabelSyntax>
+internal sealed class CaseSwitchLabelFormatter
+    : SyntaxFormatter<CaseSwitchLabelSyntax>
 {
     internal static CaseSwitchLabelFormatter Instance { get; } = new();
 
@@ -50,7 +51,10 @@ internal sealed class CaseSwitchLabelFormatter : SyntaxFormatter<CaseSwitchLabel
     {
         uint indent = context.GetBaseline(node);
         bool multiline = context.WillBeMultiline(node.Value);
-        bool separate = multiline || !context.OnSameLine(node.Keyword, node.Value);
+
+        bool separate =
+            multiline
+            || !context.OnSameLine(node.Keyword, node.Value);
 
         _ = context.ReformatBoundary(
             node.Keyword,

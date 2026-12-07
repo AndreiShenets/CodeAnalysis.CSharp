@@ -11,7 +11,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.UsingDirectives;
 /// Orders usings as the IDE does with <c>dotnet_sort_system_directives_first = true</c>: global usings first, then
 /// namespaces, static usings and aliases. Names compare part by part, ignoring case, with <c>System</c> first.
 /// </summary>
-internal sealed class UsingDirectiveComparer : IComparer<UsingDirectiveSyntax>
+internal sealed class UsingDirectiveComparer
+    : IComparer<UsingDirectiveSyntax>
 {
     internal static UsingDirectiveComparer Instance { get; } = new();
 
@@ -26,7 +27,16 @@ internal sealed class UsingDirectiveComparer : IComparer<UsingDirectiveSyntax>
 
         if (x.Alias is not null && y.Alias is not null)
         {
-            return CompareText(x.Alias.Name.Identifier.ValueText, y.Alias.Name.Identifier.ValueText);
+            return CompareText(
+                x.Alias
+                    .Name
+                    .Identifier
+                    .ValueText,
+                y.Alias
+                    .Name
+                    .Identifier
+                    .ValueText
+            );
         }
 
         string[] xParts = GetNameParts(x);
@@ -34,7 +44,12 @@ internal sealed class UsingDirectiveComparer : IComparer<UsingDirectiveSyntax>
 
         difference = IsSystem(yParts).CompareTo(IsSystem(xParts));
 
-        for (int index = 0; difference == 0 && index < Math.Min(xParts.Length, yParts.Length); index++)
+        for (
+            int index = 0;
+            difference == 0
+            && index < Math.Min(xParts.Length, yParts.Length);
+            index++
+        )
         {
             difference = CompareText(xParts[index], yParts[index]);
         }

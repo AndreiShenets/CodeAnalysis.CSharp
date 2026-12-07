@@ -23,7 +23,9 @@ internal static class FrozenSyntax
     {
         for (int index = triviaList.Count - 1; index >= 0; index--)
         {
-            if (IsActivePragmaWarningForRule(triviaList[index], out bool isDisable) && !isDisable)
+            if (IsActivePragmaWarningForRule(triviaList[index], out bool isDisable)
+                && !isDisable
+            )
             {
                 return index;
             }
@@ -41,7 +43,9 @@ internal static class FrozenSyntax
     {
         for (int index = 0; index < triviaList.Count; index++)
         {
-            if (IsActivePragmaWarningForRule(triviaList[index], out bool isDisable) && isDisable)
+            if (IsActivePragmaWarningForRule(triviaList[index], out bool isDisable)
+                && isDisable
+            )
             {
                 return index;
             }
@@ -96,14 +100,17 @@ internal static class FrozenSyntax
 
     private static bool IsActivePragmaWarningForRule(SyntaxTrivia trivia, out bool isDisable)
     {
-        if (trivia.GetStructure() is PragmaWarningDirectiveTriviaSyntax { IsActive: true } pragma
+        if (trivia.GetStructure()
+            is PragmaWarningDirectiveTriviaSyntax { IsActive: true } pragma
             && (
                 pragma.ErrorCodes.Count == 0
-                || pragma.ErrorCodes.Any(
-                    static code =>
-                        code is IdentifierNameSyntax { Identifier.ValueText: var id }
-                        && id == DiagnosticRules.StructurallyHonestLayout.Id
-                )
+                || pragma.ErrorCodes
+                    .Any(
+                        static code =>
+                            code
+                                is IdentifierNameSyntax { Identifier.ValueText: var id }
+                            && id == DiagnosticRules.StructurallyHonestLayout.Id
+                    )
             )
         )
         {

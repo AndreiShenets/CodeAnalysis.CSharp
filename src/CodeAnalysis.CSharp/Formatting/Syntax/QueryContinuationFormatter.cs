@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     g
 /// select g;
 /// </code></example>
-internal sealed class QueryContinuationFormatter : SyntaxFormatter<QueryContinuationSyntax>
+internal sealed class QueryContinuationFormatter
+    : SyntaxFormatter<QueryContinuationSyntax>
 {
     internal static QueryContinuationFormatter Instance { get; } = new();
 
@@ -62,5 +63,9 @@ internal sealed class QueryContinuationFormatter : SyntaxFormatter<QueryContinua
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child == parent.Body ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child == parent.Body
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

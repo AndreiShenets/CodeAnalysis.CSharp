@@ -39,13 +39,20 @@ internal static class StatementLayout
     ) =>
         context.StaysMultiline(previous)
         || context.StaysMultiline(following)
-        || (IsUsingLocalDeclaration(previous) != IsUsingLocalDeclaration(following));
+        || (
+            IsUsingLocalDeclaration(previous)
+            != IsUsingLocalDeclaration(following)
+        );
 
     /// <summary>
     /// Reports whether <paramref name="node"/> (directly or as a <see cref="GlobalStatementSyntax"/> wrapper) is a
     /// <c>using</c> or <c>await using</c> local declaration.
     /// </summary>
     internal static bool IsUsingLocalDeclaration(SyntaxNode node) =>
-        (node is GlobalStatementSyntax global ? global.Statement : node)
+        (
+            node is GlobalStatementSyntax global
+                ? global.Statement
+                : node
+        )
             is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 };
 }

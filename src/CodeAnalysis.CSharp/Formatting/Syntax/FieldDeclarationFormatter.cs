@@ -33,7 +33,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     [System.Obsolete] public   int Value  ;
 /// }
 /// </code></example>
-internal sealed class FieldDeclarationFormatter : SyntaxFormatter<FieldDeclarationSyntax>
+internal sealed class FieldDeclarationFormatter
+    : SyntaxFormatter<FieldDeclarationSyntax>
 {
     internal static FieldDeclarationFormatter Instance { get; } = new();
 
@@ -72,20 +73,37 @@ internal sealed class FieldDeclarationFormatter : SyntaxFormatter<FieldDeclarati
 
             ReformatStructure(node, context, indentCount, declarationWillBeMultiline);
         }
-
     }
 
-    private static void ReformatStructure(FieldDeclarationSyntax node, FormatContext context, uint indentCount, bool declarationWillBeMultiline)
+    private static void ReformatStructure(
+        FieldDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool declarationWillBeMultiline
+    )
     {
-        _ = context.ReformatBoundaries([.. node.Modifiers, node.Declaration], BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            [.. node.Modifiers, node.Declaration],
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
 
-        _ = context.ReformatBoundaries([node.Declaration, node.SemicolonToken], BoundaryLayout.Structural(indentCount, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            [node.Declaration, node.SemicolonToken],
+            BoundaryLayout.Structural(indentCount, breakRequired: false)
+        );
 
-        _ = context.ReformatAttributeSequence(node, indentCount, declarationWillBeMultiline
-                || context.HasBreakBetweenDirectParts(node, node.Modifiers.Count > 0
-                        ? node.Modifiers[0]
-                        : node.Declaration.GetFirstToken(), node.SemicolonToken));
-
+        _ = context.ReformatAttributeSequence(
+            node,
+            indentCount,
+            declarationWillBeMultiline
+            || context.HasBreakBetweenDirectParts(
+                node,
+                node.Modifiers.Count > 0
+                    ? node.Modifiers[0]
+                    : node.Declaration.GetFirstToken(),
+                node.SemicolonToken
+            )
+        );
     }
 
     private static bool CanWrap(FieldDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)
@@ -109,13 +127,25 @@ internal sealed class FieldDeclarationFormatter : SyntaxFormatter<FieldDeclarati
         return context.IsMaxLineLengthExceeded(first, node, lineIndentCount);
     }
 
-    private static bool ReformatBreakBefore(FormatContext context, SyntaxNodeOrToken previous, SyntaxNodeOrToken next, uint indentCount) =>
-        context.ReformatBoundaries([previous, next], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true));
+    private static bool ReformatBreakBefore(
+        FormatContext context,
+        SyntaxNodeOrToken previous,
+        SyntaxNodeOrToken next,
+        uint indentCount
+    ) =>
+        context.ReformatBoundaries(
+            [previous, next],
+            BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true)
+        );
 
     protected override void NormalizeInlineSpacing(FieldDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(FieldDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        FieldDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.Declaration) => InlineSeparator.None,

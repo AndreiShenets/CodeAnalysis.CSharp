@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.InterpolatedStringExpre
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "OpenerNotMoved"
-    )]
+    [
+        TestArea(
+            typeof(InterpolatedStringExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal,
+            ExplicitUniqueAttribute = "OpenerNotMoved"
+        )
+    ]
     public Task Fix_misaligned_raw_string_shifts_text_lines_and_closer_to_opener_column() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -55,17 +57,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "FirstLineStartsWithInterpolation"
-    )]
+    [
+        TestArea(
+            typeof(InterpolatedStringExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal,
+            ExplicitUniqueAttribute = "FirstLineStartsWithInterpolation"
+        )
+    ]
     public Task Fix_column_zero_raw_string_indents_first_line_starting_with_interpolation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -173,17 +177,19 @@ public class LayoutTests
 #pragma warning restore ASCA0001
 
     [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(InterpolatedStringExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task Fix_empty_multiline_raw_interpolated_string_aligns_closer() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"

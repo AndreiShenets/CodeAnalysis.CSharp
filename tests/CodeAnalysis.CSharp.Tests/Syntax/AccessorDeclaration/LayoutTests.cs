@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AccessorDeclaration;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(AccessorDeclarationSyntax),
-        typeof(AccessorListSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AccessorDeclarationSyntax),
+            typeof(AccessorListSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_fitting_compact_accessors_of_all_five_kinds() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -32,17 +34,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AccessorDeclarationSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AccessorDeclarationSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_header_breaks_use_one_flat_continuation_and_remove_structural_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -75,16 +79,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(AccessorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task Fix_multiline_header_moves_compact_empty_block_intact_to_accessor_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -113,16 +119,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(AccessorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_multiline_block_start_moves_below_keyword_without_changing_preformatted_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -151,16 +159,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(AccessorDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task No_diagnostic_when_only_attributes_are_multiline_preserves_compact_body_placement() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -179,16 +189,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(AccessorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_multiline_accessor_splits_whole_attribute_sequence_at_accessor_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -216,17 +228,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(AccessorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_authored_attribute_separation_removes_list_gaps_and_resets_first_modifier_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -256,16 +270,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(EventDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(EventDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_multiline_add_accessor_splits_only_its_own_attribute_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -299,16 +315,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AccessorDeclarationSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(AccessorDeclarationSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_bodyless_get_and_init_terminators_use_accessor_baseline_not_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -344,16 +362,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArrowExpressionClauseSyntax),
+            typeof(AccessorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_add_and_remove_arrow_starts_and_standalone_terminators_have_distinct_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -389,15 +409,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ArrowExpressionClauseSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task No_diagnostic_for_preformatted_indexer_arrows_preserves_authored_positions_and_multiline_expression() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -415,16 +437,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AccessorDeclarationSyntax),
-        typeof(AccessorListSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AccessorDeclarationSyntax),
+            typeof(AccessorListSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_between_accessor_parts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -454,16 +478,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AccessorDeclarationSyntax),
-        typeof(AccessorListSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AccessorDeclarationSyntax),
+            typeof(AccessorListSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_between_accessor_parts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

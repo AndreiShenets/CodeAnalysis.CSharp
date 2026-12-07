@@ -25,7 +25,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>default  :</c> is unchanged.
 /// </example>
-internal sealed class DefaultSwitchLabelFormatter : SyntaxFormatter<DefaultSwitchLabelSyntax>
+internal sealed class DefaultSwitchLabelFormatter
+    : SyntaxFormatter<DefaultSwitchLabelSyntax>
 {
     internal static DefaultSwitchLabelFormatter Instance { get; } = new();
 

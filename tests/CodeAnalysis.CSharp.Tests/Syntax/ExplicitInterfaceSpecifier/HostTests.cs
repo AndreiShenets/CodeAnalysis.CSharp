@@ -9,17 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ExplicitInterfaceSpecif
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ExplicitInterfaceSpecifierSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExplicitInterfaceSpecifierSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_property_specifier_dot_preserves_host_established_following_identifier() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -52,17 +55,20 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ExplicitInterfaceSpecifierSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExplicitInterfaceSpecifierSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_indexer_specifier_dot_preserves_host_established_this_and_bracket_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -95,17 +101,20 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ExplicitInterfaceSpecifierSyntax),
-        typeof(EventDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExplicitInterfaceSpecifierSyntax),
+            typeof(EventDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_event_specifier_dot_preserves_host_established_identifier_and_accessors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -146,17 +155,20 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ExplicitInterfaceSpecifierSyntax),
-        typeof(OperatorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExplicitInterfaceSpecifierSyntax),
+            typeof(OperatorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_operator_specifier_dot_preserves_host_established_operator_and_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I<T> where T : I<T>
@@ -189,17 +201,20 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ExplicitInterfaceSpecifierSyntax),
-        typeof(ConversionOperatorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExplicitInterfaceSpecifierSyntax),
+            typeof(ConversionOperatorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_conversion_specifier_dot_preserves_host_established_operator_and_target_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I<T> where T : I<T>

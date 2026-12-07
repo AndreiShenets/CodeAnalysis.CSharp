@@ -17,7 +17,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 /// x > 0
 /// ]]></code></example>
-internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressionSyntax>
+internal sealed class BinaryExpressionFormatter
+    : SyntaxFormatter<BinaryExpressionSyntax>
 {
     internal static BinaryExpressionFormatter Instance { get; } = new();
 
@@ -49,7 +50,10 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
             return;
         }
 
-        uint indentCount = context.GetBaseline(node) + GetOperatorExtraLevel(root, context);
+        uint indentCount =
+            context.GetBaseline(node)
+            + GetOperatorExtraLevel(root, context);
+
         bool operatorInline = context.OnSameLine(node.Left, node.OperatorToken);
 
         bool operatorStaysTrailing =
@@ -86,11 +90,23 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
             return attached;
         }
 
-        if ((child.Is(parent.OperatorToken) || child.Is(parent.Right))
-            && (context.IsLineLeading(child) || (child.IsNode && context.IsLineLeading(parent.OperatorToken)))
+        if ((
+            child.Is(parent.OperatorToken)
+            || child.Is(parent.Right)
+        )
+            && (
+                context.IsLineLeading(child)
+                || (
+                    child.IsNode
+                    && context.IsLineLeading(parent.OperatorToken)
+                )
+            )
         )
         {
-            return (parent, GetOperatorExtraLevel(GetUnitRoot(parent), context));
+            return (
+                parent,
+                GetOperatorExtraLevel(GetUnitRoot(parent), context)
+            );
         }
 
         return context.GetDefaultChildBaseline(parent, child);
@@ -102,7 +118,10 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
     private static BinaryExpressionSyntax GetUnitRoot(BinaryExpressionSyntax node)
     {
-        while (node.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(node))
+        while (
+            node.Parent is BinaryExpressionSyntax parent
+            && parent.IsUnitMember(node)
+        )
         {
             node = parent;
         }
@@ -134,7 +153,9 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
             foreach (ExpressionSyntax operand in new[] { current.Left, current.Right })
             {
-                if (operand is BinaryExpressionSyntax member && current.IsUnitMember(member))
+                if (operand is BinaryExpressionSyntax member
+                    && current.IsUnitMember(member)
+                )
                 {
                     pending.Push(member);
                 }

@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             .CompareTo // guard
 ///                 (value);
 /// ]]></code></example>
-internal sealed class InvocationExpressionFormatter : SyntaxFormatter<InvocationExpressionSyntax>
+internal sealed class InvocationExpressionFormatter
+    : SyntaxFormatter<InvocationExpressionSyntax>
 {
     internal static InvocationExpressionFormatter Instance { get; } = new();
 
@@ -45,7 +46,11 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
         );
     }
 
-    protected override bool WillBeMultiline(InvocationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        InvocationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -54,7 +59,10 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
         FormatContext context
     ) =>
         child.Is(parent.ArgumentList)
-            ? (context.GetLineLeadingToken(parent.Expression.GetLastToken()), context.IsLineLeading(child) ? 1u : 0u)
+            ? (
+                context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 
     protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
@@ -62,18 +70,20 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
         FormatContext context
     ) =>
         node.Expression is GenericNameSyntax
-            || (
-                node.Expression is MemberAccessExpressionSyntax { Name: GenericNameSyntax } access
-                && (
-                    access.Expression is not (
+        || (
+            node.Expression
+                is MemberAccessExpressionSyntax { Name: GenericNameSyntax } access
+            && (
+                access.Expression
+                    is not (
                         MemberAccessExpressionSyntax
                         or InvocationExpressionSyntax
                         or ConditionalAccessExpressionSyntax
                         or PostfixUnaryExpressionSyntax
                     )
-                    || context.IsStaticPath(access.Expression)
-                )
+                || context.IsStaticPath(access.Expression)
             )
+        )
             ? (node.Expression, node.ArgumentList)
             : null;
 

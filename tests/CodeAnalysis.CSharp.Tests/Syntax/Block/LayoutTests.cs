@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Block;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task No_diagnostic_for_compact_empty_multiline_empty_and_grouped_statements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -44,16 +46,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_direct_statements_sharing_brace_and_statement_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -77,16 +81,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_statement_on_opener_line_when_closer_is_already_separate() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -109,18 +115,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Literal,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_black_box_starts_and_multiline_statement_gaps_preserve_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -162,17 +170,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_empty_multiline_interior_removes_gaps_without_joining_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -196,18 +206,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_brace_edge_gaps_preserve_exact_single_line_statement_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -242,16 +254,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task Fix_missing_whitespace_inside_empty_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -269,16 +283,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task Fix_excess_whitespace_inside_empty_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -296,17 +312,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_joinable_unary_break_adds_no_blank_line_after_statement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -332,17 +351,19 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task No_diagnostic_for_using_declaration_spacing_and_grouping() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -365,17 +386,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_using_declaration_gaps_around_single_line_groups_and_multiline_usings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

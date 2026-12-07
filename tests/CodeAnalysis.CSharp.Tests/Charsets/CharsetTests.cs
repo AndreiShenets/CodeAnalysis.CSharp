@@ -173,16 +173,22 @@ public sealed class CharsetTests
             new()
             {
                 ReferenceAssemblies = TestReferenceAssemblies.Net110,
-
                 // The rule reports at the end of the compilation, and a #pragma cannot precede the start of the file.
                 CodeFixTestBehaviors = CodeFixTestBehaviors.SkipLocalDiagnosticCheck,
                 TestBehaviors = TestBehaviors.SkipSuppressionCheck
             };
 
-        test.TestState.Sources.Add(SourceText.From(code, encoding));
-        test.TestState.AnalyzerConfigFiles.Add(("/0/.editorconfig", editorConfig));
+        test.TestState
+            .Sources
+            .Add(SourceText.From(code, encoding));
 
-        test.FixedState.Sources.Add(SourceText.From(code, fixedEncoding));
+        test.TestState
+            .AnalyzerConfigFiles
+            .Add(("/0/.editorconfig", editorConfig));
+
+        test.FixedState
+            .Sources
+            .Add(SourceText.From(code, fixedEncoding));
 
         if (reportedCharset is not null)
         {
@@ -191,11 +197,15 @@ public sealed class CharsetTests
                     .WithSpan(1, 1, 1, 1)
                     .WithArguments(reportedCharset);
 
-            test.TestState.ExpectedDiagnostics.Add(expected);
+            test.TestState
+                .ExpectedDiagnostics
+                .Add(expected);
 
             if (Equals(encoding, fixedEncoding))
             {
-                test.FixedState.ExpectedDiagnostics.Add(expected);
+                test.FixedState
+                    .ExpectedDiagnostics
+                    .Add(expected);
             }
         }
 

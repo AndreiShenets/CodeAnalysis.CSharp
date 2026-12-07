@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_separated_parts_uses_type_baseline_plus_one_and_inline_parts_inherit()
     {
         FunctionPointerTypeSyntax[] types =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     unsafe class C
                     {
@@ -32,10 +33,24 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(types[0].CallingConvention)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(types[0].ParameterList)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(types[1].AsteriskToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(types[1].CallingConvention)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(types[1].ParameterList)).IsEqualTo(2u);
+        await Assert
+            .That(baselines.GetBaseline(types[0].CallingConvention))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[0].ParameterList))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[1].AsteriskToken))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[1].CallingConvention))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(types[1].ParameterList))
+            .IsEqualTo(2u);
     }
 }

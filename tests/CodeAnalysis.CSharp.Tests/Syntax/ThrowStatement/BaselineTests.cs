@@ -29,6 +29,9 @@ public class BaselineTests
 
         await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(statement.Expression)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.SemicolonToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.SemicolonToken))
+            .IsEqualTo(2u);
     }
 }

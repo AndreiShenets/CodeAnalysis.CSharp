@@ -319,20 +319,20 @@ public sealed class FinalNewlineTests
         {
             ReferenceAssemblies = TestReferenceAssemblies.Net110,
             TestState =
-            {
-                Sources = { string.Empty },
-                AnalyzerConfigFiles =
                 {
-                    (
-                        "/0/.editorconfig",
-                        """
-                        root = true
-                        [*.cs]
-                        insert_final_newline = true
-                        """
-                    )
+                    Sources = { string.Empty },
+                    AnalyzerConfigFiles =
+                        {
+                            (
+                                "/0/.editorconfig",
+                                """
+                                root = true
+                                [*.cs]
+                                insert_final_newline = true
+                                """
+                            )
+                        }
                 }
-            }
         }
             .RunAsync();
 }

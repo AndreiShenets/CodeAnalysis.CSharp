@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// }
 /// </code>
 /// </example>
-internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSyntax>
+internal sealed class ParameterListFormatter
+    : SyntaxFormatter<ParameterListSyntax>
 {
     internal static ParameterListFormatter Instance { get; } = new();
 
@@ -65,7 +66,10 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
             expanded
         );
 
-        if (!expanded && node.Parameters.Count > 0 && WillChop(node, context, includeWidth: true))
+        if (!expanded
+            && node.Parameters.Count > 0
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenParenToken,
@@ -86,20 +90,22 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
                 node.CloseParenToken,
                 includeWidth
             )
-            || WillChop(node, context, includeWidth);
+                || WillChop(node, context, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ParameterListSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            SyntaxKind.CommaToken => (parent, 1u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.CommaToken => (parent, 1u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     // A line that fits through a following arrow does not chop: the expression moves below the arrow, or the clause
     // moves intact below the header.
@@ -118,7 +124,8 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
                 _ => null
             };
 
-        return expressionBody is not null && context.OnSameLine(node.OpenParenToken, expressionBody.ArrowToken)
+        return expressionBody is not null
+            && context.OnSameLine(node.OpenParenToken, expressionBody.ArrowToken)
             ? context.IsMaxLineLengthExceeded(node.OpenParenToken, context.Root, expressionBody.ArrowToken)
             : context.IsMaxLineLengthExceeded(node.OpenParenToken);
     }

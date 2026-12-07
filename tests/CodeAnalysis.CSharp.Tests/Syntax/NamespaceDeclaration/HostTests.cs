@@ -9,18 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.NamespaceDeclaration;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(NamespaceDeclarationSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(NamespaceDeclarationSyntax),
+            typeof(NamespaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_child_expansion_reconciles_parent_spacing_without_broadening_diagnostics() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace Outer
@@ -46,16 +49,18 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(NamespaceDeclarationSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(NamespaceDeclarationSyntax),
+            typeof(NamespaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_nested_namespace_uses_structural_header_brace_entry_and_semicolon_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

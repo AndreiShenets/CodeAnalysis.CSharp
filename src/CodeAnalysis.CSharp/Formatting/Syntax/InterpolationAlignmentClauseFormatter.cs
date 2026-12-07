@@ -15,7 +15,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 /// {n,5}
 /// ]]></code></example>
-internal sealed class InterpolationAlignmentClauseFormatter : SyntaxFormatter<InterpolationAlignmentClauseSyntax>
+internal sealed class InterpolationAlignmentClauseFormatter
+    : SyntaxFormatter<InterpolationAlignmentClauseSyntax>
 {
     internal static InterpolationAlignmentClauseFormatter Instance { get; } = new();
 
@@ -32,6 +33,4 @@ internal sealed class InterpolationAlignmentClauseFormatter : SyntaxFormatter<In
             _ when left.Is(node.CommaToken) => InlineSeparator.None,
             _ => null
         };
-
-
 }

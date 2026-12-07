@@ -9,18 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.WhereClause;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(WhereClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30
-    )]
+    [
+        TestArea(
+            typeof(WhereClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 30
+        )
+    ]
     public Task Fix_over_width_moves_condition_below_where() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -55,18 +58,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(WhereClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 28
-    )]
+    [
+        TestArea(
+            typeof(WhereClauseSyntax),
+            typeof(QueryBodySyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 28
+        )
+    ]
     public Task Fix_joinable_unary_break_moves_condition_below_where_without_chopping_call_arguments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

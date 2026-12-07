@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         checked(x + y)
 /// </code></example>
-internal sealed class CheckedExpressionFormatter : SyntaxFormatter<CheckedExpressionSyntax>
+internal sealed class CheckedExpressionFormatter
+    : SyntaxFormatter<CheckedExpressionSyntax>
 {
     internal static CheckedExpressionFormatter Instance { get; } = new();
 
@@ -69,5 +70,11 @@ internal sealed class CheckedExpressionFormatter : SyntaxFormatter<CheckedExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

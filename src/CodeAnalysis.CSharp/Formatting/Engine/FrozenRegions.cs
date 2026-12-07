@@ -94,7 +94,12 @@ internal static class FrozenRegions
                 }
 
                 // The file end is zero-width but owns the trailing trivia of a region that runs to the end.
-                if ((!token.Span.IsEmpty || token.IsKind(SyntaxKind.EndOfFileToken)) && region.Contains(token.Span))
+                if ((
+                    !token.Span.IsEmpty
+                    || token.IsKind(SyntaxKind.EndOfFileToken)
+                )
+                    && region.Contains(token.Span)
+                )
                 {
                     frozenTokens[index] = true;
                     frozenGaps[index] = true;

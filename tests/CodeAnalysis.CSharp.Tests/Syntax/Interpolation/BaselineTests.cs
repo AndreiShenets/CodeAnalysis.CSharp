@@ -9,7 +9,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Interpolation;
 public class BaselineTests
 {
     [Test]
-    public async Task Separated_expression_uses_string_baseline_plus_one_and_separated_close_brace_uses_string_baseline()
+    public async Task
+        Separated_expression_uses_string_baseline_plus_one_and_separated_close_brace_uses_string_baseline()
     {
         InterpolatedStringExpressionSyntax text =
             CSharpSyntaxTree.ParseFirst<InterpolatedStringExpressionSyntax>(
@@ -29,12 +30,22 @@ public class BaselineTests
                 """
             );
 
-        InterpolationSyntax interpolation = text.Contents.OfType<InterpolationSyntax>().Single();
+        InterpolationSyntax interpolation =
+            text.Contents
+                .OfType<InterpolationSyntax>()
+                .Single();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(text)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(interpolation.Expression)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(interpolation.CloseBraceToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(interpolation.Expression))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(interpolation.CloseBraceToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -59,10 +70,19 @@ public class BaselineTests
                 """
             );
 
-        InterpolationSyntax interpolation = text.Contents.OfType<InterpolationSyntax>().Single();
+        InterpolationSyntax interpolation =
+            text.Contents
+                .OfType<InterpolationSyntax>()
+                .Single();
+
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(interpolation.Expression)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(interpolation.CloseBraceToken)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(interpolation.Expression))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(interpolation.CloseBraceToken))
+            .IsEqualTo(3u);
     }
 }

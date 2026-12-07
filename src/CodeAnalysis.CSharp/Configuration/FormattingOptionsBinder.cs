@@ -28,7 +28,7 @@ internal static class FormattingOptionsBinder
     /// <summary>Returns <c>null</c> when the setting is omitted or invalid, so the end of the file is not checked.</summary>
     internal static bool? GetInsertFinalNewline(this AnalyzerConfigOptions options) =>
         TryGetTrimmedValue(options, FormattingOptions.InsertFinalNewlineOptionName, out string? value)
-            && bool.TryParse(value, out bool insertFinalNewline)
+        && bool.TryParse(value, out bool insertFinalNewline)
             ? insertFinalNewline
             : null;
 
@@ -92,9 +92,15 @@ internal static class FormattingOptionsBinder
         };
     }
 
-    private static bool TryGetTrimmedValue(AnalyzerConfigOptions options, string optionName, [NotNullWhen(true)] out string? value)
+    private static bool TryGetTrimmedValue(
+        AnalyzerConfigOptions options,
+        string optionName,
+        [NotNullWhen(true)] out string? value
+    )
     {
-        if (options.TryGetValue(optionName, out string? rawValue) && !string.IsNullOrWhiteSpace(rawValue))
+        if (options.TryGetValue(optionName, out string? rawValue)
+            && !string.IsNullOrWhiteSpace(rawValue)
+        )
         {
             string trimmedValue = rawValue.Trim();
 

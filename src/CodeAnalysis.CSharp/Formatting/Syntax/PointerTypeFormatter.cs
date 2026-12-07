@@ -22,7 +22,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///     int* spaced;
 /// </code></example>
-internal sealed class PointerTypeFormatter : SyntaxFormatter<PointerTypeSyntax>
+internal sealed class PointerTypeFormatter
+    : SyntaxFormatter<PointerTypeSyntax>
 {
     internal static PointerTypeFormatter Instance { get; } = new();
 

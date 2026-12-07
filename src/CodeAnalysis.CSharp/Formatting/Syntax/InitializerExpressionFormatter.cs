@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         new() { 1, 2 }
 /// </code></example>
-internal sealed class InitializerExpressionFormatter : SyntaxFormatter<InitializerExpressionSyntax>
+internal sealed class InitializerExpressionFormatter
+    : SyntaxFormatter<InitializerExpressionSyntax>
 {
     internal static InitializerExpressionFormatter Instance { get; } = new();
 
@@ -50,7 +51,11 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
         );
     }
 
-    protected override bool WillBeMultiline(InitializerExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        InitializerExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenBraceToken,
             node.Expressions.GetWithSeparators(),
@@ -61,12 +66,17 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
             node.Expressions.Count > 0
             && (
                 (
-                    node.Kind() is SyntaxKind.ObjectInitializerExpression
-                        or SyntaxKind.WithInitializerExpression or SyntaxKind.ComplexElementInitializerExpression
+                    node.Kind()
+                        is SyntaxKind.ObjectInitializerExpression
+                        or SyntaxKind.WithInitializerExpression
+                        or SyntaxKind.ComplexElementInitializerExpression
                     && node.Expressions.Count > 3
                 )
                 || ExceedsCompactWidth(node, context)
-                || (IsCreationBody(node) && context.IsLineLeading(node.OpenBraceToken))
+                || (
+                    IsCreationBody(node)
+                    && context.IsLineLeading(node.OpenBraceToken)
+                )
                 || (
                     includeWidth
                     && context.IsMaxLineLengthExceeded(node.OpenBraceToken)
@@ -79,18 +89,21 @@ internal sealed class InitializerExpressionFormatter : SyntaxFormatter<Initializ
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseBraceToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseBraceToken => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool ExceedsCompactWidth(InitializerExpressionSyntax node, FormatContext context) =>
         context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, 50);
 
     private static bool IsCreationBody(InitializerExpressionSyntax node) =>
-        node.Parent is BaseObjectCreationExpressionSyntax
+        node.Parent
+            is BaseObjectCreationExpressionSyntax
             or WithExpressionSyntax
             or ArrayCreationExpressionSyntax
             or ImplicitArrayCreationExpressionSyntax

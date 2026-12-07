@@ -11,17 +11,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CompilationUnit;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        // Generated-header recognition is distinct from filename-based generated-code detection.
-        ExplicitUniqueAttribute = "Generated header"
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            // Generated-header recognition is distinct from filename-based generated-code detection.
+            ExplicitUniqueAttribute = "Generated header"
+        )
+    ]
     public Task No_diagnostic_for_generated_root_entries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -32,48 +34,55 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        // The generated filename must suppress diagnostics without a generated header.
-        ExplicitUniqueAttribute = "Generated filename"
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            // The generated filename must suppress diagnostics without a generated header.
+            ExplicitUniqueAttribute = "Generated filename"
+        )
+    ]
     public Task No_diagnostic_for_generated_file_name()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
 
-        test.TestState.Sources.Add(
-            (
-                "Generated.g.cs",
-                """
-                    using System; using System.Collections.Generic;
-                      class A { } class B { }
-                """
-            )
-        );
+        test.TestState
+            .Sources
+            .Add(
+                (
+                    "Generated.g.cs",
+                    """
+                        using System; using System.Collections.Generic;
+                          class A { } class B { }
+                    """
+                )
+            );
 
         return test.RunAsync();
     }
 
     [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(CompilationUnitSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task No_diagnostic_or_fix_for_root_entries_beside_unfinished_member()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
                 .WithFixIterations(incrementalIterations: 0, fixAllIterations: 0);
 
         test.CompilerDiagnostics = CompilerDiagnostics.None;

@@ -38,7 +38,9 @@ internal static class StagedFormatter
 
         GapTable gaps = CreateGapTable(root, semanticModel, cancellationToken);
         FormatContext context = CreateContext(gaps, options, semanticModel, cancellationToken);
-        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
+
+        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted =
+            CollectFormattedNodes(root, gaps, cancellationToken);
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
         {
@@ -87,8 +89,11 @@ internal static class StagedFormatter
             return [];
         }
 
-        (List<(SyntaxNode Owner, TextSpan ReportedSpan)> reported, bool hadEdits) =
-            AnalyzeCore(
+        (
+            List<(SyntaxNode Owner, TextSpan ReportedSpan)> reported,
+            bool hadEdits
+        )
+            = AnalyzeCore(
                 root,
                 options,
                 semanticModel,
@@ -110,14 +115,19 @@ internal static class StagedFormatter
             : AnalyzeCore(root, options, semanticModel, errorNodes, filterSpan, cancellationToken).Reported;
     }
 
-    private static (List<(SyntaxNode Owner, TextSpan ReportedSpan)> Reported, bool HadEdits) AnalyzeCore(
-        SyntaxNode root,
-        FormattingOptions options,
-        SemanticModel semanticModel,
-        HashSet<SyntaxNode>? errorNodes,
-        TextSpan? filterSpan,
-        CancellationToken cancellationToken
-    )
+    private static
+        (
+            List<(SyntaxNode Owner, TextSpan ReportedSpan)> Reported,
+            bool HadEdits
+        )
+        AnalyzeCore(
+            SyntaxNode root,
+            FormattingOptions options,
+            SemanticModel semanticModel,
+            HashSet<SyntaxNode>? errorNodes,
+            TextSpan? filterSpan,
+            CancellationToken cancellationToken
+        )
     {
         GapTable gaps = new(root, cancellationToken);
 
@@ -134,7 +144,9 @@ internal static class StagedFormatter
         List<(SyntaxNode, TextSpan)> reported = [];
 
         // Stages 1 and 2 prepare the whole tree as formatting does; each node keeps only the gaps it actually wrote.
-        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted = CollectFormattedNodes(root, gaps, cancellationToken);
+        List<(SyntaxNode Node, ISyntaxFormatter Formatter)> formatted =
+            CollectFormattedNodes(root, gaps, cancellationToken);
+
         Dictionary<SyntaxNode, List<(int Index, bool IsToken)>>? preparedWrites = null;
 
         foreach ((SyntaxNode node, ISyntaxFormatter formatter) in formatted)
@@ -205,7 +217,9 @@ internal static class StagedFormatter
                 {
                     gaps.Rollback(checkpoint);
 
-                    if (filterSpan is not { } filter || node.Span.IntersectsWith(filter))
+                    if (filterSpan is not { } filter
+                        || node.Span.IntersectsWith(filter)
+                    )
                     {
                         reported.Add((node, GetReportedSpan(node, gaps)));
                     }
@@ -248,7 +262,8 @@ internal static class StagedFormatter
     {
         SyntaxToken first = owner.GetFirstToken();
 
-        while (first.RawKind != 0
+        while (
+            first.RawKind != 0
             && first.Span.End <= owner.Span.End
             && gaps.TryGetIndex(first, out int index)
             && gaps.IsFrozenToken(index)
@@ -257,7 +272,8 @@ internal static class StagedFormatter
             first = first.GetNextToken(includeZeroWidth: true);
         }
 
-        return first.RawKind != 0 && first.SpanStart <= owner.Span.End
+        return first.RawKind != 0
+            && first.SpanStart <= owner.Span.End
             ? TextSpan.FromBounds(first.SpanStart, owner.Span.End)
             : owner.Span;
     }
@@ -300,14 +316,28 @@ internal static class StagedFormatter
         CancellationToken cancellationToken
     )
     {
-        Stack<(SyntaxNode Node, ISyntaxFormatter? Formatter, bool Exit, int VersionBefore)> stack = new();
+        Stack<
+            (
+                SyntaxNode Node,
+                ISyntaxFormatter? Formatter,
+                bool Exit,
+                int VersionBefore
+            )
+        > stack = new();
+
         stack.Push((root, null, false, 0));
 
         while (stack.Count > 0)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNode node, ISyntaxFormatter? formatter, bool exit, int versionBefore) = stack.Pop();
+            (
+                SyntaxNode node,
+                ISyntaxFormatter? formatter,
+                bool exit,
+                int versionBefore
+            )
+                = stack.Pop();
 
             if (exit)
             {
@@ -408,5 +438,6 @@ internal static class StagedFormatter
     }
 
     private static bool IsSkipped(SyntaxNode node, GapTable gaps) =>
-        gaps.IsFrozenNode(node) || node.ContainsParserErrors();
+        gaps.IsFrozenNode(node)
+        || node.ContainsParserErrors();
 }

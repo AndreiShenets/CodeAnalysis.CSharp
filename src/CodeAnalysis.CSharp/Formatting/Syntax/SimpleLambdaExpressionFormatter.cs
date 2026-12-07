@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     return x;
 /// }
 /// ]]></code></example>
-internal sealed class SimpleLambdaExpressionFormatter : SyntaxFormatter<SimpleLambdaExpressionSyntax>
+internal sealed class SimpleLambdaExpressionFormatter
+    : SyntaxFormatter<SimpleLambdaExpressionSyntax>
 {
     internal static SimpleLambdaExpressionFormatter Instance { get; } = new();
 
@@ -61,7 +62,11 @@ internal sealed class SimpleLambdaExpressionFormatter : SyntaxFormatter<SimpleLa
         }
     }
 
-    protected override bool WillBeMultiline(SimpleLambdaExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        SimpleLambdaExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         node.AttributeLists.Count > 0
             ? context.IsMultilineByDefault(node, includeWidth)
             : AnonymousFunctionExpressionFormatter.WillBeMultiline(node, context, GetHeader(node), includeWidth);

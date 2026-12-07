@@ -27,7 +27,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///             items?[first]
 /// </code></example>
-internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<ConditionalAccessExpressionSyntax>
+internal sealed class ConditionalAccessExpressionFormatter
+    : SyntaxFormatter<ConditionalAccessExpressionSyntax>
 {
     internal static ConditionalAccessExpressionFormatter Instance { get; } = new();
 
@@ -64,15 +65,30 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
 
         bool hopBreaks =
             hop > 0
-            && (chain.WillBreakBefore(hop, includeWidth: true) || chain.WillReceiverChopForWidth(hop));
+            && (
+                chain.WillBreakBefore(hop, includeWidth: true)
+                || chain.WillReceiverChopForWidth(hop)
+            );
 
-        uint boundIndent = hopBreaks ? hopIndent : context.GetBaseline(node.WhenNotNull);
+        uint boundIndent =
+            hopBreaks
+                ? hopIndent
+                : context.GetBaseline(node.WhenNotNull);
 
         _ = context.ReformatBoundary(node.Expression, question, BoundaryLayout.Structural(hopIndent, hopBreaks));
-        _ = context.ReformatBoundary(question, node.WhenNotNull, BoundaryLayout.Structural(boundIndent, breakRequired: false));
+
+        _ = context.ReformatBoundary(
+            question,
+            node.WhenNotNull,
+            BoundaryLayout.Structural(boundIndent, breakRequired: false)
+        );
     }
 
-    protected override bool WillBeMultiline(ConditionalAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ConditionalAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -82,12 +98,27 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
     ) =>
         child switch
         {
-            _ when child.Is(parent.OperatorToken) && context.IsLineLeading(child) =>
-                parent.GetConditionalBinding() is MemberBindingExpressionSyntax
+            _
+                when
+                    child.Is(parent.OperatorToken)
+                    && context.IsLineLeading(child)
+                => parent.GetConditionalBinding()
+                    is MemberBindingExpressionSyntax
                     ? (parent.GetAccessChainRoot(), 1u)
-                    : (context.GetLineLeadingToken(parent.Expression.GetLastToken()), 1u),
-            _ when child.Is(parent.WhenNotNull) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+                    : (
+                        context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                        1u
+                    ),
+
+            _
+                when
+                    child.Is(parent.WhenNotNull)
+                    && context.IsLineLeading(child)
+                => (
+                    context.GetLineLeadingToken(parent.OperatorToken),
+                    0u
+                ),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

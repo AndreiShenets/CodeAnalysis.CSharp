@@ -27,7 +27,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     return x;
 /// }
 /// ]]></code></example>
-internal sealed class ParenthesizedLambdaExpressionFormatter : SyntaxFormatter<ParenthesizedLambdaExpressionSyntax>
+internal sealed class ParenthesizedLambdaExpressionFormatter
+    : SyntaxFormatter<ParenthesizedLambdaExpressionSyntax>
 {
     internal static ParenthesizedLambdaExpressionFormatter Instance { get; } = new();
 
@@ -58,7 +59,11 @@ internal sealed class ParenthesizedLambdaExpressionFormatter : SyntaxFormatter<P
     protected override void ReformatLayout(ParenthesizedLambdaExpressionSyntax node, FormatContext context) =>
         AnonymousFunctionExpressionFormatter.ReformatLayout(node, context, GetHeader(node));
 
-    protected override bool WillBeMultiline(ParenthesizedLambdaExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ParenthesizedLambdaExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AnonymousFunctionExpressionFormatter.WillBeMultiline(node, context, GetHeader(node), includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -69,5 +74,9 @@ internal sealed class ParenthesizedLambdaExpressionFormatter : SyntaxFormatter<P
         AnonymousFunctionExpressionFormatter.GetLambdaChildBaseline(parent, child, context);
 
     private static IReadOnlyList<SyntaxNodeOrToken> GetHeader(ParenthesizedLambdaExpressionSyntax node) =>
-        [.. node.Modifiers, .. node.ReturnType is { } type ? new[] { type } : [], node.ParameterList];
+        [
+            .. node.Modifiers,
+            .. node.ReturnType is { } type ? new[] { type } : [],
+            node.ParameterList
+        ];
 }

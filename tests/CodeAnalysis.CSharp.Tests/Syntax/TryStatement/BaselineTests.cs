@@ -40,7 +40,11 @@ public class BaselineTests
         await Assert.That(baselines.GetBaseline(statement.Block)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(catchClause)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(catchClause.Block)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(catchClause.Block.Statements[0])).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(catchClause.Block.Statements[0]))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(finallyClause)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(finallyClause.Block)).IsEqualTo(2u);
     }

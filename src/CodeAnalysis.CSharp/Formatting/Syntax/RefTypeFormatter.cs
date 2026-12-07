@@ -43,7 +43,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         M();
 /// </code>
 /// </example>
-internal sealed class RefTypeFormatter : SyntaxFormatter<RefTypeSyntax>
+internal sealed class RefTypeFormatter
+    : SyntaxFormatter<RefTypeSyntax>
 {
     internal static RefTypeFormatter Instance { get; } = new();
 
@@ -64,7 +65,11 @@ internal sealed class RefTypeFormatter : SyntaxFormatter<RefTypeSyntax>
         uint indentCount = context.GetBaseline(node.Type);
         bool typeMultiline = context.WillBeMultiline(node.Type);
         SyntaxToken typeStart = node.Type.GetFirstToken();
-        SyntaxToken lastKeyword = node.ReadOnlyKeyword.RawKind == 0 ? node.RefKeyword : node.ReadOnlyKeyword;
+
+        SyntaxToken lastKeyword =
+            node.ReadOnlyKeyword.RawKind == 0
+                ? node.RefKeyword
+                : node.ReadOnlyKeyword;
 
         if (node.ReadOnlyKeyword.RawKind != 0)
         {
@@ -85,7 +90,10 @@ internal sealed class RefTypeFormatter : SyntaxFormatter<RefTypeSyntax>
 
         if (context.OnSameLine(lastKeyword, typeStart)
             && context.IsMaxLineLengthExceeded(typeStart)
-            && !(startsHost && context.FollowsNarrowLeftPart(typeStart))
+            && !(
+                startsHost
+                && context.FollowsNarrowLeftPart(typeStart)
+            )
             && !context.FitsAfterFollowingReduction(node, typeStart)
         )
         {
@@ -101,7 +109,10 @@ internal sealed class RefTypeFormatter : SyntaxFormatter<RefTypeSyntax>
         if (readonlyKeyword.RawKind != 0
             && context.OnSameLine(node.RefKeyword, readonlyKeyword)
             && context.IsMaxLineLengthExceeded(readonlyKeyword)
-            && !(startsHost && context.FollowsNarrowLeftPart(readonlyKeyword))
+            && !(
+                startsHost
+                && context.FollowsNarrowLeftPart(readonlyKeyword)
+            )
             && !context.FitsAfterFollowingReduction(node, typeStart)
         )
         {

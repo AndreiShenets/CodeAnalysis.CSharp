@@ -8,16 +8,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.EventDeclaration;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(EventDeclarationSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(EventDeclarationSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_partial_explicit_and_static_events_across_hosts() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

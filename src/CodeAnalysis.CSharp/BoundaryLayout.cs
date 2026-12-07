@@ -312,10 +312,18 @@ internal readonly struct BoundaryLayout
     internal bool PreservesBlankLines(int position, int firstDirective, int lastDirective) =>
         _kind switch
         {
-            BoundaryKind.BetweenStatements or BoundaryKind.FileEnd => true,
+            BoundaryKind.BetweenStatements
+            or BoundaryKind.FileEnd
+                => true,
+
             BoundaryKind.BlockStart => firstDirective >= 0 && position > firstDirective,
             BoundaryKind.BlockEnd => lastDirective >= 0 && position <= lastDirective,
-            BoundaryKind.EmptyBlock => firstDirective >= 0 && position > firstDirective && position <= lastDirective,
+
+            BoundaryKind.EmptyBlock =>
+                firstDirective >= 0
+                && position > firstDirective
+                && position <= lastDirective,
+
             _ => false
         };
 

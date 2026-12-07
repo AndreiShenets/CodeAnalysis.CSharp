@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return * // keep
 ///             p;
 /// </code></example>
-internal sealed class PrefixUnaryExpressionFormatter : SyntaxFormatter<PrefixUnaryExpressionSyntax>
+internal sealed class PrefixUnaryExpressionFormatter
+    : SyntaxFormatter<PrefixUnaryExpressionSyntax>
 {
     internal static PrefixUnaryExpressionFormatter Instance { get; } = new();
 
@@ -54,10 +55,15 @@ internal sealed class PrefixUnaryExpressionFormatter : SyntaxFormatter<PrefixUna
             context.GetBaseline(node)
         );
 
-    protected override bool WillBeMultiline(PrefixUnaryExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PrefixUnaryExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.StaysSeparated(node.OperatorToken, node.Operand)
         || context.WillBeMultiline(node.Operand, includeWidth);
 
     private static InlineSeparator GetOperatorSeparator(PrefixUnaryExpressionSyntax node) =>
-        node.OperatorToken.SeparatorKeepingTokens(node.Operand.GetFirstToken());
+        node.OperatorToken
+            .SeparatorKeepingTokens(node.Operand.GetFirstToken());
 }

@@ -13,14 +13,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 /// B()
 /// ]]></code></example>
-internal sealed class PrimaryConstructorBaseTypeFormatter : SyntaxFormatter<PrimaryConstructorBaseTypeSyntax>
+internal sealed class PrimaryConstructorBaseTypeFormatter
+    : SyntaxFormatter<PrimaryConstructorBaseTypeSyntax>
 {
     internal static PrimaryConstructorBaseTypeFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(PrimaryConstructorBaseTypeSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(PrimaryConstructorBaseTypeSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        PrimaryConstructorBaseTypeSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.Type) => InlineSeparator.None,
@@ -42,7 +47,8 @@ internal sealed class PrimaryConstructorBaseTypeFormatter : SyntaxFormatter<Prim
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.ArgumentList && !context.IsLineLeading(child)
+        child == parent.ArgumentList
+        && !context.IsLineLeading(child)
             ? (parent.Type, 0u)
             : context.GetDefaultChildBaseline(parent, child);
 

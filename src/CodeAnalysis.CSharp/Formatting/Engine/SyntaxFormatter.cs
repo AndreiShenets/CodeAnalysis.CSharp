@@ -42,7 +42,8 @@ internal interface ISyntaxFormatter
 /// Typed base for syntax formatters. Every method has a neutral default: no spacing, joins or layout; reconciliation re-runs layout; multiline
 /// from direct parts; and the line-leading child baseline rule.
 /// </summary>
-internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
+internal abstract class SyntaxFormatter<TNode>
+    : ISyntaxFormatter
     where TNode : SyntaxNode
 {
     void ISyntaxFormatter.NormalizeInlineSpacing(SyntaxNode node, FormatContext context) =>
@@ -66,7 +67,10 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
     ) =>
         GetChildBaseline((TNode)parent, child, context);
 
-    (SyntaxNode Left, SyntaxNode Right)? ISyntaxFormatter.GetWidthPriorityPair(SyntaxNode node, FormatContext context) =>
+    (SyntaxNode Left, SyntaxNode Right)? ISyntaxFormatter.GetWidthPriorityPair(
+        SyntaxNode node,
+        FormatContext context
+    ) =>
         GetWidthPriorityPair((TNode)node, context);
 
     protected virtual void NormalizeInlineSpacing(TNode node, FormatContext context)

@@ -30,7 +30,12 @@ internal static class UsingDirectiveTrivia
 
         foreach (SyntaxTrivia trivia in directive.GetLeadingTrivia())
         {
-            if (trivia.IsDirective || (trivia.IsKind(SyntaxKind.EndOfLineTrivia) && isLineBlank))
+            if (trivia.IsDirective
+                || (
+                    trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                    && isLineBlank
+                )
+            )
             {
                 start = trivia.FullSpan.End;
                 lineStart = start;
@@ -104,5 +109,6 @@ internal static class UsingDirectiveTrivia
     }
 
     internal static bool HasBlankLine(this SyntaxTriviaList triviaList) =>
-        triviaList.GetTextWithoutBlankLines().Length != triviaList.FullSpan.Length;
+        triviaList.GetTextWithoutBlankLines().Length
+        != triviaList.FullSpan.Length;
 }

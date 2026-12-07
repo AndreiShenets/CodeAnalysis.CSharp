@@ -19,7 +19,9 @@ internal sealed class StructuralBaselines
 
     private FormatContext GetContext(SyntaxNodeOrToken part)
     {
-        SyntaxNode root = part.SyntaxTree!.GetRoot();
+        SyntaxNode root =
+            part.SyntaxTree
+                !.GetRoot();
 
         if (!_contexts.TryGetValue(root, out FormatContext? context))
         {

@@ -8,7 +8,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
+internal sealed class StructuralHonestyAnalyzer
+    : DiagnosticAnalyzer
 {
     private static readonly ImmutableArray<DiagnosticDescriptor> StaticSupportedDiagnostics =
         [DiagnosticRules.StructurallyHonestLayout];
@@ -35,7 +36,11 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     {
         SyntaxTree tree = context.SemanticModel.SyntaxTree;
         SyntaxNode root = tree.GetRoot(context.CancellationToken);
-        AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
+
+        AnalyzerConfigOptions options =
+            context.Options
+                .AnalyzerConfigOptionsProvider
+                .GetOptions(tree);
 
         List<(SyntaxNode Owner, TextSpan ReportedSpan)> owners =
             root.AnalyzeTree(options, context.SemanticModel, context.CancellationToken, context.FilterSpan);

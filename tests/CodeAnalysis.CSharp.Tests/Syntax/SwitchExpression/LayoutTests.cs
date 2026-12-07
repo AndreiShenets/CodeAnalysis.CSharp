@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.SwitchExpression;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task No_diagnostic_for_chopped_arms_preserved_grouping_trailing_commas_and_compact_empty_body() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -64,16 +66,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_compact_body_always_chops_with_braces_at_baseline_keeping_trailing_comma() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -106,17 +110,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_inline_opener_misplaced_arms_and_closer_use_baselines_without_brace_edge_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -189,18 +195,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Separated commas"
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine,
+            ExplicitUniqueAttribute = "Separated commas"
+        )
+    ]
     public Task Fix_separated_commas_join_their_arm_and_following_arms_start_own_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -232,17 +240,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_multiline_arm_requires_blank_lines_while_single_line_arms_stay_grouped() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -280,17 +290,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Multiline governing expression"
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Multiline governing expression"
+        )
+    ]
     public Task Fix_multiline_governing_expression_moves_switch_and_braces_to_own_lines_one_level_in() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -336,17 +348,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_standalone_comments_use_arm_level_including_before_closer_and_opener_comment_stays() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -380,16 +394,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_at_switch_keyword_empty_braces_and_arm_comma() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -419,16 +435,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty
+        )
+    ]
     public Task Fix_missing_whitespace_at_switch_keyword_and_empty_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -446,17 +464,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_comment_in_empty_switch_expression_at_arm_level() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -472,16 +492,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(SwitchExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(SwitchExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_unary_break_adds_no_blank_line_between_arms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

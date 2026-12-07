@@ -9,17 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.MethodDeclaration;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(MethodDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_preformatted_parameter_list_requires_attribute_section_and_arrow_placement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -45,18 +48,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(BlockSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_preformatted_multiline_body_moves_intact_and_separates_attributes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -79,18 +85,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment
-    )]
+    [
+        TestArea(
+            typeof(MethodDeclarationSyntax),
+            typeof(InterfaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.MultilineComment
+        )
+    ]
     public Task Fix_constraint_comment_terminator_uses_first_header_baseline_not_continued_name_or_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class Outer
@@ -120,18 +129,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(MethodDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 40
+        )
+    ]
     public Task Fix_adjacent_declaration_placement_does_not_wrap_fitting_method() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

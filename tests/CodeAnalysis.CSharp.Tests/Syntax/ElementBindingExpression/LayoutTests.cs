@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ElementBindingExpressio
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(ElementBindingExpressionSyntax),
-        typeof(ConditionalAccessExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ElementBindingExpressionSyntax),
+            typeof(ConditionalAccessExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_multiline_and_hop_attached_bindings() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -48,15 +50,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ElementBindingExpressionSyntax),
-        typeof(ConditionalAccessExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ElementBindingExpressionSyntax),
+            typeof(ConditionalAccessExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_binding_list_chops_at_question_line_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

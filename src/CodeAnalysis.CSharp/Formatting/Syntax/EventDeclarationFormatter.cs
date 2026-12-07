@@ -40,17 +40,24 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     }
 /// }
 /// </code></example>
-internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarationSyntax>
+internal sealed class EventDeclarationFormatter
+    : SyntaxFormatter<EventDeclarationSyntax>
 {
     internal static EventDeclarationFormatter Instance { get; } = new();
 
     protected override void ReformatLayout(EventDeclarationSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
+
         // Read without a maximum width, like the type: width reductions stay with the header's own steps,
         // which move a later part, such as an initializer, before a part to its left measures its line.
         bool headerPartWillBeMultiline =
-            context.HasPartThatWillBeMultiline(node, GetFirstHeaderToken(node), node.GetLastToken(), includeWidth: false);
+            context.HasPartThatWillBeMultiline(
+                node,
+                GetFirstHeaderToken(node),
+                node.GetLastToken(),
+                includeWidth: false
+            );
 
         ReformatStructure(node, context, indentCount, headerPartWillBeMultiline);
 
@@ -76,16 +83,25 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
         }
 
         bool prefixChanged =
-            context.ReformatHeaderPrefixForWidth(node, [.. node.Modifiers, node.EventKeyword], node.Type.GetFirstToken(), indentCount + 1);
+            context.ReformatHeaderPrefixForWidth(
+                node,
+                [.. node.Modifiers, node.EventKeyword],
+                node.Type.GetFirstToken(),
+                indentCount + 1
+            );
 
         if (prefixChanged)
         {
             ReformatStructure(node, context, indentCount, headerPartWillBeMultiline);
         }
-
     }
 
-    private static void ReformatStructure(EventDeclarationSyntax node, FormatContext context, uint indentCount, bool headerPartWillBeMultiline)
+    private static void ReformatStructure(
+        EventDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool headerPartWillBeMultiline
+    )
     {
         _ = ReformatHeader(node, context, indentCount);
 
@@ -93,15 +109,17 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
 
         if (node.AccessorList is { } accessorList)
         {
-            _ = context.ReformatBoundaries([node.Identifier, accessorList], BoundaryLayout.Structural(
-                        indentCount,
-                        headerPartWillBeMultiline
-                        || context.HasBreakBetweenDirectParts(node, GetFirstHeaderToken(node), accessorList.GetLastToken())
-                    ));
+            _ = context.ReformatBoundaries(
+                [node.Identifier, accessorList],
+                BoundaryLayout.Structural(
+                    indentCount,
+                    headerPartWillBeMultiline
+                    || context.HasBreakBetweenDirectParts(node, GetFirstHeaderToken(node), accessorList.GetLastToken())
+                )
+            );
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount);
-
     }
 
     private static SyntaxToken GetFirstHeaderToken(EventDeclarationSyntax node) =>
@@ -110,10 +128,14 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
             : node.EventKeyword;
 
     private static SyntaxNodeOrToken GetNameComponent(EventDeclarationSyntax node) =>
-        node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.Identifier;
+        node.ExplicitInterfaceSpecifier
+            ?.AsSyntaxNodeOrToken()
+        ?? node.Identifier;
 
     private static SyntaxToken GetNameToken(EventDeclarationSyntax node) =>
-        node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
+        node.ExplicitInterfaceSpecifier
+            ?.GetFirstToken()
+        ?? node.Identifier;
 
     private static bool HasCompactAccessorListOnHeaderLine(EventDeclarationSyntax node, FormatContext context) =>
         node.AccessorList is { } accessorList
@@ -150,12 +172,15 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
         bool headerStartChanged = false;
         SyntaxToken firstHeader = GetFirstHeaderToken(node);
 
-        if (node.AttributeLists.Count > 0 && context.IsLeading(firstHeader))
+        if (node.AttributeLists.Count > 0
+            && context.IsLeading(firstHeader)
+        )
         {
             // Declaration-leading trivia belongs to the attributes. Correct a separately
             // placed header token without altering attribute placement or exterior gaps.
             bool leadingChanged =
                 context.ReformatLeadingTrivia(firstHeader, indentCount);
+
             headerStartChanged |= leadingChanged;
         }
 
@@ -168,7 +193,10 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
             ];
 
         bool changed =
-            context.ReformatBoundaries(parts, BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false)
+            );
 
         if (node.ExplicitInterfaceSpecifier is null)
         {
@@ -185,18 +213,33 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
             );
 
         bool identifierChanged =
-            context.ReformatBoundaries([node.ExplicitInterfaceSpecifier, node.Identifier], BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                [node.ExplicitInterfaceSpecifier, node.Identifier],
+                BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false)
+            );
 
         return changed || headerStartChanged || identifierChanged;
     }
 
-    private static bool ReformatBreakBefore(FormatContext context, SyntaxNodeOrToken previous, SyntaxNodeOrToken next, uint indentCount) =>
-        context.ReformatBoundaries([previous, next], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true));
+    private static bool ReformatBreakBefore(
+        FormatContext context,
+        SyntaxNodeOrToken previous,
+        SyntaxNodeOrToken next,
+        uint indentCount
+    ) =>
+        context.ReformatBoundaries(
+            [previous, next],
+            BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true)
+        );
 
     protected override void NormalizeInlineSpacing(EventDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(EventDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        EventDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
@@ -215,10 +258,17 @@ internal sealed class EventDeclarationFormatter : SyntaxFormatter<EventDeclarati
         FormatContext context
     )
     {
-        if (child.Kind() is SyntaxKind.IdentifierToken or SyntaxKind.ThisKeyword or SyntaxKind.OperatorKeyword
-            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
+        if (child.Kind()
+            is SyntaxKind.IdentifierToken
+            or SyntaxKind.ThisKeyword
+            or SyntaxKind.OperatorKeyword
+            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode()
+                is ExplicitInterfaceSpecifierSyntax specifier
+        )
         {
-            return context.IsLineLeading(child) ? (specifier, 1u) : (specifier.DotToken, 0u);
+            return context.IsLineLeading(child)
+                ? (specifier, 1u)
+                : (specifier.DotToken, 0u);
         }
 
         return context.GetDefaultChildBaseline(parent, child);

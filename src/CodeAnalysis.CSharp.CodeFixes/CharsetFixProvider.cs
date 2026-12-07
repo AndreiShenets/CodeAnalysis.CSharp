@@ -18,7 +18,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(CharsetFixProvider))]
 [Shared]
-internal sealed class CharsetFixProvider : CodeFixProvider
+internal sealed class CharsetFixProvider
+    : CodeFixProvider
 {
     public override ImmutableArray<string> FixableDiagnosticIds { get; } = [DiagnosticIds.Asca0005UnexpectedCharset];
 
@@ -57,7 +58,9 @@ internal sealed class CharsetFixProvider : CodeFixProvider
 
         if (tree is null
             || !IsUnicode(text.Encoding)
-            || document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+            || document.Project
+                .AnalyzerOptions
+                .AnalyzerConfigOptionsProvider
                 .GetOptions(tree)
                 .GetUtf8Charset() is not { } charset
         )
@@ -71,5 +74,11 @@ internal sealed class CharsetFixProvider : CodeFixProvider
     }
 
     // UTF-8, UTF-16 and UTF-32. The last two are only detected by their BOM.
-    private static bool IsUnicode(Encoding? encoding) => encoding?.CodePage is 65001 or 1200 or 1201 or 12000 or 12001;
+    private static bool IsUnicode(Encoding? encoding) =>
+        encoding?.CodePage
+            is 65001
+            or 1200
+            or 1201
+            or 12000
+            or 12001;
 }

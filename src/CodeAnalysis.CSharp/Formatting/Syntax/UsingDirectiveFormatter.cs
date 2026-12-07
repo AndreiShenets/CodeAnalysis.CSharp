@@ -26,14 +26,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// using System // import
 /// ;
 /// </code></example>
-internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSyntax>
+internal sealed class UsingDirectiveFormatter
+    : SyntaxFormatter<UsingDirectiveSyntax>
 {
     internal static UsingDirectiveFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(UsingDirectiveSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(UsingDirectiveSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        UsingDirectiveSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
@@ -52,11 +57,23 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
     protected override void ReformatLayout(UsingDirectiveSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        bool aliasMultiline = node.Alias is { } name && context.WillBeMultiline(name, includeWidth: false);
+
+        bool aliasMultiline =
+            node.Alias is { } name
+            && context.WillBeMultiline(name, includeWidth: false);
 
         List<SyntaxNodeOrToken> header = [];
 
-        foreach (SyntaxToken keyword in new[] { node.GlobalKeyword, node.UsingKeyword, node.StaticKeyword, node.UnsafeKeyword })
+        foreach (
+            SyntaxToken keyword
+            in new[]
+            {
+                node.GlobalKeyword,
+                node.UsingKeyword,
+                node.StaticKeyword,
+                node.UnsafeKeyword
+            }
+        )
         {
             if (keyword.RawKind != 0)
             {
@@ -70,24 +87,44 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
         if (node.Alias is { } alias)
         {
             uint targetIndent =
-                indent + (context.OnSameLine(node.GetFirstToken(), alias) ? 1u : 2u) + (aliasMultiline ? 1u : 0u);
+                indent
+                + (
+                    context.OnSameLine(node.GetFirstToken(), alias)
+                        ? 1u
+                        : 2u
+                )
+                + (aliasMultiline ? 1u : 0u);
 
             _ = context.ReformatBoundary(alias, node.NamespaceOrType, BoundaryLayout.Structural(targetIndent, false));
-            _ = context.ReformatBoundary(node.NamespaceOrType, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+
+            _ = context.ReformatBoundary(
+                node.NamespaceOrType,
+                node.SemicolonToken,
+                BoundaryLayout.Structural(indent, false)
+            );
 
             SyntaxToken start = node.NamespaceOrType.GetFirstToken();
 
             if (!aliasMultiline
                 && context.OnSameLine(alias, node.NamespaceOrType)
-                && context.IsMaxLineLengthExceeded(start, node))
+                && context.IsMaxLineLengthExceeded(start, node)
+            )
             {
-                _ = context.ReformatBoundary(alias, node.NamespaceOrType, BoundaryLayout.Structural(targetIndent, true));
+                _ = context.ReformatBoundary(
+                    alias,
+                    node.NamespaceOrType,
+                    BoundaryLayout.Structural(targetIndent, true)
+                );
             }
 
             return;
         }
 
-        _ = context.ReformatBoundary(node.NamespaceOrType, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+        _ = context.ReformatBoundary(
+            node.NamespaceOrType,
+            node.SemicolonToken,
+            BoundaryLayout.Structural(indent, false)
+        );
     }
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -95,7 +132,12 @@ internal sealed class UsingDirectiveFormatter : SyntaxFormatter<UsingDirectiveSy
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        parent.Alias is { } alias && child == parent.NamespaceOrType && context.IsLineLeading(child)
-            ? (alias, context.IsLineLeading(alias.EqualsToken) ? 2u : 1u)
+        parent.Alias is { } alias
+        && child == parent.NamespaceOrType
+        && context.IsLineLeading(child)
+            ? (
+                alias,
+                context.IsLineLeading(alias.EqualsToken) ? 2u : 1u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 }

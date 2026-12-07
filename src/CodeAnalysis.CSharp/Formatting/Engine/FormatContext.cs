@@ -73,12 +73,13 @@ internal sealed partial class FormatContext
         if (expression.Parent is not MemberAccessExpressionSyntax access
             || access.Expression != expression
             || !access.IsKind(SyntaxKind.SimpleMemberAccessExpression)
-            || expression is not (
-                SimpleNameSyntax
-                or AliasQualifiedNameSyntax
-                or PredefinedTypeSyntax
-                or MemberAccessExpressionSyntax
-            )
+            || expression
+                is not (
+                    SimpleNameSyntax
+                    or AliasQualifiedNameSyntax
+                    or PredefinedTypeSyntax
+                    or MemberAccessExpressionSyntax
+                )
         )
         {
             return false;
@@ -139,17 +140,32 @@ internal sealed partial class FormatContext
 
                     break;
 
-                case ForEachStatementSyntax forEach when forEach.Identifier.ValueText == name
-                    && forEach.Statement.Span.Contains(span):
+                case ForEachStatementSyntax forEach
+                when
+                    forEach.Identifier.ValueText == name
+                    && forEach.Statement
+                        .Span
+                        .Contains(span)
+                :
                     return IsDefinitelyDifferentType(forEach.Type, name);
 
-                case CatchClauseSyntax catchClause when catchClause.Declaration is { Identifier.ValueText: var catchName }
+                case CatchClauseSyntax catchClause
+                when
+                    catchClause.Declaration is { Identifier.ValueText: var catchName }
                     && catchName == name
-                    && catchClause.Block.Span.Contains(span):
+                    && catchClause.Block
+                        .Span
+                        .Contains(span)
+                :
                     return IsDefinitelyDifferentType(catchClause.Declaration.Type, name);
 
-                case UsingStatementSyntax usingStatement when usingStatement.Declaration is { } usingDecl
-                    && usingStatement.Statement.Span.Contains(span):
+                case UsingStatementSyntax usingStatement
+                when
+                    usingStatement.Declaration is { } usingDecl
+                    && usingStatement.Statement
+                        .Span
+                        .Contains(span)
+                :
                     foreach (VariableDeclaratorSyntax variable in usingDecl.Variables)
                     {
                         if (variable.Identifier.ValueText == name)
@@ -160,8 +176,11 @@ internal sealed partial class FormatContext
 
                     break;
 
-                case ForStatementSyntax forStatement when forStatement.Declaration is { } forDecl
-                    && !forDecl.Span.Contains(span):
+                case ForStatementSyntax forStatement
+                when
+                    forStatement.Declaration is { } forDecl
+                    && !forDecl.Span.Contains(span)
+                :
                     foreach (VariableDeclaratorSyntax variable in forDecl.Variables)
                     {
                         if (variable.Identifier.ValueText == name)
@@ -172,15 +191,29 @@ internal sealed partial class FormatContext
 
                     break;
 
-                case SimpleLambdaExpressionSyntax simpleLambda when simpleLambda.Body.Span.Contains(span):
-                    if (simpleLambda.Parameter.Identifier.ValueText == name)
+                case SimpleLambdaExpressionSyntax simpleLambda
+                when
+                    simpleLambda.Body
+                        .Span
+                        .Contains(span)
+                :
+                    if (simpleLambda.Parameter
+                        .Identifier
+                        .ValueText
+                        == name
+                    )
                     {
                         return false;
                     }
 
                     break;
 
-                case ParenthesizedLambdaExpressionSyntax lambda when lambda.Body.Span.Contains(span):
+                case ParenthesizedLambdaExpressionSyntax lambda
+                when
+                    lambda.Body
+                        .Span
+                        .Contains(span)
+                :
                     if (TryCheckParameters(lambda.ParameterList, name, out bool lambdaResult))
                     {
                         return lambdaResult;
@@ -188,7 +221,12 @@ internal sealed partial class FormatContext
 
                     break;
 
-                case AnonymousMethodExpressionSyntax anonymous when anonymous.Body.Span.Contains(span):
+                case AnonymousMethodExpressionSyntax anonymous
+                when
+                    anonymous.Body
+                        .Span
+                        .Contains(span)
+                :
                     if (TryCheckParameters(anonymous.ParameterList, name, out bool anonymousResult))
                     {
                         return anonymousResult;
@@ -202,8 +240,16 @@ internal sealed partial class FormatContext
                     return false;
 
                 case LocalFunctionStatementSyntax localFunc:
-                    if ((localFunc.Body?.Span.Contains(span) == true
-                            || localFunc.ExpressionBody?.Span.Contains(span) == true)
+                    if ((
+                        localFunc.Body
+                            ?.Span
+                            .Contains(span)
+                        == true
+                        || localFunc.ExpressionBody
+                            ?.Span
+                            .Contains(span)
+                            == true
+                    )
                         && TryCheckParameters(localFunc.ParameterList, name, out bool localFuncResult)
                     )
                     {
@@ -213,14 +259,30 @@ internal sealed partial class FormatContext
                     break;
 
                 case BaseMethodDeclarationSyntax method:
-                    return (method.Body?.Span.Contains(span) == true
-                            || method.ExpressionBody?.Span.Contains(span) == true)
+                    return (
+                        method.Body
+                            ?.Span
+                            .Contains(span)
+                        == true
+                        || method.ExpressionBody
+                            ?.Span
+                            .Contains(span)
+                            == true
+                    )
                         && TryCheckParameters(method.ParameterList, name, out bool methodResult)
                         && methodResult;
 
                 case IndexerDeclarationSyntax indexer:
-                    return (indexer.AccessorList?.Span.Contains(span) == true
-                            || indexer.ExpressionBody?.Span.Contains(span) == true)
+                    return (
+                        indexer.AccessorList
+                            ?.Span
+                            .Contains(span)
+                        == true
+                        || indexer.ExpressionBody
+                            ?.Span
+                            .Contains(span)
+                            == true
+                    )
                         && TryCheckParameters(indexer.ParameterList, name, out bool indexerResult)
                         && indexerResult;
 
@@ -258,9 +320,20 @@ internal sealed partial class FormatContext
                 }
             }
 
-            foreach (SingleVariableDesignationSyntax designation in statement.DescendantNodes(
-                static node => node is not (BlockSyntax or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            ).OfType<SingleVariableDesignationSyntax>())
+            foreach (
+                SingleVariableDesignationSyntax designation
+                in statement
+                    .DescendantNodes(
+                        static node
+                            => node
+                                is not (
+                                    BlockSyntax
+                                    or AnonymousFunctionExpressionSyntax
+                                    or LocalFunctionStatementSyntax
+                                )
+                    )
+                    .OfType<SingleVariableDesignationSyntax>()
+            )
             {
                 locals[designation.Identifier.ValueText] = (0, null);
             }
@@ -280,7 +353,8 @@ internal sealed partial class FormatContext
                 if (parameter.Identifier.ValueText == name)
                 {
                     isDefinitelyDifferent =
-                        parameter.Type is not null && IsDefinitelyDifferentType(parameter.Type, name);
+                        parameter.Type is not null
+                        && IsDefinitelyDifferentType(parameter.Type, name);
 
                     return true;
                 }
@@ -303,7 +377,13 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        if (type is PredefinedTypeSyntax or ArrayTypeSyntax or TupleTypeSyntax or PointerTypeSyntax or FunctionPointerTypeSyntax)
+        if (type
+            is PredefinedTypeSyntax
+            or ArrayTypeSyntax
+            or TupleTypeSyntax
+            or PointerTypeSyntax
+            or FunctionPointerTypeSyntax
+        )
         {
             return true;
         }
@@ -313,17 +393,29 @@ internal sealed partial class FormatContext
             {
                 IdentifierNameSyntax id => id.Identifier.ValueText,
                 GenericNameSyntax generic => generic.Identifier.ValueText,
-                QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
-                AliasQualifiedNameSyntax aliasQualified => aliasQualified.Name.Identifier.ValueText,
+
+                QualifiedNameSyntax qualified =>
+                    qualified.Right
+                        .Identifier
+                        .ValueText,
+
+                AliasQualifiedNameSyntax aliasQualified =>
+                    aliasQualified.Name
+                        .Identifier
+                        .ValueText,
+
                 _ => null
             };
 
-        if (typeSimpleName is null || typeSimpleName == variableName)
+        if (typeSimpleName is null
+            || typeSimpleName == variableName
+        )
         {
             return false;
         }
 
-        return !IsUsingAlias(typeSimpleName) && !IsUsingAlias(variableName);
+        return !IsUsingAlias(typeSimpleName)
+            && !IsUsingAlias(variableName);
     }
 
     private bool IsUsingAlias(string name)
@@ -332,9 +424,15 @@ internal sealed partial class FormatContext
         {
             _usingAliasesScanned = true;
 
-            foreach (SyntaxNode container in Root.DescendantNodesAndSelf(
-                static node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax
-            ))
+            foreach (
+                SyntaxNode container
+                in Root.DescendantNodesAndSelf(
+                    static node =>
+                        node
+                            is CompilationUnitSyntax
+                            or BaseNamespaceDeclarationSyntax
+                )
+            )
             {
                 SyntaxList<UsingDirectiveSyntax> usings =
                     container switch
@@ -355,7 +453,9 @@ internal sealed partial class FormatContext
 
             foreach (SyntaxTree tree in _semanticModel.Compilation.SyntaxTrees)
             {
-                if (tree == Root.SyntaxTree || tree.GetRoot(CancellationToken) is not CompilationUnitSyntax unit)
+                if (tree == Root.SyntaxTree
+                    || tree.GetRoot(CancellationToken) is not CompilationUnitSyntax unit
+                )
                 {
                     continue;
                 }
@@ -372,16 +472,21 @@ internal sealed partial class FormatContext
             }
         }
 
-        return _usingAliasNames is not null && _usingAliasNames.Contains(name);
+        return _usingAliasNames is not null
+            && _usingAliasNames.Contains(name);
     }
 
     /// <summary>Returns a part's first token with text, in O(log N) for nodes.</summary>
     internal SyntaxToken FirstToken(SyntaxNodeOrToken part) =>
-        part.IsToken ? part.AsToken() : _gaps.GetFirstToken(part.AsNode()!);
+        part.IsToken
+            ? part.AsToken()
+            : _gaps.GetFirstToken(part.AsNode()!);
 
     /// <summary>Returns a part's last token with text, in O(log N) for nodes.</summary>
     internal SyntaxToken LastToken(SyntaxNodeOrToken part) =>
-        part.IsToken ? part.AsToken() : _gaps.GetLastToken(part.AsNode()!);
+        part.IsToken
+            ? part.AsToken()
+            : _gaps.GetLastToken(part.AsNode()!);
 
     /// <summary>Returns the token before <paramref name="token"/> in the file, or default at its start.</summary>
     internal SyntaxToken PreviousToken(SyntaxToken token)

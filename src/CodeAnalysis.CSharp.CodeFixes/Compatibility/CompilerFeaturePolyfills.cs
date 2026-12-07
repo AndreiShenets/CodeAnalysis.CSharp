@@ -3,13 +3,23 @@
 
 namespace System.Runtime.CompilerServices
 {
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Field | AttributeTargets.Property, Inherited = false)]
-    internal sealed class RequiredMemberAttribute : Attribute
+    [
+        AttributeUsage(
+            AttributeTargets.Class
+            | AttributeTargets.Struct
+            | AttributeTargets.Field
+            | AttributeTargets.Property,
+            Inherited = false
+        )
+    ]
+    internal sealed class RequiredMemberAttribute
+        : Attribute
     {
     }
 
     [AttributeUsage(AttributeTargets.All, Inherited = false)]
-    internal sealed class CompilerFeatureRequiredAttribute : Attribute
+    internal sealed class CompilerFeatureRequiredAttribute
+        : Attribute
     {
         public CompilerFeatureRequiredAttribute(string featureName)
         {
@@ -28,13 +38,21 @@ namespace System.Runtime.CompilerServices
 
 namespace System.Diagnostics.CodeAnalysis
 {
-    [AttributeUsage(AttributeTargets.Constructor | AttributeTargets.Method, Inherited = false)]
-    internal sealed class SetsRequiredMembersAttribute : Attribute
+    [
+        AttributeUsage(
+            AttributeTargets.Constructor
+            | AttributeTargets.Method,
+            Inherited = false
+        )
+    ]
+    internal sealed class SetsRequiredMembersAttribute
+        : Attribute
     {
     }
 
     [AttributeUsage(AttributeTargets.Parameter, Inherited = false)]
-    internal sealed class NotNullWhenAttribute : Attribute
+    internal sealed class NotNullWhenAttribute
+        : Attribute
     {
         public NotNullWhenAttribute(bool returnValue)
         {

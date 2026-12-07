@@ -31,7 +31,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// <c>when x &gt; 9 &amp;&amp; x &lt; 99:</c> to its own line at level 3.
 /// <c>case   int a  when a &gt; 99  :</c> is unchanged.
 /// </example>
-internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatternSwitchLabelSyntax>
+internal sealed class CasePatternSwitchLabelFormatter
+    : SyntaxFormatter<CasePatternSwitchLabelSyntax>
 {
     internal static CasePatternSwitchLabelFormatter Instance { get; } = new();
 
@@ -61,7 +62,10 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
     {
         uint indent = context.GetBaseline(node);
         bool multilinePattern = context.WillBeMultiline(node.Pattern);
-        bool separatePattern = multilinePattern || !context.OnSameLine(node.Keyword, node.Pattern);
+
+        bool separatePattern =
+            multilinePattern
+            || !context.OnSameLine(node.Keyword, node.Pattern);
 
         _ = context.ReformatBoundary(
             node.Keyword,

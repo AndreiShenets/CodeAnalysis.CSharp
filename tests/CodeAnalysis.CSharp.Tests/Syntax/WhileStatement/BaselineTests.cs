@@ -32,13 +32,24 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        WhileStatementSyntax statement = (WhileStatementSyntax)method.Body!.Statements[0];
-        WhileStatementSyntax braced = (WhileStatementSyntax)method.Body!.Statements[1];
+
+        WhileStatementSyntax statement =
+            (WhileStatementSyntax)method.Body
+                !.Statements[0];
+
+        WhileStatementSyntax braced =
+            (WhileStatementSyntax)method.Body
+                !.Statements[1];
+
         BlockSyntax body = (BlockSyntax)braced.Statement;
 
         await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(body)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(body.Statements[0])).IsEqualTo(3u);
@@ -67,9 +78,16 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
     }
 }

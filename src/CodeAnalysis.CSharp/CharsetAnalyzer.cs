@@ -12,7 +12,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// so not while typing: the Roslyn language server gives every open file a UTF-8 encoding with a BOM (dotnet/roslyn#63583).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-internal sealed class CharsetAnalyzer : DiagnosticAnalyzer
+internal sealed class CharsetAnalyzer
+    : DiagnosticAnalyzer
 {
     private static readonly ImmutableArray<DiagnosticDescriptor> StaticSupportedDiagnostics =
         [DiagnosticRules.UnexpectedCharset];
@@ -31,9 +32,16 @@ internal sealed class CharsetAnalyzer : DiagnosticAnalyzer
     {
         foreach (SyntaxTree tree in context.Compilation.SyntaxTrees)
         {
-            string? charset = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree).GetUtf8Charset();
+            string? charset =
+                context.Options
+                    .AnalyzerConfigOptionsProvider
+                    .GetOptions(tree)
+                    .GetUtf8Charset();
 
-            if (charset is null || tree.Encoding is not { } encoding || encoding.Matches(charset))
+            if (charset is null
+                || tree.Encoding is not { } encoding
+                || encoding.Matches(charset)
+            )
             {
                 continue;
             }

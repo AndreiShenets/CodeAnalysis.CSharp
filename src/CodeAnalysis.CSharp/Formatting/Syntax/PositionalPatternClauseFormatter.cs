@@ -22,7 +22,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             Point(1, 2)
 /// </code></example>
-internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<PositionalPatternClauseSyntax>
+internal sealed class PositionalPatternClauseFormatter
+    : SyntaxFormatter<PositionalPatternClauseSyntax>
 {
     internal static PositionalPatternClauseFormatter Instance { get; } = new();
 
@@ -58,7 +59,11 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
         );
     }
 
-    protected override bool WillBeMultiline(PositionalPatternClauseSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PositionalPatternClauseSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenParenToken,
             node.Subpatterns.GetWithSeparators(),
@@ -69,7 +74,8 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
             node.Subpatterns.Count > 0
             && (
                 context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
-                || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
+                || node.Subpatterns
+                    .Any(entry => context.WillBeMultiline(entry, includeWidth))
             )
         );
 
@@ -78,7 +84,9 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.CloseParenToken ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.CloseParenToken
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 
     private const uint CompactTextLimit = 50;
 }

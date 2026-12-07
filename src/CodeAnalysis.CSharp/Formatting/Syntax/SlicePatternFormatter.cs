@@ -14,7 +14,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///         bool a = items is [1, .. var rest];
 /// </code></example>
-internal sealed class SlicePatternFormatter : SyntaxFormatter<SlicePatternSyntax>
+internal sealed class SlicePatternFormatter
+    : SyntaxFormatter<SlicePatternSyntax>
 {
     internal static SlicePatternFormatter Instance { get; } = new();
 
@@ -53,5 +54,8 @@ internal sealed class SlicePatternFormatter : SyntaxFormatter<SlicePatternSyntax
 
     protected override bool WillBeMultiline(SlicePatternSyntax node, FormatContext context, bool includeWidth) =>
         node.Pattern is { } pattern
-        && (context.StaysSeparated(node.DotDotToken, pattern) || context.WillBeMultiline(pattern, includeWidth));
+        && (
+            context.StaysSeparated(node.DotDotToken, pattern)
+            || context.WillBeMultiline(pattern, includeWidth)
+        );
 }

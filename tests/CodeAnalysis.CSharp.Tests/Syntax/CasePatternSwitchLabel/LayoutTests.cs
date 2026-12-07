@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CasePatternSwitchLabel;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_inline_and_separated_parts_at_label_baselines() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -61,16 +63,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_multiline_pattern_starts_below_keyword_and_colon_uses_label_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -110,16 +114,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_predicted_multiline_pattern_starts_below_keyword_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -192,17 +198,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Separated or multiline pattern followed by when clause"
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Separated or multiline pattern followed by when clause"
+        )
+    ]
     public Task Fix_separated_or_multiline_pattern_moves_when_clause_to_label_baseline_keeping_colon_after_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -247,17 +255,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_separated_when_clause_uses_label_baseline_and_colon_joins_back_without_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -294,17 +304,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Multiline when clause"
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            ExplicitUniqueAttribute = "Multiline when clause"
+        )
+    ]
     public Task Fix_multiline_when_clause_starts_at_label_baseline_and_puts_colon_on_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -342,15 +354,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_missing_whitespace_between_case_pattern_filter_and_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -382,15 +396,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_between_case_pattern_filter_and_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -428,15 +444,17 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_joinable_pattern_break_keeps_label_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -477,17 +495,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(CasePatternSwitchLabelSyntax),
-        typeof(SwitchSectionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above
-    )]
+    [
+        TestArea(
+            typeof(CasePatternSwitchLabelSyntax),
+            typeof(SwitchSectionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above
+        )
+    ]
     public Task Fix_joinable_name_colon_break_places_property_pattern_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class P

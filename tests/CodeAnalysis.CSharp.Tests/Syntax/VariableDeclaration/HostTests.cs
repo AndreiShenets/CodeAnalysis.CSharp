@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.VariableDeclaration;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(VariableDeclarationSyntax),
-        typeof(EventFieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclarationSyntax),
+            typeof(EventFieldDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.EntryCount,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_event_field_declarators_chop_at_event_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -37,16 +39,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclarationSyntax),
-        typeof(LocalDeclarationStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclarationSyntax),
+            typeof(LocalDeclarationStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.EntryCount,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_local_declarators_chop_at_statement_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -71,16 +75,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(VariableDeclarationSyntax),
-        typeof(ForStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(VariableDeclarationSyntax),
+            typeof(ForStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.EntryCount,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_for_declarators_chop_at_statement_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

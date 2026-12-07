@@ -25,7 +25,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// An already chopped <c>default:</c> followed by <c>return;</c> one level in is unchanged.
 /// </example>
-internal sealed class SwitchSectionFormatter : SyntaxFormatter<SwitchSectionSyntax>
+internal sealed class SwitchSectionFormatter
+    : SyntaxFormatter<SwitchSectionSyntax>
 {
     internal static SwitchSectionFormatter Instance { get; } = new();
 
@@ -84,8 +85,12 @@ internal sealed class SwitchSectionFormatter : SyntaxFormatter<SwitchSectionSynt
         child.Kind() switch
         {
             SyntaxKind.Block => (parent, 1u),
-            SyntaxKind.CaseSwitchLabel or SyntaxKind.CasePatternSwitchLabel or SyntaxKind.DefaultSwitchLabel
+
+            SyntaxKind.CaseSwitchLabel
+            or SyntaxKind.CasePatternSwitchLabel
+            or SyntaxKind.DefaultSwitchLabel
                 => (parent, 0u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 }

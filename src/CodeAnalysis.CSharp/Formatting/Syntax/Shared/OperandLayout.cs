@@ -65,7 +65,8 @@ internal static class OperandLayout
 
     /// <summary>Joins a whitespace-only break before a list opener with no separator: <c>M</c> / <c>()</c> → <c>M()</c>.</summary>
     internal static bool JoinListOpener(this FormatContext context, SyntaxNodeOrToken previous, SyntaxNode? list) =>
-        list is not null && context.JoinWhitespaceOnly(previous, list, InlineSeparator.None);
+        list is not null
+        && context.JoinWhitespaceOnly(previous, list, InlineSeparator.None);
 
     /// <summary>Joins whitespace-only breaks on both sides of a name separator such as <c>.</c> or <c>::</c>.</summary>
     internal static bool JoinSeparatorBoundaries(

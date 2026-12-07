@@ -9,18 +9,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AttributeList;
 public partial class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(EnumDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(EnumDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_enum_declaration_sequence() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)]
@@ -34,19 +37,22 @@ public partial class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        FinalNewline = FinalNewline.Absent
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            FinalNewline = FinalNewline.Absent
+        )
+    ]
     public Task Fix_assembly_and_module_sequence_at_eof_without_final_newline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[assembly: System.CLSCompliant(false)][module:
@@ -61,18 +67,21 @@ public partial class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_compilation_unit_sequence_with_following_member() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓using System;
@@ -90,17 +99,19 @@ public partial class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        FinalNewline = FinalNewline.Absent
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            FinalNewline = FinalNewline.Absent
+        )
+    ]
     public Task No_diagnostic_for_short_assembly_and_module_sequence_at_eof() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -110,18 +121,21 @@ public partial class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(MemberDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(MemberDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_declaration_threshold_separates_attributes_in_member_and_delegate_hosts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 using System;

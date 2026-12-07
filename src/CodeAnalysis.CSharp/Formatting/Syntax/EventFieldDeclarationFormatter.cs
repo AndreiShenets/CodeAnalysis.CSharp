@@ -33,7 +33,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     [System.Obsolete] public   event System.Action E  ;
 /// }
 /// </code></example>
-internal sealed class EventFieldDeclarationFormatter : SyntaxFormatter<EventFieldDeclarationSyntax>
+internal sealed class EventFieldDeclarationFormatter
+    : SyntaxFormatter<EventFieldDeclarationSyntax>
 {
     internal static EventFieldDeclarationFormatter Instance { get; } = new();
 
@@ -79,17 +80,25 @@ internal sealed class EventFieldDeclarationFormatter : SyntaxFormatter<EventFiel
 
             ReformatStructure(node, context, indentCount);
         }
-
     }
 
     private static void ReformatStructure(EventFieldDeclarationSyntax node, FormatContext context, uint indentCount)
     {
-        _ = context.ReformatBoundaries([.. node.Modifiers, node.EventKeyword, node.Declaration], BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            [
+                .. node.Modifiers,
+                node.EventKeyword,
+                node.Declaration
+            ],
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
 
-        _ = context.ReformatBoundaries([node.Declaration, node.SemicolonToken], BoundaryLayout.Structural(indentCount, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            [node.Declaration, node.SemicolonToken],
+            BoundaryLayout.Structural(indentCount, breakRequired: false)
+        );
 
         _ = context.ReformatAttributeSequence(node, indentCount);
-
     }
 
     private static SyntaxToken GetFirstHeaderToken(EventFieldDeclarationSyntax node) =>
@@ -97,7 +106,12 @@ internal sealed class EventFieldDeclarationFormatter : SyntaxFormatter<EventFiel
             ? node.Modifiers[0]
             : node.EventKeyword;
 
-    private static bool CanWrap(EventFieldDeclarationSyntax node, FormatContext context, SyntaxToken first, uint indentCount)
+    private static bool CanWrap(
+        EventFieldDeclarationSyntax node,
+        FormatContext context,
+        SyntaxToken first,
+        uint indentCount
+    )
     {
         if (!context.OnSameLine(first.GetPreviousToken(), first)
             || !context.IsMaxLineLengthExceeded(first, node)
@@ -118,13 +132,25 @@ internal sealed class EventFieldDeclarationFormatter : SyntaxFormatter<EventFiel
         return context.IsMaxLineLengthExceeded(first, node, lineIndentCount);
     }
 
-    private static bool ReformatBreakBefore(FormatContext context, SyntaxNodeOrToken previous, SyntaxNodeOrToken next, uint indentCount) =>
-        context.ReformatBoundaries([previous, next], BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true));
+    private static bool ReformatBreakBefore(
+        FormatContext context,
+        SyntaxNodeOrToken previous,
+        SyntaxNodeOrToken next,
+        uint indentCount
+    ) =>
+        context.ReformatBoundaries(
+            [previous, next],
+            BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true)
+        );
 
     protected override void NormalizeInlineSpacing(EventFieldDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(EventFieldDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        EventFieldDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.EventKeyword) => InlineSeparator.Space,

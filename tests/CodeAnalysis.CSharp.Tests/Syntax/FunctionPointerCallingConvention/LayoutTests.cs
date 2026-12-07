@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.FunctionPointerCallingC
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(FunctionPointerCallingConventionSyntax),
-        typeof(FunctionPointerTypeSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerCallingConventionSyntax),
+            typeof(FunctionPointerTypeSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task No_diagnostic_for_attached_and_guarded_convention_lists() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
@@ -35,19 +37,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FunctionPointerCallingConventionSyntax),
-        typeof(FunctionPointerTypeSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerCallingConventionSyntax),
+            typeof(FunctionPointerTypeSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_whitespace_only_break_joins_and_guarded_list_uses_baseline_plus_one_without_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -73,17 +78,20 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FunctionPointerCallingConventionSyntax),
-        typeof(FunctionPointerTypeSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(FunctionPointerCallingConventionSyntax),
+            typeof(FunctionPointerTypeSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_at_unmanaged_list_opener() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

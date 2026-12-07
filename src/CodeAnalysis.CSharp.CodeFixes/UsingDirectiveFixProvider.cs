@@ -18,7 +18,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 /// Fixes the usings that diagnostics mark with one batch of text changes per document. Only reported usings change,
 /// so suppressed ones stay.
 /// </summary>
-internal abstract class UsingDirectiveFixProvider(string diagnosticId, string title) : CodeFixProvider
+internal abstract class UsingDirectiveFixProvider(string diagnosticId, string title)
+    : CodeFixProvider
 {
     public sealed override ImmutableArray<string> FixableDiagnosticIds { get; } = [diagnosticId];
 
@@ -71,7 +72,9 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
         SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
         string lineEnding =
-            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+            document.Project
+                .AnalyzerOptions
+                .AnalyzerConfigOptionsProvider
                 .GetOptions(root.SyntaxTree)
                 .ToFormattingOptions()
                 .GetLineEnding(root, cancellationToken);
@@ -81,13 +84,14 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
                 .Select(diagnostic => root.FindUsing(diagnostic.Location.SourceSpan))
                 .OfType<UsingDirectiveSyntax>()
                 .GroupBy(static directive => directive.Parent!)
-                .SelectMany(list =>
-                    GetChanges(
-                        list.Key.GetUsings(),
-                        new HashSet<UsingDirectiveSyntax>(list),
-                        text,
-                        lineEnding
-                    )
+                .SelectMany(
+                    list =>
+                        GetChanges(
+                            list.Key.GetUsings(),
+                            new HashSet<UsingDirectiveSyntax>(list),
+                            text,
+                            lineEnding
+                        )
                 )
                 .OrderBy(static change => change.Span.Start);
 

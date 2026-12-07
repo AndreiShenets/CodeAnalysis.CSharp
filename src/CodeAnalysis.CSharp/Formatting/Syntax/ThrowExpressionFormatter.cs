@@ -22,7 +22,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             ?? throw new System.Exception();
 /// </code></example>
-internal sealed class ThrowExpressionFormatter : SyntaxFormatter<ThrowExpressionSyntax>
+internal sealed class ThrowExpressionFormatter
+    : SyntaxFormatter<ThrowExpressionSyntax>
 {
     internal static ThrowExpressionFormatter Instance { get; } = new();
 

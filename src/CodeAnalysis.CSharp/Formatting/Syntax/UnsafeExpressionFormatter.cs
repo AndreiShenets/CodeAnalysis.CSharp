@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         unsafe (*p)
 /// </code></example>
-internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressionSyntax>
+internal sealed class UnsafeExpressionFormatter
+    : SyntaxFormatter<UnsafeExpressionSyntax>
 {
     internal static UnsafeExpressionFormatter Instance { get; } = new();
 
@@ -47,7 +48,12 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
         };
 
     protected override void Join(UnsafeExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression], InlineSeparator.Space);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression],
+            InlineSeparator.Space
+        );
 
     protected override void ReformatLayout(UnsafeExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -72,5 +78,11 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

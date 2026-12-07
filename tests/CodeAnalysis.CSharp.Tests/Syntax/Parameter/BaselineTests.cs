@@ -34,9 +34,19 @@ public class BaselineTests
         ParameterSyntax inline = list.Parameters[1];
 
         await Assert.That(baselines.GetBaseline(separated)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(separated.AttributeLists[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(separated.Modifiers[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(separated.Modifiers[1])).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(separated.AttributeLists[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(separated.Modifiers[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(separated.Modifiers[1]))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(separated.Type)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(separated.Identifier)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(separated.Default)).IsEqualTo(3u);

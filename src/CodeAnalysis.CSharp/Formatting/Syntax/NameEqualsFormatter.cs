@@ -26,7 +26,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged: inline spacing is preserved):
 /// using Text  =  System.String;
 /// </code></example>
-internal sealed class NameEqualsFormatter : SyntaxFormatter<NameEqualsSyntax>
+internal sealed class NameEqualsFormatter
+    : SyntaxFormatter<NameEqualsSyntax>
 {
     internal static NameEqualsFormatter Instance { get; } = new();
 

@@ -20,14 +20,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged: the compact line fits):
 /// [assembly: System.CLSCompliant(true)]
 /// </code></example>
-internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSyntax>
+internal sealed class AttributeListFormatter
+    : SyntaxFormatter<AttributeListSyntax>
 {
     internal static AttributeListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AttributeListSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(AttributeListSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        AttributeListSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
@@ -60,7 +65,13 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
     {
         if (NormalizeOnce(node, context, indent, expanded))
         {
-            _ = NormalizeOnce(node, context, indent, expanded || context.WillBeMultiline(node, includeWidth: false));
+            _ = NormalizeOnce(
+                node,
+                context,
+                indent,
+                expanded
+                || context.WillBeMultiline(node, includeWidth: false)
+            );
         }
     }
 
@@ -80,7 +91,12 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
-            changed |= context.ReformatBoundary(previous, part, BoundaryLayout.Structural(entryIndent, expanded && part.IsNode));
+            changed |=
+                context.ReformatBoundary(
+                    previous,
+                    part,
+                    BoundaryLayout.Structural(entryIndent, expanded && part.IsNode)
+                );
 
             previous = part;
         }
@@ -89,11 +105,15 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
             previous,
             node.CloseBracketToken,
             BoundaryLayout.Structural(indent, expanded).WithCommentIndent(indent + 1)
-        ) || changed;
+        )
+            || changed;
     }
 
     private static uint GetEntryOffset(AttributeListSyntax node, FormatContext context) =>
-        node.Target is { } target && !context.OnSameLine(node.OpenBracketToken, target.Identifier) ? 2u : 1u;
+        node.Target is { } target
+        && !context.OnSameLine(node.OpenBracketToken, target.Identifier)
+            ? 2u
+            : 1u;
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         AttributeListSyntax parent,

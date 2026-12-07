@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BracketedParameterList;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 49,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 49,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_list_line_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(49)
@@ -36,19 +38,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 48,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 48,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_list_one_above_limit_chops_before_header_parts_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
@@ -75,19 +80,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 22,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 22,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_name_moves_when_prefix_through_opener_exceeds_limit_then_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """
@@ -115,19 +123,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_overlong_multiline_opener_line_moves_name_and_list_rebaselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -151,19 +162,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 45,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(BracketedParameterListSyntax),
+            typeof(IndexerDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 45,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_compact_accessor_list_expands_before_list_chops_only_if_still_over_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """

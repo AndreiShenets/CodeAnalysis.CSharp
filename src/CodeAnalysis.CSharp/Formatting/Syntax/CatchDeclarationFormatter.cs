@@ -28,7 +28,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         )
 /// </code>
 /// </example>
-internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarationSyntax>
+internal sealed class CatchDeclarationFormatter
+    : SyntaxFormatter<CatchDeclarationSyntax>
 {
     internal static CatchDeclarationFormatter Instance { get; } = new();
 
@@ -61,9 +62,19 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
         bool multilineType = context.WillBeMultiline(node.Type);
         bool hasName = node.Identifier.RawKind != 0;
         SyntaxToken typeStart = node.Type.GetFirstToken();
-        SyntaxToken last = hasName ? node.Identifier : node.Type.GetLastToken();
 
-        bool multiline = multilineType || (hasName && !context.OnSameLine(node.Type, node.Identifier));
+        SyntaxToken last =
+            hasName
+                ? node.Identifier
+                : node.Type.GetLastToken();
+
+        bool multiline =
+            multilineType
+            || (
+                hasName
+                && !context.OnSameLine(node.Type, node.Identifier)
+            );
+
         bool closerBreak = !context.OnSameLine(last, node.CloseParenToken);
 
         _ = context.ReformatBoundary(
@@ -92,7 +103,8 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
         if (!leading
             && headerInline
             && !context.FollowsNarrowLeftPart(typeStart)
-            && context.IsMaxLineLengthExceeded(node.OpenParenToken))
+            && context.IsMaxLineLengthExceeded(node.OpenParenToken)
+        )
         {
             _ = context.ReformatBoundary(
                 node.OpenParenToken,

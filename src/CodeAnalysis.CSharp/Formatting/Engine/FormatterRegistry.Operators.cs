@@ -59,20 +59,97 @@ internal static partial class FormatterRegistry
             )
         );
 
-        registrations.Add((ConditionalExpressionFormatter.Instance, [SyntaxKind.ConditionalExpression]));
-        registrations.Add((CastExpressionFormatter.Instance, [SyntaxKind.CastExpression]));
-        registrations.Add((AwaitExpressionFormatter.Instance, [SyntaxKind.AwaitExpression]));
-        registrations.Add((ParenthesizedExpressionFormatter.Instance, [SyntaxKind.ParenthesizedExpression]));
+        registrations.Add(
+            (
+                ConditionalExpressionFormatter.Instance,
+                [SyntaxKind.ConditionalExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                CastExpressionFormatter.Instance,
+                [SyntaxKind.CastExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                AwaitExpressionFormatter.Instance,
+                [SyntaxKind.AwaitExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                ParenthesizedExpressionFormatter.Instance,
+                [SyntaxKind.ParenthesizedExpression]
+            )
+        );
+
 #pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-        registrations.Add((UnsafeExpressionFormatter.Instance, [SyntaxKind.UnsafeExpression]));
+
+        registrations.Add(
+            (
+                UnsafeExpressionFormatter.Instance,
+                [SyntaxKind.UnsafeExpression]
+            )
+        );
+
 #pragma warning restore RSEXPERIMENTAL006
-        registrations.Add((CheckedExpressionFormatter.Instance, [SyntaxKind.CheckedExpression, SyntaxKind.UncheckedExpression]));
-        registrations.Add((SizeOfExpressionFormatter.Instance, [SyntaxKind.SizeOfExpression]));
-        registrations.Add((TypeOfExpressionFormatter.Instance, [SyntaxKind.TypeOfExpression]));
-        registrations.Add((DefaultExpressionFormatter.Instance, [SyntaxKind.DefaultExpression]));
-        registrations.Add((MakeRefExpressionFormatter.Instance, [SyntaxKind.MakeRefExpression]));
-        registrations.Add((RefTypeExpressionFormatter.Instance, [SyntaxKind.RefTypeExpression]));
-        registrations.Add((RefValueExpressionFormatter.Instance, [SyntaxKind.RefValueExpression]));
+
+        registrations.Add(
+            (
+                CheckedExpressionFormatter.Instance,
+                [
+                    SyntaxKind.CheckedExpression,
+                    SyntaxKind.UncheckedExpression
+                ]
+            )
+        );
+
+        registrations.Add(
+            (
+                SizeOfExpressionFormatter.Instance,
+                [SyntaxKind.SizeOfExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                TypeOfExpressionFormatter.Instance,
+                [SyntaxKind.TypeOfExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                DefaultExpressionFormatter.Instance,
+                [SyntaxKind.DefaultExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                MakeRefExpressionFormatter.Instance,
+                [SyntaxKind.MakeRefExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                RefTypeExpressionFormatter.Instance,
+                [SyntaxKind.RefTypeExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                RefValueExpressionFormatter.Instance,
+                [SyntaxKind.RefValueExpression]
+            )
+        );
+
         registrations.Add(
             (
                 PrefixUnaryExpressionFormatter.Instance,
@@ -101,9 +178,27 @@ internal static partial class FormatterRegistry
             )
         );
 
-        registrations.Add((RangeExpressionFormatter.Instance, [SyntaxKind.RangeExpression]));
-        registrations.Add((RefExpressionFormatter.Instance, [SyntaxKind.RefExpression]));
-        registrations.Add((ThrowExpressionFormatter.Instance, [SyntaxKind.ThrowExpression]));
+        registrations.Add(
+            (
+                RangeExpressionFormatter.Instance,
+                [SyntaxKind.RangeExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                RefExpressionFormatter.Instance,
+                [SyntaxKind.RefExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                ThrowExpressionFormatter.Instance,
+                [SyntaxKind.ThrowExpression]
+            )
+        );
+
         registrations.Add(
             (
                 LiteralExpressionFormatter.Instance,
@@ -121,14 +216,67 @@ internal static partial class FormatterRegistry
             )
         );
 
-        registrations.Add((InterpolatedStringExpressionFormatter.Instance, [SyntaxKind.InterpolatedStringExpression]));
-        registrations.Add((InterpolationFormatter.Instance, [SyntaxKind.Interpolation]));
-        registrations.Add((InterpolationAlignmentClauseFormatter.Instance, [SyntaxKind.InterpolationAlignmentClause]));
-        registrations.Add((ParenthesizedLambdaExpressionFormatter.Instance, [SyntaxKind.ParenthesizedLambdaExpression]));
-        registrations.Add((SimpleLambdaExpressionFormatter.Instance, [SyntaxKind.SimpleLambdaExpression]));
-        registrations.Add((AnonymousMethodExpressionFormatter.Instance, [SyntaxKind.AnonymousMethodExpression]));
-        registrations.Add((SwitchExpressionFormatter.Instance, [SyntaxKind.SwitchExpression]));
-        registrations.Add((SwitchExpressionArmFormatter.Instance, [SyntaxKind.SwitchExpressionArm]));
-        registrations.Add((IsPatternExpressionFormatter.Instance, [SyntaxKind.IsPatternExpression]));
+        registrations.Add(
+            (
+                InterpolatedStringExpressionFormatter.Instance,
+                [SyntaxKind.InterpolatedStringExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                InterpolationFormatter.Instance,
+                [SyntaxKind.Interpolation]
+            )
+        );
+
+        registrations.Add(
+            (
+                InterpolationAlignmentClauseFormatter.Instance,
+                [SyntaxKind.InterpolationAlignmentClause]
+            )
+        );
+
+        registrations.Add(
+            (
+                ParenthesizedLambdaExpressionFormatter.Instance,
+                [SyntaxKind.ParenthesizedLambdaExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                SimpleLambdaExpressionFormatter.Instance,
+                [SyntaxKind.SimpleLambdaExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                AnonymousMethodExpressionFormatter.Instance,
+                [SyntaxKind.AnonymousMethodExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                SwitchExpressionFormatter.Instance,
+                [SyntaxKind.SwitchExpression]
+            )
+        );
+
+        registrations.Add(
+            (
+                SwitchExpressionArmFormatter.Instance,
+                [SyntaxKind.SwitchExpressionArm]
+            )
+        );
+
+        registrations.Add(
+            (
+                IsPatternExpressionFormatter.Instance,
+                [SyntaxKind.IsPatternExpression]
+            )
+        );
     }
 }

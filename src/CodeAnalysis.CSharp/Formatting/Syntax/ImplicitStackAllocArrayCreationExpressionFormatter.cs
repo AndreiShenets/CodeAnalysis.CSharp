@@ -21,11 +21,15 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         stackalloc [] { 1, 2 }
 /// </code></example>
-internal sealed class ImplicitStackAllocArrayCreationExpressionFormatter : SyntaxFormatter<ImplicitStackAllocArrayCreationExpressionSyntax>
+internal sealed class ImplicitStackAllocArrayCreationExpressionFormatter
+    : SyntaxFormatter<ImplicitStackAllocArrayCreationExpressionSyntax>
 {
     internal static ImplicitStackAllocArrayCreationExpressionFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(ImplicitStackAllocArrayCreationExpressionSyntax node, FormatContext context) =>
+    protected override void NormalizeInlineSpacing(
+        ImplicitStackAllocArrayCreationExpressionSyntax node,
+        FormatContext context
+    ) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
     protected override void Join(ImplicitStackAllocArrayCreationExpressionSyntax node, FormatContext context)
@@ -56,7 +60,11 @@ internal sealed class ImplicitStackAllocArrayCreationExpressionFormatter : Synta
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
 
-    protected override bool WillBeMultiline(ImplicitStackAllocArrayCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ImplicitStackAllocArrayCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
         || context.WillBeMultiline(node.Initializer, includeWidth);
 
@@ -65,13 +73,15 @@ internal sealed class ImplicitStackAllocArrayCreationExpressionFormatter : Synta
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child switch
-        {
-            _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
-            _ when child.Is(parent.CloseBracketToken) => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child switch
+            {
+                _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
+                _ when child.Is(parent.CloseBracketToken) => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ImplicitStackAllocArrayCreationExpressionSyntax node,

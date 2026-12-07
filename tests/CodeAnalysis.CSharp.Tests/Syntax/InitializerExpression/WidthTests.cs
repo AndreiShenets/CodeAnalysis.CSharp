@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.InitializerExpression;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_array_and_collection_length_boundary_without_count_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -39,16 +41,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_three_array_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -72,16 +76,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(ImplicitObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(ImplicitObjectCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_three_collection_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -110,16 +116,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(ObjectCreationExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_three_object_with_and_complex_element_entries_at_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -161,16 +169,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(ObjectCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_four_object_entries_or_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -237,16 +247,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(InitializerExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(InitializerExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_four_complex_element_entries_or_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -305,17 +317,19 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 23,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 23,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_body_at_maximum_width() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(23)
@@ -330,19 +344,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 22,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 22,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_overlong_compact_body_expands_in_one_step() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """
@@ -366,16 +383,18 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(InitializerExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_joinable_entry_break_in_overwidth_array_initializer_expands_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

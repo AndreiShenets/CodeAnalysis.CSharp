@@ -37,8 +37,15 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(pattern)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(pattern.PositionalPatternClause)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(pattern.PropertyPatternClause)).IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(pattern.PositionalPatternClause))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(pattern.PropertyPatternClause))
+            .IsEqualTo(4u);
+
         await Assert.That(baselines.GetBaseline(pattern.Designation)).IsEqualTo(4u);
     }
 }

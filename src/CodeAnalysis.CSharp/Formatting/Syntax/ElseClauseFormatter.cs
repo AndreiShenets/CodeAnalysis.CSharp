@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>else // note</c> followed by a nested if keeps the comment and places <c>if</c> at level 3.
 /// </example>
-internal sealed class ElseClauseFormatter : SyntaxFormatter<ElseClauseSyntax>
+internal sealed class ElseClauseFormatter
+    : SyntaxFormatter<ElseClauseSyntax>
 {
     internal static ElseClauseFormatter Instance { get; } = new();
 
@@ -47,7 +48,10 @@ internal sealed class ElseClauseFormatter : SyntaxFormatter<ElseClauseSyntax>
     {
         uint indent = context.GetBaseline(node);
 
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.ElseKeyword,

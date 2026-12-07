@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return o is var // keep
 ///             w;
 /// </code></example>
-internal sealed class VarPatternFormatter : SyntaxFormatter<VarPatternSyntax>
+internal sealed class VarPatternFormatter
+    : SyntaxFormatter<VarPatternSyntax>
 {
     internal static VarPatternFormatter Instance { get; } = new();
 

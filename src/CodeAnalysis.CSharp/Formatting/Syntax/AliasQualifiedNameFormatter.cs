@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     global // alias
 ///         ::System.Int32 second;
 /// ]]></code></example>
-internal sealed class AliasQualifiedNameFormatter : SyntaxFormatter<AliasQualifiedNameSyntax>
+internal sealed class AliasQualifiedNameFormatter
+    : SyntaxFormatter<AliasQualifiedNameSyntax>
 {
     internal static AliasQualifiedNameFormatter Instance { get; } = new();
 
@@ -60,7 +61,11 @@ internal sealed class AliasQualifiedNameFormatter : SyntaxFormatter<AliasQualifi
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.ColonColonToken || child == parent.Name
-            ? (context.GetLineLeadingToken(parent.GetFirstToken()), context.IsLineLeading(child) ? 1u : 0u)
+        child == parent.ColonColonToken
+        || child == parent.Name
+            ? (
+                context.GetLineLeadingToken(parent.GetFirstToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 }

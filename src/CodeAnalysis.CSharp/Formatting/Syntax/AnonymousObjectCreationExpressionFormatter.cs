@@ -24,11 +24,15 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         new { First = 1, Second = 2 }
 /// </code></example>
-internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatter<AnonymousObjectCreationExpressionSyntax>
+internal sealed class AnonymousObjectCreationExpressionFormatter
+    : SyntaxFormatter<AnonymousObjectCreationExpressionSyntax>
 {
     internal static AnonymousObjectCreationExpressionFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(AnonymousObjectCreationExpressionSyntax node, FormatContext context) =>
+    protected override void NormalizeInlineSpacing(
+        AnonymousObjectCreationExpressionSyntax node,
+        FormatContext context
+    ) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
     protected override void Join(AnonymousObjectCreationExpressionSyntax node, FormatContext context) =>
@@ -57,7 +61,11 @@ internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatt
         );
     }
 
-    protected override bool WillBeMultiline(AnonymousObjectCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        AnonymousObjectCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenBraceToken,
             node.Initializers.GetWithSeparators(),
@@ -82,12 +90,17 @@ internal sealed class AnonymousObjectCreationExpressionFormatter : SyntaxFormatt
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.OpenBraceToken
+                or SyntaxKind.CloseBraceToken
+                    => (parent, 0u),
+
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         AnonymousObjectCreationExpressionSyntax node,

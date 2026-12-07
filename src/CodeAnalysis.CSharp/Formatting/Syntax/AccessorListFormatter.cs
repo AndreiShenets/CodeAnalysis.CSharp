@@ -43,7 +43,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         set;
 ///     }
 /// </code></example>
-internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax>
+internal sealed class AccessorListFormatter
+    : SyntaxFormatter<AccessorListSyntax>
 {
     internal static AccessorListFormatter Instance { get; } = new();
 
@@ -66,13 +67,16 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
                 node.Parent is BasePropertyDeclarationSyntax { Type: { } type }
                 && context.WillBeMultiline(type)
             )
-            || node.Accessors.Any(
-                accessor => context.WillBeMultiline(accessor)
-            );
+            || node.Accessors
+                .Any(
+                    accessor => context.WillBeMultiline(accessor)
+                );
 
         _ = ReformatInterior(node, context, indentCount, expanded);
 
-        if (!expanded && context.IsMaxLineLengthExceeded(node.GetFirstToken()))
+        if (!expanded
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        )
         {
             _ = ReformatInterior(node, context, indentCount, true);
         }
@@ -83,7 +87,12 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
         && !context.WillBeMultiline(node, includeWidth: false)
         && context.IsMaxLineLengthExceeded(node.OpenBraceToken, host);
 
-    private static bool ReformatInterior(AccessorListSyntax node, FormatContext context, uint indentCount, bool expanded)
+    private static bool ReformatInterior(
+        AccessorListSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool expanded
+    )
     {
         bool firstChanged =
             context.ReformatBoundaries(
@@ -94,11 +103,17 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
             );
 
         bool accessorsChanged =
-            context.ReformatBoundaries(node.Accessors, BoundaryLayout.Grouped(indentCount + 1, breakRequired: expanded));
+            context.ReformatBoundaries(
+                node.Accessors,
+                BoundaryLayout.Grouped(indentCount + 1, breakRequired: expanded)
+            );
 
         bool closerChanged =
             context.ReformatBoundaries(
-                [node.Accessors[node.Accessors.Count - 1], node.CloseBraceToken],
+                [
+                    node.Accessors[node.Accessors.Count - 1],
+                    node.CloseBraceToken
+                ],
                 expanded
                     ? BoundaryLayout.BlockEnd(codeIndent: indentCount, commentIndent: indentCount + 1)
                     : BoundaryLayout.Structural(indentCount, breakRequired: false).WithCommentIndent(indentCount + 1)
@@ -110,7 +125,11 @@ internal sealed class AccessorListFormatter : SyntaxFormatter<AccessorListSyntax
     protected override void NormalizeInlineSpacing(AccessorListSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(AccessorListSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        AccessorListSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,

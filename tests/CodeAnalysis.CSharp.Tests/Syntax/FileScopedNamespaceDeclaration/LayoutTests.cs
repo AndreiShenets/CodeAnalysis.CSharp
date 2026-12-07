@@ -12,28 +12,32 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.FileScopedNamespaceDecl
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
+    [
+        TestArea(
+            typeof(FileScopedNamespaceDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.NoBlankLines
+        )
+    ]
     public Task Fix_places_all_direct_sections_at_namespace_baseline()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["First", "Second"])
-            )
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference.CreateFromFile(
+                    typeof(StructuralHonestyAnalyzer).Assembly.Location,
+                    MetadataReferenceProperties.Assembly.WithAliases(["First", "Second"])
+                )
+            );
 
         return test.VerifyAsync(
             """
@@ -69,17 +73,19 @@ public class LayoutTests
     }
 
     [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(FileScopedNamespaceDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_corrects_entry_indentation_preserving_larger_header_and_section_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -111,17 +117,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(FileScopedNamespaceDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_places_separated_name_and_semicolon_preserving_name_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -143,18 +151,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        Items = ItemCount.Empty,
-        MaxLineLength = 32,
-        FinalNewline = FinalNewline.Absent
-    )]
+    [
+        TestArea(
+            typeof(FileScopedNamespaceDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            Items = ItemCount.Empty,
+            MaxLineLength = 32,
+            FinalNewline = FinalNewline.Absent
+        )
+    ]
     public Task No_diagnostic_for_overlong_empty_namespace_has_no_trailing_gap() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(32)
@@ -165,15 +175,17 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(FileScopedNamespaceDeclarationSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_excess_whitespace_at_keyword_name_and_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

@@ -29,7 +29,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// Before and after (unchanged): <c>"text"</c>, <c>"""text"""</c>.
 /// </example>
-internal sealed class LiteralExpressionFormatter : SyntaxFormatter<LiteralExpressionSyntax>
+internal sealed class LiteralExpressionFormatter
+    : SyntaxFormatter<LiteralExpressionSyntax>
 {
     internal static LiteralExpressionFormatter Instance { get; } = new();
 

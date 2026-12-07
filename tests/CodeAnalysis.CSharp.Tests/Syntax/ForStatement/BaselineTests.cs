@@ -33,12 +33,29 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Initializers[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Initializers[1])).IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Initializers[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Initializers[1]))
+            .IsEqualTo(4u);
+
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Incrementors[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Incrementors[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Incrementors[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Incrementors[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
     }
 
@@ -69,7 +86,11 @@ public class BaselineTests
         VariableDeclarationSyntax declaration = statement.Declaration!;
 
         await Assert.That(baselines.GetBaseline(declaration)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(declaration.Variables[1])).IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(declaration.Variables[1]))
+            .IsEqualTo(4u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(2u);
     }
 
@@ -96,9 +117,18 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(statement.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.FirstSemicolonToken)).IsEqualTo(4u);
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.FirstSemicolonToken))
+            .IsEqualTo(4u);
+
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(3u);
     }
 }

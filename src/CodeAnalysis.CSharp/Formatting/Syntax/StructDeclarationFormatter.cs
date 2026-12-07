@@ -13,14 +13,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 /// [System.Obsolete][System.Serializable] public struct S<T>(int value) where T : class { }
 /// ]]></code></example>
-internal sealed class StructDeclarationFormatter : SyntaxFormatter<StructDeclarationSyntax>
+internal sealed class StructDeclarationFormatter
+    : SyntaxFormatter<StructDeclarationSyntax>
 {
     internal static StructDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(StructDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(StructDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        StructDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             // Before the base list and constraint arms, which would space the gap after them.

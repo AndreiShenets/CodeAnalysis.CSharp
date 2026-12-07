@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParenthesizedVariableDe
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ParenthesizedVariableDesignationSyntax),
-        typeof(DeclarationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedVariableDesignationSyntax),
+            typeof(DeclarationExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_many_short_entries_and_exactly_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -34,16 +36,18 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedVariableDesignationSyntax),
-        typeof(DeclarationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedVariableDesignationSyntax),
+            typeof(DeclarationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Below,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_three_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -73,17 +77,19 @@ public class WidthTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ParenthesizedVariableDesignationSyntax),
-        typeof(DeclarationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 26,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedVariableDesignationSyntax),
+            typeof(DeclarationExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 26,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_overlong_compact_designation_below_thresholds() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(26)

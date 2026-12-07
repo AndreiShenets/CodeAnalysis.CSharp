@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         sizeof(int)
 /// </code></example>
-internal sealed class SizeOfExpressionFormatter : SyntaxFormatter<SizeOfExpressionSyntax>
+internal sealed class SizeOfExpressionFormatter
+    : SyntaxFormatter<SizeOfExpressionSyntax>
 {
     internal static SizeOfExpressionFormatter Instance { get; } = new();
 
@@ -69,5 +70,11 @@ internal sealed class SizeOfExpressionFormatter : SyntaxFormatter<SizeOfExpressi
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

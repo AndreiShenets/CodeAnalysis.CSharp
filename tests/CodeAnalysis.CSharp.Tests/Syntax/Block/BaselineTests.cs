@@ -28,7 +28,10 @@ public class BaselineTests
         BlockSyntax body = method.Body!;
 
         await Assert.That(baselines.GetBaseline(body.CloseBraceToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(method.ParameterList.CloseParenToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(method.ParameterList.CloseParenToken))
+            .IsEqualTo(1u);
     }
 
     [Test]
@@ -53,8 +56,20 @@ public class BaselineTests
         MethodDeclarationSyntax method = (MethodDeclarationSyntax)declaration.Members[0];
 
         await Assert.That(baselines.GetBaseline(method)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(method.Body!.OpenBraceToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(method.Body.Statements[0].GetFirstToken())).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(method.Body!.OpenBraceToken))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(
+                baselines.GetBaseline(
+                    method.Body
+                        .Statements[0]
+                        .GetFirstToken()
+                )
+            )
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -81,7 +96,10 @@ public class BaselineTests
         await Assert.That(baselines.GetBaseline(body)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(nested)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(nested.Statements[0])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(nested.CloseBraceToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(nested.CloseBraceToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -103,7 +121,10 @@ public class BaselineTests
         foreach (StatementSyntax statement in body.Statements)
         {
             await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-            await Assert.That(baselines.GetBaseline(statement.GetFirstToken())).IsEqualTo(2u);
+
+            await Assert
+                .That(baselines.GetBaseline(statement.GetFirstToken()))
+                .IsEqualTo(2u);
         }
 
         await Assert.That(baselines.GetBaseline(body.OpenBraceToken)).IsEqualTo(1u);

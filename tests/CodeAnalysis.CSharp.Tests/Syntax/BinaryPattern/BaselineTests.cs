@@ -31,7 +31,10 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(pattern)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(pattern.OperatorToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(pattern.OperatorToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -54,7 +57,9 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(pattern.OperatorToken)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(pattern.OperatorToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -80,6 +85,8 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(pattern.OperatorToken)).IsEqualTo(4u);
+        await Assert
+            .That(baselines.GetBaseline(pattern.OperatorToken))
+            .IsEqualTo(4u);
     }
 }

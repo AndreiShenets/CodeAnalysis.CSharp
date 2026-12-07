@@ -32,17 +32,25 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// }
 /// // Inline System.IDisposable.Dispose() is unchanged, even when overlong.
 /// ]]></code></example>
-internal sealed class ExplicitInterfaceSpecifierFormatter : SyntaxFormatter<ExplicitInterfaceSpecifierSyntax>
+internal sealed class ExplicitInterfaceSpecifierFormatter
+    : SyntaxFormatter<ExplicitInterfaceSpecifierSyntax>
 {
     internal static ExplicitInterfaceSpecifierFormatter Instance { get; } = new();
 
     protected override void ReformatLayout(ExplicitInterfaceSpecifierSyntax node, FormatContext context) =>
-        _ = context.ReformatBoundaries([node.Name, node.DotToken], BoundaryLayout.Structural(context.GetBaseline(node) + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            [node.Name, node.DotToken],
+            BoundaryLayout.Structural(context.GetBaseline(node) + 1, breakRequired: false)
+        );
 
     protected override void NormalizeInlineSpacing(ExplicitInterfaceSpecifierSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(ExplicitInterfaceSpecifierSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        ExplicitInterfaceSpecifierSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.Name) => InlineSeparator.None,

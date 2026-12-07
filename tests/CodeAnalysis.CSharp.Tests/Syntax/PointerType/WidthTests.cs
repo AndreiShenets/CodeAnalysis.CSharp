@@ -8,16 +8,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PointerType;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(PointerTypeSyntax),
-        typeof(TypeOfExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 30
-    )]
+    [
+        TestArea(
+            typeof(PointerTypeSyntax),
+            typeof(TypeOfExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 30
+        )
+    ]
     public Task No_diagnostic_for_overlong_pointer_without_owned_width_reduction() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()

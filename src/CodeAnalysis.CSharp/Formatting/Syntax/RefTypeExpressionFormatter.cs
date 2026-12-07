@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         __reftype(r)
 /// </code></example>
-internal sealed class RefTypeExpressionFormatter : SyntaxFormatter<RefTypeExpressionSyntax>
+internal sealed class RefTypeExpressionFormatter
+    : SyntaxFormatter<RefTypeExpressionSyntax>
 {
     internal static RefTypeExpressionFormatter Instance { get; } = new();
 
@@ -69,5 +70,11 @@ internal sealed class RefTypeExpressionFormatter : SyntaxFormatter<RefTypeExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

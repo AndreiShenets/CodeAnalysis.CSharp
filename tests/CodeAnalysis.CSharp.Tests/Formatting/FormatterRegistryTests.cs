@@ -54,7 +54,9 @@ public class FormatterRegistryTests
             }
             else if (formatterNodeType != nodeType)
             {
-                mismatches.Add($"{kind}: {formatterNodeType?.Name ?? "no formatter"} registered, {nodeType.Name} parsed");
+                mismatches.Add(
+                    $"{kind}: {formatterNodeType?.Name ?? "no formatter"} registered, {nodeType.Name} parsed"
+                );
             }
         }
 
@@ -85,7 +87,10 @@ public class FormatterRegistryTests
     {
         for (Type? type = formatter?.GetType(); type is not null; type = type.BaseType)
         {
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SyntaxFormatter<>))
+            if (type.IsGenericType
+                && type.GetGenericTypeDefinition()
+                    == typeof(SyntaxFormatter<>)
+            )
             {
                 return type.GetGenericArguments()[0];
             }
@@ -106,17 +111,19 @@ public class FormatterRegistryTests
         // Kinds no formatting fixture contains.
         AddNodeTypes(
             nodeTypes,
-            CSharpSyntaxTree.ParseText(
-                """
-                class C
-                {
-                    void M(__arglist) => M(__arglist(1));
+            CSharpSyntaxTree
+                .ParseText(
+                    """
+                    class C
+                    {
+                        void M(__arglist) => M(__arglist(1));
 
-                    List<int> l = [with(capacity: 1), 1];
-                }
-                """,
-                options
-            ).GetRoot()
+                        List<int> l = [with(capacity: 1), 1];
+                    }
+                    """,
+                    options
+                )
+                .GetRoot()
         );
 
         foreach (string file in Directory.EnumerateFiles(syntaxTests, "*.cs", SearchOption.AllDirectories))
@@ -125,12 +132,25 @@ public class FormatterRegistryTests
 
             foreach (LiteralExpressionSyntax literal in testRoot.DescendantNodes().OfType<LiteralExpressionSyntax>())
             {
-                if (!literal.IsKind(SyntaxKind.StringLiteralExpression) || literal.Token.ValueText.Length < 8)
+                if (!literal.IsKind(SyntaxKind.StringLiteralExpression)
+                    || literal.Token
+                        .ValueText
+                        .Length
+                        < 8
+                )
                 {
                     continue;
                 }
 
-                SyntaxNode fixture = CSharpSyntaxTree.ParseText(literal.Token.ValueText.Replace("$$", string.Empty), options).GetRoot();
+                SyntaxNode fixture =
+                    CSharpSyntaxTree
+                        .ParseText(
+                            literal.Token
+                                .ValueText
+                                .Replace("$$", string.Empty),
+                            options
+                        )
+                        .GetRoot();
 
                 AddNodeTypes(nodeTypes, fixture);
             }
@@ -144,12 +164,16 @@ public class FormatterRegistryTests
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
 
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "CodeAnalysis.CSharp.Tests.csproj")))
+        while (
+            directory is not null
+            && !File.Exists(Path.Combine(directory.FullName, "CodeAnalysis.CSharp.Tests.csproj"))
+        )
         {
             directory = directory.Parent;
         }
 
-        return directory?.FullName ?? throw new DirectoryNotFoundException("Test project directory not found.");
+        return directory?.FullName
+            ?? throw new DirectoryNotFoundException("Test project directory not found.");
     }
 
     private static void AddNodeTypes(Dictionary<SyntaxKind, Type> nodeTypes, SyntaxNode root)

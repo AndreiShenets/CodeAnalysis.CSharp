@@ -24,14 +24,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// namespace Example { /* note */ } stays unchanged regardless of width.
 /// </example>
-internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceDeclarationSyntax>
+internal sealed class NamespaceDeclarationFormatter
+    : SyntaxFormatter<NamespaceDeclarationSyntax>
 {
     internal static NamespaceDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(NamespaceDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(NamespaceDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        NamespaceDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
@@ -79,7 +84,11 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
 
         if (node.SemicolonToken.RawKind != 0)
         {
-            _ = context.ReformatBoundary(node.CloseBraceToken, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+            _ = context.ReformatBoundary(
+                node.CloseBraceToken,
+                node.SemicolonToken,
+                BoundaryLayout.Structural(indent, false)
+            );
         }
     }
 
@@ -90,7 +99,11 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
     ) =>
         child.Kind() switch
         {
-            SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken => (parent, 0u),
+            SyntaxKind.OpenBraceToken
+            or SyntaxKind.CloseBraceToken
+            or SyntaxKind.SemicolonToken
+                => (parent, 0u),
+
             _ when child == parent.Name => (parent, context.IsLineLeading(child) ? 1u : 0u),
             _ => (parent, 1u)
         };

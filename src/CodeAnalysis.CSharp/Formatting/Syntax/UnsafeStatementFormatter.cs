@@ -14,7 +14,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         { }
 /// </code>
 /// </example>
-internal sealed class UnsafeStatementFormatter : SyntaxFormatter<UnsafeStatementSyntax>
+internal sealed class UnsafeStatementFormatter
+    : SyntaxFormatter<UnsafeStatementSyntax>
 {
     internal static UnsafeStatementFormatter Instance { get; } = new();
 

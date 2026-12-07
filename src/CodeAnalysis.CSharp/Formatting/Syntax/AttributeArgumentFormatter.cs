@@ -23,14 +23,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             DiagnosticId =
 ///                 "A"
 /// </code></example>
-internal sealed class AttributeArgumentFormatter : SyntaxFormatter<AttributeArgumentSyntax>
+internal sealed class AttributeArgumentFormatter
+    : SyntaxFormatter<AttributeArgumentSyntax>
 {
     internal static AttributeArgumentFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AttributeArgumentSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(AttributeArgumentSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        AttributeArgumentSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.NameEquals) => InlineSeparator.Space,
@@ -41,7 +46,9 @@ internal sealed class AttributeArgumentFormatter : SyntaxFormatter<AttributeArgu
     /// <summary>Joins the value to an <c>=</c> that protective trivia keeps apart from its name.</summary>
     protected override void Join(AttributeArgumentSyntax node, FormatContext context)
     {
-        if (node.NameEquals is { } equals && context.StaysSeparated(equals.Name, equals.EqualsToken))
+        if (node.NameEquals is { } equals
+            && context.StaysSeparated(equals.Name, equals.EqualsToken)
+        )
         {
             _ = context.JoinWhitespaceOnly(equals, node.Expression, InlineSeparator.Space);
         }
@@ -85,15 +92,19 @@ internal sealed class AttributeArgumentFormatter : SyntaxFormatter<AttributeArgu
     {
         if (node.NameEquals is not { } equals
             || context.WillBeMultiline(equals, includeWidth: false)
-            || !context.OnSameLine(equals.EqualsToken, node.Expression.GetFirstToken()))
+            || !context.OnSameLine(equals.EqualsToken, node.Expression.GetFirstToken())
+        )
         {
             return false;
         }
 
         return context.WillBeMultiline(node.Expression, includeWidth)
-            || (includeWidth
-                && context.GetTrailingTrivia(equals.EqualsToken).All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            || (
+                includeWidth
+                && context.GetTrailingTrivia(equals.EqualsToken)
+                    .All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 && !context.FollowsNarrowLeftPart(node.Expression.GetFirstToken())
-                && context.IsMaxLineLengthExceeded(equals.EqualsToken));
+                && context.IsMaxLineLengthExceeded(equals.EqualsToken)
+            );
     }
 }

@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///             &gt; 0 and &lt; 10 =&gt; "b",
 /// </code></example>
-internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSyntax>
+internal sealed class BinaryPatternFormatter
+    : SyntaxFormatter<BinaryPatternSyntax>
 {
     internal static BinaryPatternFormatter Instance { get; } = new();
 
@@ -48,7 +49,9 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
             return;
         }
 
-        uint indentCount = context.GetBaseline(node) + GetOperatorExtraLevel(node, context);
+        uint indentCount =
+            context.GetBaseline(node)
+            + GetOperatorExtraLevel(node, context);
 
         bool operatorStaysTrailing =
             context.OnSameLine(node.Left, node.OperatorToken)
@@ -80,8 +83,17 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            (child == parent.OperatorToken || child == parent.Right)
-            && (context.IsLineLeading(child) || (child.IsNode && context.IsLineLeading(parent.OperatorToken)))
+            (
+                child == parent.OperatorToken
+                || child == parent.Right
+            )
+            && (
+                context.IsLineLeading(child)
+                || (
+                    child.IsNode
+                    && context.IsLineLeading(parent.OperatorToken)
+                )
+            )
                 ? (parent, GetOperatorExtraLevel(parent, context))
                 : context.GetDefaultChildBaseline(parent, child)
         );
@@ -104,9 +116,12 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
         BinaryPatternSyntax root = GetUnitRoot(node);
 
         return context.IsLeading(root)
-            || (root.Parent is IsPatternExpressionSyntax host && context.IsLeading(host.IsKeyword))
-                ? 0u
-                : 1u;
+            || (
+                root.Parent is IsPatternExpressionSyntax host
+                && context.IsLeading(host.IsKeyword)
+            )
+            ? 0u
+            : 1u;
     }
 
     private static bool WillChop(BinaryPatternSyntax node, FormatContext context, bool includeWidth)

@@ -9,16 +9,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.InterpolatedStringExpre
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(InterpolatedStringExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_placed_regular_verbatim_and_raw_strings_with_preserved_literal_text() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """"
@@ -48,16 +50,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(InterpolatedStringExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_equals_value_moves_multiline_raw_string_opener_and_keeps_content_and_closer() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
@@ -93,16 +97,18 @@ public class HostTests
 
     // A raw string whose first content line starts with an interpolation moves with its opener.
     [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(InterpolatedStringExpressionSyntax),
+            typeof(ArrowExpressionClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_arrow_value_move_realigns_raw_string_starting_with_interpolation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"

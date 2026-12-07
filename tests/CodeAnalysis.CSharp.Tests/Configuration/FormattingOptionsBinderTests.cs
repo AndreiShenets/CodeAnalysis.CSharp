@@ -28,7 +28,7 @@ public sealed class FormattingOptionsBinderTests
                 ("indent_style", "tab"),
                 ("end_of_line", "crlf")
             )
-            .ToFormattingOptions();
+                .ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
@@ -46,7 +46,7 @@ public sealed class FormattingOptionsBinderTests
                 ("indent_style", " TaB "),
                 ("end_of_line", " CrLf ")
             )
-            .ToFormattingOptions();
+                .ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
@@ -62,7 +62,7 @@ public sealed class FormattingOptionsBinderTests
                 ("max_line_length", "1"),
                 ("indent_size", "1")
             )
-            .ToFormattingOptions();
+                .ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(1u);
         await Assert.That(options.IndentSize).IsEqualTo(1u);
@@ -137,7 +137,7 @@ public sealed class FormattingOptionsBinderTests
                 ("indent_style", "tab"),
                 ("end_of_line", "lf")
             )
-            .ToFormattingOptions();
+                .ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(4u);
@@ -155,7 +155,7 @@ public sealed class FormattingOptionsBinderTests
                 ("indent_style", "tab"),
                 ("end_of_line", "cr")
             )
-            .ToFormattingOptions();
+                .ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(120u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
@@ -203,7 +203,7 @@ public sealed class FormattingOptionsBinderTests
                 ("max_line_length", value),
                 ("indent_size", value)
             )
-            .ToFormattingOptions();
+                .ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(120u);
         await Assert.That(options.IndentSize).IsEqualTo(4u);

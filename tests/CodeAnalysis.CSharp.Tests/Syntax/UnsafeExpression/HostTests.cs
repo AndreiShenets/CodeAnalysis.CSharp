@@ -12,16 +12,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.UnsafeExpression;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(UnsafeExpressionSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(UnsafeExpressionSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_compact_unsafe_expressions_in_field_argument_assignment_and_catch_filter_hosts() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
@@ -51,17 +53,20 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UnsafeExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(UnsafeExpressionSyntax),
+            typeof(EqualsValueClauseSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_equals_value_moves_predicted_multiline_unsafe_expression_below_equals() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -102,17 +107,20 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(UnsafeExpressionSyntax),
-        typeof(BinaryExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(UnsafeExpressionSyntax),
+            typeof(BinaryExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_right_operand_after_leading_operator_uses_operator_level_as_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
             .VerifyAsync(

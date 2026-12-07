@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     delegate (int x)
 /// { }
 /// ]]></code></example>
-internal sealed class AnonymousMethodExpressionFormatter : SyntaxFormatter<AnonymousMethodExpressionSyntax>
+internal sealed class AnonymousMethodExpressionFormatter
+    : SyntaxFormatter<AnonymousMethodExpressionSyntax>
 {
     internal static AnonymousMethodExpressionFormatter Instance { get; } = new();
 
@@ -47,7 +48,11 @@ internal sealed class AnonymousMethodExpressionFormatter : SyntaxFormatter<Anony
     protected override void ReformatLayout(AnonymousMethodExpressionSyntax node, FormatContext context) =>
         AnonymousFunctionExpressionFormatter.ReformatLayout(node, context, GetHeader(node));
 
-    protected override bool WillBeMultiline(AnonymousMethodExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        AnonymousMethodExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AnonymousFunctionExpressionFormatter.WillBeMultiline(node, context, GetHeader(node), includeWidth);
 
     private static IReadOnlyList<SyntaxNodeOrToken> GetHeader(AnonymousMethodExpressionSyntax node) =>

@@ -25,7 +25,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         new[] { 1, 2 }
 /// </code></example>
-internal sealed class ImplicitArrayCreationExpressionFormatter : SyntaxFormatter<ImplicitArrayCreationExpressionSyntax>
+internal sealed class ImplicitArrayCreationExpressionFormatter
+    : SyntaxFormatter<ImplicitArrayCreationExpressionSyntax>
 {
     internal static ImplicitArrayCreationExpressionFormatter Instance { get; } = new();
 
@@ -75,7 +76,11 @@ internal sealed class ImplicitArrayCreationExpressionFormatter : SyntaxFormatter
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
 
-    protected override bool WillBeMultiline(ImplicitArrayCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ImplicitArrayCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
         || context.WillBeMultiline(node.Initializer, includeWidth);
 
@@ -84,13 +89,15 @@ internal sealed class ImplicitArrayCreationExpressionFormatter : SyntaxFormatter
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child switch
-        {
-            _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
-            _ when child.Is(parent.CloseBracketToken) => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child switch
+            {
+                _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
+                _ when child.Is(parent.CloseBracketToken) => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ImplicitArrayCreationExpressionSyntax node,

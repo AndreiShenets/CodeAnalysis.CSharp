@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PropertyDeclaration;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 30,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            MaxLineLength = 30,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_arrow_and_initializer_lines_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)
@@ -34,19 +36,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 27,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ArrowExpressionClauseSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 27,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_whole_compact_arrow_moves_for_suffix_width_before_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -65,19 +70,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(ArrowExpressionClauseSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 30,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_whole_multiline_arrow_moves_before_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -98,19 +106,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 16,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(ArrowExpressionClauseSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 16,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_multiline_arrow_then_name_type_and_modifier_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
@@ -134,18 +145,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(EqualsValueClauseSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 27
-    )]
+    [
+        TestArea(
+            typeof(EqualsValueClauseSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 27
+        )
+    ]
     public Task Fix_whole_initializer_moves_before_accessor_expansion_or_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -164,19 +178,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_attribute_exteriors_satisfy_width_without_expanding_lists_or_moving_initializer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -196,18 +213,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 30
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 30
+        )
+    ]
     public Task Fix_name_move_stops_when_remaining_modifier_type_prefix_fits_exactly() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -232,18 +252,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 29
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 29
+        )
+    ]
     public Task Fix_name_then_type_movement_preserves_preformatted_accessor_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(29)
             .VerifyAsync(
                 """
@@ -269,18 +292,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ExplicitInterfaceSpecifierSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 23
-    )]
+    [
+        TestArea(
+            typeof(ExplicitInterfaceSpecifierSyntax),
+            typeof(PropertyDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 23
+        )
+    ]
     public Task Fix_moves_initially_inline_specifier_and_identifier_together_without_dot_splitting() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
@@ -315,18 +341,20 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 20,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 20,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_exhausted_name_width_or_overlong_already_separated_expression() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(20)
@@ -348,18 +376,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 30
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 30
+        )
+    ]
     public Task Fix_owned_indentation_and_body_placement_before_header_width_measurement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -382,18 +413,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 24
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 24
+        )
+    ]
     public Task Fix_authored_type_break_still_lets_modifiers_move_right_to_left() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -416,18 +450,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 16
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 16
+        )
+    ]
     public Task Fix_authored_type_break_lets_every_modifier_after_the_first_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
@@ -451,18 +488,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 35
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 35
+        )
+    ]
     public Task Fix_overwidth_property_moves_initializer_then_accessor_list_then_name_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -489,18 +529,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 50
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 50
+        )
+    ]
     public Task Fix_overwidth_initializer_moves_before_the_accessor_list_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -523,18 +566,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(PropertyDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.JoinableBreak,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 26
-    )]
+    [
+        TestArea(
+            typeof(PropertyDeclarationSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.JoinableBreak,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 26
+        )
+    ]
     public Task Fix_joinable_unary_break_in_expression_body_moves_arrow_like_single_line_input() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """

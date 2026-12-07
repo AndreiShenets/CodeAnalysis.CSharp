@@ -30,7 +30,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             return;
 /// </code>
 /// </example>
-internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
+internal sealed class IfStatementFormatter
+    : SyntaxFormatter<IfStatementSyntax>
 {
     internal static IfStatementFormatter Instance { get; } = new();
 
@@ -83,7 +84,9 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             node.Condition,
@@ -91,7 +94,10 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
             BoundaryLayout.Structural(parenIndent, breakRequired: closerSeparated)
         );
 
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.CloseParenToken,
@@ -110,7 +116,10 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
@@ -139,7 +148,10 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
             parent.IfKeyword,
             parent.OpenParenToken,
             parent.CloseParenToken,
-            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.ElseClause
+            child.Kind()
+                is SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.ElseClause
                 ? (parent, 0u)
                 : context.GetDefaultChildBaseline(parent, child)
         );

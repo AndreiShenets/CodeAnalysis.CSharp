@@ -9,19 +9,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConstructorInitializer;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ConstructorInitializerSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ConstructorInitializerSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_keyword_opener_join_causes_overlength_and_argument_list_chopping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -51,19 +54,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ConstructorInitializerSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 32,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ConstructorInitializerSyntax),
+            typeof(ConstructorDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 32,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_keyword_indentation_before_argument_width_preserves_short_attached_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """

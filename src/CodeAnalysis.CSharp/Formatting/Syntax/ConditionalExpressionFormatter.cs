@@ -37,7 +37,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             : 0;
 /// var label = isEnabled ? "on" : "off";
 /// </code></example>
-internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<ConditionalExpressionSyntax>
+internal sealed class ConditionalExpressionFormatter
+    : SyntaxFormatter<ConditionalExpressionSyntax>
 {
     internal static ConditionalExpressionFormatter Instance { get; } = new();
 
@@ -80,7 +81,11 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         PlaceBranch(node.WhenTrue, node.ColonToken, node.WhenFalse, colonTrailing, indentCount, context);
     }
 
-    protected override bool WillBeMultiline(ConditionalExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ConditionalExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
         || !context.OnSameLine(node.QuestionToken, node.WhenTrue.GetFirstToken())
         || !context.OnSameLine(node.ColonToken, node.WhenFalse.GetFirstToken())
@@ -88,7 +93,10 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         || IsConditional(node.WhenFalse)
         || IsNested(node)
         || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.GetFirstToken()));
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ConditionalExpressionSyntax parent,
@@ -104,8 +112,14 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         if (child != parent.Condition
             && (
                 context.IsLineLeading(child)
-                || (child.Is(parent.WhenTrue) && context.IsLineLeading(parent.QuestionToken))
-                || (child.Is(parent.WhenFalse) && context.IsLineLeading(parent.ColonToken))
+                || (
+                    child.Is(parent.WhenTrue)
+                    && context.IsLineLeading(parent.QuestionToken)
+                )
+                || (
+                    child.Is(parent.WhenFalse)
+                    && context.IsLineLeading(parent.ColonToken)
+                )
             )
         )
         {
@@ -158,7 +172,10 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         }
 
         return current.Parent is ConditionalExpressionSyntax parent
-            && (current == parent.WhenTrue || current == parent.WhenFalse);
+            && (
+                current == parent.WhenTrue
+                || current == parent.WhenFalse
+            );
     }
 
     private static bool IsConditional(ExpressionSyntax branch)

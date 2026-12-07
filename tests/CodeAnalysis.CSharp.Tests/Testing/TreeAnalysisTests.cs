@@ -30,20 +30,41 @@ public class TreeAnalysisTests
         CompilationWithAnalyzers analysis = CreateAnalysis(tree);
 
         ImmutableArray<Diagnostic> secondDiagnostics =
-            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), second.Name.Span, CancellationToken.None)).GetAllDiagnostics();
+            (
+                await analysis.GetAnalysisResultAsync(
+                    analysis.Compilation.GetSemanticModel(tree),
+                    second.Name.Span,
+                    CancellationToken.None
+                )
+            ).GetAllDiagnostics();
 
         ImmutableArray<Diagnostic> firstDiagnostics =
-            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), first.Name.Span, CancellationToken.None)).GetAllDiagnostics();
+            (
+                await analysis.GetAnalysisResultAsync(
+                    analysis.Compilation.GetSemanticModel(tree),
+                    first.Name.Span,
+                    CancellationToken.None
+                )
+            ).GetAllDiagnostics();
 
         ImmutableArray<Diagnostic> allDiagnostics =
-            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), filterSpan: null, CancellationToken.None)).GetAllDiagnostics();
+            (
+                await analysis.GetAnalysisResultAsync(
+                    analysis.Compilation.GetSemanticModel(tree),
+                    filterSpan: null,
+                    CancellationToken.None
+                )
+            ).GetAllDiagnostics();
 
         await Assert.That(secondDiagnostics.Length).IsEqualTo(1);
         await Assert.That(secondDiagnostics[0].Location.SourceSpan).IsEqualTo(second.Span);
         await Assert.That(firstDiagnostics.Length).IsEqualTo(1);
         await Assert.That(firstDiagnostics[0].Location.SourceSpan).IsEqualTo(first.Span);
         await Assert.That(allDiagnostics.Length).IsEqualTo(2);
-        await Assert.That(allDiagnostics.All(diagnostic => diagnostic.Location.SourceTree == tree)).IsTrue();
+
+        await Assert
+            .That(allDiagnostics.All(diagnostic => diagnostic.Location.SourceTree == tree))
+            .IsTrue();
     }
 
     [Test]
@@ -74,10 +95,16 @@ public class TreeAnalysisTests
                     CancellationToken.None
                 )
             )
-            .GetAllDiagnostics();
+                .GetAllDiagnostics();
 
         ImmutableArray<Diagnostic> cleanScopeDiagnostics =
-            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), second.Name.Span, CancellationToken.None)).GetAllDiagnostics();
+            (
+                await analysis.GetAnalysisResultAsync(
+                    analysis.Compilation.GetSemanticModel(tree),
+                    second.Name.Span,
+                    CancellationToken.None
+                )
+            ).GetAllDiagnostics();
 
         await Assert.That(cursorDiagnostics.Length).IsEqualTo(1);
         await Assert.That(cursorDiagnostics[0].Location.SourceSpan).IsEqualTo(first.Span);
@@ -102,7 +129,13 @@ public class TreeAnalysisTests
         CompilationWithAnalyzers analysis = CreateAnalysis(tree);
 
         ImmutableArray<Diagnostic> diagnostics =
-            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), inner.Name.Span, CancellationToken.None))
+            (
+                await analysis.GetAnalysisResultAsync(
+                    analysis.Compilation.GetSemanticModel(tree),
+                    inner.Name.Span,
+                    CancellationToken.None
+                )
+            )
                 .GetAllDiagnostics();
 
         await Assert.That(diagnostics.Length).IsEqualTo(1);
@@ -115,7 +148,9 @@ public class TreeAnalysisTests
             CSharpCompilation.Create(
                 "TreeAnalysis",
                 [tree],
-                [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+                [
+                    MetadataReference.CreateFromFile(typeof(object).Assembly.Location)
+                ],
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 

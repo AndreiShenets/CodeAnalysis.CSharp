@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             items?. // keep
 ///             FilterBy(value)
 /// </code></example>
-internal sealed class MemberBindingExpressionFormatter : SyntaxFormatter<MemberBindingExpressionSyntax>
+internal sealed class MemberBindingExpressionFormatter
+    : SyntaxFormatter<MemberBindingExpressionSyntax>
 {
     internal static MemberBindingExpressionFormatter Instance { get; } = new();
 
@@ -36,16 +37,25 @@ internal sealed class MemberBindingExpressionFormatter : SyntaxFormatter<MemberB
             BoundaryLayout.Structural(context.GetBaseline(node.Name), breakRequired: false)
         );
 
-    protected override bool WillBeMultiline(MemberBindingExpressionSyntax node, FormatContext context, bool includeWidth) =>
-        context.StaysSeparated(node.OperatorToken, node.Name) || context.WillBeMultiline(node.Name, includeWidth);
+    protected override bool WillBeMultiline(
+        MemberBindingExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        context.StaysSeparated(node.OperatorToken, node.Name)
+        || context.WillBeMultiline(node.Name, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         MemberBindingExpressionSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Is(parent.Name) && context.IsLineLeading(child)
-            ? (context.GetLineLeadingToken(parent.OperatorToken), 0u)
+        child.Is(parent.Name)
+        && context.IsLineLeading(child)
+            ? (
+                context.GetLineLeadingToken(parent.OperatorToken),
+                0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 
     private static InlineSeparator? InlineSeparatorFor(

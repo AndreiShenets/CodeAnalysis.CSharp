@@ -8,17 +8,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AttributeList;
 public partial class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(AttributeListSyntax),
+            typeof(CompilationUnitSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            MaxLineLength = 40,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task No_diagnostic_for_exhausted_later_line_inside_delegated_literal() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)

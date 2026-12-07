@@ -17,7 +17,11 @@ public class StagedFormatterTests
     [Test]
     public async Task Very_long_binary_pattern_formats_without_stack_overflow()
     {
-        string source = "class C { bool M(int x) => x is " + string.Join(" or ", Enumerable.Range(0, 5_000)) + "; }";
+        string source =
+            "class C { bool M(int x) => x is "
+            + string.Join(" or ", Enumerable.Range(0, 5_000))
+            + "; }";
+
         SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
 
         List<TextChange> changes =
@@ -28,7 +32,10 @@ public class StagedFormatterTests
                 CancellationToken.None
             );
 
-        string actual = SourceText.From(source).WithChanges(changes).ToString();
+        string actual =
+            SourceText.From(source)
+                .WithChanges(changes)
+                .ToString();
 
         await Assert.That(actual).EndsWith("            or 4999;\n}");
     }

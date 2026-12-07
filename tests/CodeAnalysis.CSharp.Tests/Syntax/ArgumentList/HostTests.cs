@@ -9,19 +9,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ArgumentList;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(ObjectCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.LineComment
+        )
+    ]
     public Task Fix_list_boundaries_use_attached_or_detached_opener_baseline_and_preserve_exterior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -60,18 +63,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(ConstructorInitializerSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(ConstructorInitializerSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_argument_starts_preserve_named_ref_in_out_and_declaration_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class B
@@ -107,19 +113,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(CheckedExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(CheckedExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_list_boundaries_compose_inside_expanding_checked_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -148,16 +157,18 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(ObjectCreationExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task No_diagnostic_when_only_preceding_component_is_multiline() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -174,16 +185,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ChildExpansion,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_predicted_multiline_lambda_argument_chops_list_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -212,16 +225,18 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_lambda_argument_that_fits_after_chain_breaks_stays_compact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -258,17 +273,20 @@ public class HostTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_multiline_lambda_argument_in_authored_multiline_chain_places_list_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

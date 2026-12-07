@@ -24,7 +24,8 @@ internal static class FormatterTestConfiguration
 
         await probe.RunAsync(cancellationToken);
 
-        return probe.Options ?? throw new UnreachableException("ConfigurationProbe.RunAsync should have set Options.");
+        return probe.Options
+            ?? throw new UnreachableException("ConfigurationProbe.RunAsync should have set Options.");
     }
 
     // Use Roslyn's actual per-tree options after solution transforms, then the production binder.
@@ -60,15 +61,19 @@ internal static class FormatterTestConfiguration
 
         SyntaxTree?[] trees =
             await Task.WhenAll(
-                project.Documents.Select(
-                    document => document.GetSyntaxTreeAsync(cancellationToken)
-                )
+                project.Documents
+                    .Select(
+                        document => document.GetSyntaxTreeAsync(cancellationToken)
+                    )
             );
 
         // Configuration-helper tests can inspect a builder before supplying its fixture.
         if (trees.Length == 0)
         {
-            trees = [CSharpSyntaxTree.ParseText(string.Empty, path: "/0/Test0.cs", cancellationToken: cancellationToken)];
+            trees =
+                [
+                    CSharpSyntaxTree.ParseText(string.Empty, path: "/0/Test0.cs", cancellationToken: cancellationToken)
+                ];
         }
 
         FormattingOptions[] options =
@@ -77,7 +82,8 @@ internal static class FormatterTestConfiguration
                 .Select(
                     tree =>
                         project.AnalyzerOptions
-                            .AnalyzerConfigOptionsProvider.GetOptions(tree!)
+                            .AnalyzerConfigOptionsProvider
+                            .GetOptions(tree!)
                             .ToFormattingOptions()
                 )
                 .Distinct()
@@ -85,7 +91,9 @@ internal static class FormatterTestConfiguration
 
         if (options.Length != 1)
         {
-            throw new NotSupportedException("TestArea requires the same effective formatting settings for every source document.");
+            throw new NotSupportedException(
+                "TestArea requires the same effective formatting settings for every source document."
+            );
         }
 
         return options[0];
@@ -105,7 +113,12 @@ internal static class FormatterTestConfiguration
             Project project =
                 await CreateProjectAsync(
                     new EvaluatedProjectState(test.TestState, test.ReferenceAssemblies),
-                    [.. test.TestState.AdditionalProjects.Values.Select(state => new EvaluatedProjectState(state, test.ReferenceAssemblies))],
+                    [
+                        .. test.TestState
+                            .AdditionalProjects
+                            .Values
+                            .Select(state => new EvaluatedProjectState(state, test.ReferenceAssemblies))
+                    ],
                     cancellationToken
                 );
 

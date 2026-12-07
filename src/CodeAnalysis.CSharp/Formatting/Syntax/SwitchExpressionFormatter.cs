@@ -42,7 +42,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         x switch { }
 /// </code></example>
-internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressionSyntax>
+internal sealed class SwitchExpressionFormatter
+    : SyntaxFormatter<SwitchExpressionSyntax>
 {
     internal static SwitchExpressionFormatter Instance { get; } = new();
 
@@ -87,7 +88,9 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
                     ? node.Arms[index + 1]
                     : node.CloseBraceToken;
 
-            bool isolated = context.IsLeading(arm) && !context.OnSameLine(arm, following);
+            bool isolated =
+                context.IsLeading(arm)
+                && !context.OnSameLine(arm, following);
 
             multiline[index] = context.WillBeMultiline(arm, includeWidth: isolated);
         }
@@ -122,7 +125,8 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
     }
 
     protected override bool WillBeMultiline(SwitchExpressionSyntax node, FormatContext context, bool includeWidth) =>
-        node.Arms.Count > 0 || context.IsMultilineByDirectParts(node, includeWidth);
+        node.Arms.Count > 0
+        || context.IsMultilineByDirectParts(node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         SwitchExpressionSyntax parent,
@@ -132,9 +136,17 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
         child.Kind() switch
         {
             SyntaxKind.SwitchKeyword => (parent, context.IsLineLeading(child) ? 1u : 0u),
-            SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken =>
-                context.IsLineLeading(parent.SwitchKeyword) ? (parent.SwitchKeyword, 0u) : (parent, 0u),
-            SyntaxKind.SwitchExpressionArm or SyntaxKind.CommaToken => (parent.OpenBraceToken, 1u),
+
+            SyntaxKind.OpenBraceToken
+            or SyntaxKind.CloseBraceToken
+                => context.IsLineLeading(parent.SwitchKeyword)
+                    ? (parent.SwitchKeyword, 0u)
+                    : (parent, 0u),
+
+            SyntaxKind.SwitchExpressionArm
+            or SyntaxKind.CommaToken
+                => (parent.OpenBraceToken, 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

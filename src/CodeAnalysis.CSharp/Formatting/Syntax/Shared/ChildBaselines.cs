@@ -29,17 +29,22 @@ internal static class ChildBaselines
     {
         switch (child.Kind())
         {
-            case SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList
-                when !context.IsLineLeading(child):
+            case
+                SyntaxKind.ParameterList
+                or SyntaxKind.TypeParameterList
+                or SyntaxKind.ArgumentList
+            when !context.IsLineLeading(child):
                 return (GetPrecedingDirectComponent(parent, child), 0u);
 
-            case SyntaxKind.Block
+            case
+                SyntaxKind.Block
                 or SyntaxKind.AccessorList
                 or SyntaxKind.AttributeList
                 or SyntaxKind.GlobalStatement
                 or SyntaxKind.VariableDeclaration
                 or SyntaxKind.ScopedType
-                or SyntaxKind.RefType:
+                or SyntaxKind.RefType
+            :
                 return (parent, 0u);
 
             case SyntaxKind.TypeParameterConstraintClause:
@@ -71,9 +76,15 @@ internal static class ChildBaselines
 
         // An inline access chain with hops takes the level of the line it starts on, so its hops lead their lines
         // one level beyond that line, such as after a foreach header's in.
-        if (!lineLeading && child.AsNode() is ExpressionSyntax expression && expression.IsHopChainRoot())
+        if (!lineLeading
+            && child.AsNode() is ExpressionSyntax expression
+            && expression.IsHopChainRoot()
+        )
         {
-            return (context.GetLineLeadingToken(context.FirstToken(child)), 0u);
+            return (
+                context.GetLineLeadingToken(context.FirstToken(child)),
+                0u
+            );
         }
 
         return !lineLeading || parent is GlobalStatementSyntax
@@ -112,7 +123,10 @@ internal static class ChildBaselines
         }
 
         bool parenGuarded = !context.OnSameLine(keyword, openParen);
-        bool keywordGuarded = awaitKeyword.RawKind != 0 && !context.OnSameLine(awaitKeyword, keyword);
+
+        bool keywordGuarded =
+            awaitKeyword.RawKind != 0
+            && !context.OnSameLine(awaitKeyword, keyword);
 
         if (!parenGuarded && !keywordGuarded)
         {
@@ -127,7 +141,10 @@ internal static class ChildBaselines
         }
 
         int start = context.FirstToken(part).SpanStart;
-        bool inside = start > openParen.SpanStart && start <= closeParen.SpanStart;
+
+        bool inside =
+            start > openParen.SpanStart
+            && start <= closeParen.SpanStart;
 
         return inside && relation.Source == parent
             ? (openParen, relation.Offset)

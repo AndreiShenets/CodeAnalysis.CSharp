@@ -9,19 +9,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ElementAccessExpression
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ElementAccessExpressionSyntax),
-        typeof(ConditionalAccessExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Trivia = TriviaKind.LineComment,
-        MaxLineLength = 25
-    )]
+    [
+        TestArea(
+            typeof(ElementAccessExpressionSyntax),
+            typeof(ConditionalAccessExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            Trivia = TriviaKind.LineComment,
+            MaxLineLength = 25
+        )
+    ]
     public Task Fix_guarded_indexer_in_conditional_access_chops_at_binding_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """

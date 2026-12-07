@@ -27,7 +27,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged: two short simple hops):
 ///             items.FilterBy(value).OrderBy(value)
 /// </code></example>
-internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAccessExpressionSyntax>
+internal sealed class MemberAccessExpressionFormatter
+    : SyntaxFormatter<MemberAccessExpressionSyntax>
 {
     internal static MemberAccessExpressionFormatter Instance { get; } = new();
 
@@ -54,8 +55,15 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
         ConnectedAccessChain chain = context.GetAccessChain(root);
         int hop = chain.FindCountedHop(node);
         uint hopIndent = context.GetBaseline(root) + 1;
-        bool hopBreaks = hop > 0 && chain.WillBreakBefore(hop, includeWidth: true);
-        uint nameIndent = hopBreaks ? hopIndent : context.GetBaseline(node.Name);
+
+        bool hopBreaks =
+            hop > 0
+            && chain.WillBreakBefore(hop, includeWidth: true);
+
+        uint nameIndent =
+            hopBreaks
+                ? hopIndent
+                : context.GetBaseline(node.Name);
 
         SyntaxToken leading = node.OperatorToken;
 
@@ -82,7 +90,11 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
         );
     }
 
-    protected override bool WillBeMultiline(MemberAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        MemberAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -92,9 +104,21 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     ) =>
         child switch
         {
-            _ when child.Is(parent.OperatorToken) && context.IsLineLeading(child) => (parent.GetAccessChainRoot(), 1u),
-            _ when child.Is(parent.Name) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+            _
+                when
+                    child.Is(parent.OperatorToken)
+                    && context.IsLineLeading(child)
+                => (parent.GetAccessChainRoot(), 1u),
+
+            _
+                when
+                    child.Is(parent.Name)
+                    && context.IsLineLeading(child)
+                => (
+                    context.GetLineLeadingToken(parent.OperatorToken),
+                    0u
+                ),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

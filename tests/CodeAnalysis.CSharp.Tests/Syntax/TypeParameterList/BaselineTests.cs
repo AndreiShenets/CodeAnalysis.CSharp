@@ -29,12 +29,26 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(list.Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.Parameters[0].Identifier)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Parameters[0].Identifier))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(list.Parameters[1])).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(list.Parameters[2])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.Parameters.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.Parameters.GetSeparator(1))).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Parameters.GetSeparator(0)))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Parameters.GetSeparator(1)))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.GreaterThanToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(list.LessThanToken)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(list)).IsEqualTo(2u);
     }
@@ -56,15 +70,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -87,15 +118,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -115,15 +163,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -143,15 +208,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -171,15 +253,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -199,15 +298,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -227,15 +343,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -255,15 +388,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -283,15 +433,32 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -309,14 +476,31 @@ public class BaselineTests
                 """
             );
 
-        TypeParameterListSyntax[] lists = root.DescendantNodes().OfType<TypeParameterListSyntax>().ToArray();
+        TypeParameterListSyntax[] lists =
+            root.DescendantNodes()
+                .OfType<TypeParameterListSyntax>()
+                .ToArray();
+
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
         await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 }

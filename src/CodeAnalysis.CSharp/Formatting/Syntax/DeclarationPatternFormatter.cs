@@ -20,7 +20,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         return o is string // keep
 ///             s;
 /// </code></example>
-internal sealed class DeclarationPatternFormatter : SyntaxFormatter<DeclarationPatternSyntax>
+internal sealed class DeclarationPatternFormatter
+    : SyntaxFormatter<DeclarationPatternSyntax>
 {
     internal static DeclarationPatternFormatter Instance { get; } = new();
 

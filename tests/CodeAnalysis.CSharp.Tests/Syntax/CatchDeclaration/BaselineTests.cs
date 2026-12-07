@@ -33,7 +33,13 @@ public class BaselineTests
 
         await Assert.That(baselines.GetBaseline(declaration)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(declaration.Type)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(declaration.Identifier)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(declaration.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(declaration.Identifier))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(declaration.CloseParenToken))
+            .IsEqualTo(2u);
     }
 }

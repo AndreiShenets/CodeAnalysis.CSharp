@@ -8,15 +8,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.StackAllocArrayCreation
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(StackAllocArrayCreationExpressionSyntax),
-        typeof(ArgumentSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(StackAllocArrayCreationExpressionSyntax),
+            typeof(ArgumentSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task No_diagnostic_for_nested_span_argument() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

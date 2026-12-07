@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///     int ? spaced;
 /// </code></example>
-internal sealed class NullableTypeFormatter : SyntaxFormatter<NullableTypeSyntax>
+internal sealed class NullableTypeFormatter
+    : SyntaxFormatter<NullableTypeSyntax>
 {
     internal static NullableTypeFormatter Instance { get; } = new();
 

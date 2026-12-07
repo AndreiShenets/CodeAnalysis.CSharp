@@ -25,11 +25,17 @@ internal static class DeclarationsQueries
         SyntaxToken opener = list.GetFirstToken();
 
         return list.Parameters.Count != 0
-            && (willChop || !context.WillBeMultiline(list, includeWidth: false))
-            && context.OnSameLine(tokenOnLine, opener)
-            && context.GetTrailingTrivia(opener).All(static trivia =>
-                trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+            && (
+                willChop
+                || !context.WillBeMultiline(list, includeWidth: false)
             )
+            && context.OnSameLine(tokenOnLine, opener)
+            && context.GetTrailingTrivia(opener)
+                .All(
+                    static trivia =>
+                        trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                        || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
             && !context.IsMaxLineLengthExceeded(tokenOnLine, host, indentCount, opener);
     }
 

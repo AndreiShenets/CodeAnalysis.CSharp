@@ -14,7 +14,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         { }
 /// </code>
 /// </example>
-internal sealed class FinallyClauseFormatter : SyntaxFormatter<FinallyClauseSyntax>
+internal sealed class FinallyClauseFormatter
+    : SyntaxFormatter<FinallyClauseSyntax>
 {
     internal static FinallyClauseFormatter Instance { get; } = new();
 

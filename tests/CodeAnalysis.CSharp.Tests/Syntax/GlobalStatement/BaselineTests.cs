@@ -23,6 +23,9 @@ public class BaselineTests
         await Assert.That(baselines.GetBaseline(root)).IsEqualTo(0u);
         await Assert.That(baselines.GetBaseline(wrapper)).IsEqualTo(0u);
         await Assert.That(baselines.GetBaseline(wrapper.Statement)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(wrapper.Statement.GetFirstToken())).IsEqualTo(0u);
+
+        await Assert
+            .That(baselines.GetBaseline(wrapper.Statement.GetFirstToken()))
+            .IsEqualTo(0u);
     }
 }

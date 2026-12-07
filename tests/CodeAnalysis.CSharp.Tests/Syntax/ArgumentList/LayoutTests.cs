@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ArgumentList;
 public class LayoutTests
 {
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.BlockComment
+        )
+    ]
     public Task No_diagnostic_for_short_lists_with_comment_protected_gaps() =>
         StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
@@ -32,16 +34,18 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task No_diagnostic_for_authored_multiline_nonempty_list() =>
         StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
@@ -55,19 +59,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_partial_chopping_trims_owned_gaps_and_joins_whitespace_separated_comma() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -97,20 +104,26 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.MultilineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia =
+                TriviaKind.LineComment
+                | TriviaKind.BlockComment
+                | TriviaKind.MultilineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_owned_comment_boundaries_select_entry_comma_and_closer_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -142,19 +155,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Gaps = Gap.MultipleBlankLines
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Gaps = Gap.MultipleBlankLines
+        )
+    ]
     public Task Fix_whitespace_only_empty_list_joins_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -169,20 +185,23 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(ImplicitObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(ImplicitObjectCreationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Empty,
+            Trivia = TriviaKind.LineComment,
+            Gaps = Gap.SingleBlankLine
+        )
+    ]
     public Task Fix_guarded_empty_list_indents_comment_inside_without_joining() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -207,19 +226,22 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.Literal
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.Literal
+        )
+    ]
     public Task Fix_multiline_argument_chops_list_and_aligns_raw_string_with_moved_opener() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """"
@@ -241,16 +263,18 @@ public class LayoutTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_hop_list_chops_when_its_argument_chain_has_two_call_segments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -322,17 +346,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "entry break joins"
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            ExplicitUniqueAttribute = "entry break joins"
+        )
+    ]
     public Task Fix_list_stays_compact_when_its_only_break_joins_inside_an_entry() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -357,17 +383,19 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "nested entry break joins"
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            ExplicitUniqueAttribute = "nested entry break joins"
+        )
+    ]
     public Task Fix_nested_lists_stay_compact_when_the_only_break_joins_inside_a_nested_argument() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -396,18 +424,20 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "entry break remains"
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Single,
+            Trivia = TriviaKind.LineComment,
+            ExplicitUniqueAttribute = "entry break remains"
+        )
+    ]
     public Task Fix_list_chops_when_a_guarded_break_remains_inside_an_entry() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -435,16 +465,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.MissingWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_missing_whitespace_at_delimiters_and_commas() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -468,16 +500,18 @@ public class LayoutTests
         );
 
     [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(InvocationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(ArgumentListSyntax),
+            typeof(InvocationExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.ExcessWhitespace,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

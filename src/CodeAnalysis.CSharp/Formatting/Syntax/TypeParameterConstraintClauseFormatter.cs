@@ -25,7 +25,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     where T : class, new()
 /// { }
 /// ]]></code></example>
-internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<TypeParameterConstraintClauseSyntax>
+internal sealed class TypeParameterConstraintClauseFormatter
+    : SyntaxFormatter<TypeParameterConstraintClauseSyntax>
 {
     internal static TypeParameterConstraintClauseFormatter Instance { get; } = new();
 
@@ -85,7 +86,9 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
                 ? context.IsMaxLineLengthExceeded(node.WhereKeyword)
                 : context.IsMaxLineLengthExceeded(node.WhereKeyword, node);
 
-        if (exceedsLineWidth || context.IsSyntaxWidthExceeded(node.WhereKeyword, last, CompactTextLimit))
+        if (exceedsLineWidth
+            || context.IsSyntaxWidthExceeded(node.WhereKeyword, last, CompactTextLimit)
+        )
         {
             ReformatCore(node, context, indentCount, expandForWidth: true);
         }
@@ -97,9 +100,12 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.IsKind(SyntaxKind.CommaToken) || child.AsNode() is TypeParameterConstraintSyntax
-            ? (parent, 2u)
-            : (parent, 1u));
+        ?? (
+            child.IsKind(SyntaxKind.CommaToken)
+            || child.AsNode() is TypeParameterConstraintSyntax
+                ? (parent, 2u)
+                : (parent, 1u)
+        );
 
     private const uint CompactTextLimit = 50;
 
@@ -110,7 +116,10 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
         bool expandForWidth
     )
     {
-        bool expanded = expandForWidth || HasMultilineConstraintLayout(node, context);
+        bool expanded =
+            expandForWidth
+            || HasMultilineConstraintLayout(node, context);
+
         uint prefixIndentCount = indentCount + 1;
         uint constraintIndentCount = prefixIndentCount + 1;
 
@@ -133,7 +142,12 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
             _ = context.ReformatBoundary(
                 previous,
                 part,
-                BoundaryLayout.Structural(constraintIndentCount, expanded && part.IsNode && previous != node.ColonToken)
+                BoundaryLayout.Structural(
+                    constraintIndentCount,
+                    expanded
+                    && part.IsNode
+                    && previous != node.ColonToken
+                )
             );
 
             previous = part;
@@ -143,12 +157,21 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
     private static bool HasMultilineConstraintLayout(TypeParameterConstraintClauseSyntax node, FormatContext context)
     {
         SyntaxNodeOrToken previous = node.WhereKeyword;
-        SyntaxNodeOrToken[] parts = [node.Name, node.ColonToken, .. node.Constraints.GetWithSeparators()];
+
+        SyntaxNodeOrToken[] parts =
+            [
+                node.Name,
+                node.ColonToken,
+                .. node.Constraints.GetWithSeparators()
+            ];
 
         foreach (SyntaxNodeOrToken part in parts)
         {
             if (!context.OnSameLine(context.LastToken(previous), context.FirstToken(part))
-                || (part.AsNode() is TypeParameterConstraintSyntax constraint && ConstraintStaysMultiline(constraint, context))
+                || (
+                    part.AsNode() is TypeParameterConstraintSyntax constraint
+                    && ConstraintStaysMultiline(constraint, context)
+                )
             )
             {
                 return true;
@@ -163,8 +186,11 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
     private static bool ConstraintStaysMultiline(TypeParameterConstraintSyntax constraint, FormatContext context) =>
         constraint switch
         {
-            ClassOrStructConstraintSyntax or ConstructorConstraintSyntax or AllowsConstraintClauseSyntax
+            ClassOrStructConstraintSyntax
+            or ConstructorConstraintSyntax
+            or AllowsConstraintClauseSyntax
                 => context.WillBeMultiline(constraint, includeWidth: false),
+
             TypeConstraintSyntax { Type: NameSyntax name } => NameStaysMultiline(name, context),
             _ => context.WillBeMultiline(constraint, includeWidth: false)
         };
@@ -175,11 +201,13 @@ internal sealed class TypeParameterConstraintClauseFormatter : SyntaxFormatter<T
             GenericNameSyntax generic =>
                 context.StaysSeparated(generic.Identifier, generic.TypeArgumentList)
                 || context.WillBeMultiline(generic.TypeArgumentList, includeWidth: false),
+
             QualifiedNameSyntax qualified =>
                 context.StaysSeparated(qualified.Left, qualified.DotToken)
                 || context.StaysSeparated(qualified.DotToken, qualified.Right)
                 || NameStaysMultiline(qualified.Left, context)
                 || NameStaysMultiline(qualified.Right, context),
+
             _ => context.WillBeMultiline(name, includeWidth: false)
         };
 }

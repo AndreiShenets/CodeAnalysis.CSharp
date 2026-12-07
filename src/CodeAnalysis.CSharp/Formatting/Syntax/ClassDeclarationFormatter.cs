@@ -16,14 +16,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     : B(value), IMarker
 ///     where T : class;
 /// ]]></code></example>
-internal sealed class ClassDeclarationFormatter : SyntaxFormatter<ClassDeclarationSyntax>
+internal sealed class ClassDeclarationFormatter
+    : SyntaxFormatter<ClassDeclarationSyntax>
 {
     internal static ClassDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ClassDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(ClassDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        ClassDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,

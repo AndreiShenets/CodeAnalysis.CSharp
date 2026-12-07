@@ -15,7 +15,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// into
 ///     matches
 /// </code></example>
-internal sealed class JoinIntoClauseFormatter : SyntaxFormatter<JoinIntoClauseSyntax>
+internal sealed class JoinIntoClauseFormatter
+    : SyntaxFormatter<JoinIntoClauseSyntax>
 {
     internal static JoinIntoClauseFormatter Instance { get; } = new();
 

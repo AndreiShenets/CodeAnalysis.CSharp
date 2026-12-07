@@ -9,19 +9,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParenthesizedLambdaExpr
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        typeof(AssignmentExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 28,
-        Items = ItemCount.Single
-    )]
+    [
+        TestArea(
+            typeof(ParenthesizedLambdaExpressionSyntax),
+            typeof(AssignmentExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Normalize,
+            WidthPosition.Above,
+            MaxLineLength = 28,
+            Items = ItemCount.Single
+        )
+    ]
     public Task Fix_assignment_split_precedes_lambda_arrow_move_on_embedded_statement_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

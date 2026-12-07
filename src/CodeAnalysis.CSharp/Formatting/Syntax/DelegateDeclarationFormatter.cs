@@ -19,14 +19,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// delegate void D<T>(T value)
 ///     where T : class;
 /// ]]></code></example>
-internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDeclarationSyntax>
+internal sealed class DelegateDeclarationFormatter
+    : SyntaxFormatter<DelegateDeclarationSyntax>
 {
     internal static DelegateDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(DelegateDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(DelegateDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        DelegateDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.DelegateKeyword) => InlineSeparator.Space,
@@ -45,7 +50,13 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
     protected override void Join(DelegateDeclarationSyntax node, FormatContext context)
     {
         _ = context.JoinListOpener(node.Identifier, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Identifier, node.ParameterList);
+
+        _ = context.JoinListOpener(
+            node.TypeParameterList
+                ?.GetLastToken()
+            ?? node.Identifier,
+            node.ParameterList
+        );
     }
 
     protected override void ReformatLayout(DelegateDeclarationSyntax node, FormatContext context)
@@ -54,7 +65,12 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         bool typeStaysMultiline = context.WillBeMultiline(node.ReturnType, includeWidth: false);
         ReformatStructure(node, context, indent, typeStaysMultiline);
 
-        if (context.ReformatConstraintSectionForWidth(node, node.ConstraintClauses, GetSectionIndent(node, context, indent)))
+        if (context.ReformatConstraintSectionForWidth(
+            node,
+            node.ConstraintClauses,
+            GetSectionIndent(node, context, indent)
+        )
+        )
         {
             ReformatStructure(node, context, indent, typeStaysMultiline);
         }
@@ -80,7 +96,11 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         bool typeChanged =
             context.OnSameLine(node.DelegateKeyword, typeStart)
             && context.IsMaxLineLengthExceeded(typeStart, node)
-            && context.ReformatBoundary(node.DelegateKeyword, node.ReturnType, BoundaryLayout.Structural(indent + 1, true));
+            && context.ReformatBoundary(
+                node.DelegateKeyword,
+                node.ReturnType,
+                BoundaryLayout.Structural(indent + 1, true)
+            );
 
         bool multiline = context.WillBeMultiline(node.ReturnType, includeWidth: false);
 
@@ -93,12 +113,17 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
 
         for (int index = node.Modifiers.Count; typeSeparated && index > 0; index--)
         {
-            SyntaxToken part = index == node.Modifiers.Count ? node.DelegateKeyword : node.Modifiers[index];
+            SyntaxToken part =
+                index == node.Modifiers.Count
+                    ? node.DelegateKeyword
+                    : node.Modifiers[index];
+
             SyntaxToken previous = node.Modifiers[index - 1];
 
             if (context.OnSameLine(previous, part)
                 && context.IsMaxLineLengthExceeded(part, node)
-                && !context.FollowsNarrowLeftPart(part))
+                && !context.FollowsNarrowLeftPart(part)
+            )
             {
                 _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(indent + 1, true));
                 ReformatStructure(node, context, indent, multiline);
@@ -113,7 +138,13 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         bool typeStaysMultiline
     )
     {
-        List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.DelegateKeyword, node.ReturnType, node.Identifier];
+        List<SyntaxNodeOrToken> parts =
+            [
+                .. node.Modifiers,
+                node.DelegateKeyword,
+                node.ReturnType,
+                node.Identifier
+            ];
 
         if (node.TypeParameterList is { } typeParameters)
         {
@@ -126,7 +157,11 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         if (typeStaysMultiline)
         {
             _ = context.ReformatBoundaries(
-                [node.DelegateKeyword, node.ReturnType, node.Identifier],
+                [
+                    node.DelegateKeyword,
+                    node.ReturnType,
+                    node.Identifier
+                ],
                 BoundaryLayout.Structural(indent + 1, true)
             );
         }
@@ -141,7 +176,9 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         );
 
         SyntaxNodeOrToken lastHeader =
-            node.ConstraintClauses.Count > 0 ? node.ConstraintClauses.Last() : node.ParameterList;
+            node.ConstraintClauses.Count > 0
+                ? node.ConstraintClauses.Last()
+                : node.ParameterList;
 
         _ = context.ReformatBoundary(lastHeader, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
 
@@ -155,7 +192,12 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
     }
 
     private static uint GetSectionIndent(DelegateDeclarationSyntax node, FormatContext context, uint indent) =>
-        indent + (context.OnSameLine(context.GetFirstHeaderToken(node), node.Identifier) ? 1u : 2u);
+        indent
+        + (
+            context.OnSameLine(context.GetFirstHeaderToken(node), node.Identifier)
+                ? 1u
+                : 2u
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         DelegateDeclarationSyntax parent,
@@ -183,5 +225,7 @@ internal sealed class DelegateDeclarationFormatter : SyntaxFormatter<DelegateDec
         DelegateDeclarationSyntax node,
         FormatContext context
     ) =>
-        node.TypeParameterList is { } typeParameters ? (typeParameters, node.ParameterList) : null;
+        node.TypeParameterList is { } typeParameters
+            ? (typeParameters, node.ParameterList)
+            : null;
 }

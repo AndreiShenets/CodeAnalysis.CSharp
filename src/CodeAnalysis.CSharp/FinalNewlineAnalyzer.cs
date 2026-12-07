@@ -12,7 +12,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// missing; any other span marks text to remove.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-internal sealed class FinalNewlineAnalyzer : DiagnosticAnalyzer
+internal sealed class FinalNewlineAnalyzer
+    : DiagnosticAnalyzer
 {
     private static readonly ImmutableArray<DiagnosticDescriptor> StaticSupportedDiagnostics =
         [DiagnosticRules.FinalNewline];
@@ -29,7 +30,10 @@ internal sealed class FinalNewlineAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeTree(SyntaxTreeAnalysisContext context)
     {
         bool? insertFinalNewline =
-            context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Tree).GetInsertFinalNewline();
+            context.Options
+                .AnalyzerConfigOptionsProvider
+                .GetOptions(context.Tree)
+                .GetInsertFinalNewline();
 
         if (insertFinalNewline is null)
         {
@@ -39,12 +43,18 @@ internal sealed class FinalNewlineAnalyzer : DiagnosticAnalyzer
         SourceText text = context.Tree.GetText(context.CancellationToken);
 
         // An empty file has no line to end, and a file end that already matches needs no change.
-        if (text.Length == 0 || IsLineBreak(text[text.Length - 1]) == insertFinalNewline)
+        if (text.Length == 0
+            || IsLineBreak(text[text.Length - 1])
+                == insertFinalNewline
+        )
         {
             return;
         }
 
-        TextSpan span = insertFinalNewline.Value ? FindMissingNewline(text) : FindFinalNewlines(text);
+        TextSpan span =
+            insertFinalNewline.Value
+                ? FindMissingNewline(text)
+                : FindFinalNewlines(text);
 
         context.ReportDiagnostic(Diagnostic.Create(DiagnosticRules.FinalNewline, Location.Create(context.Tree, span)));
     }

@@ -22,14 +22,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// namespace Example; with no entries remains unchanged, including its final-newline presence.
 /// </example>
-internal sealed class FileScopedNamespaceDeclarationFormatter : SyntaxFormatter<FileScopedNamespaceDeclarationSyntax>
+internal sealed class FileScopedNamespaceDeclarationFormatter
+    : SyntaxFormatter<FileScopedNamespaceDeclarationSyntax>
 {
     internal static FileScopedNamespaceDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(FileScopedNamespaceDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(FileScopedNamespaceDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        FileScopedNamespaceDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
@@ -55,5 +60,12 @@ internal sealed class FileScopedNamespaceDeclarationFormatter : SyntaxFormatter<
         FileScopedNamespaceDeclarationSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
-    ) => (parent, child == parent.Name && context.IsLineLeading(child) ? 1u : 0u);
+    ) =>
+        (
+            parent,
+            child == parent.Name
+            && context.IsLineLeading(child)
+                ? 1u
+                : 0u
+        );
 }

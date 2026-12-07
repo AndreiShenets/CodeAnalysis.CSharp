@@ -25,5 +25,6 @@ internal static class Charset
 
     internal static bool Matches(this Encoding encoding, string charset) =>
         encoding.CodePage == Encoding.UTF8.CodePage
-        && (encoding.GetPreamble().Length > 0) == (charset == Utf8Bom);
+        && (encoding.GetPreamble().Length > 0)
+            == (charset == Utf8Bom);
 }

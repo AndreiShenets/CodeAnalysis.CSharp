@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ForEachStatement;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(ForEachStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 40
-    )]
+    [
+        TestArea(
+            typeof(ForEachStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 40
+        )
+    ]
     public Task No_diagnostic_for_sync_and_async_headers_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
@@ -46,19 +48,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ForEachStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 39
-    )]
+    [
+        TestArea(
+            typeof(ForEachStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 39
+        )
+    ]
     public Task Fix_headers_one_above_limit_expand_without_moving_foreach_below_await() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
@@ -108,17 +113,19 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ForEachStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        Items = ItemCount.Single,
-        MaxLineLength = 24
-    )]
+    [
+        TestArea(
+            typeof(ForEachStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.OverWidth,
+            Layout.Multiline,
+            ExpectedAction.NoAction,
+            WidthPosition.Above,
+            Items = ItemCount.Single,
+            MaxLineLength = 24
+        )
+    ]
     public Task No_diagnostic_for_unavoidable_part_width_in_expanded_header() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(24)
@@ -141,18 +148,21 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(ForEachStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 60
-    )]
+    [
+        TestArea(
+            typeof(ForEachStatementSyntax),
+            typeof(BlockSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            MaxLineLength = 60
+        )
+    ]
     public Task Fix_overwidth_foreach_places_expression_arguments_relative_to_expression() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """

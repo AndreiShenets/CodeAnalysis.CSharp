@@ -33,10 +33,25 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(switchExpression)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(switchExpression.SwitchKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(switchExpression.OpenBraceToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(switchExpression.Arms[0])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(switchExpression.Arms[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(switchExpression.CloseBraceToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(switchExpression.SwitchKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(switchExpression.OpenBraceToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(switchExpression.Arms[0]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(switchExpression.Arms[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(switchExpression.CloseBraceToken))
+            .IsEqualTo(3u);
     }
 }

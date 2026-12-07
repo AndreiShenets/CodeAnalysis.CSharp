@@ -34,7 +34,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         ;
 /// </code>
 /// </example>
-internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
+internal sealed class DoStatementFormatter
+    : SyntaxFormatter<DoStatementSyntax>
 {
     internal static DoStatementFormatter Instance { get; } = new();
 
@@ -45,8 +46,12 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
                 (left, right) switch
                 {
                     // do; takes no space before an empty statement.
-                    _ when left.Is(node.DoKeyword) && right.IsKind(SyntaxKind.EmptyStatement) =>
-                        InlineSeparator.None,
+                    _
+                        when
+                            left.Is(node.DoKeyword)
+                            && right.IsKind(SyntaxKind.EmptyStatement)
+                        => InlineSeparator.None,
+
                     _ when left.Is(node.DoKeyword) => InlineSeparator.Space,
                     _ when left.Is(node.WhileKeyword) => InlineSeparator.Space,
                     _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
@@ -69,7 +74,10 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
         bool leading = true;
         bool multiline = context.WillBeMultiline(node.Condition);
 
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.DoKeyword,
@@ -108,7 +116,9 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             node.Condition,
@@ -124,7 +134,10 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.WhileKeyword, node)
         )
         {
@@ -153,7 +166,11 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
             parent.WhileKeyword,
             parent.OpenParenToken,
             parent.CloseParenToken,
-            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.WhileKeyword or SyntaxKind.SemicolonToken
+            child.Kind()
+                is SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.WhileKeyword
+                or SyntaxKind.SemicolonToken
                 ? (parent, 0u)
                 : context.GetDefaultChildBaseline(parent, child)
         );

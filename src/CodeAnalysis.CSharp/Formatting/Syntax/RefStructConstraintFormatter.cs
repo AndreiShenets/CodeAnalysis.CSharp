@@ -40,7 +40,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged at default width):
 /// class C<T> where T : allows ref  struct { }
 /// ]]></code></example>
-internal sealed class RefStructConstraintFormatter : SyntaxFormatter<RefStructConstraintSyntax>
+internal sealed class RefStructConstraintFormatter
+    : SyntaxFormatter<RefStructConstraintSyntax>
 {
     internal static RefStructConstraintFormatter Instance { get; } = new();
 
@@ -65,7 +66,9 @@ internal sealed class RefStructConstraintFormatter : SyntaxFormatter<RefStructCo
             BoundaryLayout.Structural(indentCount, breakRequired: false)
         );
 
-        if (context.OnSameLine(node.RefKeyword, node.StructKeyword) && context.IsMaxLineLengthExceeded(node.StructKeyword))
+        if (context.OnSameLine(node.RefKeyword, node.StructKeyword)
+            && context.IsMaxLineLengthExceeded(node.StructKeyword)
+        )
         {
             _ = context.ReformatBoundary(
                 node.RefKeyword,
@@ -83,5 +86,7 @@ internal sealed class RefStructConstraintFormatter : SyntaxFormatter<RefStructCo
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.StructKeyword ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.StructKeyword
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 }

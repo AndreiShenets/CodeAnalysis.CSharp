@@ -21,11 +21,15 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///     unmanaged [Cdecl]
 /// </code></example>
-internal sealed class FunctionPointerCallingConventionFormatter : SyntaxFormatter<FunctionPointerCallingConventionSyntax>
+internal sealed class FunctionPointerCallingConventionFormatter
+    : SyntaxFormatter<FunctionPointerCallingConventionSyntax>
 {
     internal static FunctionPointerCallingConventionFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(FunctionPointerCallingConventionSyntax node, FormatContext context) =>
+    protected override void NormalizeInlineSpacing(
+        FunctionPointerCallingConventionSyntax node,
+        FormatContext context
+    ) =>
         context.SetOwnedInlineSpacing(
             node,
             (left, right) =>
@@ -58,7 +62,14 @@ internal sealed class FunctionPointerCallingConventionFormatter : SyntaxFormatte
         );
     }
 
-    protected override bool WillBeMultiline(FunctionPointerCallingConventionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        FunctionPointerCallingConventionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         node.UnmanagedCallingConventionList is { } list
-        && (context.StaysSeparated(node.ManagedOrUnmanagedKeyword, list) || context.WillBeMultiline(list, includeWidth));
+        && (
+            context.StaysSeparated(node.ManagedOrUnmanagedKeyword, list)
+            || context.WillBeMultiline(list, includeWidth)
+        );
 }

@@ -24,7 +24,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// <c>group item by new { Value = item }</c> is unchanged.
 /// </example>
-internal sealed class GroupClauseFormatter : SyntaxFormatter<GroupClauseSyntax>
+internal sealed class GroupClauseFormatter
+    : SyntaxFormatter<GroupClauseSyntax>
 {
     internal static GroupClauseFormatter Instance { get; } = new();
 
@@ -64,11 +65,17 @@ internal sealed class GroupClauseFormatter : SyntaxFormatter<GroupClauseSyntax>
             BoundaryLayout.Structural(indentCount + 1, byBreakRequired)
         );
 
-        uint keyIndentCount = indentCount + (context.IsLeading(node.ByKeyword) ? 2u : 1u);
+        uint keyIndentCount =
+            indentCount
+            + (context.IsLeading(node.ByKeyword) ? 2u : 1u);
 
         bool keyStartsBelowBy =
             keyMultiline
-            || (byBreakRequired && context.IsMaxLineLengthExceeded(node.ByKeyword) && keyWillBeMultiline);
+            || (
+                byBreakRequired
+                && context.IsMaxLineLengthExceeded(node.ByKeyword)
+                && keyWillBeMultiline
+            );
 
         _ = context.ReformatBoundary(
             node.ByKeyword,
@@ -89,7 +96,8 @@ internal sealed class GroupClauseFormatter : SyntaxFormatter<GroupClauseSyntax>
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child == parent.ByKeyword && context.IsLineLeading(child)
+            child == parent.ByKeyword
+            && context.IsLineLeading(child)
                 ? (parent, 1u)
                 : context.GetQueryClauseChildBaseline(child)
         );

@@ -29,7 +29,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// With max_line_length = 43, <c>int n when n &gt; 9 =&gt; Describe(n),</c> at level 3 moves
 /// <c>=&gt; Describe(n)</c> to its own line at level 4. <c>1 =&gt;  "one"</c> is unchanged.
 /// </example>
-internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpressionArmSyntax>
+internal sealed class SwitchExpressionArmFormatter
+    : SyntaxFormatter<SwitchExpressionArmSyntax>
 {
     internal static SwitchExpressionArmFormatter Instance { get; } = new();
 
@@ -61,14 +62,24 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
     protected override void ReformatLayout(SwitchExpressionArmSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
-        bool includeWidth = ArrowStartsLine(node, context) || !context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken);
+
+        bool includeWidth =
+            ArrowStartsLine(node, context)
+            || !context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken);
+
         bool patternMultiline = context.WillBeMultiline(node.Pattern, includeWidth);
-        bool whenMultiline = node.WhenClause is { } when && context.WillBeMultiline(when, includeWidth);
+
+        bool whenMultiline =
+            node.WhenClause is { } when
+            && context.WillBeMultiline(when, includeWidth);
+
         bool resultMultiline = context.WillBeMultiline(node.Expression, includeWidth);
 
         ReformatParts(node, context, indentCount, patternMultiline, whenMultiline, resultMultiline, WidthStep.None);
 
-        if (ArrowStartsLine(node, context) || !context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken))
+        if (ArrowStartsLine(node, context)
+            || !context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken)
+        )
         {
             return;
         }
@@ -86,15 +97,22 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
 
     protected override bool WillBeMultiline(SwitchExpressionArmSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken));
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         SwitchExpressionArmSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Is(parent.Expression) && context.IsLineLeading(parent.EqualsGreaterThanToken)
-            ? (parent.EqualsGreaterThanToken, context.IsLineLeading(child) ? 1u : 0u)
+        child.Is(parent.Expression)
+        && context.IsLineLeading(parent.EqualsGreaterThanToken)
+            ? (
+                parent.EqualsGreaterThanToken,
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 
     private static void ReformatParts(
@@ -115,14 +133,24 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
             _ = context.ReformatBoundary(
                 node.Pattern,
                 when,
-                BoundaryLayout.Structural(indentCount + 1, widthStep == WidthStep.When || patternMultiline || whenMultiline)
+                BoundaryLayout.Structural(
+                    indentCount + 1,
+                    widthStep == WidthStep.When
+                    || patternMultiline
+                    || whenMultiline
+                )
             );
 
             beforeArrow = when;
         }
 
-        bool arrowBreak = widthStep != WidthStep.None
-            || (node.WhenClause is null ? patternMultiline : WhenStartsLine(node, context));
+        bool arrowBreak =
+            widthStep != WidthStep.None
+            || (
+                node.WhenClause is null
+                    ? patternMultiline
+                    : WhenStartsLine(node, context)
+            );
 
         _ = context.ReformatBoundary(beforeArrow, arrow, BoundaryLayout.Structural(indentCount + 1, arrowBreak));
 
@@ -146,7 +174,8 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
         context.IsLineLeading(node.EqualsGreaterThanToken);
 
     private static bool WhenStartsLine(SwitchExpressionArmSyntax node, FormatContext context) =>
-        node.WhenClause is { } when && !context.OnSameLine(node.Pattern, when.WhenKeyword);
+        node.WhenClause is { } when
+        && !context.OnSameLine(node.Pattern, when.WhenKeyword);
 
     private enum WidthStep
     {

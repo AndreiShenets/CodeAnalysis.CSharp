@@ -35,7 +35,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///                 0
 ///             ]
 /// ]]></code></example>
-internal sealed class ArgumentFormatter : SyntaxFormatter<ArgumentSyntax>
+internal sealed class ArgumentFormatter
+    : SyntaxFormatter<ArgumentSyntax>
 {
     internal static ArgumentFormatter Instance { get; } = new();
 

@@ -17,7 +17,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Input: public static int First = 1, Second = 2; (max_line_length = 32)
 /// // Result: true; "    public static int First = 1," fits.
 /// </code></example>
-internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDeclarationSyntax>
+internal sealed class VariableDeclarationFormatter
+    : SyntaxFormatter<VariableDeclarationSyntax>
 {
     internal static VariableDeclarationFormatter Instance { get; } = new();
 
@@ -51,17 +52,24 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         VariableDeclaratorSyntax first = node.Variables[0];
         SyntaxToken typeStart = node.Type.GetFirstToken();
 
-        if (context.IsLeading(node) && CanMoveDeclaratorsForWidth(node, context))
+        if (context.IsLeading(node)
+            && CanMoveDeclaratorsForWidth(node, context)
+        )
         {
             if (context.IsMaxLineLengthExceeded(typeStart))
             {
-                _ = context.ReformatBoundary(node.Type, first, BoundaryLayout.Structural(indent + 1, breakRequired: true));
+                _ = context.ReformatBoundary(
+                    node.Type,
+                    first,
+                    BoundaryLayout.Structural(indent + 1, breakRequired: true)
+                );
             }
         }
     }
 
     protected override bool WillBeMultiline(VariableDeclarationSyntax node, FormatContext context, bool includeWidth) =>
-        node.Variables.Count > 1 || context.IsMultilineByDefault(node, includeWidth);
+        node.Variables.Count > 1
+        || context.IsMultilineByDefault(node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         VariableDeclarationSyntax parent,
@@ -71,8 +79,14 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         child.IsKind(SyntaxKind.VariableDeclarator)
         && !context.IsLineLeading(child)
         && parent.Parent is { } host
-        && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
-        && parent.GetFirstToken() != context.GetFirstHeaderToken(host)
+        && host
+            is not (
+                ForStatementSyntax
+                or UsingStatementSyntax
+                or FixedStatementSyntax
+            )
+        && parent.GetFirstToken()
+            != context.GetFirstHeaderToken(host)
         && context.IsLineLeading(parent)
             ? (parent, 1u)
             : context.GetDefaultChildBaseline(parent, child);

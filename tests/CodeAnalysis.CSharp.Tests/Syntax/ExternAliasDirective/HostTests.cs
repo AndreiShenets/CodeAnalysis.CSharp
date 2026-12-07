@@ -12,26 +12,30 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ExternAliasDirective;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(ExternAliasDirectiveSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
+    [
+        TestArea(
+            typeof(ExternAliasDirectiveSyntax),
+            typeof(NamespaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant
+        )
+    ]
     public Task Fix_nested_namespace_placement_precedes_extern_continuations()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["Library"])
-            )
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference.CreateFromFile(
+                    typeof(StructuralHonestyAnalyzer).Assembly.Location,
+                    MetadataReferenceProperties.Assembly.WithAliases(["Library"])
+                )
+            );
 
         return test.VerifyAsync(
             """
@@ -58,28 +62,32 @@ public class HostTests
     }
 
     [Test]
-    [TestArea(
-        typeof(ExternAliasDirectiveSyntax),
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine,
-        Trivia = TriviaKind.BlockComment
-    )]
+    [
+        TestArea(
+            typeof(ExternAliasDirectiveSyntax),
+            typeof(FileScopedNamespaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Gaps = Gap.SingleBlankLine,
+            Trivia = TriviaKind.BlockComment
+        )
+    ]
     public Task Fix_file_scoped_namespace_guarded_semicolon_returns_to_unindented_directive_baseline()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["Library"])
-            )
-        );
+        test.TestState
+            .AdditionalReferences
+            .Add(
+                MetadataReference.CreateFromFile(
+                    typeof(StructuralHonestyAnalyzer).Assembly.Location,
+                    MetadataReferenceProperties.Assembly.WithAliases(["Library"])
+                )
+            );
 
         return test.VerifyAsync(
             """

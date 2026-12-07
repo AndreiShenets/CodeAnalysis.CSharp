@@ -32,8 +32,14 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(filter)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(filter.FilterExpression)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(filter.CloseParenToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(filter.FilterExpression))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(filter.CloseParenToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -61,8 +67,16 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(filter.OpenParenToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(filter.FilterExpression)).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(filter.CloseParenToken)).IsEqualTo(4u);
+        await Assert
+            .That(baselines.GetBaseline(filter.OpenParenToken))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(filter.FilterExpression))
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(filter.CloseParenToken))
+            .IsEqualTo(4u);
     }
 }

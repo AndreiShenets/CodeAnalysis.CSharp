@@ -37,7 +37,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     }
 /// }
 /// </code></example>
-internal sealed class AccessorDeclarationFormatter : SyntaxFormatter<AccessorDeclarationSyntax>
+internal sealed class AccessorDeclarationFormatter
+    : SyntaxFormatter<AccessorDeclarationSyntax>
 {
     internal static AccessorDeclarationFormatter Instance { get; } = new();
 
@@ -51,7 +52,6 @@ internal sealed class AccessorDeclarationFormatter : SyntaxFormatter<AccessorDec
         {
             ReformatStructure(node, context, indentCount);
         }
-
     }
 
     protected override bool WillBeMultiline(AccessorDeclarationSyntax node, FormatContext context, bool includeWidth) =>
@@ -71,11 +71,24 @@ internal sealed class AccessorDeclarationFormatter : SyntaxFormatter<AccessorDec
 
     private static void ReformatStructure(AccessorDeclarationSyntax node, FormatContext context, uint indentCount)
     {
-        _ = context.ReformatBoundaries(GetHeaderParts(node), BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            GetHeaderParts(node),
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
 
-        if (node.Body is null && node.SemicolonToken.RawKind != 0)
+        if (node.Body is null
+            && node.SemicolonToken.RawKind != 0
+        )
         {
-            _ = context.ReformatBoundaries([node.ExpressionBody?.AsSyntaxNodeOrToken() ?? node.Keyword, node.SemicolonToken], BoundaryLayout.Structural(indentCount, breakRequired: false));
+            _ = context.ReformatBoundaries(
+                [
+                    node.ExpressionBody
+                        ?.AsSyntaxNodeOrToken()
+                    ?? node.Keyword,
+                    node.SemicolonToken
+                ],
+                BoundaryLayout.Structural(indentCount, breakRequired: false)
+            );
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount);
@@ -95,11 +108,13 @@ internal sealed class AccessorDeclarationFormatter : SyntaxFormatter<AccessorDec
         }
         else if (node.ExpressionBody is { } expressionBody)
         {
-            _ = context.ReformatBoundaries([node.Keyword, expressionBody], BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+            _ = context.ReformatBoundaries(
+                [node.Keyword, expressionBody],
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+            );
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount);
-
     }
 
     private static List<SyntaxNodeOrToken> GetHeaderParts(AccessorDeclarationSyntax node) =>
@@ -108,7 +123,11 @@ internal sealed class AccessorDeclarationFormatter : SyntaxFormatter<AccessorDec
     protected override void NormalizeInlineSpacing(AccessorDeclarationSyntax node, FormatContext context) =>
         context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
 
-    private static InlineSeparator? InlineSeparatorFor(AccessorDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        AccessorDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,

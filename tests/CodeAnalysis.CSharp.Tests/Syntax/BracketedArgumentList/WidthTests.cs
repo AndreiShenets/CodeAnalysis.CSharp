@@ -9,17 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BracketedArgumentList;
 public class WidthTests
 {
     [Test]
-    [TestArea(
-        typeof(BracketedArgumentListSyntax),
-        typeof(ElementAccessExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 35
-    )]
+    [
+        TestArea(
+            typeof(BracketedArgumentListSyntax),
+            typeof(ElementAccessExpressionSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.None,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.At,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 35
+        )
+    ]
     public Task No_diagnostic_for_full_line_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(35)
@@ -40,19 +42,22 @@ public class WidthTests
             );
 
     [Test]
-    [TestArea(
-        typeof(BracketedArgumentListSyntax),
-        typeof(ElementAccessExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 34
-    )]
+    [
+        TestArea(
+            typeof(BracketedArgumentListSyntax),
+            typeof(ElementAccessExpressionSyntax),
+            AssertionKind.Fix,
+            Trigger.OverWidth,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            Items = ItemCount.Multiple,
+            MaxLineLength = 34
+        )
+    ]
     public Task Fix_full_line_one_above_limit_chops_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """

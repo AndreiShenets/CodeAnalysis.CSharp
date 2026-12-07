@@ -40,10 +40,23 @@ public class BaselineTests
         StructuralBaselines baselines = new();
 
         await Assert.That(baselines.GetBaseline(separatedWhen)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(separatedWhen.WhenClause)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(separatedWhen.EqualsGreaterThanToken)).IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(separatedWhen.WhenClause))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(separatedWhen.EqualsGreaterThanToken))
+            .IsEqualTo(4u);
+
         await Assert.That(baselines.GetBaseline(trailing.Expression)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedLeading.EqualsGreaterThanToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedLeading.Expression)).IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedLeading.EqualsGreaterThanToken))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedLeading.Expression))
+            .IsEqualTo(5u);
     }
 }

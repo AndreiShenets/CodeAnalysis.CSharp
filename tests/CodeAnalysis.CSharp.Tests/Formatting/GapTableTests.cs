@@ -96,7 +96,11 @@ public class GapTableTests
         _ = gaps.WriteGap(one, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
 
         List<TextChange> changes = gaps.GetChanges();
-        string applied = SourceText.From(Source).WithChanges(changes).ToString();
+
+        string applied =
+            SourceText.From(Source)
+                .WithChanges(changes)
+                .ToString();
 
         await Assert.That(changes.Count).IsEqualTo(2);
         await Assert.That(applied).IsEqualTo("int a = 1;");
@@ -111,14 +115,25 @@ public class GapTableTests
         bool written = gaps.WriteTokenText(one, "1\n");
 
         await Assert.That(written).IsTrue();
-        await Assert.That(gaps.GetChanges().Single().NewText).IsEqualTo("1\n");
+
+        await Assert
+            .That(
+                gaps.GetChanges()
+                    .Single()
+                    .NewText
+            )
+            .IsEqualTo("1\n");
+
         await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "b"))).IsFalse();
     }
 
     [Test]
     public async Task Very_long_token_streams_are_indexed_without_recursion()
     {
-        string source = "int a = " + string.Join(" + ", Enumerable.Repeat("a", 5_000)) + ";";
+        string source =
+            "int a = "
+            + string.Join(" + ", Enumerable.Repeat("a", 5_000))
+            + ";";
 
         GapTable gaps = Create(source);
 
@@ -128,12 +143,16 @@ public class GapTableTests
 
     private static GapTable Create(string text) =>
         new(
-            CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(kind: SourceCodeKind.Script)).GetRoot(),
+            CSharpSyntaxTree
+                .ParseText(text, new CSharpParseOptions(kind: SourceCodeKind.Script))
+                .GetRoot(),
             CancellationToken.None
         );
 
     private static string GetText(GapTable gaps) =>
-        SourceText.From(gaps.Root.ToFullString()).WithChanges(gaps.GetChanges()).ToString();
+        SourceText.From(gaps.Root.ToFullString())
+            .WithChanges(gaps.GetChanges())
+            .ToString();
 
     private static int IndexOf(GapTable gaps, string text)
     {

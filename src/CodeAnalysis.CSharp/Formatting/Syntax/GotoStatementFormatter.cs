@@ -23,7 +23,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             goto end // keep
 ///             ;
 /// </code></example>
-internal sealed class GotoStatementFormatter : SyntaxFormatter<GotoStatementSyntax>
+internal sealed class GotoStatementFormatter
+    : SyntaxFormatter<GotoStatementSyntax>
 {
     internal static GotoStatementFormatter Instance { get; } = new();
 

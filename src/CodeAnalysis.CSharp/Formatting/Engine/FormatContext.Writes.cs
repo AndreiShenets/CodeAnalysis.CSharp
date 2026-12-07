@@ -28,8 +28,11 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
-            GapTrivia.ReformatBoundary(_gaps, gapIndex, layout, Options, _newLine, CancellationToken);
+        (
+            SyntaxTriviaList trailing,
+            SyntaxTriviaList leading
+        )
+            = GapTrivia.ReformatBoundary(_gaps, gapIndex, layout, Options, _newLine, CancellationToken);
 
         return WriteGap(gapIndex, trailing, leading);
     }
@@ -111,7 +114,9 @@ internal sealed partial class FormatContext
                 ReformatBoundary(
                     previous,
                     child,
-                    BoundaryLayout.Attached(indentCount + 1, expanded && child.IsNode).WithCommentIndent(indentCount + 1)
+                    BoundaryLayout
+                        .Attached(indentCount + 1, expanded && child.IsNode)
+                        .WithCommentIndent(indentCount + 1)
                 );
 
             previous = child;
@@ -162,7 +167,9 @@ internal sealed partial class FormatContext
 
         int gapIndex = _gaps.IndexOf(following);
 
-        return _gaps.GapHasBreak(gapIndex) && !_gaps.IsFrozenGap(gapIndex) && GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
+        return _gaps.GapHasBreak(gapIndex)
+            && !_gaps.IsFrozenGap(gapIndex)
+            && GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
     }
 
     /// <summary>
@@ -178,8 +185,11 @@ internal sealed partial class FormatContext
             return false;
         }
 
-        (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
-            GapTrivia.EnsureBlankLines(
+        (
+            SyntaxTriviaList trailing,
+            SyntaxTriviaList leading
+        )
+            = GapTrivia.EnsureBlankLines(
                 _gaps,
                 gapIndex,
                 _gaps.GetGapTrailing(gapIndex),
@@ -239,7 +249,9 @@ internal sealed partial class FormatContext
     {
         int prefixIndex = _gaps.IndexOf(prefix);
 
-        if (_gaps.IsFrozenGap(prefixIndex) || !CanJoin(following))
+        if (_gaps.IsFrozenGap(prefixIndex)
+            || !CanJoin(following)
+        )
         {
             return;
         }
@@ -252,7 +264,9 @@ internal sealed partial class FormatContext
                 .AddRange(GetTrailingTrivia(prefix))
                 .AddRange(GetLeadingTrivia(following));
 
-        if (JoinWhitespaceOnly(prefix, following, separator) && !prefixLeads)
+        if (JoinWhitespaceOnly(prefix, following, separator)
+            && !prefixLeads
+        )
         {
             _ = _gaps.WriteGap(prefixIndex, trailing, GetLeadingTrivia(prefix));
         }
@@ -281,7 +295,9 @@ internal sealed partial class FormatContext
                 continue;
             }
 
-            if (previous is { } left && separatorFor(left, child) is { } separator)
+            if (previous is { } left
+                && separatorFor(left, child) is { } separator
+            )
             {
                 SetInlineSeparator(LastToken(left), FirstToken(child), separator);
             }
@@ -300,7 +316,9 @@ internal sealed partial class FormatContext
 
         int gapIndex = _gaps.IndexOf(right);
 
-        if (_gaps.IsFrozenGap(gapIndex) || _gaps.GapHasBreak(gapIndex))
+        if (_gaps.IsFrozenGap(gapIndex)
+            || _gaps.GapHasBreak(gapIndex)
+        )
         {
             return false;
         }
@@ -329,11 +347,13 @@ internal sealed partial class FormatContext
             leading.Count == 0
             && (
                 separator == InlineSeparator.Space
-                    ? trailing.Count == 1 && trailing[0].IsEquivalentTo(Microsoft.CodeAnalysis.CSharp.SyntaxFactory.Space)
+                    ? trailing.Count == 1
+                        && trailing[0].IsEquivalentTo(Microsoft.CodeAnalysis.CSharp.SyntaxFactory.Space)
                     : trailing.Count == 0
             );
 
-        return !alreadySet && WriteGap(gapIndex, separator.ToTrivia(), default);
+        return !alreadySet
+            && WriteGap(gapIndex, separator.ToTrivia(), default);
     }
 
     private bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
@@ -355,9 +375,9 @@ internal sealed partial class FormatContext
 
         Debug.Assert(
             left.RawKind == 0
-                || LastToken(left).RawKind == 0
-                || IndexOfLast(left) == gapIndex - 1
-                || IsZeroWidthBetween(left, gapIndex),
+            || LastToken(left).RawKind == 0
+            || IndexOfLast(left) == gapIndex - 1
+            || IsZeroWidthBetween(left, gapIndex),
             "Boundary parts must be adjacent."
         );
 

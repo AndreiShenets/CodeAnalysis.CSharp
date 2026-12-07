@@ -32,7 +32,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After (Changed = true):
 ///         int x = (int)o;
 /// </code></example>
-internal sealed class CastExpressionFormatter : SyntaxFormatter<CastExpressionSyntax>
+internal sealed class CastExpressionFormatter
+    : SyntaxFormatter<CastExpressionSyntax>
 {
     internal static CastExpressionFormatter Instance { get; } = new();
 

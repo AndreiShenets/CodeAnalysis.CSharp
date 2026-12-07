@@ -28,7 +28,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             alias = ref f;
 /// </code>
 /// </example>
-internal sealed class ScopedTypeFormatter : SyntaxFormatter<ScopedTypeSyntax>
+internal sealed class ScopedTypeFormatter
+    : SyntaxFormatter<ScopedTypeSyntax>
 {
     internal static ScopedTypeFormatter Instance { get; } = new();
 
@@ -59,7 +60,10 @@ internal sealed class ScopedTypeFormatter : SyntaxFormatter<ScopedTypeSyntax>
 
         if (context.OnSameLine(node.ScopedKeyword, typeStart)
             && context.IsMaxLineLengthExceeded(typeStart)
-            && !(startsHost && context.FollowsNarrowLeftPart(typeStart))
+            && !(
+                startsHost
+                && context.FollowsNarrowLeftPart(typeStart)
+            )
             && !context.FitsAfterFollowingReduction(node, typeStart)
         )
         {

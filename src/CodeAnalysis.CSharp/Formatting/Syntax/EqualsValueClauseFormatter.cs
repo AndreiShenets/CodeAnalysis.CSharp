@@ -19,7 +19,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// int Value
 ///     = 1;
 /// </code></example>
-internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueClauseSyntax>
+internal sealed class EqualsValueClauseFormatter
+    : SyntaxFormatter<EqualsValueClauseSyntax>
 {
     internal static EqualsValueClauseFormatter Instance { get; } = new();
 
@@ -39,7 +40,10 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
     {
         bool leadingEquals = context.IsLeading(node);
         uint indent = context.GetBaseline(node) + 1;
-        bool valueMultiline = !leadingEquals && context.WillBeMultiline(node.Value);
+
+        bool valueMultiline =
+            !leadingEquals
+            && context.WillBeMultiline(node.Value);
 
         _ = context.ReformatBoundary(
             node.EqualsToken,
@@ -48,7 +52,11 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
         );
 
         if (!leadingEquals
-            && (!context.OnSameLine(node.EqualsToken, node.Value) || valueMultiline || ExceedsWidth(node, context))
+            && (
+                !context.OnSameLine(node.EqualsToken, node.Value)
+                || valueMultiline
+                || ExceedsWidth(node, context)
+            )
         )
         {
             _ = context.ReformatBoundary(
@@ -61,7 +69,11 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
 
     protected override bool WillBeMultiline(EqualsValueClauseSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || (includeWidth && !context.IsLeading(node) && ExceedsWidth(node, context));
+        || (
+            includeWidth
+            && !context.IsLeading(node)
+            && ExceedsWidth(node, context)
+        );
 
     private static bool ExceedsWidth(EqualsValueClauseSyntax node, FormatContext context) =>
         context.IsMaxLineLengthExceeded(node.EqualsToken);

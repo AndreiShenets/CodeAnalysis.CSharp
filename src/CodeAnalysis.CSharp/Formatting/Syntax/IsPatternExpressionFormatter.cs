@@ -33,7 +33,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///         return o is not null;
 /// </code></example>
-internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternExpressionSyntax>
+internal sealed class IsPatternExpressionFormatter
+    : SyntaxFormatter<IsPatternExpressionSyntax>
 {
     internal static IsPatternExpressionFormatter Instance { get; } = new();
 
@@ -60,7 +61,9 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         uint indentCount = context.GetBaseline(node);
         bool isLeading = !context.OnSameLine(node.Expression, node.IsKeyword);
 
-        bool moveIs = !isLeading && WillMoveIs(node, context, includeWidth: true);
+        bool moveIs =
+            !isLeading
+            && WillMoveIs(node, context, includeWidth: true);
 
         _ = context.ReformatBoundary(
             node.Expression,
@@ -85,9 +88,13 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.Pattern) && !context.IsLineLeading(child) && context.IsLineLeading(parent.IsKeyword)
-            ? (parent.IsKeyword, 0u)
-            : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.Pattern)
+            && !context.IsLineLeading(child)
+            && context.IsLineLeading(parent.IsKeyword)
+                ? (parent.IsKeyword, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 
     private const uint PatternTextLimit = 50;
 
@@ -96,17 +103,17 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         if (context.WillBeMultiline(node.Pattern, includeWidth))
         {
             return (
-                    !IsDelimited(node.Pattern)
-                    && !context.WillBeContinuationOnlyMultiline(node.Pattern)
-                )
+                !IsDelimited(node.Pattern)
+                && !context.WillBeContinuationOnlyMultiline(node.Pattern)
+            )
                 || !context.FollowsNarrowLeftPart(node.IsKeyword);
         }
 
         return context.IsSyntaxWidthExceeded(
-                node.Pattern.GetFirstToken(),
-                node.Pattern.GetLastToken(),
-                PatternTextLimit
-            )
+            node.Pattern.GetFirstToken(),
+            node.Pattern.GetLastToken(),
+            PatternTextLimit
+        )
             || (
                 includeWidth
                 && context.IsMaxLineLengthExceeded(node.IsKeyword)
@@ -121,6 +128,9 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
             pattern = unary.Pattern;
         }
 
-        return pattern is RecursivePatternSyntax or ListPatternSyntax or ParenthesizedPatternSyntax;
+        return pattern
+            is RecursivePatternSyntax
+            or ListPatternSyntax
+            or ParenthesizedPatternSyntax;
     }
 }

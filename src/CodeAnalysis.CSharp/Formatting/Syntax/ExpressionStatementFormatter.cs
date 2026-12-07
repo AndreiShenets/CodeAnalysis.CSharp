@@ -38,7 +38,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// An already-inline <c>System.Console.WriteLine()  ;</c> is unchanged, as is an already
 /// separated guarded semicolon at the supplied baseline.
 /// </example>
-internal sealed class ExpressionStatementFormatter : SyntaxFormatter<ExpressionStatementSyntax>
+internal sealed class ExpressionStatementFormatter
+    : SyntaxFormatter<ExpressionStatementSyntax>
 {
     internal static ExpressionStatementFormatter Instance { get; } = new();
 

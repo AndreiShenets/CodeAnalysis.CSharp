@@ -39,7 +39,13 @@ public class BaselineTests
         await Assert.That(baselines.GetBaseline(section.Labels[1])).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(block)).IsEqualTo(4u);
         await Assert.That(baselines.GetBaseline(block.Statements[0])).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(block.CloseBraceToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(section.Statements[1])).IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(block.CloseBraceToken))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(section.Statements[1]))
+            .IsEqualTo(4u);
     }
 }

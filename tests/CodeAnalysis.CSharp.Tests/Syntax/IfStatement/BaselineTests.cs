@@ -33,7 +33,11 @@ public class BaselineTests
 
         await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(elseClause)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(elseClause.Statement)).IsEqualTo(3u);
@@ -62,9 +66,16 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
     }
 
@@ -93,14 +104,26 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        IfStatementSyntax statement = (IfStatementSyntax)method.Body!.Statements[0];
+
+        IfStatementSyntax statement =
+            (IfStatementSyntax)method.Body
+                !.Statements[0];
+
         IfStatementSyntax nested = (IfStatementSyntax)statement.Else!.Statement;
 
         await Assert.That(baselines.GetBaseline(statement.Condition)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
         await Assert.That(baselines.GetBaseline(nested.Condition)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(nested.CloseParenToken)).IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(nested.CloseParenToken))
+            .IsEqualTo(2u);
+
         await Assert.That(baselines.GetBaseline(nested.Statement)).IsEqualTo(3u);
     }
 
@@ -129,15 +152,26 @@ public class BaselineTests
             );
 
         StructuralBaselines baselines = new();
-        IfStatementSyntax statement = (IfStatementSyntax)method.Body!.Statements[0];
+
+        IfStatementSyntax statement =
+            (IfStatementSyntax)method.Body
+                !.Statements[0];
+
         IfStatementSyntax nested = (IfStatementSyntax)statement.Else!.Statement;
         BlockSyntax nestedBody = (BlockSyntax)nested.Statement;
 
         await Assert.That(baselines.GetBaseline(statement.Else)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(nested)).IsEqualTo(2u);
         await Assert.That(baselines.GetBaseline(nestedBody)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(nestedBody.Statements[0])).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(nestedBody.Statements[0]))
+            .IsEqualTo(3u);
+
         await Assert.That(baselines.GetBaseline(nested.Else!)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(nested.Else!.Statement)).IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(nested.Else!.Statement))
+            .IsEqualTo(3u);
     }
 }

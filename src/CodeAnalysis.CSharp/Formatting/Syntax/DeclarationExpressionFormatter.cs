@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         var // keep
 ///             (a, b) = (1, 2);
 /// </code></example>
-internal sealed class DeclarationExpressionFormatter : SyntaxFormatter<DeclarationExpressionSyntax>
+internal sealed class DeclarationExpressionFormatter
+    : SyntaxFormatter<DeclarationExpressionSyntax>
 {
     internal static DeclarationExpressionFormatter Instance { get; } = new();
 
@@ -38,7 +39,11 @@ internal sealed class DeclarationExpressionFormatter : SyntaxFormatter<Declarati
             context.GetBaseline(node)
         );
 
-    protected override bool WillBeMultiline(DeclarationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        DeclarationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.StaysSeparated(node.Type, node.Designation)
         || context.WillBeMultiline(node.Type, includeWidth)
         || context.WillBeMultiline(node.Designation, includeWidth);

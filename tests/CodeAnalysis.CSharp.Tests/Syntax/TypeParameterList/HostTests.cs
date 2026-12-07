@@ -9,19 +9,23 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TypeParameterList;
 public class HostTests
 {
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Attached type-parameter list follows identifier separated below an already continued specifier"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute =
+                "Attached type-parameter list follows identifier separated below an already continued specifier"
+        )
+    ]
     public Task Fix_continued_explicit_interface_method_list_inherits_identifier_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -58,19 +62,23 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(DelegateDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Continued delegate name supplies the list baseline after a preformatted multiline return type"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(DelegateDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute =
+                "Continued delegate name supplies the list baseline after a preformatted multiline return type"
+        )
+    ]
     public Task Fix_list_after_multiline_return_type_uses_continued_delegate_name_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 delegate
@@ -95,19 +103,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Attached, continued-name and detached-opener structural baselines"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Attached, continued-name and detached-opener structural baselines"
+        )
+    ]
     public Task Fix_attached_and_detached_openers_use_structural_not_authored_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class Outer
@@ -156,19 +167,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(StructDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Delimiter-span normalization independent of struct header placement"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(StructDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Delimiter-span normalization independent of struct header placement"
+        )
+    ]
     public Task Fix_struct_list_normalizes_owned_delimiter_span() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 struct S↓<T,
@@ -185,19 +199,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Delimiter-span normalization preserves variance interiors"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(InterfaceDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Delimiter-span normalization preserves variance interiors"
+        )
+    ]
     public Task Fix_variant_interface_chops_entries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I↓<in T,
@@ -214,19 +231,23 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Delimiter-span normalization for implicit/explicit record classes and record structs"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(RecordDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute =
+                "Delimiter-span normalization for implicit/explicit record classes and record structs"
+        )
+    ]
     public Task Fix_both_record_kinds_and_record_class_spellings() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 record R↓<T,
@@ -257,19 +278,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(DelegateDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Successive header breaks retain one flat opener baseline"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(DelegateDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Successive header breaks retain one flat opener baseline"
+        )
+    ]
     public Task Fix_delegate_successive_header_breaks_do_not_accumulate_levels() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 public
@@ -292,18 +316,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_method_with_parent_established_continued_name_and_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -328,19 +355,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Bodyless interface method dispatch"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute = "Bodyless interface method dispatch"
+        )
+    ]
     public Task Fix_semicolon_only_method() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -361,18 +391,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(LocalFunctionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(LocalFunctionStatementSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_local_function_with_parent_established_body_placement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -401,18 +434,21 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(ExtensionBlockDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(ExtensionBlockDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple
+        )
+    ]
     public Task Fix_extension_block_keyword_attachment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -435,19 +471,22 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Documentation | TriviaKind.BlockComment
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            Trivia = TriviaKind.Documentation | TriviaKind.BlockComment
+        )
+    ]
     public Task Fix_preserves_parent_owned_exteriors_documentation_and_sibling_grouping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 /// <summary>Preserved documentation.</summary>
@@ -474,19 +513,23 @@ public class HostTests
             );
 
     [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Attached opener inherits separately continued explicit-interface identifier, not qualifier baseline"
-    )]
+    [
+        TestArea(
+            typeof(TypeParameterListSyntax),
+            typeof(MethodDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.Multiline,
+            Layout.Multiline,
+            ExpectedAction.Normalize,
+            WidthPosition.NotRelevant,
+            Items = ItemCount.Multiple,
+            ExplicitUniqueAttribute =
+                "Attached opener inherits separately continued explicit-interface identifier, not qualifier baseline"
+        )
+    ]
     public Task Fix_explicit_interface_method_list_inherits_identifier_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I

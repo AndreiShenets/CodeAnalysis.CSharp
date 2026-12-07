@@ -36,7 +36,12 @@ internal static class SectionLayout
                     ? previous
                     : preceding;
 
-            if (last.RawKind != 0 && (previous is null || RequiresGap(context, previous, entry)))
+            if (last.RawKind != 0
+                && (
+                    previous is null
+                    || RequiresGap(context, previous, entry)
+                )
+            )
             {
                 changed |= context.EnsureBlankLines(last, entry);
             }
@@ -126,7 +131,10 @@ internal static class SectionLayout
         return context.ReformatBoundaries(parts, BoundaryLayout.Structural(sectionIndentCount, breakRequired: true));
     }
 
-    private static bool HasSeparatedClause(FormatContext context, SyntaxList<TypeParameterConstraintClauseSyntax> clauses)
+    private static bool HasSeparatedClause(
+        FormatContext context,
+        SyntaxList<TypeParameterConstraintClauseSyntax> clauses
+    )
     {
         foreach (TypeParameterConstraintClauseSyntax clause in clauses)
         {
@@ -144,13 +152,23 @@ internal static class SectionLayout
     private static bool RequiresGap(FormatContext context, SyntaxNode previous, SyntaxNode following) =>
         (previous, following) switch
         {
-            (ExternAliasDirectiveSyntax, ExternAliasDirectiveSyntax) => false,
+            (
+                ExternAliasDirectiveSyntax,
+                ExternAliasDirectiveSyntax
+            )
+                => false,
+
             (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
+
             (SwitchSectionSyntax, SwitchSectionSyntax) =>
-                context.StaysMultiline(previous) || context.StaysMultiline(following),
+                context.StaysMultiline(previous)
+                || context.StaysMultiline(following),
+
             (AttributeListSyntax, AttributeListSyntax) => false,
+
             (GlobalStatementSyntax, GlobalStatementSyntax) =>
                 StatementLayout.RequiresGap(context, previous, following),
+
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
                 previous is ClassDeclarationSyntax
                 || following is ClassDeclarationSyntax
@@ -158,6 +176,7 @@ internal static class SectionLayout
                 || StatementLayout.IsUsingLocalDeclaration(following)
                 || context.StaysMultiline(previous)
                 || context.StaysMultiline(following),
+
             _ => true
         };
 }

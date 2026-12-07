@@ -13,7 +13,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(TrailingWhitespaceFixProvider))]
 [Shared]
-internal sealed class TrailingWhitespaceFixProvider : CodeFixProvider
+internal sealed class TrailingWhitespaceFixProvider
+    : CodeFixProvider
 {
     private const string Title = "Remove trailing whitespace";
 

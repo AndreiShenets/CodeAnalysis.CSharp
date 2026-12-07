@@ -17,7 +17,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     1
 /// );
 /// </code></example>
-internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax>
+internal sealed class ArgumentListFormatter
+    : SyntaxFormatter<ArgumentListSyntax>
 {
     internal static ArgumentListFormatter Instance { get; } = new();
 
@@ -56,7 +57,10 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
             expanded
         );
 
-        if (!expanded && node.Arguments.Count > 0 && WillChop(node, context, includeWidth: true))
+        if (!expanded
+            && node.Arguments.Count > 0
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenParenToken,
@@ -77,20 +81,22 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
                 node.CloseParenToken,
                 includeWidth
             )
-            || WillChop(node, context, includeWidth);
+                || WillChop(node, context, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ArgumentListSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            SyntaxKind.CommaToken => (parent, 1u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.CommaToken => (parent, 1u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool WillChop(ArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count > 0
