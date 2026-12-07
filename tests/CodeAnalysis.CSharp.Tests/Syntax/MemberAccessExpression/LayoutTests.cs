@@ -26,17 +26,19 @@ public class LayoutTests
             {
                 C this[int index] => this;
                 C Settings => this;
+                C Filter(C other) => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
                 C FilterBy(C other) => this;
+                C Order(int value) => this;
                 C OrderBy(int value) => this;
                 C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
 
                 void M(C items, C other, int value, int key)
                 {
-                    var nested = items.FilterBy(other.Settings.OrderBy(key)).OrderBy(key);
+                    var nested = items.Filter(other.Settings.Order(key)).Order(key);
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items.FilterBy(value).OrderBy(value);
                     var named = items.FilterBy(nameof(value)).OrderBy(value);
@@ -125,7 +127,7 @@ public class LayoutTests
                 void M(C items, int value, int values, int first, int second)
                 {
                     var twoHops =
-                        items.FilterBy(value, values).OrderBy(value, values);
+                        items.FilterBy(value, first).OrderBy(value, first);
 
                     var threeHops =
                         ↓items.FilterBy(value).OrderBy(value).ThenBy↑(value);
@@ -165,7 +167,7 @@ public class LayoutTests
                 void M(C items, int value, int values, int first, int second)
                 {
                     var twoHops =
-                        items.FilterBy(value, values).OrderBy(value, values);
+                        items.FilterBy(value, first).OrderBy(value, first);
 
                     var threeHops =
                         items.FilterBy(value)

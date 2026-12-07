@@ -369,6 +369,20 @@ internal sealed class ConnectedAccessChain
                 return _segments[0].Blocks.Any(static block => block is ArgumentListSyntax)
                     && IsSegmentMultiline(_segments[0], includeWidth);
 
+            case 3:
+                if (CountCallSegments() >= 2
+                    && _context.IsSyntaxWidthExceeded(
+                        _root.GetFirstToken(),
+                        _root.GetLastToken(),
+                        SegmentLengthThreshold
+                    )
+                )
+                {
+                    return true;
+                }
+
+                break;
+
             case > 3:
                 if (CountCallSegments() >= 2
                     || _context.IsSyntaxWidthExceeded(

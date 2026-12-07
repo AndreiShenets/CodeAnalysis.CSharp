@@ -287,4 +287,56 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ConditionalExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_two_call_three_segment_chain_over_50_expands_while_50_stays_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int first, int second) => this;
+
+                C M(C items, bool expanded, int indentCount, int value, int first)
+                {
+                    var exact = items.FilterBy(value, first).OrderBy(value, first);
+
+                    return expanded
+                        ? Structural(indentCount, breakRequired: true)
+                        : ↓C.Structural(indentCount, breakRequired: false).WithCommentIndent↑(indentCount + 1);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int first, int second) => this;
+
+                C M(C items, bool expanded, int indentCount, int value, int first)
+                {
+                    var exact = items.FilterBy(value, first).OrderBy(value, first);
+
+                    return expanded
+                        ? Structural(indentCount, breakRequired: true)
+                        : C.Structural(indentCount, breakRequired: false)
+                            .WithCommentIndent(indentCount + 1);
+                }
+            }
+            """
+        );
 }
