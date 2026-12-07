@@ -21,6 +21,7 @@ Every performance report covers four layers:
 1. **End-to-End Solution & CLI**
    - Full test suite: `dotnet test -c Release --no-build` (wall-clock duration + pass/skip counts).
    - `dotnet format analyzers` on `tests/Sample.Project` (reset `tests/Sample.Project` via `git checkout -- tests/Sample.Project` before each run).
+   - `dotnet format analyzers` on `CodeAnalysis.CSharp.slnx` via the referenced NuGet package (`-Steps SolutionCli`), recording wall-clock time, phase timings, and peak working-set / private memory (resetting `src/` and `tests/CodeAnalysis.CSharp.Tests/` after each run).
 2. **`tests/Sample.Project` In-Process Breakdown** (`27` files, `100` diagnostics across `22` files)
    - Analysis — already formatted (`0` diagnostics, IDE steady state).
    - Analysis — unformatted (`100` diagnostics).
@@ -48,6 +49,9 @@ Every performance report covers four layers:
 ```powershell
 # Timings (use -Iterations 1 for comparison runs, default 5 for baselines)
 pwsh scripts/perf-baseline.ps1 -OutDir artifacts/perf/run
+
+# Solution-wide dotnet format via the NuGet package (with peak memory tracking)
+pwsh scripts/perf-baseline.ps1 -Steps Environment,SolutionCli -Iterations 3 -OutDir artifacts/perf/solution-cli
 
 # dotTrace Sampling profiles
 pwsh scripts/perf-baseline.ps1 -Steps Profile -OutDir artifacts/perf/run

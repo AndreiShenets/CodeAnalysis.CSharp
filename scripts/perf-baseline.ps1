@@ -8,6 +8,7 @@
       Build        dotnet build -c Release of the solution and the harness
       TestSuite    full test suite, -Iterations times, wall time and counts
       SampleCli    dotnet format analyzers on tests/Sample.Project, -Iterations times, reset after every run
+      SolutionCli  dotnet format analyzers on CodeAnalysis.CSharp.slnx via the NuGet package, -Iterations times, with peak memory, reset after every run
       Harness      in-process AdhocWorkspace scenarios (stress cases and Sample.Project breakdown)
       Profile      dotTrace Sampling snapshots of -ProfileWorkloads (collection limited to the workload through
                    JetBrains.Profiler.Api), exported with dotTrace Reporter to top own/total time tables
@@ -21,7 +22,7 @@
     pwsh scripts/perf-baseline.ps1 -Steps Environment,Build,Harness -HarnessArgs '--scenario','stress'
 #>
 param(
-    [ValidateSet('Environment', 'Build', 'TestSuite', 'SampleCli', 'Harness', 'Profile', 'Memory')]
+    [ValidateSet('Environment', 'Build', 'TestSuite', 'SampleCli', 'SolutionCli', 'Harness', 'Profile', 'Memory')]
     [string[]]$Steps = @('Environment', 'Build', 'TestSuite', 'SampleCli', 'Harness'),
 
     [int]$Iterations = 5,
@@ -253,6 +254,163 @@ if ('SampleCli' -in $Steps) {
 
     $env:Configuration = $previousConfiguration
     Write-Json ([ordered]@{ Runs = $runs; Stats = (Get-Stats ($runs | ForEach-Object { $_.Seconds })) }) 'sample-cli.json'
+}
+
+if ('SolutionCli' -in $Steps) {
+    $solutionPaths = @('src', 'tests/CodeAnalysis.CSharp.Tests')
+
+    foreach ($path in $solutionPaths) {
+        Assert-CleanPath $path
+    }
+
+    $packageProps = Get-Content -Raw 'Directory.Packages.props'
+    $versionMatch = [regex]::Match($packageProps, 'Include="AndreiShenets\.CodeAnalysis\.CSharp"\s+Version="([^"]+)"')
+
+    if (-not $versionMatch.Success) {
+        throw 'Could not find AndreiShenets.CodeAnalysis.CSharp PackageVersion in Directory.Packages.props.'
+    }
+
+    $packageVersion = $versionMatch.Groups[1].Value
+    $prepare = Invoke-Timed (Join-Path $OutDir 'solution-cli-prepare.log') { dotnet restore $solution }
+
+    if ($prepare.ExitCode -ne 0) {
+        throw "Solution restore failed; see solution-cli-prepare.log"
+    }
+
+    $nugetRoot =
+        if ($env:NUGET_PACKAGES) {
+            $env:NUGET_PACKAGES
+        }
+        else {
+            Join-Path $env:USERPROFILE '.nuget/packages'
+        }
+
+    $pkgDir = Join-Path $nugetRoot "andreishenets.codeanalysis.csharp/$packageVersion"
+    $metaPath = Join-Path $pkgDir '.nupkg.metadata'
+    $packageSource = if (Test-Path $metaPath) { (Get-Content -Raw $metaPath | ConvertFrom-Json).source } else { $null }
+    $analyzerDll =
+        Get-ChildItem -Path $pkgDir -Recurse -Filter 'AndreiShenets.CodeAnalysis.CSharp.dll' -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+    $productVersion =
+        if ($analyzerDll) {
+            [System.Diagnostics.FileVersionInfo]::GetVersionInfo($analyzerDll).ProductVersion
+        }
+        else {
+            $null
+        }
+
+    Write-Host "SolutionCli package: AndreiShenets.CodeAnalysis.CSharp $packageVersion (source: $packageSource, product: $productVersion)"
+
+    $runs = @()
+
+    for ($index = 1; $index -le $Iterations; $index++) {
+        foreach ($path in $solutionPaths) {
+            Assert-CleanPath $path
+        }
+
+        Write-Host "dotnet format solution run $index/$Iterations"
+        $log = Join-Path $OutDir "solution-cli-run-$index.log"
+        $errLog = Join-Path $OutDir "solution-cli-run-$index.err.log"
+
+        $beforeIds = @(Get-Process dotnet -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
+        $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+        $proc =
+            Start-Process -FilePath dotnet -ArgumentList @(
+                'format',
+                'analyzers',
+                $solution,
+                '--no-restore',
+                '--diagnostics',
+                'ASCA0001',
+                'ASCA0002',
+                'ASCA0003',
+                'ASCA0004',
+                'ASCA0005',
+                'ASCA0006',
+                '--severity',
+                'warn',
+                '--verbosity',
+                'diagnostic'
+            ) -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError $errLog
+
+        $peakWs = 0L
+        $peakPriv = 0L
+
+        while (-not $proc.HasExited) {
+            $procs = Get-Process dotnet -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $beforeIds }
+            $sumWs = ($procs | Measure-Object -Property WorkingSet64 -Sum).Sum
+            $sumPriv = ($procs | Measure-Object -Property PrivateMemorySize64 -Sum).Sum
+
+            if ($sumWs -gt $peakWs) {
+                $peakWs = $sumWs
+            }
+
+            if ($sumPriv -gt $peakPriv) {
+                $peakPriv = $sumPriv
+            }
+
+            Start-Sleep -Milliseconds 200
+        }
+
+        $stopwatch.Stop()
+        $exitCode = $proc.ExitCode
+
+        $changed = @(git diff --name-only -- @solutionPaths)
+        $stat = (git diff --shortstat -- @solutionPaths) -join ''
+
+        if ($index -eq 1) {
+            git diff --stat -- @solutionPaths | Set-Content -Encoding utf8 (Join-Path $OutDir 'solution-cli-run-1.diffstat.txt')
+        }
+
+        git checkout -- @solutionPaths
+
+        foreach ($path in $solutionPaths) {
+            Assert-CleanPath $path
+        }
+
+        $logText = Get-Content -Raw $log
+        $formatCompleteMatch = [regex]::Match($logText, 'Format complete in (\d+)ms\.')
+        $diagnosticsMatch = [regex]::Match($logText, 'Determining diagnostics\.\.\.[\s\S]*?Complete in (\d+)ms\.')
+        $fixingMatch = [regex]::Match($logText, 'Fixing diagnostics\.\.\.[\s\S]*?Complete in (\d+)ms\.')
+
+        $peakWsMb = [math]::Round($peakWs / 1MB, 1)
+        $peakPrivMb = [math]::Round($peakPriv / 1MB, 1)
+
+        $runs +=
+            [ordered]@{
+                Run = $index
+                Seconds = [math]::Round($stopwatch.Elapsed.TotalSeconds, 2)
+                FormatCompleteMs = if ($formatCompleteMatch.Success) { [int]$formatCompleteMatch.Groups[1].Value } else { $null }
+                DiagnosticsMs = if ($diagnosticsMatch.Success) { [int]$diagnosticsMatch.Groups[1].Value } else { $null }
+                FixingMs = if ($fixingMatch.Success) { [int]$fixingMatch.Groups[1].Value } else { $null }
+                PeakWorkingSetMb = $peakWsMb
+                PeakPrivateMemoryMb = $peakPrivMb
+                ExitCode = $exitCode
+                FilesChanged = $changed.Count
+                ShortStat = $stat.Trim()
+            }
+
+        Write-Host (
+            "  {0:N2} s (PeakWS {1:N1} MB, PeakPriv {2:N1} MB), exit {3}, {4} files changed" -f
+                $stopwatch.Elapsed.TotalSeconds,
+                $peakWsMb,
+                $peakPrivMb,
+                $exitCode,
+                $changed.Count
+        )
+    }
+
+    Write-Json (
+        [ordered]@{
+            PackageVersion = $packageVersion
+            PackageSource = $packageSource
+            AssemblyProductVersion = $productVersion
+            Runs = $runs
+            Stats = (Get-Stats ($runs | ForEach-Object { $_.Seconds }))
+            PeakWorkingSetMb = (Get-Stats ($runs | ForEach-Object { $_.PeakWorkingSetMb }))
+            PeakPrivateMemoryMb = (Get-Stats ($runs | ForEach-Object { $_.PeakPrivateMemoryMb }))
+        }
+    ) 'solution-cli.json'
 }
 
 function Invoke-Harness([string]$Name, [string[]]$Arguments) {
