@@ -3,6 +3,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -148,10 +149,23 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
         SyntaxToken first = node.GetFirstToken();
         SyntaxToken last = node.GetLastToken();
 
-        return context.IsSyntaxWidthExceeded(first, last, ChopTextLimit)
+        return (
+                UsesCompactTextLimit(node, operators)
+                && context.IsSyntaxWidthExceeded(first, last, ChopTextLimit)
+            )
             || (
                 includeWidth
                 && context.IsMaxLineLengthExceeded(first)
             );
     }
+
+    private static bool UsesCompactTextLimit(BinaryExpressionSyntax node, int operators) =>
+        operators >= 2
+        || node.Kind()
+            is SyntaxKind.LogicalAndExpression
+            or SyntaxKind.LogicalOrExpression
+            or SyntaxKind.CoalesceExpression
+            or SyntaxKind.BitwiseOrExpression
+            or SyntaxKind.BitwiseAndExpression
+            or SyntaxKind.ExclusiveOrExpression;
 }

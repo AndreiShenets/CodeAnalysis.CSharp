@@ -256,4 +256,30 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_when_single_comparison_exceeds_50_under_max_line_length() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .VerifyAsync(
+                """
+                using System.Text;
+
+                class C
+                {
+                    bool Matches(Encoding encoding, string charset) =>
+                        encoding.CodePage == Encoding.UTF8.CodePage
+                        && (encoding.GetPreamble().Length > 0) == (charset == "utf-8-bom");
+                }
+                """
+            );
 }
