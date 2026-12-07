@@ -617,15 +617,14 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓struct S<T>(T x) : System.IEquatable
-                    <T> where T : class
+                struct S<T>(T x) : System.↓IEquatable
+                    <T>↑ where T : class
                 {
                     public bool Equals(T? o) => false;
-                }↑
+                }
                 """,
                 """
-                struct S<T>(T x) : System.IEquatable<T>
-                    where T : class
+                struct S<T>(T x) : System.IEquatable<T> where T : class
                 {
                     public bool Equals(T? o) => false;
                 }

@@ -36,7 +36,7 @@ internal static class TypeDeclarationLayout
 
         if (node.OpenBraceToken.RawKind != 0
             && context.OnSameLine(GetLastHeaderPart(node), node.OpenBraceToken)
-            && context.IsTypeDeclarationPlacementWidthExceeded(node, node.OpenBraceToken)
+            && context.IsMaxLineLengthExceeded(node.OpenBraceToken, node)
             && context.ReformatBoundary(GetLastHeaderPart(node), node.OpenBraceToken, BoundaryLayout.Structural(indent, true)))
         {
             ReformatStructure(node, context, prefix, indent, baseStaysMultiline);

@@ -23,18 +23,21 @@ public class WidthTests
             .VerifyAsync(
                 """
                 public record B(int Value);
-                interface IMarker { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public record C<T>(int Value) : B(Value), IMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public record C<T, U>(int V) : B(V), IFirstMarker where T : class, IFirstMarker where U : class, ISecondMarker { }↑
                 """,
                 """
                 public record B(int Value);
-                interface IMarker { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
                 [System.Obsolete]
                 [System.Serializable]
-                public record C<T>(int Value) : B(Value), IMarker
-                    where T : class
+                public record C<T, U>(int V) : B(V), IFirstMarker
+                    where T : class, IFirstMarker
+                    where U : class, ISecondMarker
                 { }
                 """
             );
@@ -49,7 +52,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above
     )]
-    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_and_constraint_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -62,8 +65,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public record C<T>(int V) : B(V) where T : class
-                { }
+                public record C<T>(int V) : B(V) where T : class { }
                 """
             );
 

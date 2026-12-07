@@ -326,9 +326,7 @@ public class LayoutTests
                   (T value) where T : class where U : class;↑
                 """,
                 """
-                delegate U D<in T, out U>(T value)
-                    where T : class
-                    where U : class;
+                delegate U D<in T, out U>(T value) where T : class where U : class;
                 """
             );
 

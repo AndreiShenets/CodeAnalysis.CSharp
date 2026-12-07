@@ -24,17 +24,22 @@ public class WidthTests
                 """
                 interface IFirst { }
                 interface ISecond { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public struct S<T>(int value) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public struct S<T, U>(int v) : IFirst, ISecond where T : class, IFirstMarker where U : class, ISecondMarker { }↑
                 """,
                 """
                 interface IFirst { }
                 interface ISecond { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
                 [System.Obsolete]
                 [System.Serializable]
-                public struct S<T>(int value) : IFirst, ISecond
-                    where T : class
+                public struct S<T, U>(int v) : IFirst, ISecond
+                    where T : class, IFirstMarker
+                    where U : class, ISecondMarker
                 { }
                 """
             );
@@ -75,7 +80,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above
     )]
-    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_and_constraint_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -88,8 +93,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public struct S<T>(int v) : IFirst where T : class
-                { }
+                public struct S<T>(int v) : IFirst where T : class { }
                 """
             );
 

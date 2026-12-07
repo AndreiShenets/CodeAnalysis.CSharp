@@ -320,38 +320,43 @@ public class HostTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface IMarker { }
+                interface IFirstMarker { }
+                interface ISecondMarker { }
 
                 abstract class C
                 {
-                    ↓public abstract T Create<T>(string name) where T : class, IMarker;↑
+                    ↓public abstract T Create<T, U>(string name) where T : class, IFirstMarker where U : class, ISecondMarker;↑
 
                     void M()
                     {
-                        ↓void Local<T>(T value, string name) where T : class, IMarker { }↑
+                        ↓void Local<T, U>(T value) where T : class, IFirstMarker where U : class, ISecondMarker { }↑
                     }
                 }
 
-                ↓delegate T Factory<T>(string name, int count) where T : class, IMarker;↑
+                ↓delegate T Factory<T, U>(string name) where T : class, IFirstMarker where U : class, ISecondMarker;↑
                 """,
                 """
-                interface IMarker { }
+                interface IFirstMarker { }
+                interface ISecondMarker { }
 
                 abstract class C
                 {
-                    public abstract T Create<T>(string name)
-                        where T : class, IMarker;
+                    public abstract T Create<T, U>(string name)
+                        where T : class, IFirstMarker
+                        where U : class, ISecondMarker;
 
                     void M()
                     {
-                        void Local<T>(T value, string name)
-                            where T : class, IMarker
+                        void Local<T, U>(T value)
+                            where T : class, IFirstMarker
+                            where U : class, ISecondMarker
                         { }
                     }
                 }
 
-                delegate T Factory<T>(string name, int count)
-                    where T : class, IMarker;
+                delegate T Factory<T, U>(string name)
+                    where T : class, IFirstMarker
+                    where U : class, ISecondMarker;
                 """
             );
 }

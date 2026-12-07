@@ -24,19 +24,22 @@ public class WidthTests
                 """
                 public class B(int value);
 
-                interface IMarker { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public class C<T>(int value) : B(value), IMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public class C<T, U>(int v) : B(v), IFirstMarker where T : class, IFirstMarker where U : class, ISecondMarker { }↑
                 """,
                 """
                 public class B(int value);
 
-                interface IMarker { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
                 [System.Obsolete]
                 [System.Serializable]
-                public class C<T>(int value) : B(value), IMarker
-                    where T : class
+                public class C<T, U>(int v) : B(v), IFirstMarker
+                    where T : class, IFirstMarker
+                    where U : class, ISecondMarker
                 { }
                 """
             );
@@ -118,7 +121,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above
     )]
-    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_and_constraint_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -131,8 +134,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public class C<T>(int v) : B(v) where T : class
-                { }
+                public class C<T>(int v) : B(v) where T : class { }
                 """
             );
 
@@ -754,6 +756,27 @@ public class WidthTests
                 class C
                     : VeryLongBaseClassNameThatExceedsFiftyCharactersOnItsOwn
                 { }
+                """
+            );
+
+    [Test]
+    [
+        TestArea(
+            typeof(TypeParameterConstraintClauseSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Single
+        )
+    ]
+    public Task No_diagnostic_when_declaration_exceeds_50_but_constraint_and_empty_body_fit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .VerifyAsync(
+                """
+                public sealed class SomeLongGenericClassName<T> where T : class { }
                 """
             );
 }

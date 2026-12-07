@@ -11,7 +11,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// </summary>
 internal static class HeaderWidthLayout
 {
-    /// <summary>The code width beyond which a type declaration's attribute, base or constraint section moves.</summary>
+    /// <summary>The code width beyond which a declaration's attribute line, base list or constraint section moves.</summary>
     internal const uint PlacementSyntaxWidthLimit = 50;
 
     /// <summary>
@@ -150,18 +150,6 @@ internal static class HeaderWidthLayout
 
         return changed;
     }
-
-    /// <summary>
-    /// Tests whether a type declaration's section starting at <paramref name="target"/> must move for width: its
-    /// line exceeds the maximum or its code is wider than <see cref="PlacementSyntaxWidthLimit"/>.
-    /// </summary>
-    internal static bool IsTypeDeclarationPlacementWidthExceeded(
-        this FormatContext context,
-        SyntaxNode node,
-        SyntaxToken target
-    ) =>
-        context.IsMaxLineLengthExceeded(target, node)
-        || context.IsSyntaxLineWidthExceeded(node, target, PlacementSyntaxWidthLimit);
 
     private static bool CanWrapHeaderPart(
         this FormatContext context,

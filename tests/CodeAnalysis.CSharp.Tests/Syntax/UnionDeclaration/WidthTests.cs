@@ -24,17 +24,22 @@ public class WidthTests
                 """
                 interface IFirst { }
                 interface ISecond { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public union U<T>(T, int) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public union U<T, V>(T, int) : IFirst, ISecond where T : class, IFirstMarker where V : class, ISecondMarker { }↑
                 """,
                 """
                 interface IFirst { }
                 interface ISecond { }
+                public interface IFirstMarker { }
+                public interface ISecondMarker { }
 
                 [System.Obsolete]
                 [System.Serializable]
-                public union U<T>(T, int) : IFirst, ISecond
-                    where T : class
+                public union U<T, V>(T, int) : IFirst, ISecond
+                    where T : class, IFirstMarker
+                    where V : class, ISecondMarker
                 { }
                 """
             );
@@ -75,7 +80,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above
     )]
-    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_and_constraint_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -88,8 +93,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public union U<T>(T, int) : IFirst where T : class
-                { }
+                public union U<T>(T, int) : IFirst where T : class { }
                 """
             );
 
@@ -389,15 +393,21 @@ public class WidthTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
+                interface IFirstNames { }
+
                 class C
                 {
-                    ↓union Pets<T>(T, string) where T : class, new() { }↑
+                    ↓union Pets<T, U>(T, U) where T : class, IFirstNames where U : class, new() { }↑
                 }
                 """,
                 """
+                interface IFirstNames { }
+
                 class C
                 {
-                    union Pets<T>(T, string) where T : class, new()
+                    union Pets<T, U>(T, U)
+                        where T : class, IFirstNames
+                        where U : class, new()
                     { }
                 }
                 """

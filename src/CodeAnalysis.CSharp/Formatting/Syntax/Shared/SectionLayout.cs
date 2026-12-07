@@ -108,7 +108,11 @@ internal static class SectionLayout
             context.OnSameLine(firstWhere, lastClauseToken)
             && (
                 context.IsMaxLineLengthExceeded(firstWhere, node)
-                || context.IsSyntaxLineWidthExceeded(node, firstWhere, HeaderWidthLayout.PlacementSyntaxWidthLimit)
+                || context.IsSyntaxWidthExceeded(
+                    firstWhere,
+                    lastClauseToken,
+                    HeaderWidthLayout.PlacementSyntaxWidthLimit
+                )
             );
 
         if (!exceeded)
