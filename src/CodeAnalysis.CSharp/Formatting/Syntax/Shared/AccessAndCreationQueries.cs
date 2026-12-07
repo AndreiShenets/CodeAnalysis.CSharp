@@ -300,6 +300,7 @@ internal sealed class ConnectedAccessChain
             && (
                 index != 1
                 || IsComplex(_segments[0], includeWidth)
+                || HasBreakingHeadBlock(_segments[0])
                 || IsComplex(_segments[1], includeWidth)
                 || (
                     includeWidth
@@ -307,6 +308,40 @@ internal sealed class ConnectedAccessChain
                 )
             );
     }
+
+    private static bool HasBreakingHeadBlock(Segment head)
+    {
+        if (head.Blocks.Count == 0)
+        {
+            return false;
+        }
+
+        if (head.Blocks.Count > 1
+            || head.Blocks[0] is not BracketedArgumentListSyntax brackets
+            || brackets.Arguments.Count != 1
+        )
+        {
+            return true;
+        }
+
+        ArgumentSyntax argument = brackets.Arguments[0];
+
+        return argument.NameColon is not null
+            || argument.RefKindKeyword.RawKind != 0
+            || !IsSimpleIndexExpression(argument.Expression);
+    }
+
+    private static bool IsSimpleIndexExpression(ExpressionSyntax expression) =>
+        expression switch
+        {
+            IdentifierNameSyntax => true,
+            LiteralExpressionSyntax => true,
+            PrefixUnaryExpressionSyntax unary
+            when unary.OperatorToken.IsKind(SyntaxKind.CaretToken)
+                || unary.OperatorToken.IsKind(SyntaxKind.MinusToken) =>
+                unary.Operand is IdentifierNameSyntax or LiteralExpressionSyntax,
+            _ => false
+        };
 
     internal bool WillReceiverChopForWidth(int index) =>
         _segments.Count == 2

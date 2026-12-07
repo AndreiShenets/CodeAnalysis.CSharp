@@ -1002,4 +1002,85 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ElementAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_head_call_and_computed_indexer_break_before_first_hop_while_simple_indexer_stays_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                int Count => 1;
+                C this[int index] => this;
+                C this[Index index] => this;
+                C GetAttributes() => this;
+                C GetLastToken() => this;
+                C GetNextToken() => this;
+
+                void M(C attributes)
+                {
+                    var simple =
+                        ↓attributes[0].GetLastToken().GetNextToken().GetNextToken↑();
+
+                    var fromEnd =
+                        ↓attributes[^1].GetLastToken().GetNextToken().GetNextToken↑();
+
+                    var computed =
+                        ↓attributes[attributes.Count - 1].GetLastToken().GetNextToken↑();
+
+                    var callHead =
+                        ↓GetAttributes().GetLastToken().GetNextToken().GetNextToken↑();
+                }
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                int Count => 1;
+                C this[int index] => this;
+                C this[Index index] => this;
+                C GetAttributes() => this;
+                C GetLastToken() => this;
+                C GetNextToken() => this;
+
+                void M(C attributes)
+                {
+                    var simple =
+                        attributes[0].GetLastToken()
+                            .GetNextToken()
+                            .GetNextToken();
+
+                    var fromEnd =
+                        attributes[^1].GetLastToken()
+                            .GetNextToken()
+                            .GetNextToken();
+
+                    var computed =
+                        attributes[attributes.Count - 1]
+                            .GetLastToken()
+                            .GetNextToken();
+
+                    var callHead =
+                        GetAttributes()
+                            .GetLastToken()
+                            .GetNextToken()
+                            .GetNextToken();
+                }
+            }
+            """
+        );
 }
