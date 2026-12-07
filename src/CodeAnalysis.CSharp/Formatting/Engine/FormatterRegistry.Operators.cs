@@ -8,6 +8,7 @@ internal static partial class FormatterRegistry
 {
     static partial void RegisterOperators(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
     {
+#pragma warning disable ASCA0001
         registrations.Add(
             (
                 BinaryExpressionFormatter.Instance,
@@ -130,5 +131,6 @@ internal static partial class FormatterRegistry
         registrations.Add((SwitchExpressionFormatter.Instance, [SyntaxKind.SwitchExpression]));
         registrations.Add((SwitchExpressionArmFormatter.Instance, [SyntaxKind.SwitchExpressionArm]));
         registrations.Add((IsPatternExpressionFormatter.Instance, [SyntaxKind.IsPatternExpression]));
+#pragma warning restore ASCA0001
     }
 }
