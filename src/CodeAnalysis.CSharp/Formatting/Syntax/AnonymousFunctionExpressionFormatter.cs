@@ -142,6 +142,7 @@ internal static class AnonymousFunctionExpressionFormatter
                 node.Block is { } block
                 && RequiresSeparatedBlock(node, context, header[0], block, includeWidth)
             )
+            || context.WillSplitAttributeSequence(node, includeWidth)
         )
         {
             return true;
@@ -185,7 +186,7 @@ internal static class AnonymousFunctionExpressionFormatter
             }
         }
 
-        return node.GetAttributeLists().Count > 0 && context.IsMaxLineLengthExceeded(node.GetFirstToken());
+        return false;
     }
 
     internal static (SyntaxNodeOrToken Source, uint Offset) GetLambdaChildBaseline(
@@ -282,7 +283,7 @@ internal static class AnonymousFunctionExpressionFormatter
 
         bool split =
             context.SpansLines(context.NextToken(attributes.Last().CloseBracketToken), node.GetLastToken())
-            || context.IsMaxLineLengthExceeded(attributes[0].OpenBracketToken);
+            || context.WillSplitAttributeSequence(node, includeWidth: true);
 
         _ = context.NormalizeAttributeSequence(node, indentCount, split);
     }

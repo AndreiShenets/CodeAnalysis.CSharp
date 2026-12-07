@@ -80,9 +80,12 @@ internal sealed class TypeParameterFormatter : SyntaxFormatter<TypeParameterSynt
 
         bool splitForWidth =
             !remainderMultiline
-            && context.IsLeading(node)
-            && context.IsMaxLineLengthExceeded(node.GetFirstToken());
+            && context.WillSplitAttributeSequence(node, includeWidth: true, requireLeading: true);
 
         _ = context.NormalizeAttributeSequence(node, indentCount, remainderMultiline || splitForWidth);
     }
+
+    protected override bool WillBeMultiline(TypeParameterSyntax node, FormatContext context, bool includeWidth) =>
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillSplitAttributeSequence(node, includeWidth, requireLeading: true);
 }

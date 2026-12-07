@@ -103,17 +103,29 @@ internal sealed partial class FormatContext
         bool changed = false;
         SyntaxNodeOrToken previous = opener;
 
-        foreach (SyntaxNodeOrToken child in entriesAndSeparators)
+        for (int index = 0; index < entriesAndSeparators.Count; index++)
         {
             CancellationToken.ThrowIfCancellationRequested();
 
-            changed |=
-                ReformatBoundary(
-                    previous,
-                    child,
-                    BoundaryLayout.Attached(indentCount + 1, expanded && child.IsNode).WithCommentIndent(indentCount + 1)
+            SyntaxNodeOrToken child = entriesAndSeparators[index];
+
+            bool preserveBlankLine =
+                expanded
+                && index >= 2
+                && child.IsNode
+                && (
+                    IsMultilineAttributedEntry(entriesAndSeparators[index - 2])
+                    || IsMultilineAttributedEntry(child)
                 );
 
+            BoundaryLayout layout =
+                preserveBlankLine
+                    ? BoundaryLayout.BetweenStatements(indentCount + 1)
+                    : BoundaryLayout
+                        .Attached(indentCount + 1, expanded && child.IsNode)
+                        .WithCommentIndent(indentCount + 1);
+
+            changed |= ReformatBoundary(previous, child, layout);
             previous = child;
         }
 
@@ -124,8 +136,39 @@ internal sealed partial class FormatContext
                 BoundaryLayout.Attached(indentCount, expanded).WithCommentIndent(indentCount + 1)
             );
 
+        if (expanded)
+        {
+            changed |= EnsureBlankLinesAroundMultilineAttributedEntries(entriesAndSeparators);
+        }
+
         return changed;
     }
+
+    private bool EnsureBlankLinesAroundMultilineAttributedEntries(SyntaxNodeOrTokenList entriesAndSeparators)
+    {
+        bool changed = false;
+
+        for (int index = 0; index + 2 < entriesAndSeparators.Count; index += 2)
+        {
+            SyntaxNodeOrToken left = entriesAndSeparators[index];
+            SyntaxNodeOrToken comma = entriesAndSeparators[index + 1];
+            SyntaxNodeOrToken right = entriesAndSeparators[index + 2];
+
+            if (IsMultilineAttributedEntry(left)
+                || IsMultilineAttributedEntry(right)
+            )
+            {
+                changed |= EnsureBlankLines(comma, right);
+            }
+        }
+
+        return changed;
+    }
+
+    private bool IsMultilineAttributedEntry(SyntaxNodeOrToken entry) =>
+        entry.AsNode() is { } node
+        && node.GetAttributeLists().Count > 0
+        && WillBeMultiline(node, includeWidth: true);
 
     /// <summary>
     /// Joins a separated whitespace-only gap with a separator. Inline gaps and gaps with protective trivia stay.

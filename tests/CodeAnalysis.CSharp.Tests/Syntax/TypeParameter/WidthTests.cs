@@ -25,10 +25,10 @@ public class WidthTests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C<
-                    ↓[A(nameof(System.String))] T↑,
+                class C↓<
+                    [A(nameof(System.String))] T,
                     U
-                >
+                >↑
                 { }
 
                 class AAttribute
@@ -44,6 +44,7 @@ public class WidthTests
                 class C<
                     [A(nameof(System.String))]
                     T,
+
                     U
                 >
                 { }
@@ -55,6 +56,49 @@ public class WidthTests
                         string value
                     )
                     { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_entry_line_over_50_splits_attribute_and_adds_blank_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                class C↓<
+                    TFirst,
+                    [A("Long enough to exceed 50 columns in total")] TSecond
+                >↑
+                { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value) { }
+                }
+                """,
+                """
+                class C<
+                    TFirst,
+
+                    [A("Long enough to exceed 50 columns in total")]
+                    TSecond
+                >
+                { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value) { }
                 }
                 """
             );

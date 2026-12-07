@@ -29,13 +29,7 @@ internal static class AttributeLayout
             return false;
         }
 
-        bool splitForWidth =
-            context.IsAttributeLineLengthExceeded(node, lists[0])
-            || context.IsSyntaxLineWidthExceeded(
-                node,
-                lists[0].OpenBracketToken,
-                HeaderWidthLayout.PlacementSyntaxWidthLimit
-            );
+        bool splitForWidth = context.WillSplitAttributeSequence(node, includeWidth: true);
 
         bool multilineHost =
             node is not CompilationUnitSyntax
@@ -45,6 +39,40 @@ internal static class AttributeLayout
             );
 
         return context.NormalizeAttributeSequence(node, indentCount, multilineHost || splitForWidth);
+    }
+
+    /// <summary>
+    /// Tests whether <paramref name="node"/>'s attribute sequence will split onto its own lines for width: either
+    /// exceeding <c>max_line_length</c> or exceeding the 50-column declaration-placement syntax width limit.
+    /// </summary>
+    internal static bool WillSplitAttributeSequence(
+        this FormatContext context,
+        SyntaxNode node,
+        bool includeWidth,
+        bool requireLeading = false
+    )
+    {
+        SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
+
+        if (lists.Count == 0
+            || (
+                requireLeading
+                && !context.IsLeading(node)
+            )
+        )
+        {
+            return false;
+        }
+
+        return context.IsSyntaxLineWidthExceeded(
+            node,
+            lists[0].OpenBracketToken,
+            HeaderWidthLayout.PlacementSyntaxWidthLimit
+        )
+            || (
+                includeWidth
+                && context.IsAttributeLineLengthExceeded(node, lists[0])
+            );
     }
 
     /// <summary>

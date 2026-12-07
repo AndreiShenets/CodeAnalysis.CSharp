@@ -92,7 +92,7 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
 
         if (node.AttributeLists.Count > 0)
         {
-            bool splitForWidth = leading && context.IsMaxLineLengthExceeded(node.GetFirstToken());
+            bool splitForWidth = context.WillSplitAttributeSequence(node, includeWidth: true, requireLeading: true);
 
             ReformatAttributeExterior(node, context, indent, splitForWidth);
         }
@@ -104,7 +104,8 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
     }
 
     protected override bool WillBeMultiline(ParameterSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDirectParts(node, includeWidth);
+        context.IsMultilineByDirectParts(node, includeWidth)
+        || context.WillSplitAttributeSequence(node, includeWidth, requireLeading: true);
 
     private static void ReformatAttributeExterior(
         ParameterSyntax node,

@@ -53,13 +53,13 @@ public class LayoutTests
     public Task Fix_separated_identifier_uses_entry_continuation_without_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            interface I<
-                ↓out
-            T↑,
-                ↓[A] in
+            interface I↓<
+                out
+            T,
+                [A] in
 
-                        U↑
-            >
+                        U
+            >↑
             { }
 
             class AAttribute : System.Attribute;
@@ -68,6 +68,7 @@ public class LayoutTests
             interface I<
                 out
                     T,
+
                 [A]
                 in
                     U
@@ -95,14 +96,14 @@ public class LayoutTests
             """
             class C
             {
-                void M<
-                    ↓[A]
+                void M↓<
+                    [A]
 
-                    [B] T↑,
-                    ↓[A][B]
+                    [B] T,
+                    [A][B]
 
-            U↑
-                >()
+            U
+                >↑()
                 { }
             }
 
@@ -117,6 +118,7 @@ public class LayoutTests
                     [A]
                     [B]
                     T,
+
                     [A]
                     [B]
                     U

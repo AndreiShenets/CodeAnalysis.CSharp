@@ -55,4 +55,8 @@ internal sealed class EnumMemberDeclarationFormatter : SyntaxFormatter<EnumMembe
 
         _ = context.ReformatAttributeSequence(node, indent);
     }
+
+    protected override bool WillBeMultiline(EnumMemberDeclarationSyntax node, FormatContext context, bool includeWidth) =>
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillSplitAttributeSequence(node, includeWidth);
 }

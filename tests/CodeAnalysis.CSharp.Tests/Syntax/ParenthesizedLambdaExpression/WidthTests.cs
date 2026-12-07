@@ -436,4 +436,39 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_attributed_lambda_over_50_splits_attribute() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int> f ↓= [Obsolete("Long enough to exceed 50")] (int x) => x↑;
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int> f =
+                        [Obsolete("Long enough to exceed 50")]
+                        (int x) => x;
+                }
+                """
+            );
 }

@@ -189,4 +189,64 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_record_primary_constructor_splits_over_50_attribute_and_adds_blank_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                using System;
+
+                public sealed record McpLatestSignInResponse↓(
+                    DateTimeOffset StartedAt,
+                    int Status,
+                    [property: Obsolete("Long enough to exceed 50 columns")] string? Failure
+                )↑;
+                """,
+                """
+                using System;
+
+                public sealed record McpLatestSignInResponse(
+                    DateTimeOffset StartedAt,
+                    int Status,
+
+                    [property: Obsolete("Long enough to exceed 50 columns")]
+                    string? Failure
+                );
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_attributed_parameter_within_50_columns() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            using System;
+
+            public sealed record R(
+                DateTimeOffset StartedAt,
+                [property: Obsolete] string? Failure
+            );
+            """
+        );
 }

@@ -40,12 +40,12 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                enum E
+                ↓enum E
                 {
-                    ↓[System.Obsolete][System.CLSCompliant(false)]
-                A = 1↑,
+                    [System.Obsolete][System.CLSCompliant(false)]
+                A = 1,
                     B = 2
-                }
+                }↑
                 """,
                 """
                 enum E
@@ -53,6 +53,7 @@ public class LayoutTests
                     [System.Obsolete]
                     [System.CLSCompliant(false)]
                     A = 1,
+
                     B = 2
                 }
                 """
@@ -72,13 +73,13 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                enum E
+                ↓enum E
                 {
-                    ↓[System.Obsolete] A =
+                    [System.Obsolete] A =
                         1
-                        + 2↑,
+                        + 2,
                     [System.Obsolete] B = 4
-                }
+                }↑
                 """,
                 """
                 enum E
@@ -87,6 +88,7 @@ public class LayoutTests
                     A =
                         1
                         + 2,
+
                     [System.Obsolete] B = 4
                 }
                 """
