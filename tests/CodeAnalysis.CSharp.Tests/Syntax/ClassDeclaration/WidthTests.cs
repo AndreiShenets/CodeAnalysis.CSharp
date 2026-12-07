@@ -700,4 +700,60 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [
+        TestArea(
+            typeof(BaseListSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.NoDiagnostic,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.NoAction,
+            WidthPosition.Below,
+            Items = ItemCount.Single
+        )
+    ]
+    public Task No_diagnostic_when_declaration_exceeds_50_but_base_list_does_not() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .VerifyAsync(
+                """
+                class CodeFixProvider { }
+
+                internal sealed class CharsetFixProvider : CodeFixProvider
+                { }
+                """
+            );
+
+    [Test]
+    [
+        TestArea(
+            typeof(BaseListSyntax),
+            typeof(ClassDeclarationSyntax),
+            AssertionKind.Fix,
+            Trigger.CompactExpansionThreshold,
+            Layout.SingleLine,
+            ExpectedAction.Expand,
+            WidthPosition.Above,
+            Items = ItemCount.Single
+        )
+    ]
+    public Task Fix_base_list_placement_when_base_list_itself_exceeds_50() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                class VeryLongBaseClassNameThatExceedsFiftyCharactersOnItsOwn;
+
+                ↓class C : VeryLongBaseClassNameThatExceedsFiftyCharactersOnItsOwn
+                { }↑
+                """,
+                """
+                class VeryLongBaseClassNameThatExceedsFiftyCharactersOnItsOwn;
+
+                class C
+                    : VeryLongBaseClassNameThatExceedsFiftyCharactersOnItsOwn
+                { }
+                """
+            );
 }

@@ -173,9 +173,24 @@ internal static class TypeDeclarationLayout
             !trailingColon
             && (context.SpansLines(context.GetFirstHeaderToken(node), context.LastToken(previous))
                 || baseStaysMultiline == true
-                || (forWidth && context.IsTypeDeclarationPlacementWidthExceeded(node, list.ColonToken)));
+                || (
+                    forWidth
+                    && (
+                        context.IsMaxLineLengthExceeded(list.ColonToken, node)
+                        || context.IsSyntaxWidthExceeded(
+                            list.ColonToken,
+                            list.GetLastToken(),
+                            HeaderWidthLayout.PlacementSyntaxWidthLimit
+                        )
+                    )
+                )
+            );
 
-        return context.ReformatBoundary(previous, list, BoundaryLayout.Structural(GetSectionIndent(node, context, indent), required));
+        return context.ReformatBoundary(
+            previous,
+            list,
+            BoundaryLayout.Structural(GetSectionIndent(node, context, indent), required)
+        );
     }
 
     private static bool ReformatIdentifierForWidth(
