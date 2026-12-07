@@ -370,13 +370,29 @@ internal sealed class ConnectedAccessChain
                     && IsSegmentMultiline(_segments[0], includeWidth);
 
             case > 3:
-                return true;
+                if (CountCallSegments() >= 2
+                    || _context.IsSyntaxWidthExceeded(
+                        _root.GetFirstToken(),
+                        _root.GetLastToken(),
+                        SegmentLengthThreshold
+                    )
+                )
+                {
+                    return true;
+                }
+
+                break;
         }
 
-        if (IsSeparated(_segments[1].Hop!)
-            || IsSeparated(_segments[2].Hop!)
-            || _segments.Any(segment => IsComplex(segment, includeWidth))
-        )
+        for (int index = 1; index < _segments.Count; index++)
+        {
+            if (IsSeparated(_segments[index].Hop!))
+            {
+                return true;
+            }
+        }
+
+        if (_segments.Any(segment => IsComplex(segment, includeWidth)))
         {
             return true;
         }
@@ -389,6 +405,21 @@ internal sealed class ConnectedAccessChain
         SyntaxToken first = _root.GetFirstToken();
 
         return _context.IsMaxLineLengthExceeded(first);
+    }
+
+    private int CountCallSegments()
+    {
+        int calls = 0;
+
+        foreach (Segment segment in _segments)
+        {
+            if (segment.IsCall)
+            {
+                calls++;
+            }
+        }
+
+        return calls;
     }
 
     private bool IsSeparated(AccessChainHop hop) =>

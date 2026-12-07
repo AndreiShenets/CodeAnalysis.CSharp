@@ -130,8 +130,11 @@ public class LayoutTests
                     var threeHops =
                         ↓items.FilterBy(value).OrderBy(value).ThenBy↑(value);
 
-                    var properties =
-                        ↓items.Next.Next.Next↑;
+                    var shortProperties =
+                        items.Next.Next.Next;
+
+                    var longProperties =
+                        ↓items.Settings.Display.Settings.Display.Settings.Next↑;
 
                     var sorted =
                         ↓items.Settings.Display.FilterBy(value).OrderBy↑(value);
@@ -169,9 +172,15 @@ public class LayoutTests
                             .OrderBy(value)
                             .ThenBy(value);
 
-                    var properties =
-                        items.Next
-                            .Next
+                    var shortProperties =
+                        items.Next.Next.Next;
+
+                    var longProperties =
+                        items.Settings
+                            .Display
+                            .Settings
+                            .Display
+                            .Settings
                             .Next;
 
                     var sorted =

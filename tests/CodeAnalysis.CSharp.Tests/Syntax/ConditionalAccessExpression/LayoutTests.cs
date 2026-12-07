@@ -59,28 +59,28 @@ public class LayoutTests
             """
             class C
             {
-                C? Next => this;
-                string? DisplayName => "";
+                C? NextElement => this;
+                string? LongDisplayNameValue => "";
 
                 void M(C items)
                 {
                     var name =
-                        items?↓.Next?.Next?.DisplayName↑;
+                        items?↓.NextElement?.NextElement?.LongDisplayNameValue↑;
                 }
             }
             """,
             """
             class C
             {
-                C? Next => this;
-                string? DisplayName => "";
+                C? NextElement => this;
+                string? LongDisplayNameValue => "";
 
                 void M(C items)
                 {
                     var name =
-                        items?.Next
-                            ?.Next
-                            ?.DisplayName;
+                        items?.NextElement
+                            ?.NextElement
+                            ?.LongDisplayNameValue;
                 }
             }
             """
