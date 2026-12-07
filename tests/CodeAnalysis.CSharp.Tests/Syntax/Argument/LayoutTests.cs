@@ -178,20 +178,20 @@ public class LayoutTests
             """
             class C
             {
-                void M(int value, ref int target, in int source, out int result)
+                void M(int v, ref int t, in int s, out int r)
                 {
-                    result = 0;
-                    M(↓value:value↑, ↓ref@target↑, ↓in@source↑, ↓result:out@result↑);
+                    r = 0;
+                    M(↓v:v↑, ↓ref@t↑, ↓in@s↑, ↓r:out@r↑);
                 }
             }
             """,
             """
             class C
             {
-                void M(int value, ref int target, in int source, out int result)
+                void M(int v, ref int t, in int s, out int r)
                 {
-                    result = 0;
-                    M(value: value, ref @target, in @source, result: out @result);
+                    r = 0;
+                    M(v: v, ref @t, in @s, r: out @r);
                 }
             }
             """
@@ -213,20 +213,20 @@ public class LayoutTests
             """
             class C
             {
-                void M(int value, ref int target, in int source, out int result)
+                void M(int v, ref int t, in int s, out int r)
                 {
-                    result = 0;
-                    M(↓value:	 (value)↑, ↓ref  target↑, ↓in  source↑, ↓result:  out  result↑);
+                    r = 0;
+                    M(↓v:	 (v)↑, ↓ref  t↑, ↓in  s↑, ↓r:  out  r↑);
                 }
             }
             """,
             """
             class C
             {
-                void M(int value, ref int target, in int source, out int result)
+                void M(int v, ref int t, in int s, out int r)
                 {
-                    result = 0;
-                    M(value: (value), ref target, in source, result: out result);
+                    r = 0;
+                    M(v: (v), ref t, in s, r: out r);
                 }
             }
             """

@@ -33,6 +33,17 @@ internal static class AccessAndCreationQueries
             return true;
         }
 
+        if (node.Arguments.Count >= 3
+            && context.IsSyntaxWidthExceeded(
+                opener,
+                node.GetLastToken(),
+                ArgumentLengthThreshold
+            )
+        )
+        {
+            return true;
+        }
+
         if (node.Arguments.Count >= 2
             && node.Arguments
                 .Any(

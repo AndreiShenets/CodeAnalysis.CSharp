@@ -281,18 +281,18 @@ public class WidthTests
             """
             class C
             {
-                ↓int Total(int value) => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);↑
+                ↓int Total(int value) => Compute("012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789");↑
 
-                int Compute(params int[] values) => 0;
+                int Compute(string text) => text.Length;
             }
             """,
             """
             class C
             {
                 int Total(int value)
-                    => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);
+                    => Compute("012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789");
 
-                int Compute(params int[] values) => 0;
+                int Compute(string text) => text.Length;
             }
             """
         );

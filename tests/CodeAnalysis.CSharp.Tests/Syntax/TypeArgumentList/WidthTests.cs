@@ -375,7 +375,11 @@ public class WidthTests
                 {
                     Dictionary<string, int> lookup =
                         text.Split(',')
-                            .ToDictionary(part => part, part => part.Length, StringComparer.Ordinal);
+                            .ToDictionary(
+                                part => part,
+                                part => part.Length,
+                                StringComparer.Ordinal
+                            );
                 }
             }
             """

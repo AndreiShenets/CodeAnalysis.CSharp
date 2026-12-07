@@ -393,4 +393,53 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_three_or_more_arguments_over_50_chops_while_50_and_two_arguments_stay_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void Two(string a, string b) { }
+                void Three(string a, string b, string c) { }
+
+                void M()
+                {
+                    Two("012345678901234567890123", "012345678901234567890123");
+                    Three("01234567890123", "01234567890123", "0123456789");
+
+                    Three↓("01234567890123", "01234567890123", "01234567890")↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void Two(string a, string b) { }
+                void Three(string a, string b, string c) { }
+
+                void M()
+                {
+                    Two("012345678901234567890123", "012345678901234567890123");
+                    Three("01234567890123", "01234567890123", "0123456789");
+
+                    Three(
+                        "01234567890123",
+                        "01234567890123",
+                        "01234567890"
+                    );
+                }
+            }
+            """
+        );
 }
