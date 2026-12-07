@@ -69,11 +69,16 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         || (
             node.Subpatterns.Count > 0
             && (
-                context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit)
+                ExceedsCompactWidth(node, context)
                 || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
                 || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBraceToken))
             )
         );
+
+    private static bool ExceedsCompactWidth(PropertyPatternClauseSyntax node, FormatContext context) =>
+        node.Parent is RecursivePatternSyntax recursive
+            ? context.IsSyntaxWidthExceeded(recursive.GetFirstToken(), recursive.GetLastToken(), CompactTextLimit)
+            : context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         PropertyPatternClauseSyntax parent,

@@ -68,10 +68,15 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
         || (
             node.Subpatterns.Count > 0
             && (
-                context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
+                ExceedsCompactWidth(node, context)
                 || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
             )
         );
+
+    private static bool ExceedsCompactWidth(PositionalPatternClauseSyntax node, FormatContext context) =>
+        node.Parent is RecursivePatternSyntax { PropertyPatternClause: null or { Subpatterns.Count: 0 } } recursive
+            ? context.IsSyntaxWidthExceeded(recursive.GetFirstToken(), recursive.GetLastToken(), CompactTextLimit)
+            : context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         PositionalPatternClauseSyntax parent,

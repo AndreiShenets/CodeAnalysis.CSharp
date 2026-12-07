@@ -268,4 +268,63 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(IfStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_recursive_pattern_over_fifty_expands_property_clause_first_and_keeps_is_with_narrow_left_part() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class LambdaExpressionSyntax
+            {
+                public object? ExpressionBody { get; init; }
+            }
+
+            class C
+            {
+                bool M(object node, bool flag)
+                {
+                    ↓if (node is LambdaExpressionSyntax { ExpressionBody: { } expression } lambda
+                        && flag)
+                    {
+                        return expression is not null;
+                    }↑
+
+                    return false;
+                }
+            }
+            """,
+            """
+            class LambdaExpressionSyntax
+            {
+                public object? ExpressionBody { get; init; }
+            }
+
+            class C
+            {
+                bool M(object node, bool flag)
+                {
+                    if (
+                        node is LambdaExpressionSyntax {
+                            ExpressionBody: { } expression
+                        } lambda
+                        && flag
+                    )
+                    {
+                        return expression is not null;
+                    }
+
+                    return false;
+                }
+            }
+            """
+        );
 }
