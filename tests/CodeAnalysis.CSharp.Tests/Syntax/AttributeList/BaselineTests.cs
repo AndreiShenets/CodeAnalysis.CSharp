@@ -47,11 +47,12 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        foreach (AttributeListSyntax list in root.AttributeLists)
-        {
-            await Assert.That(baselines.GetBaseline(list.Target)).IsEqualTo(0u);
-            await Assert.That(baselines.GetBaseline(list.Attributes[0])).IsEqualTo(1u);
-            await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(0u);
-        }
+        await Assert.That(baselines.GetBaseline(root.AttributeLists[0].Target)).IsEqualTo(0u);
+        await Assert.That(baselines.GetBaseline(root.AttributeLists[0].Attributes[0])).IsEqualTo(0u);
+        await Assert.That(baselines.GetBaseline(root.AttributeLists[0].CloseBracketToken)).IsEqualTo(0u);
+
+        await Assert.That(baselines.GetBaseline(root.AttributeLists[1].Target)).IsEqualTo(0u);
+        await Assert.That(baselines.GetBaseline(root.AttributeLists[1].Attributes[0])).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(root.AttributeLists[1].CloseBracketToken)).IsEqualTo(0u);
     }
 }

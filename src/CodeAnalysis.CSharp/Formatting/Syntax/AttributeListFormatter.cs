@@ -43,25 +43,80 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
     protected override void ReformatLayout(AttributeListSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        bool authoredMultiline = context.IsMultilineByDirectParts(node, includeWidth: true);
-        Normalize(node, context, indent, authoredMultiline);
+        bool hugSingle = CanHugSingleAttribute(node, context);
+
+        bool authoredMultiline =
+            !hugSingle
+            && context.IsMultilineByDirectParts(node, includeWidth: true);
+
+        Normalize(node, context, indent, authoredMultiline, hugSingle);
 
         bool exceeded =
-            context.OnSameLine(node.OpenBracketToken, node.CloseBracketToken)
+            !hugSingle
+            && context.OnSameLine(node.OpenBracketToken, node.CloseBracketToken)
             && context.IsMaxLineLengthExceeded(node.OpenBracketToken, node);
 
         if (exceeded)
         {
-            Normalize(node, context, indent, expanded: true);
+            Normalize(node, context, indent, expanded: true, hugSingle: false);
         }
     }
 
-    private static void Normalize(AttributeListSyntax node, FormatContext context, uint indent, bool expanded)
+    private static void Normalize(
+        AttributeListSyntax node,
+        FormatContext context,
+        uint indent,
+        bool expanded,
+        bool hugSingle
+    )
     {
         if (NormalizeOnce(node, context, indent, expanded))
         {
-            _ = NormalizeOnce(node, context, indent, expanded || context.WillBeMultiline(node, includeWidth: false));
+            _ = NormalizeOnce(
+                node,
+                context,
+                indent,
+                expanded
+                || (
+                    !hugSingle
+                    && context.WillBeMultiline(node, includeWidth: false)
+                )
+            );
         }
+    }
+
+    private static bool CanHugSingleAttribute(AttributeListSyntax node, FormatContext context)
+    {
+        if (node.Attributes.Count != 1)
+        {
+            return false;
+        }
+
+        AttributeSyntax attribute = node.Attributes[0];
+
+        if (attribute.ArgumentList is not { } argumentList
+            || (
+                argumentList.Arguments.Count == 0
+                && context.OnSameLine(argumentList.OpenParenToken, argumentList.CloseParenToken)
+            )
+        )
+        {
+            return false;
+        }
+
+        SyntaxNodeOrToken beforeAttribute =
+            node.Target is { } target
+                ? target
+                : node.OpenBracketToken;
+
+        return (
+                node.Target is null
+                || context.OnSameLine(node.OpenBracketToken, node.Target.ColonToken)
+            )
+            && context.OnSameLine(beforeAttribute, attribute)
+            && context.OnSameLine(attribute.Name, argumentList)
+            && !context.WillBeMultiline(attribute.Name, includeWidth: false)
+            && context.OnSameLine(attribute, node.CloseBracketToken);
     }
 
     private static bool NormalizeOnce(AttributeListSyntax node, FormatContext context, uint indent, bool expanded)
@@ -104,7 +159,13 @@ internal sealed class AttributeListFormatter : SyntaxFormatter<AttributeListSynt
         {
             SyntaxKind.CloseBracketToken => (parent, 0u),
             SyntaxKind.AttributeTargetSpecifier => (parent, context.IsLineLeading(child) ? 1u : 0u),
-            SyntaxKind.Attribute or SyntaxKind.CommaToken => (parent, GetEntryOffset(parent, context)),
+            SyntaxKind.Attribute => (
+                parent,
+                CanHugSingleAttribute(parent, context)
+                    ? 0u
+                    : GetEntryOffset(parent, context)
+            ),
+            SyntaxKind.CommaToken => (parent, GetEntryOffset(parent, context)),
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 }

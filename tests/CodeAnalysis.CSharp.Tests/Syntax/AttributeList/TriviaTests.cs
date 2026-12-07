@@ -262,17 +262,15 @@ public partial class TriviaTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓[assembly: System.Reflection.AssemblyTitle(
+                [assembly: System.Reflection.AssemblyTitle↓(
                   @"first
-                 literal")]↑
+                 literal")↑]
                 """,
                 """
-                [assembly:
-                    System.Reflection.AssemblyTitle(
-                        @"first
+                [assembly: System.Reflection.AssemblyTitle(
+                    @"first
                  literal"
-                    )
-                ]
+                )]
                 """
             );
 

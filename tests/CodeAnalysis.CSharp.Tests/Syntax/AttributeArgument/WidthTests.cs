@@ -24,19 +24,17 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓[System.Obsolete(message
-                    : "x", DiagnosticId = "A")]↑
+                [System.Obsolete↓(message
+                    : "x", DiagnosticId = "A")↑]
                 class C
                 {
                 }
                 """,
                 """
-                [
-                    System.Obsolete(
-                        message: "x",
-                        DiagnosticId = "A"
-                    )
-                ]
+                [System.Obsolete(
+                    message: "x",
+                    DiagnosticId = "A"
+                )]
                 class C
                 {
                 }

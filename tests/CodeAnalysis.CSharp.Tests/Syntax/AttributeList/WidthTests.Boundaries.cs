@@ -64,12 +64,12 @@ public partial class WidthTests
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
-                ↓[assembly: System.CLSCompliant(true)]↑
+                [assembly: System.CLSCompliant↓(true)↑]
                 """,
                 """
-                [assembly:
-                    System.CLSCompliant(true)
-                ]
+                [assembly: System.CLSCompliant(
+                    true
+                )]
                 """
             );
 }

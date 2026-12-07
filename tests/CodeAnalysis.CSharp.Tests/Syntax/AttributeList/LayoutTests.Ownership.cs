@@ -23,24 +23,22 @@ public partial class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓[assembly: System.Reflection.AssemblyTitle(/* exact
+                [assembly: System.Reflection.AssemblyTitle↓(/* exact
                  interior
 
                    stays */ @"first
 
-                  last")]↑
+                  last")↑]
                 """,
                 """
-                [assembly:
-                    System.Reflection.AssemblyTitle(/* exact
+                [assembly: System.Reflection.AssemblyTitle(/* exact
                  interior
 
                    stays */
-                        @"first
+                    @"first
 
                   last"
-                    )
-                ]
+                )]
                 """
             );
 
@@ -88,17 +86,15 @@ public partial class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓[assembly: System.Reflection.AssemblyTitle(nameof(
-                 System.String))]↑
+                [assembly: System.Reflection.AssemblyTitle↓(nameof(
+                 System.String))↑]
                 """,
                 """
-                [assembly:
-                    System.Reflection.AssemblyTitle(
-                        nameof(
-                            System.String
-                        )
+                [assembly: System.Reflection.AssemblyTitle(
+                    nameof(
+                        System.String
                     )
-                ]
+                )]
                 """
             );
 }
