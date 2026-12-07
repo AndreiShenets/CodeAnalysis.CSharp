@@ -291,4 +291,72 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_breaks_after_return_for_conditional_with_multiline_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M(bool firstCondition, bool secondCondition, int value)
+                    {
+                        ↓return firstCondition
+                            && secondCondition
+                            ? value
+                            : 0;↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int M(bool firstCondition, bool secondCondition, int value)
+                    {
+                        return
+                            firstCondition
+                            && secondCondition
+                                ? value
+                                : 0;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_for_inline_return_with_single_line_conditional_condition() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M(bool condition, int value)
+                {
+                    return condition
+                        ? value
+                        : 0;
+                }
+            }
+            """
+        );
 }

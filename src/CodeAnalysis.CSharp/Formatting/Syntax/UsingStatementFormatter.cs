@@ -99,7 +99,8 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
 
         bool aligned =
             leading
-            && context.StartsOneIndentLevelAfter(operandStart, lineStart);
+            && context.StartsOneIndentLevelAfter(operandStart, lineStart)
+            && !context.RequiresLeadingLine(resource);
 
         _ = context.ReformatBoundary(
             node.UsingKeyword,

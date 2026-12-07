@@ -59,7 +59,8 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
         bool aligned =
             leading
             && !closerBreak
-            && context.StartsOneIndentLevelAfter(operandStart, node.WhenKeyword);
+            && context.StartsOneIndentLevelAfter(operandStart, node.WhenKeyword)
+            && !context.RequiresLeadingLine(node.FilterExpression);
 
         _ = context.ReformatBoundary(
             node.WhenKeyword,

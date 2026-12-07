@@ -58,11 +58,21 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             _ => null
         };
 
-    /// <summary>Each operator joins its branch; a guarded break keeps the operator trailing.</summary>
+    /// <summary>
+    /// Each operator joins its branch unless the branch requires its own leading line; a guarded break keeps the
+    /// operator trailing.
+    /// </summary>
     protected override void Join(ConditionalExpressionSyntax node, FormatContext context)
     {
-        _ = context.JoinWhitespaceOnly(node.QuestionToken, node.WhenTrue, InlineSeparator.Space);
-        _ = context.JoinWhitespaceOnly(node.ColonToken, node.WhenFalse, InlineSeparator.Space);
+        if (!context.RequiresLeadingLine(node.WhenTrue))
+        {
+            _ = context.JoinWhitespaceOnly(node.QuestionToken, node.WhenTrue, InlineSeparator.Space);
+        }
+
+        if (!context.RequiresLeadingLine(node.WhenFalse))
+        {
+            _ = context.JoinWhitespaceOnly(node.ColonToken, node.WhenFalse, InlineSeparator.Space);
+        }
     }
 
     protected override void ReformatLayout(ConditionalExpressionSyntax node, FormatContext context)
@@ -109,7 +119,20 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             )
         )
         {
-            return (parent, 1);
+            bool belowLeadingOperator =
+                context.IsLineLeading(child)
+                && (
+                    (
+                        child.Is(parent.WhenTrue)
+                        && context.IsLineLeading(parent.QuestionToken)
+                    )
+                    || (
+                        child.Is(parent.WhenFalse)
+                        && context.IsLineLeading(parent.ColonToken)
+                    )
+                );
+
+            return (parent, belowLeadingOperator ? 2u : 1u);
         }
 
         return context.GetDefaultChildBaseline(parent, child);
@@ -125,7 +148,8 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         FormatContext context
     ) =>
         !context.OnSameLine(operatorToken, branch)
-        && context.OnSameLine(before, operatorToken);
+        && context.OnSameLine(before, operatorToken)
+        && !context.CanJoin(branch);
 
     private static void PlaceBranch(
         ExpressionSyntax before,
@@ -145,7 +169,17 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             );
         }
 
-        _ = context.ReformatBoundary(operatorToken, branch, BoundaryLayout.Structural(indentCount, trailing));
+        bool requiresLeadingLine =
+            !trailing
+            && context.RequiresLeadingLine(branch);
+
+        uint branchIndent = requiresLeadingLine ? indentCount + 1 : indentCount;
+
+        _ = context.ReformatBoundary(
+            operatorToken,
+            branch,
+            BoundaryLayout.Structural(branchIndent, trailing || requiresLeadingLine)
+        );
     }
 
     private static bool IsNested(ConditionalExpressionSyntax node)

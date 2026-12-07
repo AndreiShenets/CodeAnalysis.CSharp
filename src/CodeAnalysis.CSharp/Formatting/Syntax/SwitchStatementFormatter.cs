@@ -72,7 +72,10 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
                 BoundaryLayout.Structural(parenIndent, breakRequired: false)
             );
 
-            bool aligned = leading && context.StartsOneIndentLevelAfter(expressionStart, node.SwitchKeyword);
+            bool aligned =
+                leading
+                && context.StartsOneIndentLevelAfter(expressionStart, node.SwitchKeyword)
+                && !context.RequiresLeadingLine(node.Expression);
             bool closerBreak = !context.OnSameLine(node.Expression, node.CloseParenToken);
 
             _ = context.ReformatBoundary(

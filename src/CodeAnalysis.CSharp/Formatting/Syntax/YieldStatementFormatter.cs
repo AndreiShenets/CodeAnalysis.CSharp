@@ -59,7 +59,11 @@ internal sealed class YieldStatementFormatter : SyntaxFormatter<YieldStatementSy
 
         if (node.Expression is { } expression)
         {
-            _ = context.ReformatBoundary(node.ReturnOrBreakKeyword, expression, continuation);
+            _ = context.ReformatBoundary(
+                node.ReturnOrBreakKeyword,
+                expression,
+                BoundaryLayout.Structural(indent + 1, breakRequired: context.RequiresLeadingLine(expression))
+            );
         }
 
         SyntaxNodeOrToken last = (SyntaxNodeOrToken?)node.Expression ?? node.ReturnOrBreakKeyword;

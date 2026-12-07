@@ -63,7 +63,8 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
 
         bool aligned =
             leading
-            && context.StartsOneIndentLevelAfter(operandStart, node.WhileKeyword);
+            && context.StartsOneIndentLevelAfter(operandStart, node.WhileKeyword)
+            && !context.RequiresLeadingLine(node.Condition);
 
         _ = context.ReformatBoundary(
             node.WhileKeyword,

@@ -1,3 +1,4 @@
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -111,7 +112,7 @@ internal static class OperandLayout
                 context.ReformatBoundary(
                     keyword,
                     operand,
-                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: context.RequiresLeadingLine(operand))
                 );
         }
 
@@ -124,6 +125,37 @@ internal static class OperandLayout
             context.ReformatBoundary(last, semicolon, BoundaryLayout.Structural(indentCount, breakRequired: false));
 
         return operandChanged || terminatorChanged;
+    }
+
+    /// <summary>
+    /// Tests whether an expression must start its own line so its leading sub-expression's closer or continuations
+    /// do not collide with its own outer operators (a conditional expression with a multiline condition, or a binary
+    /// expression whose leftmost operand is multiline).
+    /// </summary>
+    internal static bool RequiresLeadingLine(this FormatContext context, SyntaxNode? expression)
+    {
+        if (expression is ConditionalExpressionSyntax conditional)
+        {
+            return context.WillBeMultiline(conditional.Condition, includeWidth: false);
+        }
+
+        if (expression is BinaryExpressionSyntax binary)
+        {
+            ExpressionSyntax leftmost = binary.Left;
+
+            while (
+                leftmost is BinaryExpressionSyntax nested
+                && binary.IsUnitMember(nested)
+            )
+            {
+                binary = nested;
+                leftmost = binary.Left;
+            }
+
+            return context.WillBeMultiline(leftmost, includeWidth: false);
+        }
+
+        return false;
     }
 
     /// <summary>

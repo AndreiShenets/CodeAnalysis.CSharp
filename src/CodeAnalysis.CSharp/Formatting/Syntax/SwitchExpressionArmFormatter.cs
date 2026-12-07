@@ -49,10 +49,12 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
             _ => null
         };
 
-    /// <summary>A leading arrow joins its result.</summary>
+    /// <summary>A leading arrow joins its result unless the result requires its own leading line.</summary>
     protected override void Join(SwitchExpressionArmSyntax node, FormatContext context)
     {
-        if (ArrowStartsLine(node, context))
+        if (ArrowStartsLine(node, context)
+            && !context.RequiresLeadingLine(node.Expression)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.EqualsGreaterThanToken, node.Expression, InlineSeparator.Space);
         }
@@ -127,8 +129,9 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
         _ = context.ReformatBoundary(beforeArrow, arrow, BoundaryLayout.Structural(indentCount + 1, arrowBreak));
 
         bool leadingArrow = ArrowStartsLine(node, context);
+        bool requiresLeadingLine = context.RequiresLeadingLine(node.Expression);
 
-        if (leadingArrow)
+        if (leadingArrow && !requiresLeadingLine)
         {
             _ = context.JoinWhitespaceOnly(arrow, node.Expression, InlineSeparator.Space);
         }
@@ -136,7 +139,10 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
         _ = context.ReformatBoundary(
             arrow,
             node.Expression,
-            BoundaryLayout.Structural(indentCount + (leadingArrow ? 2u : 1u), !leadingArrow && resultMultiline)
+            BoundaryLayout.Structural(
+                indentCount + (leadingArrow ? 2u : 1u),
+                leadingArrow ? requiresLeadingLine : resultMultiline
+            )
         );
 
         _ = context.SetInlineSeparator(arrow, node.Expression.GetFirstToken(), InlineSeparator.Space);

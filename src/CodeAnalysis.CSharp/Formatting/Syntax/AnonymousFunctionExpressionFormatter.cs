@@ -36,8 +36,11 @@ internal static class AnonymousFunctionExpressionFormatter
             _ = context.JoinWhitespaceOnly(context.PreviousToken(joinedOpener), joinedOpener, InlineSeparator.Space);
         }
 
-        if (node is LambdaExpressionSyntax { ExpressionBody: { } expression } lambda
-            && context.IsLineLeading(lambda.ArrowToken))
+        if (node
+            is LambdaExpressionSyntax { ExpressionBody: { } expression } lambda
+            && context.IsLineLeading(lambda.ArrowToken)
+            && !context.RequiresLeadingLine(expression)
+        )
         {
             _ = context.JoinWhitespaceOnly(lambda.ArrowToken, expression, InlineSeparator.Space);
         }
@@ -311,9 +314,10 @@ internal static class AnonymousFunctionExpressionFormatter
                 bool leading = arrowLeading || moveArrow;
 
                 bool expressionBreak =
-                    !leading
-                    && context.OnSameLine(arrow, expression)
-                    && context.WillBeMultiline(expression);
+                    leading
+                        ? context.RequiresLeadingLine(expression)
+                        : context.OnSameLine(arrow, expression)
+                            && context.WillBeMultiline(expression);
 
                 uint expressionIndent = leading ? arrowIndent + 1 : indentCount + 1;
 

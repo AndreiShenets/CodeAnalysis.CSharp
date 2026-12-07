@@ -1,5 +1,6 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -35,10 +36,12 @@ internal sealed class ArrowExpressionClauseFormatter : SyntaxFormatter<ArrowExpr
 {
     internal static ArrowExpressionClauseFormatter Instance { get; } = new();
 
-    /// <summary>A leading arrow joins its expression.</summary>
+    /// <summary>A leading arrow joins its expression unless the expression requires its own leading line.</summary>
     protected override void Join(ArrowExpressionClauseSyntax node, FormatContext context)
     {
-        if (context.IsLeading(node))
+        if (context.IsLeading(node)
+            && !context.RequiresLeadingLine(node.Expression)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
         }
@@ -47,16 +50,27 @@ internal sealed class ArrowExpressionClauseFormatter : SyntaxFormatter<ArrowExpr
     protected override void ReformatLayout(ArrowExpressionClauseSyntax node, FormatContext context)
     {
         bool leadingArrow = context.IsLeading(node);
+        bool requiresLeadingLine = context.RequiresLeadingLine(node.Expression);
 
-        if (leadingArrow)
+        if (leadingArrow && !requiresLeadingLine)
         {
             _ = context.JoinWhitespaceOnly(node.ArrowToken, node.Expression, InlineSeparator.Space);
         }
 
         uint continuationIndentCount = context.GetBaseline(node) + (leadingArrow ? 0u : 1u);
-        bool expressionWillBeMultiline = !leadingArrow && context.WillBeMultiline(node.Expression);
 
-        _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount + (leadingArrow ? 1u : 0u), breakRequired: false));
+        bool expressionWillBeMultiline =
+            !leadingArrow
+            && context.WillBeMultiline(node.Expression);
+
+        _ = context.ReformatBoundary(
+            node.ArrowToken,
+            node.Expression,
+            BoundaryLayout.Structural(
+                continuationIndentCount + (leadingArrow ? 1u : 0u),
+                breakRequired: leadingArrow && requiresLeadingLine
+            )
+        );
 
         if (!leadingArrow
             && (!context.OnSameLine(node.ArrowToken, node.Expression) || expressionWillBeMultiline || context.IsMaxLineLengthExceeded(node.ArrowToken)))

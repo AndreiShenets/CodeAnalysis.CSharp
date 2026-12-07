@@ -602,7 +602,8 @@ public class LayoutTests
             {
                 void M()
                 {
-                    if ("""
+                    if (
+                        """
                         a
                         """
                         == "a"
@@ -616,5 +617,51 @@ public class LayoutTests
                 }
             }
             """"
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BinaryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_breaks_after_if_opener_for_binary_with_multiline_leftmost_operand() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b, bool c)
+                {
+                    ↓if ((
+                        a
+                        || b
+                    )
+                        && c
+                    )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b, bool c)
+                {
+                    if (
+                        (
+                            a
+                            || b
+                        )
+                        && c
+                    )
+                    { }
+                }
+            }
+            """
         );
 }

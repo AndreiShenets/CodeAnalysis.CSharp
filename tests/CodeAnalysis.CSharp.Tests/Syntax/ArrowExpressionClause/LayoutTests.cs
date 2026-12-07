@@ -312,4 +312,78 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(BinaryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_leading_arrow_breaks_before_binary_with_multiline_leftmost_operand() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(bool a, bool b, bool c)
+                    ↓=> (
+                        a
+                        || b
+                    )
+                        && c↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(bool a, bool b, bool c)
+                    =>
+                        (
+                            a
+                            || b
+                        )
+                        && c;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(ConditionalExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_leading_arrow_breaks_before_conditional_with_multiline_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(bool a, bool b, int value)
+                    ↓=> a
+                        && b
+                        ? value
+                        : 0↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(bool a, bool b, int value)
+                    =>
+                        a
+                        && b
+                            ? value
+                            : 0;
+            }
+            """
+        );
 }
