@@ -22,4 +22,9 @@
         <!-- Transitive pin: testing packages pull a vulnerable version via NuGet.Packaging. -->
         <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0"/>
     </ItemGroup>
+
+    <!-- Code analysis and formatting -->
+    <ItemGroup>
+        <PackageVersion Include="AndreiShenets.CodeAnalysis.CSharp" Version="11.0.1"/>
+    </ItemGroup>
 </Project>

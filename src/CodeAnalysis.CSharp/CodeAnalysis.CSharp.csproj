@@ -4,9 +4,12 @@
         <TargetFramework>netstandard2.0</TargetFramework>
         <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
         <IsPackable>false</IsPackable>
+        <!-- Never packed: a distinct identity lets the solution reference the published package without a NuGet cycle. -->
+        <PackageId>AndreiShenets.CodeAnalysis.CSharp.Analyzers</PackageId>
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="AndreiShenets.CodeAnalysis.CSharp" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     </ItemGroup>
