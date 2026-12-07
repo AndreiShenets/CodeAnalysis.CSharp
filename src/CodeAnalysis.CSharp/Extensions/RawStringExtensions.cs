@@ -19,9 +19,9 @@ internal static class RawStringExtensions
         [
             CarriageReturn,
             LineFeed,
-            (char)0x85,
-            (char)0x2028,
-            (char)0x2029
+            (char)0x85, // Next line (NEL)
+            (char)0x2028, // Line separator (LS)
+            (char)0x2029 // Paragraph separator (PS)
         ];
 
     extension(string text)
