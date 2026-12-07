@@ -354,4 +354,49 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(PropertyPatternClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_inline_delimited_pattern_after_multiline_expression_aligns_with_is_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int Value;
+
+                C Next() => this;
+
+                bool M(C c) =>
+                    c
+                        .Next()
+                        ?.Next() is ↓{
+                        Value: > 0
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                public int Value;
+
+                C Next() => this;
+
+                bool M(C c) =>
+                    c
+                        .Next()
+                        ?.Next() is {
+                            Value: > 0
+                        };
+            }
+            """
+        );
 }

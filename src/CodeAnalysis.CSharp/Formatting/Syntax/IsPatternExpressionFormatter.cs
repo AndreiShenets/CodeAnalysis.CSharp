@@ -92,9 +92,12 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.Pattern) && !context.IsLineLeading(child) && context.IsLineLeading(parent.IsKeyword)
-            ? (parent.IsKeyword, 0u)
-            : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.Pattern)
+            && !context.IsLineLeading(child)
+                ? (context.GetLineLeadingToken(parent.IsKeyword), 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 
     private const uint PatternTextLimit = 50;
 
