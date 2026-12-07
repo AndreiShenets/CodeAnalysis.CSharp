@@ -176,7 +176,7 @@ public class WidthTests
                 class C
                 {
                     object M() ↓=> default((System.Collections.Generic.List<int
-                        []>, System.DateTimeOffset))↑;
+                        []>, System.DateTimeOffset, int))↑;
                 }
                 """,
                 """
@@ -186,7 +186,8 @@ public class WidthTests
                         default(
                             (
                                 System.Collections.Generic.List<int[]>,
-                                System.DateTimeOffset
+                                System.DateTimeOffset,
+                                int
                             )
                         );
                 }

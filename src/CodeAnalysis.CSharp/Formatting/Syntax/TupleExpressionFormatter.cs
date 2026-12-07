@@ -56,7 +56,7 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
             includeWidth
         )
         || (
-            node.Arguments.Count > 0
+            node.Arguments.Count >= 3
             && ExceedsCompactWidth(node, context)
         );
 

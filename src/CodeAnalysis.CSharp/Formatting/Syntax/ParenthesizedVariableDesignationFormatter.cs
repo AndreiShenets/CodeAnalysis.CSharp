@@ -49,7 +49,10 @@ internal sealed class ParenthesizedVariableDesignationFormatter : SyntaxFormatte
 
     protected override bool WillBeMultiline(ParenthesizedVariableDesignationSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDefault(node, includeWidth)
-        || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);
+        || (
+            node.Variables.Count >= 3
+            && context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ParenthesizedVariableDesignationSyntax parent,

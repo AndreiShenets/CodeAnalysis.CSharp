@@ -94,6 +94,30 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(TupleExpressionSyntax),
+        typeof(AssignmentExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_two_element_tuple_above_50_within_line_limit() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M((string, string) pair)
+                {
+                    (string firstLongVariableName, string secondLongVariableName) = pair;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
