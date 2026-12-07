@@ -91,7 +91,7 @@ internal sealed class DoStatementFormatter : SyntaxFormatter<DoStatementSyntax>
         bool aligned =
             leading
             && context.StartsOneIndentLevelAfter(operandStart, node.WhileKeyword)
-            && !context.RequiresLeadingLine(node.Condition);
+            && context.CanAlignInParenthesizedHeader(node.Condition);
 
         _ = context.ReformatBoundary(
             node.WhileKeyword,

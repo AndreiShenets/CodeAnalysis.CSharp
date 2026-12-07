@@ -290,6 +290,11 @@ internal sealed class ConnectedAccessChain
         }
     }
 
+    internal bool CanAlignInParenthesizedHeader(bool includeWidth) =>
+        _segments.Count > 1
+        && !IsSegmentMultiline(_segments[0], includeWidth)
+        && WillBreakBefore(1, includeWidth);
+
     internal int FindCountedHop(ExpressionSyntax owner)
     {
         for (int index = 1; index < _segments.Count; index++)

@@ -66,7 +66,7 @@ internal sealed class IfStatementFormatter : SyntaxFormatter<IfStatementSyntax>
         bool aligned =
             leading
             && context.StartsOneIndentLevelAfter(operandStart, node.IfKeyword)
-            && !context.RequiresLeadingLine(node.Condition);
+            && context.CanAlignInParenthesizedHeader(node.Condition);
 
         _ = context.ReformatBoundary(
             node.IfKeyword,

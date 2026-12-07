@@ -664,4 +664,77 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_breaks_after_if_opener_for_multiline_delimited_conditions() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool TryGet(int a, out int b)
+                {
+                    b = a;
+
+                    return true;
+                }
+
+                void M(int value)
+                {
+                    ↓if (TryGet(
+                        value,
+                        out int found
+                    )
+                    )
+                    { }↑
+
+                    ↓if (value is not (
+                        1
+                        or 2
+                    )
+                    )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool TryGet(int a, out int b)
+                {
+                    b = a;
+
+                    return true;
+                }
+
+                void M(int value)
+                {
+                    if (
+                        TryGet(
+                            value,
+                            out int found
+                        )
+                    )
+                    { }
+
+                    if (
+                        value is not (
+                            1
+                            or 2
+                        )
+                    )
+                    { }
+                }
+            }
+            """
+        );
 }

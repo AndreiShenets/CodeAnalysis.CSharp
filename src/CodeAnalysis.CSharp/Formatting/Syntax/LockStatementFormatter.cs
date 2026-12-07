@@ -72,7 +72,7 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
         bool aligned =
             leading
             && context.StartsOneIndentLevelAfter(operandStart, node.LockKeyword)
-            && !context.RequiresLeadingLine(node.Expression);
+            && context.CanAlignInParenthesizedHeader(node.Expression);
 
         _ = context.ReformatBoundary(
             node.LockKeyword,

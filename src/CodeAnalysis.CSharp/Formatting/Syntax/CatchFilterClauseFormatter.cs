@@ -60,7 +60,7 @@ internal sealed class CatchFilterClauseFormatter : SyntaxFormatter<CatchFilterCl
             leading
             && !closerBreak
             && context.StartsOneIndentLevelAfter(operandStart, node.WhenKeyword)
-            && !context.RequiresLeadingLine(node.FilterExpression);
+            && context.CanAlignInParenthesizedHeader(node.FilterExpression);
 
         _ = context.ReformatBoundary(
             node.WhenKeyword,

@@ -159,6 +159,54 @@ internal static class OperandLayout
     }
 
     /// <summary>
+    /// Reports whether a multiline expression may stay on a parenthesized header opener line (such as <c>if (</c>)
+    /// without returning a closing delimiter to the header's own baseline.
+    /// </summary>
+    internal static bool CanAlignInParenthesizedHeader(this FormatContext context, SyntaxNode? expression)
+    {
+        if (expression is null || context.RequiresLeadingLine(expression))
+        {
+            return false;
+        }
+
+        while (true)
+        {
+            switch (expression)
+            {
+                case BinaryExpressionSyntax:
+                case ConditionalExpressionSyntax:
+                    return true;
+
+                case IsPatternExpressionSyntax isPattern:
+                    return !context.WillBeMultiline(isPattern.Expression)
+                        && IsPatternExpressionFormatter.WillMoveIsKeyword(isPattern, context, includeWidth: true);
+
+                case InvocationExpressionSyntax:
+                case ElementAccessExpressionSyntax:
+                case MemberAccessExpressionSyntax:
+                case ConditionalAccessExpressionSyntax:
+                    return context.GetAccessChain((ExpressionSyntax)expression)
+                        .CanAlignInParenthesizedHeader(includeWidth: true);
+
+                case PrefixUnaryExpressionSyntax unary:
+                    expression = unary.Operand;
+                    continue;
+
+                case AwaitExpressionSyntax awaitExpression:
+                    expression = awaitExpression.Expression;
+                    continue;
+
+                case CastExpressionSyntax cast:
+                    expression = cast.Expression;
+                    continue;
+
+                default:
+                    return false;
+            }
+        }
+    }
+
+    /// <summary>
     /// Places a header break its owner's Join stage could not join: a protected break keeps its line and takes
     /// <paramref name="indentCount"/>.
     /// </summary>

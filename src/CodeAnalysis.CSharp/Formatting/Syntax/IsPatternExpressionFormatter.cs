@@ -101,6 +101,10 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
 
     private const uint PatternTextLimit = 50;
 
+    internal static bool WillMoveIsKeyword(IsPatternExpressionSyntax node, FormatContext context, bool includeWidth) =>
+        !context.OnSameLine(node.Expression, node.IsKeyword)
+        || WillMoveIs(node, context, includeWidth);
+
     private static bool WillMoveIs(IsPatternExpressionSyntax node, FormatContext context, bool includeWidth)
     {
         if (context.WillBeMultiline(node.Pattern, includeWidth))

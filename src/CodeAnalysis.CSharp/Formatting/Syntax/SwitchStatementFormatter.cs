@@ -75,7 +75,7 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
             bool aligned =
                 leading
                 && context.StartsOneIndentLevelAfter(expressionStart, node.SwitchKeyword)
-                && !context.RequiresLeadingLine(node.Expression);
+                && context.CanAlignInParenthesizedHeader(node.Expression);
             bool closerBreak = !context.OnSameLine(node.Expression, node.CloseParenToken);
 
             _ = context.ReformatBoundary(
