@@ -357,6 +357,7 @@ public class LayoutTests
                         // Scoped.
                             {
                                 M(value);
+
                                 return;
                             }↑
                     }
@@ -382,6 +383,7 @@ public class LayoutTests
                             // Scoped.
                             {
                                 M(value);
+
                                 return;
                             }
                     }
@@ -406,16 +408,17 @@ public class LayoutTests
                 """
                 class C
                 {
-                    int M(int x)
+                    void M(int x)
                     {
                         ↓switch (x)
                         {
                             case 1:
                                 int a = -
                                     1;
-                                return a;
+                                System.GC.KeepAlive(a);
+                                break;
                             default:
-                                return 0;
+                                break;
                         }↑
                     }
                 }
@@ -423,16 +426,17 @@ public class LayoutTests
                 """
                 class C
                 {
-                    int M(int x)
+                    void M(int x)
                     {
                         switch (x)
                         {
                             case 1:
                                 int a = -1;
-                                return a;
+                                System.GC.KeepAlive(a);
+                                break;
 
                             default:
-                                return 0;
+                                break;
                         }
                     }
                 }

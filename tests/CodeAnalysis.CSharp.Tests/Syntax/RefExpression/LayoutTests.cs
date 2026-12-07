@@ -75,6 +75,7 @@ public class LayoutTests
                 ref int M(ref int r)
                 {
                     ref int x = ↓ref  	r↑;
+
                     return ↓ref   x↑;
                 }
             }
@@ -85,6 +86,7 @@ public class LayoutTests
                 ref int M(ref int r)
                 {
                     ref int x = ref r;
+
                     return ref x;
                 }
             }

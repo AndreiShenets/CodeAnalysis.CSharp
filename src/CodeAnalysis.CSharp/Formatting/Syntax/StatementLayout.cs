@@ -25,11 +25,12 @@ internal static class StatementLayout
 
     /// <summary>
     /// Reports whether two adjacent statement entries (direct statements or <see cref="GlobalStatementSyntax"/>
-    /// wrappers) require a blank line between them: either stays multiline, or either is a <c>using</c> /
-    /// <c>await using</c> local declaration unless both are single-line <c>using</c> local declarations.
+    /// wrappers) require a blank line between them: either stays multiline, <paramref name="following"/> is a
+    /// <c>return</c> statement, or either is a <c>using</c> / <c>await using</c> local declaration unless both are
+    /// single-line <c>using</c> local declarations.
     /// </summary>
     /// <example>
-    /// <c>Init();</c> followed by <c>using var a = Open();</c> returns <see langword="true"/>;
+    /// <c>Init();</c> followed by <c>return;</c> or <c>using var a = Open();</c> returns <see langword="true"/>;
     /// <c>using var a = OpenA();</c> followed by <c>await using var b = OpenB();</c> returns <see langword="false"/>.
     /// </example>
     internal static bool RequiresGap(
@@ -39,7 +40,16 @@ internal static class StatementLayout
     ) =>
         context.StaysMultiline(previous)
         || context.StaysMultiline(following)
+        || IsReturnStatement(following)
         || (IsUsingLocalDeclaration(previous) != IsUsingLocalDeclaration(following));
+
+    /// <summary>
+    /// Reports whether <paramref name="node"/> (directly or as a <see cref="GlobalStatementSyntax"/> wrapper) is a
+    /// <c>return</c> statement.
+    /// </summary>
+    internal static bool IsReturnStatement(SyntaxNode node) =>
+        (node is GlobalStatementSyntax global ? global.Statement : node)
+            is ReturnStatementSyntax;
 
     /// <summary>
     /// Reports whether <paramref name="node"/> (directly or as a <see cref="GlobalStatementSyntax"/> wrapper) is a
