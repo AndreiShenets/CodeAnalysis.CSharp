@@ -337,4 +337,60 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multi_argument_list_chops_when_any_argument_exceeds_50_while_single_argument_and_50_stay_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                void One(string value) { }
+                void Two(int node, Func<int, int, int> selector) { }
+                int SeparatorFor(int node, int left, int right) => 0;
+                int InlineSeparatorFor(int node, int left, int right) => 0;
+
+                void M(int node)
+                {
+                    One("012345678901234567890123456789012345678901234567890");
+                    Two(node, (left, right) => SeparatorFor(node, left, right));
+
+                    Two↓(node, (left, right) => InlineSeparatorFor(node, left, right))↑;
+                }
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                void One(string value) { }
+                void Two(int node, Func<int, int, int> selector) { }
+                int SeparatorFor(int node, int left, int right) => 0;
+                int InlineSeparatorFor(int node, int left, int right) => 0;
+
+                void M(int node)
+                {
+                    One("012345678901234567890123456789012345678901234567890");
+                    Two(node, (left, right) => SeparatorFor(node, left, right));
+
+                    Two(
+                        node,
+                        (left, right) => InlineSeparatorFor(node, left, right)
+                    );
+                }
+            }
+            """
+        );
 }

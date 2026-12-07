@@ -12,6 +12,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 /// <summary>Connected-layout queries and owned boundary operations shared by access and creation formatters.</summary>
 internal static class AccessAndCreationQueries
 {
+    private const uint ArgumentLengthThreshold = 50;
+
     internal static bool CanJoinLoneEquals(FormatContext context, EqualsValueClauseSyntax clause) =>
         !context.OnSameLine(clause.EqualsToken, clause.Value) && context.CanJoin(clause.EqualsToken);
 
@@ -27,6 +29,21 @@ internal static class AccessAndCreationQueries
     )
     {
         if (node.Arguments.Any(argument => context.WillBeMultiline(argument, includeWidth)))
+        {
+            return true;
+        }
+
+        if (node.Arguments.Count >= 2
+            && node.Arguments
+                .Any(
+                    argument =>
+                        context.IsSyntaxWidthExceeded(
+                            argument.GetFirstToken(),
+                            argument.GetLastToken(),
+                            ArgumentLengthThreshold
+                        )
+                )
+        )
         {
             return true;
         }
