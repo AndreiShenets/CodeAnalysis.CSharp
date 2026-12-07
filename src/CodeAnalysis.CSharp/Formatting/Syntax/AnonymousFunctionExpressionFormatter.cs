@@ -48,10 +48,9 @@ internal static class AnonymousFunctionExpressionFormatter
         }
 
         if (
-            node
-                is LambdaExpressionSyntax {
-                    ExpressionBody: { } expression
-                } lambda
+            node is LambdaExpressionSyntax {
+                ExpressionBody: { } expression
+            } lambda
             && context.IsLineLeading(lambda.ArrowToken)
             && !context.RequiresLeadingLine(expression)
         )
