@@ -153,15 +153,29 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
                 UsesCompactTextLimit(node, operators)
                 && context.IsSyntaxWidthExceeded(first, last, ChopTextLimit)
             )
+            || HasCrowdedParenthesizedClosers(node, last)
             || (
                 includeWidth
                 && context.IsMaxLineLengthExceeded(first)
             );
     }
 
+    private static bool HasCrowdedParenthesizedClosers(BinaryExpressionSyntax node, SyntaxToken last) =>
+        node.Parent is ParenthesizedExpressionSyntax
+        && IsGroupingBinary(node)
+        && IsCloserToken(last)
+        && IsCloserToken(last.GetPreviousToken());
+
+    private static bool IsCloserToken(SyntaxToken token) =>
+        token.IsKind(SyntaxKind.CloseParenToken)
+        || token.IsKind(SyntaxKind.CloseBracketToken);
+
     private static bool UsesCompactTextLimit(BinaryExpressionSyntax node, int operators) =>
         operators >= 2
-        || node.Kind()
+        || IsGroupingBinary(node);
+
+    private static bool IsGroupingBinary(BinaryExpressionSyntax node) =>
+        node.Kind()
             is SyntaxKind.LogicalAndExpression
             or SyntaxKind.LogicalOrExpression
             or SyntaxKind.CoalesceExpression
