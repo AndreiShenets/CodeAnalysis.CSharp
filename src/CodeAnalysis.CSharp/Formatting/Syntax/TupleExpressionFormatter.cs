@@ -55,6 +55,7 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
             node.CloseParenToken,
             includeWidth
         )
+        || HasOverlongArgument(node, context)
         || (
             node.Arguments.Count >= 3
             && ExceedsCompactWidth(node, context)
@@ -71,6 +72,19 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
             SyntaxKind.CloseParenToken => (parent, 0u),
             _ => context.GetDefaultChildBaseline(parent, child)
         });
+
+    private static bool HasOverlongArgument(TupleExpressionSyntax node, FormatContext context)
+    {
+        foreach (ArgumentSyntax argument in node.Arguments)
+        {
+            if (context.IsSyntaxWidthExceeded(argument.GetFirstToken(), argument.GetLastToken(), 50))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static bool ExceedsCompactWidth(TupleExpressionSyntax node, FormatContext context) =>
         context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);
