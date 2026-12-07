@@ -19,14 +19,14 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_predicted_multiline_pattern_inside_not_moves_is_in_one_fix() =>
+    public Task Fix_predicted_multiline_pattern_inside_not_keeps_is_inline_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 bool M(int x)
                 {
-                    return ↓x is not (> 0 and < 10 and not 3 and not 7)↑;
+                    return x is not ↓(> 0 and < 10 and not 3 and not 7)↑;
                 }
             }
             """,
@@ -35,13 +35,12 @@ public class HostTests
             {
                 bool M(int x)
                 {
-                    return x
-                        is not (
-                            > 0
-                            and < 10
-                            and not 3
-                            and not 7
-                        );
+                    return x is not (
+                        > 0
+                        and < 10
+                        and not 3
+                        and not 7
+                    );
                 }
             }
             """

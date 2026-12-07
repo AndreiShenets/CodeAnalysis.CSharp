@@ -35,6 +35,14 @@ public class LayoutTests
                 bool Property(Person p) => p is { Age: > 18 };
                 bool List(int[] values) => values is [1, ..];
 
+                bool InlineMultiline(Person person)
+                {
+                    return person is {
+                        Name: "A",
+                        Age: > 18
+                    };
+                }
+
                 bool Leading(object o) =>
                     o
                         is not null;
@@ -45,6 +53,13 @@ public class LayoutTests
                             Name: "A",
                             Age: > 18
                         };
+
+                System.Func<object, bool> LambdaDelimited() =>
+                    static node
+                        => node is not (
+                            int
+                            or string
+                        );
             }
             """
         );
@@ -60,7 +75,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_multiline_pattern_moves_is_with_pattern_to_next_line() =>
+    public Task Fix_trailing_is_joins_delimited_multiline_pattern_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class Person
@@ -71,14 +86,6 @@ public class LayoutTests
 
             class C
             {
-                bool M(Person person)
-                {
-                    return ↓person is {
-                        Name: "A",
-                        Age: > 18
-                    }↑;
-                }
-
                 bool Trailing(Person person) =>
                     ↓person is
                         {
@@ -96,21 +103,11 @@ public class LayoutTests
 
             class C
             {
-                bool M(Person person)
-                {
-                    return person
-                        is {
-                            Name: "A",
-                            Age: > 18
-                        };
-                }
-
                 bool Trailing(Person person) =>
-                    person
-                        is {
-                            Name: "A",
-                            Age: > 18
-                        };
+                    person is {
+                        Name: "A",
+                        Age: > 18
+                    };
             }
             """
         );

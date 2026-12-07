@@ -21,11 +21,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             Age: &gt; 18
 ///         };
 /// // After:
-///         return person
-///             is {
-///                 Name: "A",
-///                 Age: &gt; 18
-///             };
+///         return person is {
+///             Name: "A",
+///             Age: &gt; 18
+///         };
+/// // Before:
+///         return value is &gt; 0 and &lt; 10 or &gt; 100 and &lt; 200;
+/// // After:
+///         return value
+///             is &gt; 0
+///             and &lt; 10
+///             or &gt; 100
+///             and &lt; 200;
 /// // Before:
 ///         return o is
 ///
@@ -95,10 +102,21 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
     {
         if (context.WillBeMultiline(node.Pattern, includeWidth))
         {
-            return (
-                    !IsDelimited(node.Pattern)
-                    && !context.WillBeContinuationOnlyMultiline(node.Pattern)
-                )
+            if (TryGetDelimitedOpener(node.Pattern, context, includeWidth, out SyntaxToken opener))
+            {
+                return
+                    includeWidth
+                    && context.IsMaxLineLengthExceeded(
+                        node.IsKeyword,
+                        context.Root,
+                        opener,
+                        includeRetainedBoundaryTrivia: true
+                    )
+                    && !context.FollowsNarrowLeftPart(node.IsKeyword);
+            }
+
+            return
+                !context.WillBeContinuationOnlyMultiline(node.Pattern)
                 || !context.FollowsNarrowLeftPart(node.IsKeyword);
         }
 
@@ -114,13 +132,57 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
             );
     }
 
-    private static bool IsDelimited(PatternSyntax pattern)
+    private static bool TryGetDelimitedOpener(
+        PatternSyntax pattern,
+        FormatContext context,
+        bool includeWidth,
+        out SyntaxToken opener
+    )
     {
         while (pattern is UnaryPatternSyntax unary)
         {
             pattern = unary.Pattern;
         }
 
-        return pattern is RecursivePatternSyntax or ListPatternSyntax or ParenthesizedPatternSyntax;
+        switch (pattern)
+        {
+            case ParenthesizedPatternSyntax parenthesized:
+                opener = parenthesized.OpenParenToken;
+
+                return true;
+
+            case ListPatternSyntax list:
+                opener = list.OpenBracketToken;
+
+                return true;
+
+            case RecursivePatternSyntax recursive:
+                if (recursive.PositionalPatternClause is { } positional
+                    && (
+                        recursive.PropertyPatternClause is null
+                        || context.WillBeMultiline(positional, includeWidth)
+                    ))
+                {
+                    opener = positional.OpenParenToken;
+
+                    return true;
+                }
+
+                if (recursive.PropertyPatternClause is { } property)
+                {
+                    opener = property.OpenBraceToken;
+
+                    return true;
+                }
+
+                opener = default;
+
+                return false;
+
+            default:
+                opener = default;
+
+                return false;
+        }
     }
 }
