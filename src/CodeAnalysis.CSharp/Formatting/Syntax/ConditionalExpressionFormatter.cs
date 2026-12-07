@@ -182,18 +182,12 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         );
     }
 
-    private static bool IsNested(ConditionalExpressionSyntax node)
-    {
-        SyntaxNode current = node;
-
-        while (current.Parent is ParenthesizedExpressionSyntax parentheses)
-        {
-            current = parentheses;
-        }
-
-        return current.Parent is ConditionalExpressionSyntax parent
-            && (current == parent.WhenTrue || current == parent.WhenFalse);
-    }
+    private static bool IsNested(ConditionalExpressionSyntax node) =>
+        node.Parent is ConditionalExpressionSyntax parent
+        && (
+            node == parent.WhenTrue
+            || node == parent.WhenFalse
+        );
 
     private static bool IsConditional(ExpressionSyntax branch)
     {

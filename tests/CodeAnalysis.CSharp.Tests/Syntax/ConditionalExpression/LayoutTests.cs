@@ -184,11 +184,7 @@ public class LayoutTests
                     var parenthesized =
                         isA
                             ? 1
-                            : (
-                                isB
-                                    ? 2
-                                    : 0
-                            );
+                            : (isB ? 2 : 0);
                 }
             }
             """
