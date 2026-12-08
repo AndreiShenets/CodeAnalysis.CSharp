@@ -639,7 +639,9 @@ public class LayoutTests
 
             record U;
 
-            record G<T, U> where T : I<T> where U : class;
+            record G<T, U>
+                where T : I<T>
+                where U : class;
             """
         );
 
@@ -686,7 +688,9 @@ public class LayoutTests
 
             record U { }
 
-            record G<T, U> where T : I<T> where U : class;
+            record G<T, U>
+                where T : I<T>
+                where U : class;
             """
         );
 }

@@ -203,7 +203,7 @@ public class LayoutTests
             interface IFirst { }
 
             union U<T>(T) : IFirst where T : class, new() { }
-            union R<T, V>(T) where T : class where V : struct;
+            union R<T, V>(T) where T : class;
             public readonly partial union P(int, string);
             partial union P { }
             union B(int) : IFirst;
@@ -549,7 +549,9 @@ public class LayoutTests
 
             union V<T>(T) : I where T : class { };
 
-            union W<T, V>(T) where T : new() where V : class;
+            union W<T, V>(T)
+                where T : new()
+                where V : class;
 
             class AAttribute : System.Attribute;
 
@@ -589,7 +591,9 @@ public class LayoutTests
 
             union V<T>(T) : I where T : class { };
 
-            union W<T, V>(T) where T : new() where V : class;
+            union W<T, V>(T)
+                where T : new()
+                where V : class;
 
             class AAttribute : System.Attribute;
 

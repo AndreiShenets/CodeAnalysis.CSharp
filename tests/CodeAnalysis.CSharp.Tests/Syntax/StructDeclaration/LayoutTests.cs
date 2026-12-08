@@ -203,7 +203,7 @@ public class LayoutTests
             interface IFirst { }
 
             struct S<T> : IFirst where T : class, new() { }
-            struct R<T, U> where T : class where U : struct;
+            struct R<T, U> where T : class;
             ref struct F { }
             readonly ref struct RF;
             struct B : IFirst;
@@ -581,7 +581,9 @@ public class LayoutTests
 
             readonly ref struct R;
 
-            struct G<T, U> where T : I<T> where U : class;
+            struct G<T, U>
+                where T : I<T>
+                where U : class;
             """
         );
 
@@ -618,7 +620,9 @@ public class LayoutTests
 
             struct S<T>(int value) : I<T> where T : class { }
 
-            struct G<T, U> where T : I<T> where U : class;
+            struct G<T, U>
+                where T : I<T>
+                where U : class;
             """
         );
 

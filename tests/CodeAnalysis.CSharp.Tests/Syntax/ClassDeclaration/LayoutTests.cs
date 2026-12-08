@@ -234,7 +234,7 @@ public class LayoutTests
 
             class C<T> : IFirst where T : class, new() { }
 
-            class D<T, U> where T : class where U : struct { }
+            class D<T, U> where T : class { }
 
             class E { }
             """

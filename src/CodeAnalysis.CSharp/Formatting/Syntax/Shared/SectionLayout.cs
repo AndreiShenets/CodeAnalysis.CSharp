@@ -54,7 +54,7 @@ internal static class SectionLayout
 
     /// <summary>
     /// Places constraint clauses after <paramref name="precedingHeader"/> at <paramref name="sectionIndentCount"/>,
-    /// each on its own line when there are more than two, the header spans lines, or a clause is or will be
+    /// each on its own line when there are more than one, the header spans lines, or a clause is or will be
     /// separated.
     /// </summary>
     internal static bool ReformatConstraintSection(
@@ -71,7 +71,7 @@ internal static class SectionLayout
         }
 
         bool expanded =
-            clauses.Count > 2
+            clauses.Count > 1
             || context.SpansLines(
                 firstHeaderToken,
                 context.LastToken(precedingHeader)
