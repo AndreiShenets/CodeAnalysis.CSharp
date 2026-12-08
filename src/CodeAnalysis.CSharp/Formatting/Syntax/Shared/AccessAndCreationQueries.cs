@@ -33,12 +33,13 @@ internal static class AccessAndCreationQueries
             return true;
         }
 
-        if (node.Arguments.Count >= 3
+        if (node.Arguments.Count >= 2
             && context.IsSyntaxWidthExceeded(
                 opener,
                 node.GetLastToken(),
                 ArgumentLengthThreshold
             )
+            && HasComplexArgument(node.Arguments)
         )
         {
             return true;
@@ -76,6 +77,44 @@ internal static class AccessAndCreationQueries
         }
 
         return includeWidth && context.IsMaxLineLengthExceeded(opener);
+    }
+
+    private static bool HasComplexArgument(SeparatedSyntaxList<ArgumentSyntax> arguments) =>
+        arguments.Any(static argument => !IsSimpleArgumentExpression(argument.Expression));
+
+    private static bool IsSimpleArgumentExpression(ExpressionSyntax expression)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case IdentifierNameSyntax:
+                case LiteralExpressionSyntax:
+                case PredefinedTypeSyntax:
+                case ThisExpressionSyntax:
+                case BaseExpressionSyntax:
+                case DefaultExpressionSyntax:
+                case DeclarationExpressionSyntax:
+                    return true;
+
+                case MemberAccessExpressionSyntax memberAccess
+                    when memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression):
+                    expression = memberAccess.Expression;
+                    continue;
+
+                case PrefixUnaryExpressionSyntax unary
+                    when unary.OperatorToken.Kind()
+                        is SyntaxKind.ExclamationToken
+                        or SyntaxKind.MinusToken
+                        or SyntaxKind.PlusToken
+                        or SyntaxKind.CaretToken:
+                    expression = unary.Operand;
+                    continue;
+
+                default:
+                    return false;
+            }
+        }
     }
 
     /// <summary>Predicts multiline layout without using the call stack to walk the receiver and binding spine.</summary>

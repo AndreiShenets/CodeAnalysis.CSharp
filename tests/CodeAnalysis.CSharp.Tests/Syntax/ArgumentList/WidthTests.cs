@@ -352,42 +352,34 @@ public class WidthTests
     public Task Fix_multi_argument_list_chops_when_any_argument_exceeds_50_while_single_argument_and_50_stay_compact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            using System;
-
             class C
             {
                 void One(string value) { }
-                void Two(int node, Func<int, int, int> selector) { }
-                int SeparatorFor(int node, int left, int right) => 0;
-                int InlineSeparatorFor(int node, int left, int right) => 0;
+                void Two(int node, string value) { }
 
                 void M(int node)
                 {
                     One("012345678901234567890123456789012345678901234567890");
-                    Two(node, (left, right) => SeparatorFor(node, left, right));
+                    Two(node, "012345678901234567890123456789012345678901234567");
 
-                    Two↓(node, (left, right) => InlineSeparatorFor(node, left, right))↑;
+                    Two↓(node, "0123456789012345678901234567890123456789012345678")↑;
                 }
             }
             """,
             """
-            using System;
-
             class C
             {
                 void One(string value) { }
-                void Two(int node, Func<int, int, int> selector) { }
-                int SeparatorFor(int node, int left, int right) => 0;
-                int InlineSeparatorFor(int node, int left, int right) => 0;
+                void Two(int node, string value) { }
 
                 void M(int node)
                 {
                     One("012345678901234567890123456789012345678901234567890");
-                    Two(node, (left, right) => SeparatorFor(node, left, right));
+                    Two(node, "012345678901234567890123456789012345678901234567");
 
                     Two(
                         node,
-                        (left, right) => InlineSeparatorFor(node, left, right)
+                        "0123456789012345678901234567890123456789012345678"
                     );
                 }
             }
@@ -405,38 +397,39 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_three_or_more_arguments_over_50_chops_while_50_and_two_arguments_stay_compact() =>
+    public Task Fix_multi_argument_list_over_50_with_complex_argument_chops_while_simple_and_50_stay_compact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void Two(string a, string b) { }
+                string Get(string value) => value;
+                void Two(int node, string value) { }
                 void Three(string a, string b, string c) { }
 
-                void M()
+                void M(int node)
                 {
-                    Two("012345678901234567890123", "012345678901234567890123");
-                    Three("01234567890123", "01234567890123", "0123456789");
+                    Three("01234567890123", "01234567890123", "01234567890");
+                    Two(node, Get("01234567890123456789012345678901234"));
 
-                    Three↓("01234567890123", "01234567890123", "01234567890")↑;
+                    Two↓(node, Get("012345678901234567890123456789012345"))↑;
                 }
             }
             """,
             """
             class C
             {
-                void Two(string a, string b) { }
+                string Get(string value) => value;
+                void Two(int node, string value) { }
                 void Three(string a, string b, string c) { }
 
-                void M()
+                void M(int node)
                 {
-                    Two("012345678901234567890123", "012345678901234567890123");
-                    Three("01234567890123", "01234567890123", "0123456789");
+                    Three("01234567890123", "01234567890123", "01234567890");
+                    Two(node, Get("01234567890123456789012345678901234"));
 
-                    Three(
-                        "01234567890123",
-                        "01234567890123",
-                        "01234567890"
+                    Two(
+                        node,
+                        Get("012345678901234567890123456789012345")
                     );
                 }
             }
