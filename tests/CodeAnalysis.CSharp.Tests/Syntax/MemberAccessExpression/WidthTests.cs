@@ -339,4 +339,62 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 70,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "SingleTerminalCallPropertyPathWidth"
+    )]
+    public Task Fix_single_terminal_call_property_path_chops_arguments_for_width_and_expands_over_50_prefix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithMaxLineLength(70)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C TestState => this;
+                    C AdditionalReferences => this;
+                    C VeryLongPropertyName => this;
+                    C AnotherLongProperty2 => this;
+                    void Add(string value) { }
+
+                    void M(C test, string veryLongArgumentValueName)
+                    {
+                        test.TestState.AdditionalReferences.Add↓(veryLongArgumentValueName)↑;
+
+                        ↓test.VeryLongPropertyName.AnotherLongProperty2.Add↑(veryLongArgumentValueName);
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C TestState => this;
+                    C AdditionalReferences => this;
+                    C VeryLongPropertyName => this;
+                    C AnotherLongProperty2 => this;
+                    void Add(string value) { }
+
+                    void M(C test, string veryLongArgumentValueName)
+                    {
+                        test.TestState.AdditionalReferences.Add(
+                            veryLongArgumentValueName
+                        );
+
+                        test.VeryLongPropertyName
+                            .AnotherLongProperty2
+                            .Add(veryLongArgumentValueName);
+                    }
+                }
+                """
+            );
 }

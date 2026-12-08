@@ -1189,4 +1189,51 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "SingleTerminalCallPropertyPath"
+    )]
+    public Task No_diagnostic_single_terminal_call_on_short_property_path_keeps_path_joined() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C TestState => this;
+                    C AdditionalReferences => this;
+                    C AdditionalFiles => this;
+                    C SolutionTransforms => this;
+                    void Add(object item) { }
+                    static object Create(object first, object second) => first;
+
+                    void M(C test, string fileName, string content)
+                    {
+                        test.TestState.AdditionalReferences.Add(
+                            Create(
+                                fileName,
+                                content
+                            )
+                        );
+
+                        test.SolutionTransforms.Add(
+                            Create(
+                                fileName,
+                                content
+                            )
+                        );
+
+                        test.TestState.AdditionalFiles.Add((fileName, content));
+                    }
+                }
+                """
+            );
 }

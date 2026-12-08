@@ -597,6 +597,11 @@ internal sealed class ConnectedAccessChain
 
     private bool WillExpand(bool includeWidth)
     {
+        bool hasSingleTerminalCall = TryGetSingleTerminalCall(
+            out SyntaxToken terminalCallOpener,
+            out ArgumentListSyntax terminalArguments
+        );
+
         switch (_segments.Count)
         {
             case 1:
@@ -621,10 +626,15 @@ internal sealed class ConnectedAccessChain
                 break;
 
             case > 3:
+                SyntaxToken widthEnd =
+                    hasSingleTerminalCall
+                        ? terminalCallOpener
+                        : _root.GetLastToken();
+
                 if (CountCallSegments() >= 2
                     || _context.IsSyntaxWidthExceeded(
                         _root.GetFirstToken(),
-                        _root.GetLastToken(),
+                        widthEnd,
                         SegmentLengthThreshold
                     )
                 )
@@ -643,9 +653,33 @@ internal sealed class ConnectedAccessChain
             }
         }
 
-        if (_segments.Any(segment => IsComplex(segment, includeWidth)))
+        int lastComplexIndex =
+            hasSingleTerminalCall
+                ? _segments.Count - 1
+                : _segments.Count;
+
+        for (int index = 0; index < lastComplexIndex; index++)
         {
-            return true;
+            if (IsComplex(_segments[index], includeWidth))
+            {
+                return true;
+            }
+        }
+
+        if (hasSingleTerminalCall)
+        {
+            Segment last = _segments[_segments.Count - 1];
+
+            if (HasStayingBreak(last.FirstToken, terminalCallOpener, includeWidth)
+                || _context.IsSyntaxWidthExceeded(
+                    last.FirstToken,
+                    terminalCallOpener,
+                    SegmentLengthThreshold
+                )
+            )
+            {
+                return true;
+            }
         }
 
         if (!includeWidth)
@@ -655,7 +689,38 @@ internal sealed class ConnectedAccessChain
 
         SyntaxToken first = _root.GetFirstToken();
 
+        if (hasSingleTerminalCall && terminalArguments.Arguments.Count > 0)
+        {
+            return _context.IsMaxLineLengthExceeded(first, _context.Root, terminalCallOpener);
+        }
+
         return _context.IsMaxLineLengthExceeded(first);
+    }
+
+    private bool TryGetSingleTerminalCall(
+        out SyntaxToken opener,
+        out ArgumentListSyntax argumentList
+    )
+    {
+        if (_segments.Count >= 3 && CountCallSegments() == 1)
+        {
+            Segment last = _segments[_segments.Count - 1];
+
+            if (last.IsCall
+                && last.Hop?.Prefixed != true
+                && last.Blocks.Count == 1
+                && last.Blocks[0] is ArgumentListSyntax args
+            )
+            {
+                opener = args.OpenParenToken;
+                argumentList = args;
+                return true;
+            }
+        }
+
+        opener = default;
+        argumentList = null!;
+        return false;
     }
 
     private int CountCallSegments()
