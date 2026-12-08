@@ -144,8 +144,11 @@ public class LayoutTests
                     var range =
                         ↓System.Linq.Enumerable.Range(first, second).Where(IsPositive).ToList↑();
 
+                    var shortForgiving =
+                        items!.Next!.Next!.FilterBy(value);
+
                     var forgiving =
-                        ↓items!.Next!.Next!.FilterBy↑(value);
+                        ↓items!.Next!.Next!.FilterBy(value).OrderBy↑(value);
                 }
             }
             """,
@@ -196,10 +199,14 @@ public class LayoutTests
                             .Where(IsPositive)
                             .ToList();
 
+                    var shortForgiving =
+                        items!.Next!.Next!.FilterBy(value);
+
                     var forgiving =
                         items!.Next
                             !.Next
-                            !.FilterBy(value);
+                            !.FilterBy(value)
+                            .OrderBy(value);
                 }
             }
             """

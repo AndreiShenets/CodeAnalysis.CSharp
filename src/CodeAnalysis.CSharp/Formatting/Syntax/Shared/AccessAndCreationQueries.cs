@@ -358,14 +358,13 @@ internal sealed class ConnectedAccessChain
                     break;
 
                 case MemberAccessExpressionSyntax member:
-                    bool prefixed =
-                        member.Expression is PostfixUnaryExpressionSyntax bang
-                        && bang.IsKind(SyntaxKind.SuppressNullableWarningExpression);
-
                     SyntaxToken leading =
-                        prefixed ? ((PostfixUnaryExpressionSyntax)member.Expression).OperatorToken : member.OperatorToken;
+                        member.Expression is PostfixUnaryExpressionSyntax bang
+                        && bang.IsKind(SyntaxKind.SuppressNullableWarningExpression)
+                            ? bang.OperatorToken
+                            : member.OperatorToken;
 
-                    pending.Push((null, null, null, new AccessChainHop(member, leading, member.OperatorToken, prefixed)));
+                    pending.Push((null, null, null, new AccessChainHop(member, leading, member.OperatorToken)));
                     pending.Push((member.Expression, part.Conditional, null, null));
                     break;
 
@@ -379,7 +378,7 @@ internal sealed class ConnectedAccessChain
                     break;
 
                 case MemberBindingExpressionSyntax binding when part.Conditional is { } conditional:
-                    hops.Add(new AccessChainHop(conditional, conditional.OperatorToken, binding.OperatorToken, true));
+                    hops.Add(new AccessChainHop(conditional, conditional.OperatorToken, binding.OperatorToken));
                     break;
 
                 case ElementBindingExpressionSyntax binding:
@@ -707,7 +706,6 @@ internal sealed class ConnectedAccessChain
             Segment last = _segments[_segments.Count - 1];
 
             if (last.IsCall
-                && last.Hop?.Prefixed != true
                 && last.Blocks.Count == 1
                 && last.Blocks[0] is ArgumentListSyntax args
             )
@@ -759,7 +757,7 @@ internal sealed class ConnectedAccessChain
         }
 
         return segment.Blocks.Count == 1
-            && (segment.Hop?.Prefixed == true || segment.Blocks[0].Arguments.Any(HasNestedCallChain));
+            && segment.Blocks[0].Arguments.Any(HasNestedCallChain);
     }
 
     private bool IsSegmentMultiline(Segment segment, bool includeWidth)

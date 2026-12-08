@@ -185,7 +185,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_question_dot_segments_with_attached_blocks_are_complex_and_expand_chain() =>
+    public Task Fix_question_dot_chains_follow_standard_expansion_thresholds() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -194,15 +194,19 @@ public class LayoutTests
                 C this[int index] => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
                 string GetDisplayName() => "";
 
                 void M(C items, int value, int first, int second)
                 {
+                    var compact = items?.FilterBy(value).OrderBy(value);
+                    var terminal = items.Next?.GetDisplayName();
+
                     var sorted =
-                        ↓items?.FilterBy(value).OrderBy(value)↑;
+                        items?↓.FilterBy(value).OrderBy(value).ThenBy↑(value);
 
                     var name =
-                        ↓items[first]?.Next[second]?.Next[first].GetDisplayName()↑;
+                        items[first]?↓.Next[second]?.Next[first].GetDisplayName()↑;
                 }
             }
             """,
@@ -213,18 +217,21 @@ public class LayoutTests
                 C this[int index] => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
                 string GetDisplayName() => "";
 
                 void M(C items, int value, int first, int second)
                 {
+                    var compact = items?.FilterBy(value).OrderBy(value);
+                    var terminal = items.Next?.GetDisplayName();
+
                     var sorted =
-                        items
-                            ?.FilterBy(value)
-                            .OrderBy(value);
+                        items?.FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
 
                     var name =
-                        items[first]
-                            ?.Next[second]
+                        items[first]?.Next[second]
                             ?.Next[first]
                             .GetDisplayName();
                 }
