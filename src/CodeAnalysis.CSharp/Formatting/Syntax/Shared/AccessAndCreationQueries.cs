@@ -13,6 +13,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 internal static class AccessAndCreationQueries
 {
     private const uint ArgumentLengthThreshold = 50;
+    private const uint ManyArgumentsLengthThreshold = 70;
 
     internal static bool CanJoinLoneEquals(FormatContext context, EqualsValueClauseSyntax clause) =>
         !context.OnSameLine(clause.EqualsToken, clause.Value) && context.CanJoin(clause.EqualsToken);
@@ -29,6 +30,17 @@ internal static class AccessAndCreationQueries
     )
     {
         if (node.Arguments.Any(argument => context.WillBeMultiline(argument, includeWidth)))
+        {
+            return true;
+        }
+
+        if (node.Arguments.Count >= 4
+            && context.IsSyntaxWidthExceeded(
+                opener,
+                node.GetLastToken(),
+                ManyArgumentsLengthThreshold
+            )
+        )
         {
             return true;
         }
@@ -84,6 +96,66 @@ internal static class AccessAndCreationQueries
 
     private static bool IsSimpleArgumentExpression(ExpressionSyntax expression)
     {
+        if (expression is LambdaExpressionSyntax lambda)
+        {
+            return lambda.ExpressionBody is { } body
+                && IsSimpleNonLambdaExpression(body);
+        }
+
+        return IsSimpleNonLambdaExpression(expression);
+    }
+
+    private static bool IsSimpleNonLambdaExpression(ExpressionSyntax expression)
+    {
+        if (IsSimpleLeafExpression(expression))
+        {
+            return true;
+        }
+
+        return expression switch
+        {
+            BinaryExpressionSyntax binary
+                when binary.Kind()
+                    is SyntaxKind.EqualsExpression
+                    or SyntaxKind.NotEqualsExpression
+                    or SyntaxKind.LessThanExpression
+                    or SyntaxKind.LessThanOrEqualExpression
+                    or SyntaxKind.GreaterThanExpression
+                    or SyntaxKind.GreaterThanOrEqualExpression
+                    or SyntaxKind.AddExpression
+                    or SyntaxKind.SubtractExpression
+                => IsSimpleLeafExpression(binary.Left)
+                    && IsSimpleLeafExpression(binary.Right),
+
+            BinaryExpressionSyntax isType when isType.IsKind(SyntaxKind.IsExpression)
+                => IsSimpleLeafExpression(isType.Left),
+
+            IsPatternExpressionSyntax isPattern
+                => IsSimpleLeafExpression(isPattern.Expression)
+                    && IsSimplePattern(isPattern.Pattern),
+
+            _ => false
+        };
+    }
+
+    private static bool IsSimplePattern(PatternSyntax pattern)
+    {
+        while (pattern is UnaryPatternSyntax unary)
+        {
+            pattern = unary.Pattern;
+        }
+
+        return pattern switch
+        {
+            TypePatternSyntax => true,
+            DeclarationPatternSyntax => true,
+            ConstantPatternSyntax constant => IsSimpleLeafExpression(constant.Expression),
+            _ => false
+        };
+    }
+
+    private static bool IsSimpleLeafExpression(ExpressionSyntax expression)
+    {
         while (true)
         {
             switch (expression)
@@ -102,6 +174,14 @@ internal static class AccessAndCreationQueries
                     expression = memberAccess.Expression;
                     continue;
 
+                case ElementAccessExpressionSyntax elementAccess
+                when
+                    elementAccess.ArgumentList.Arguments.Count == 1
+                    && IsSimpleIndexArgument(elementAccess.ArgumentList.Arguments[0])
+                :
+                    expression = elementAccess.Expression;
+                    continue;
+
                 case PrefixUnaryExpressionSyntax unary
                     when unary.OperatorToken.Kind()
                         is SyntaxKind.ExclamationToken
@@ -116,6 +196,19 @@ internal static class AccessAndCreationQueries
             }
         }
     }
+
+    private static bool IsSimpleIndexArgument(ArgumentSyntax argument) =>
+        argument.NameColon is null
+        && argument.RefKindKeyword.RawKind == 0
+        && (
+            IsSimpleLeafExpression(argument.Expression)
+            || (
+                argument.Expression is BinaryExpressionSyntax binary
+                && binary.Kind() is SyntaxKind.AddExpression or SyntaxKind.SubtractExpression
+                && IsSimpleLeafExpression(binary.Left)
+                && IsSimpleLeafExpression(binary.Right)
+            )
+        );
 
     /// <summary>Predicts multiline layout without using the call stack to walk the receiver and binding spine.</summary>
     internal static bool WillAccessBeMultiline(FormatContext context, ExpressionSyntax node, bool includeWidth)

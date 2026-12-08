@@ -435,4 +435,65 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "FourSimpleArgumentsOver70"
+    )]
+    public Task Fix_four_simple_arguments_over_70_chops_while_simple_lambdas_and_indexers_over_50_stay_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                void Order(Func<int, int> selector, string comparer) { }
+                void Check(Func<object, bool> predicate, string label) { }
+                void Four(string a, string b, string c, string d) { }
+
+                void M(int[] items, string longComparerName)
+                {
+                    Order(static directive => directive, longComparerName);
+                    Order(index => items[index - 1], longComparerName);
+                    Check(value => value is int, longComparerName);
+                    Four("01234567890123", "01234567890123", "01234567890123", "012345678901");
+
+                    Four↓("01234567890123", "01234567890123", "01234567890123", "0123456789012")↑;
+                }
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                void Order(Func<int, int> selector, string comparer) { }
+                void Check(Func<object, bool> predicate, string label) { }
+                void Four(string a, string b, string c, string d) { }
+
+                void M(int[] items, string longComparerName)
+                {
+                    Order(static directive => directive, longComparerName);
+                    Order(index => items[index - 1], longComparerName);
+                    Check(value => value is int, longComparerName);
+                    Four("01234567890123", "01234567890123", "01234567890123", "012345678901");
+
+                    Four(
+                        "01234567890123",
+                        "01234567890123",
+                        "01234567890123",
+                        "0123456789012"
+                    );
+                }
+            }
+            """
+        );
 }
