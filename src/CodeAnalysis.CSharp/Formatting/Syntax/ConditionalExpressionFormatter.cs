@@ -82,7 +82,7 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             return;
         }
 
-        uint indentCount = context.GetBaseline(node) + 1;
+        uint indentCount = context.GetBaseline(node) + GetOperatorOffset(node, context);
         bool questionTrailing = StaysTrailing(node.Condition, node.QuestionToken, node.WhenTrue, context);
         bool colonTrailing = StaysTrailing(node.WhenTrue, node.ColonToken, node.WhenFalse, context);
 
@@ -132,7 +132,14 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
                     )
                 );
 
-            return (parent, belowLeadingOperator ? 2u : 1u);
+            uint operatorOffset = GetOperatorOffset(parent, context);
+
+            return (
+                parent,
+                belowLeadingOperator
+                    ? operatorOffset + 1u
+                    : operatorOffset
+            );
         }
 
         return context.GetDefaultChildBaseline(parent, child);
@@ -140,6 +147,16 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
 
 
     private const uint ChopTextLimit = 50;
+
+    private static uint GetOperatorOffset(ConditionalExpressionSyntax node, FormatContext context) =>
+        !context.IsLeading(node)
+        && node.Condition is BinaryExpressionSyntax
+        && (
+            context.SpansLines(node.Condition.GetFirstToken(), node.Condition.GetLastToken())
+            || context.WillBeMultiline(node.Condition, includeWidth: true)
+        )
+            ? 2u
+            : 1u;
 
     private static bool StaysTrailing(
         ExpressionSyntax before,

@@ -303,17 +303,40 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_breaks_after_return_for_conditional_with_multiline_condition() =>
+    public Task Fix_breaks_after_return_for_conditional_with_multiline_leading_condition() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
             .CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
-                    int M(bool firstCondition, bool secondCondition, int value)
+                    bool Check(bool value) => value;
+
+                    int M(bool firstCondition, bool secondCondition, bool thirdCondition, int value)
                     {
-                        ↓return firstCondition
-                            && secondCondition
+                        if (firstCondition)
+                        {
+                            return ↓firstCondition
+                                && secondCondition
+                                ? value
+                                : 0↑;
+                        }
+
+                        if (secondCondition)
+                        {
+                            ↓return (
+                                firstCondition
+                                && secondCondition
+                            )
+                            || thirdCondition
+                                ? value
+                                : 0;↑
+                        }
+
+                        ↓return Check(
+                            firstCondition
+                        )
+                        || secondCondition
                             ? value
                             : 0;↑
                     }
@@ -322,11 +345,35 @@ public class LayoutTests
                 """
                 class C
                 {
-                    int M(bool firstCondition, bool secondCondition, int value)
+                    bool Check(bool value) => value;
+
+                    int M(bool firstCondition, bool secondCondition, bool thirdCondition, int value)
                     {
+                        if (firstCondition)
+                        {
+                            return firstCondition
+                                && secondCondition
+                                    ? value
+                                    : 0;
+                        }
+
+                        if (secondCondition)
+                        {
+                            return
+                                (
+                                    firstCondition
+                                    && secondCondition
+                                )
+                                || thirdCondition
+                                    ? value
+                                    : 0;
+                        }
+
                         return
-                            firstCondition
-                            && secondCondition
+                            Check(
+                                firstCondition
+                            )
+                            || secondCondition
                                 ? value
                                 : 0;
                     }

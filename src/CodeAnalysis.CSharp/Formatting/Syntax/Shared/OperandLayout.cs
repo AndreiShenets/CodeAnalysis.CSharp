@@ -136,7 +136,9 @@ internal static class OperandLayout
     {
         if (expression is ConditionalExpressionSyntax conditional)
         {
-            return context.WillBeMultiline(conditional.Condition, includeWidth: false);
+            return conditional.Condition is BinaryExpressionSyntax binaryCondition
+                ? context.RequiresLeadingLine(binaryCondition)
+                : context.WillBeMultiline(conditional.Condition, includeWidth: false);
         }
 
         if (expression is BinaryExpressionSyntax binary)

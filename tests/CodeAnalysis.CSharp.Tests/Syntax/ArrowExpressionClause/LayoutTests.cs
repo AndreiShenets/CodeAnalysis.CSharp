@@ -362,14 +362,22 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_leading_arrow_breaks_before_conditional_with_multiline_condition() =>
+    public Task Fix_leading_arrow_breaks_before_conditional_with_multiline_leading_condition() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 int M(bool a, bool b, int value)
-                    ↓=> a
+                    => ↓a
                         && b
+                        ? value
+                        : 0↑;
+
+                int N(bool a, bool b, int value)
+                    ↓=> (
+                        a
+                        && b
+                    )
                         ? value
                         : 0↑;
             }
@@ -378,9 +386,17 @@ public class LayoutTests
             class C
             {
                 int M(bool a, bool b, int value)
-                    =>
-                        a
+                    => a
                         && b
+                            ? value
+                            : 0;
+
+                int N(bool a, bool b, int value)
+                    =>
+                        (
+                            a
+                            && b
+                        )
                             ? value
                             : 0;
             }
