@@ -23,10 +23,20 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(initializer)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.ColonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.ThisOrBaseKeyword)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.ArgumentList)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(initializer))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ColonToken))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ThisOrBaseKeyword))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ArgumentList))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -46,10 +56,20 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(initializer)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(initializer.ColonToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(initializer.ThisOrBaseKeyword)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.ArgumentList)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(initializer))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ColonToken))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ThisOrBaseKeyword))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ArgumentList))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -72,8 +92,15 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(initializer)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.ThisOrBaseKeyword)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.ArgumentList)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(initializer))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ThisOrBaseKeyword))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.ArgumentList))
+            .IsEqualTo(2u);
     }
 }

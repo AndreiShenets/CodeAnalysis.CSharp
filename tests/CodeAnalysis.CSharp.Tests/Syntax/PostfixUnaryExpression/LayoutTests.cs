@@ -82,6 +82,7 @@ public class LayoutTests
                 {
                     ↓n 	++↑;
                     ↓n  --↑;
+
                     return ↓s !↑;
                 }
             }
@@ -95,6 +96,7 @@ public class LayoutTests
                 {
                     n++;
                     n--;
+
                     return s!;
                 }
             }

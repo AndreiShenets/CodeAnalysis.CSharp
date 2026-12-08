@@ -43,7 +43,12 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
             (left, right) =>
                 (left, right) switch
                 {
-                    _ when left.IsSeparatorOf(node.Sizes) && right.IsIn(node.Sizes) => InlineSeparator.Space,
+                    _
+                        when
+                            left.IsSeparatorOf(node.Sizes)
+                            && right.IsIn(node.Sizes)
+                        => InlineSeparator.Space,
+
                     _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
                     _ when left.IsIn(node.Sizes) => InlineSeparator.None,
                     _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
@@ -82,7 +87,9 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
                 _ = context.PlaceHeaderBoundary(
                     tokens[index - 1],
                     tokens[index],
-                    index == tokens.Count - 1 ? indentCount : indentCount + 1,
+                    index == tokens.Count - 1
+                        ? indentCount
+                        : indentCount + 1,
                     indentCount + 1
                 );
             }
@@ -106,7 +113,12 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
             expanded
         );
 
-        if (!expanded && (node.Sizes.Any(size => context.WillBeMultiline(size)) || ExceedsWidth(node, context)))
+        if (!expanded
+            && (
+                node.Sizes.Any(size => context.WillBeMultiline(size))
+                || ExceedsWidth(node, context)
+            )
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenBracketToken,
@@ -121,13 +133,14 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
     protected override bool WillBeMultiline(ArrayRankSpecifierSyntax node, FormatContext context, bool includeWidth) =>
         IsOmittedOnly(node)
             ? OmittedStaysMultiline(node, context)
-            : context.IsAuthoredMultiline(
-                node.OpenBracketToken,
-                node.Sizes.GetWithSeparators(),
-                node.CloseBracketToken,
-                includeWidth
-            )
-            || node.Sizes.Any(size => context.WillBeMultiline(size, includeWidth))
+            :
+                context.IsAuthoredMultiline(
+                    node.OpenBracketToken,
+                    node.Sizes.GetWithSeparators(),
+                    node.CloseBracketToken,
+                    includeWidth
+                )
+                || node.Sizes.Any(size => context.WillBeMultiline(size, includeWidth))
                 || (includeWidth && ExceedsWidth(node, context));
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -138,7 +151,13 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
         child.Kind() switch
         {
             SyntaxKind.CloseBracketToken => (parent, 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken) => (parent, 1u),
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
+                => (parent, 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
@@ -161,7 +180,11 @@ internal sealed class ArrayRankSpecifierFormatter : SyntaxFormatter<ArrayRankSpe
     }
 
     private static List<SyntaxToken> GetOmittedTokens(ArrayRankSpecifierSyntax node) =>
-        [node.OpenBracketToken, .. node.Sizes.GetSeparators(), node.CloseBracketToken];
+        [
+            node.OpenBracketToken,
+            .. node.Sizes.GetSeparators(),
+            node.CloseBracketToken
+        ];
 
     private static bool IsOmittedOnly(ArrayRankSpecifierSyntax node) =>
         node.Sizes.All(static entry => entry is OmittedArraySizeExpressionSyntax);

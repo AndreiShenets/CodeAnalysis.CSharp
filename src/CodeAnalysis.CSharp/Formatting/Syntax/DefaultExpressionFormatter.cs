@@ -28,7 +28,10 @@ internal sealed class DefaultExpressionFormatter : SyntaxFormatter<DefaultExpres
     internal static DefaultExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(DefaultExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         DefaultExpressionSyntax node,
@@ -69,5 +72,11 @@ internal sealed class DefaultExpressionFormatter : SyntaxFormatter<DefaultExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

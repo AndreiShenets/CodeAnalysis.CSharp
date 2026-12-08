@@ -28,7 +28,7 @@ internal static class FormattingOptionsBinder
     /// <summary>Returns <c>null</c> when the setting is omitted or invalid, so the end of the file is not checked.</summary>
     internal static bool? GetInsertFinalNewline(this AnalyzerConfigOptions options) =>
         TryGetTrimmedValue(options, FormattingOptions.InsertFinalNewlineOptionName, out string? value)
-            && bool.TryParse(value, out bool insertFinalNewline)
+        && bool.TryParse(value, out bool insertFinalNewline)
             ? insertFinalNewline
             : null;
 
@@ -50,11 +50,17 @@ internal static class FormattingOptionsBinder
             return defaultValue;
         }
 
-        return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parsedValue)
+        return
+            uint.TryParse(
+                value,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out uint parsedValue
+            )
             && parsedValue > 0
             && parsedValue <= maxValue
-            ? parsedValue
-            : defaultValue;
+                ? parsedValue
+                : defaultValue;
     }
 
     private static IndentStyle GetIndentStyleOrDefault(AnalyzerConfigOptions options)
@@ -92,20 +98,28 @@ internal static class FormattingOptionsBinder
         };
     }
 
-    private static bool TryGetTrimmedValue(AnalyzerConfigOptions options, string optionName, [NotNullWhen(true)] out string? value)
+    private static bool TryGetTrimmedValue(
+        AnalyzerConfigOptions options,
+        string optionName,
+        [NotNullWhen(true)] out string? value
+    )
     {
-        if (options.TryGetValue(optionName, out string? rawValue) && !string.IsNullOrWhiteSpace(rawValue))
+        if (options.TryGetValue(optionName, out string? rawValue)
+            && !string.IsNullOrWhiteSpace(rawValue)
+        )
         {
             string trimmedValue = rawValue.Trim();
 
             if (trimmedValue.Length > 0)
             {
                 value = trimmedValue;
+
                 return true;
             }
         }
 
         value = null;
+
         return false;
     }
 }

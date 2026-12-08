@@ -26,8 +26,15 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(tuple.Elements[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuple.Elements[0].Identifier)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuple.Elements[1].Identifier)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(tuple.Elements[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuple.Elements[0].Identifier))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuple.Elements[1].Identifier))
+            .IsEqualTo(2u);
     }
 }

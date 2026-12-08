@@ -57,7 +57,10 @@ internal sealed class TryStatementFormatter : SyntaxFormatter<TryStatementSyntax
             parts.Add(finallyClause);
         }
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Structural(indent, breakRequired: separate));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Structural(indent, breakRequired: separate)
+        );
     }
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(

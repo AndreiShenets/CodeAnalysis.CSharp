@@ -8,6 +8,7 @@ internal static partial class FormatterRegistry
 {
     static partial void RegisterMembers(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
     {
+#pragma warning disable ASCA0001
         registrations.Add((MethodDeclarationFormatter.Instance, [SyntaxKind.MethodDeclaration]));
         registrations.Add((ConstructorDeclarationFormatter.Instance, [SyntaxKind.ConstructorDeclaration]));
         registrations.Add(
@@ -37,5 +38,6 @@ internal static partial class FormatterRegistry
         );
         registrations.Add((ArrowExpressionClauseFormatter.Instance, [SyntaxKind.ArrowExpressionClause]));
         registrations.Add((ExplicitInterfaceSpecifierFormatter.Instance, [SyntaxKind.ExplicitInterfaceSpecifier]));
+#pragma warning restore ASCA0001
     }
 }

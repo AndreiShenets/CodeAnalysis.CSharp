@@ -67,10 +67,15 @@ internal sealed class AllowsConstraintClauseFormatter : SyntaxFormatter<AllowsCo
         _ = context.ReformatBoundary(
             node.AllowsKeyword,
             first,
-            BoundaryLayout.Structural(indentCount, breakRequired: context.WillBeMultiline(first, includeWidth: false))
+            BoundaryLayout.Structural(
+                indentCount,
+                breakRequired: context.WillBeMultiline(first, includeWidth: false)
+            )
         );
 
-        if (context.OnSameLine(node.AllowsKeyword, first) && context.IsMaxLineLengthExceeded(first.GetFirstToken()))
+        if (context.OnSameLine(node.AllowsKeyword, first)
+            && context.IsMaxLineLengthExceeded(first.GetFirstToken())
+        )
         {
             _ = context.ReformatBoundary(
                 node.AllowsKeyword,
@@ -80,7 +85,11 @@ internal sealed class AllowsConstraintClauseFormatter : SyntaxFormatter<AllowsCo
         }
     }
 
-    protected override bool WillBeMultiline(AllowsConstraintClauseSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        AllowsConstraintClauseSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         node.Constraints.Count > 0
         && (
             !context.OnSameLine(node.AllowsKeyword, node.Constraints[0])
@@ -92,7 +101,11 @@ internal sealed class AllowsConstraintClauseFormatter : SyntaxFormatter<AllowsCo
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.IsNode || child.IsKind(SyntaxKind.CommaToken)
-            ? (context.GetLineLeadingToken(parent.GetFirstToken()), 1u)
+        child.IsNode
+        || child.IsKind(SyntaxKind.CommaToken)
+            ? (
+                context.GetLineLeadingToken(parent.GetFirstToken()),
+                1u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 }

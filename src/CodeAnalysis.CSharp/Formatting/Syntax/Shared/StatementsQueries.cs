@@ -47,11 +47,18 @@ internal static class StatementsQueries
 
         bool multilinePart =
             context.WillBeMultiline(node.Expression)
-            || variableParts.Any(part => part.AsNode() is { } variable && context.WillBeMultiline(variable));
+            || variableParts.Any(
+                part =>
+                    part.AsNode() is { } variable
+                    && context.WillBeMultiline(variable)
+            );
 
         if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
         {
-            keywordIndent += context.OnSameLine(node.AwaitKeyword, node.ForEachKeyword) ? 0u : 1u;
+            keywordIndent +=
+                context.OnSameLine(node.AwaitKeyword, node.ForEachKeyword)
+                    ? 0u
+                    : 1u;
 
             _ = context.ReformatBoundary(
                 node.AwaitKeyword,
@@ -62,7 +69,11 @@ internal static class StatementsQueries
 
         bool openerInline = context.OnSameLine(node.ForEachKeyword, node.OpenParenToken);
         uint parenIndent = keywordIndent + (openerInline ? 0u : 1u);
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.ForEachKeyword,
@@ -76,7 +87,13 @@ internal static class StatementsQueries
             BoundaryLayout.Structural(bodyIndent, breakRequired: true)
         );
 
-        List<SyntaxNodeOrToken> headerParts = [node.OpenParenToken, .. variableParts, node.InKeyword, node.Expression];
+        List<SyntaxNodeOrToken> headerParts =
+            [
+                node.OpenParenToken,
+                .. variableParts,
+                node.InKeyword,
+                node.Expression
+            ];
 
         bool expanded =
             !context.OnSameLine(node.Expression, node.CloseParenToken)
@@ -95,8 +112,12 @@ internal static class StatementsQueries
 
         if (!expanded
             && openerInline
-            && !(leading && context.FollowsNarrowLeftPart(context.NextToken(node.OpenParenToken)))
-            && context.IsMaxLineLengthExceeded(node.OpenParenToken))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(context.NextToken(node.OpenParenToken))
+            )
+            && context.IsMaxLineLengthExceeded(node.OpenParenToken)
+        )
         {
             ReformatHeader(expanded: true);
         }
@@ -117,7 +138,13 @@ internal static class StatementsQueries
                 );
             }
 
-            Place(variableParts[variableParts.Count - 1], node.InKeyword, parenIndent + 1, expanded);
+            Place(
+                variableParts[variableParts.Count - 1],
+                node.InKeyword,
+                parenIndent + 1,
+                expanded
+            );
+
             Place(node.InKeyword, node.Expression, parenIndent + 1, required: false);
 
             Place(
@@ -134,6 +161,10 @@ internal static class StatementsQueries
             uint partIndent,
             bool required
         ) =>
-            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(partIndent, required));
+            _ = context.ReformatBoundary(
+                previous,
+                part,
+                BoundaryLayout.Structural(partIndent, required)
+            );
     }
 }

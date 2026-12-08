@@ -53,7 +53,8 @@ public class WidthTests
         MaxLineLength = 36
     )]
     public Task Fix_over_width_static_path_call_chops_its_list_and_keeps_dots() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
@@ -97,7 +98,8 @@ public class WidthTests
         MaxLineLength = 45
     )]
     public Task Fix_over_width_call_chain_breaks_dots_before_chopping_a_fitting_final_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -147,7 +149,8 @@ public class WidthTests
         MaxLineLength = 32
     )]
     public Task Fix_over_width_first_hop_line_moves_first_hop_before_chopping_its_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -199,7 +202,8 @@ public class WidthTests
         MaxLineLength = 31
     )]
     public Task Fix_over_width_hop_line_chops_its_own_list_after_dots_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(31)
             .VerifyAsync(
                 """
@@ -287,4 +291,114 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ConditionalExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_two_call_three_segment_chain_over_50_expands_while_50_stays_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int first, int second) => this;
+
+                C M(C items, bool expanded, int indentCount, int value, int first)
+                {
+                    var exact = items.FilterBy(value, first).OrderBy(value, first);
+
+                    return expanded
+                        ? Structural(indentCount, breakRequired: true)
+                        : ↓C.Structural(indentCount, breakRequired: false).WithCommentIndent↑(indentCount + 1);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int first, int second) => this;
+
+                C M(C items, bool expanded, int indentCount, int value, int first)
+                {
+                    var exact = items.FilterBy(value, first).OrderBy(value, first);
+
+                    return expanded
+                        ? Structural(indentCount, breakRequired: true)
+                        : C.Structural(indentCount, breakRequired: false)
+                            .WithCommentIndent(indentCount + 1);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 70,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "SingleTerminalCallPropertyPathWidth"
+    )]
+    public Task Fix_single_terminal_call_property_path_chops_arguments_for_width_and_expands_over_50_prefix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithMaxLineLength(70)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C TestState => this;
+                    C AdditionalReferences => this;
+                    C VeryLongPropertyName => this;
+                    C AnotherLongProperty2 => this;
+                    void Add(string value) { }
+
+                    void M(C test, string veryLongArgumentValueName)
+                    {
+                        test.TestState.AdditionalReferences.Add↓(veryLongArgumentValueName)↑;
+
+                        ↓test.VeryLongPropertyName.AnotherLongProperty2.Add↑(veryLongArgumentValueName);
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C TestState => this;
+                    C AdditionalReferences => this;
+                    C VeryLongPropertyName => this;
+                    C AnotherLongProperty2 => this;
+                    void Add(string value) { }
+
+                    void M(C test, string veryLongArgumentValueName)
+                    {
+                        test.TestState.AdditionalReferences.Add(
+                            veryLongArgumentValueName
+                        );
+
+                        test.VeryLongPropertyName
+                            .AnotherLongProperty2
+                            .Add(veryLongArgumentValueName);
+                    }
+                }
+                """
+            );
 }

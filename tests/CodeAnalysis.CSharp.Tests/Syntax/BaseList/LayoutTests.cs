@@ -57,7 +57,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_two_entries_at_local_length_51_without_line_width_pressure() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -88,7 +89,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "BaseList-owned entry layout after continued name"
     )]
     public Task Fix_continued_name_rebases_entries_for_both_colon_positions() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface A { }
@@ -143,7 +145,8 @@ public class LayoutTests
         Trivia = TriviaKind.BlockComment
     )]
     public Task Fix_unguarded_comma_joins_keeping_list_inline_without_editing_following_constraint() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I<T>
@@ -176,7 +179,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_guarded_colon_and_comma_boundaries_preserve_separation_at_flat_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -220,7 +224,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_multiline_base_entry_moves_without_shifting_delegated_type_lines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -306,7 +311,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_array_type_break_keeps_base_list_on_header() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class B<T> { }

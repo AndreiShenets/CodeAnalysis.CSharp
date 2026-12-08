@@ -66,7 +66,8 @@ public class WidthTests
         MaxLineLength = 44
     )]
     public Task Fix_body_width_stops_before_constraint_section_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -97,7 +98,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_section_one_column_above_limit_after_body_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -129,7 +131,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_section_indentation_before_width_preserves_fitting_clause() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -163,7 +166,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_only_overlong_clause_expands_before_receiver() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -199,7 +203,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_receiver_stops_width_before_type_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -233,7 +238,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_type_parameters_are_last_after_receiver_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """
@@ -296,7 +302,8 @@ public class WidthTests
         ExplicitUniqueAttribute = "Receiver opener join precedes width"
     )]
     public Task Fix_overlong_line_after_receiver_opener_join_chops_receiver() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

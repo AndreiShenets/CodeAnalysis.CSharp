@@ -35,7 +35,10 @@ internal sealed class JoinIntoClauseFormatter : SyntaxFormatter<JoinIntoClauseSy
         _ = context.ReformatBoundary(
             node.IntoKeyword,
             node.Identifier,
-            BoundaryLayout.Structural(context.GetBaseline(node) + 1, breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node) + 1,
+                breakRequired: false
+            )
         );
     }
 }

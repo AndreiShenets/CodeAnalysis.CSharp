@@ -26,9 +26,16 @@ internal sealed class AttributeArgumentListFormatter : SyntaxFormatter<Attribute
     internal static AttributeArgumentListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AttributeArgumentListSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(AttributeArgumentListSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        AttributeArgumentListSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
@@ -46,23 +53,43 @@ internal sealed class AttributeArgumentListFormatter : SyntaxFormatter<Attribute
         bool authored = IsAuthoredMultiline(node, context, includeWidth: true);
         Normalize(node, context, indent, authored);
 
-        if (!authored && WillChop(node, context, includeWidth: true))
+        if (!authored
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             Normalize(node, context, indent, expanded: true);
         }
     }
 
-    protected override bool WillBeMultiline(AttributeArgumentListSyntax node, FormatContext context, bool includeWidth) =>
-        IsAuthoredMultiline(node, context, includeWidth) || WillChop(node, context, includeWidth);
+    protected override bool WillBeMultiline(
+        AttributeArgumentListSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        IsAuthoredMultiline(node, context, includeWidth)
+        || WillChop(node, context, includeWidth);
 
-    private static bool IsAuthoredMultiline(AttributeArgumentListSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsAuthoredMultiline(node.OpenParenToken, node.Arguments.GetWithSeparators(), node.CloseParenToken, includeWidth);
+    private static bool IsAuthoredMultiline(
+        AttributeArgumentListSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        context.IsAuthoredMultiline(
+            node.OpenParenToken,
+            node.Arguments.GetWithSeparators(),
+            node.CloseParenToken,
+            includeWidth
+        );
 
     private static bool WillChop(AttributeArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count > 0
-        && (node.Arguments.Any(argument => context.WillBeMultiline(argument, includeWidth))
-            || (includeWidth
-                && context.IsMaxLineLengthExceeded(node.OpenParenToken)));
+        && (
+            node.Arguments.Any(argument => context.WillBeMultiline(argument, includeWidth))
+            || (
+                includeWidth
+                && context.IsMaxLineLengthExceeded(node.OpenParenToken)
+            )
+        );
 
     private static void Normalize(AttributeArgumentListSyntax node, FormatContext context, uint indent, bool expanded)
     {

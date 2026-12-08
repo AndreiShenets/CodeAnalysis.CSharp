@@ -52,7 +52,8 @@ public class WidthTests
         MaxLineLength = 50
     )]
     public Task Fix_separated_filter_line_one_above_limit_breaks_after_open_paren_and_before_close_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -98,7 +99,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_over_width_inline_filter_moves_when_before_declaration_and_filter_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -210,7 +212,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_joinable_filter_break_moves_filter_like_single_line_input() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -257,7 +260,8 @@ public class WidthTests
         MaxLineLength = 32
     )]
     public Task Fix_joinable_unary_break_in_filter_breaks_parentheses_without_chopping_call_arguments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """

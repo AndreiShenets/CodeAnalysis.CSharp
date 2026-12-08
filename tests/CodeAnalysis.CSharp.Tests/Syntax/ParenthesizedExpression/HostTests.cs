@@ -25,7 +25,7 @@ public class HostTests
             {
                 bool M(bool isA, bool isB, bool isC, bool isD, bool isE)
                 {
-                    return ↓(isA || isB || isC || isD) && isE↑;
+                    ↓return (isA || isB || isC || isD) && isE;↑
                 }
             }
             """,
@@ -34,12 +34,13 @@ public class HostTests
             {
                 bool M(bool isA, bool isB, bool isC, bool isD, bool isE)
                 {
-                    return (
-                        isA
-                        || isB
-                        || isC
-                        || isD
-                    )
+                    return
+                        (
+                            isA
+                            || isB
+                            || isC
+                            || isD
+                        )
                         && isE;
                 }
             }

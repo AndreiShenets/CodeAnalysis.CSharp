@@ -21,7 +21,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_ref_parameter_type_continues_below_modifier_after_method_name_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """

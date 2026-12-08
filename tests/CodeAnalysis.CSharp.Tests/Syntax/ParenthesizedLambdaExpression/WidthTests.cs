@@ -21,7 +21,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_overlong_compact_arrow_body_moves_before_parameter_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -88,7 +89,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_attribute_sequence_splits_for_width_before_arrow_body_moves() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -155,7 +157,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_overlong_compact_block_body_moves_below_header_before_parameter_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -222,7 +225,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_parameter_list_moves_after_arrow_when_empty_list_cannot_chop() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -260,7 +264,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_overwidth_static_lambda_in_return_places_parameters_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -312,7 +317,8 @@ public class WidthTests
         ExplicitUniqueAttribute = "ReturnType"
     )]
     public Task Fix_overwidth_lambda_keeps_return_type_with_parameters_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -359,7 +365,8 @@ public class WidthTests
         MaxLineLength = 34
     )]
     public Task Fix_multiline_static_lambda_in_return_places_parameters_at_opener_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
@@ -400,7 +407,8 @@ public class WidthTests
         MaxLineLength = 15
     )]
     public Task Fix_overwidth_lambda_with_return_type_moves_predicted_multiline_parameters_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(15)
             .VerifyAsync(
                 """
@@ -433,6 +441,41 @@ public class WidthTests
                                     )
                                         => x;
                     }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_attributed_lambda_over_50_splits_attribute() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int> f ↓= [Obsolete("Long enough to exceed 50")] (int x) => x↑;
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int> f =
+                        [Obsolete("Long enough to exceed 50")]
+                        (int x) => x;
                 }
                 """
             );

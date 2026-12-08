@@ -27,7 +27,10 @@ internal sealed class ThrowExpressionFormatter : SyntaxFormatter<ThrowExpression
     internal static ThrowExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ThrowExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ThrowExpressionSyntax node,
@@ -44,7 +47,10 @@ internal sealed class ThrowExpressionFormatter : SyntaxFormatter<ThrowExpression
         _ = context.ReformatBoundary(
             node.ThrowKeyword,
             node.Expression,
-            BoundaryLayout.Structural(context.GetBaseline(node) + 1, breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node) + 1,
+                breakRequired: false
+            )
         );
 
     protected override bool WillBeMultiline(ThrowExpressionSyntax node, FormatContext context, bool includeWidth) =>

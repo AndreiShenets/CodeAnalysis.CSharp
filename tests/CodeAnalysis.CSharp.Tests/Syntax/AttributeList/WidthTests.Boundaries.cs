@@ -60,16 +60,17 @@ public partial class WidthTests
         MaxLineLength = 36
     )]
     public Task Fix_internal_line_one_above_width_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
-                ↓[assembly: System.CLSCompliant(true)]↑
+                [assembly: System.CLSCompliant↓(true)↑]
                 """,
                 """
-                [assembly:
-                    System.CLSCompliant(true)
-                ]
+                [assembly: System.CLSCompliant(
+                    true
+                )]
                 """
             );
 }

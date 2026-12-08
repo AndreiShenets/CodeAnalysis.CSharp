@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_attached_list_uses_name_line_entries_and_closer_levels()
     {
         TypeArgumentListSyntax[] lists =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -29,21 +30,43 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[0].Arguments[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].Arguments[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].Arguments.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Arguments[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(lists[0]))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Arguments[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Arguments[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Arguments.GetSeparator(0)))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(lists[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Arguments[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
     public async Task GetIndentCount_for_protected_detached_opener_continues_the_name()
     {
         TypeArgumentListSyntax[] lists =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -66,10 +89,21 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[1].Arguments[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[2])).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(lists[0]))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(lists[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Arguments[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(lists[2]))
+            .IsEqualTo(3u);
     }
 }

@@ -20,37 +20,38 @@ public class HostTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_attribute_named_prefixes_join_lone_equals_or_normalize_leading_equals_without_moving_expressions() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            [
-                System.Obsolete(
-                    ↓DiagnosticId
-                        =↑
-                        "ID",
-                    ↓UrlFormat
+    public Task
+        Fix_attribute_named_prefixes_join_lone_equals_or_normalize_leading_equals_without_moving_expressions() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                """
+                [
+                    System.Obsolete(
+                        ↓DiagnosticId
+                            =↑
+                            "ID",
+                        ↓UrlFormat
 
-                                =↑ "https://example.test/{0}"
-                )
-            ]
-            class C
-            {
-            }
-            """,
-            """
-            [
-                System.Obsolete(
-                    DiagnosticId =
-                        "ID",
-                    UrlFormat
-                        = "https://example.test/{0}"
-                )
-            ]
-            class C
-            {
-            }
-            """
-        );
+                                    =↑ "https://example.test/{0}"
+                    )
+                ]
+                class C
+                {
+                }
+                """,
+                """
+                [
+                    System.Obsolete(
+                        DiagnosticId =
+                            "ID",
+                        UrlFormat
+                            = "https://example.test/{0}"
+                    )
+                ]
+                class C
+                {
+                }
+                """
+            );
 
     [Test]
     [TestArea(

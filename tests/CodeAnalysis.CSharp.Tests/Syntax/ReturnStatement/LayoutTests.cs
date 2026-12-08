@@ -261,7 +261,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_semicolon_break_adds_no_blank_line_after_statement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -291,4 +292,119 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_breaks_after_return_for_conditional_with_multiline_leading_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    bool Check(bool value) => value;
+
+                    int M(bool firstCondition, bool secondCondition, bool thirdCondition, int value)
+                    {
+                        if (firstCondition)
+                        {
+                            return ↓firstCondition
+                                && secondCondition
+                                ? value
+                                : 0↑;
+                        }
+
+                        if (secondCondition)
+                        {
+                            ↓return (
+                                firstCondition
+                                && secondCondition
+                            )
+                            || thirdCondition
+                                ? value
+                                : 0;↑
+                        }
+
+                        ↓return Check(
+                            firstCondition
+                        )
+                        || secondCondition
+                            ? value
+                            : 0;↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    bool Check(bool value) => value;
+
+                    int M(bool firstCondition, bool secondCondition, bool thirdCondition, int value)
+                    {
+                        if (firstCondition)
+                        {
+                            return firstCondition
+                                && secondCondition
+                                    ? value
+                                    : 0;
+                        }
+
+                        if (secondCondition)
+                        {
+                            return
+                                (
+                                    firstCondition
+                                    && secondCondition
+                                )
+                                || thirdCondition
+                                    ? value
+                                    : 0;
+                        }
+
+                        return
+                            Check(
+                                firstCondition
+                            )
+                            || secondCondition
+                                ? value
+                                : 0;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_for_inline_return_with_single_line_conditional_condition() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M(bool condition, int value)
+                {
+                    return condition
+                        ? value
+                        : 0;
+                }
+            }
+            """
+        );
 }

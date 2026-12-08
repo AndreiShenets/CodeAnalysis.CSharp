@@ -53,7 +53,8 @@ public class WidthTests
         MaxLineLength = 43
     )]
     public Task Fix_arm_one_above_limit_moves_arrow_and_result_intact_to_arm_level_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
                 """
@@ -100,7 +101,8 @@ public class WidthTests
         MaxLineLength = 37
     )]
     public Task Fix_arm_still_overlong_after_arrow_moves_when_clause_to_arm_level_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -178,7 +180,8 @@ public class WidthTests
         MaxLineLength = 80
     )]
     public Task Fix_overwidth_when_condition_places_operands_past_when_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(80)
             .VerifyAsync(
                 """
@@ -209,4 +212,158 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_for_when_arm_at_seventy_characters() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                static string DescribeVeryLongValueName(int n, string s) => "";
+
+                string M(int x) =>
+                    x switch
+                    {
+                        int value when value > 9 => DescribeVeryLongValueName(value, "123456"),
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_when_arm_at_seventy_one_characters_moves_arrow_and_keeps_short_when_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static string DescribeVeryLongValueName(int n, string s) => "";
+
+                string M(int x) =>
+                    ↓x switch
+                    {
+                        int value when value > 9 => DescribeVeryLongValueName(value, "1234567"),
+                        _ => "other"
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                static string DescribeVeryLongValueName(int n, string s) => "";
+
+                string M(int x) =>
+                    x switch
+                    {
+                        int value when value > 9
+                            => DescribeVeryLongValueName(value, "1234567"),
+
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_when_arm_over_seventy_with_header_over_fifty_moves_when_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static string Describe(string s) => s;
+
+                string M(object x) =>
+                    ↓x switch
+                    {
+                        string longTextValue when longTextValue.Length > 10 => Describe(longTextValue),
+                        _ => "other"
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                static string Describe(string s) => s;
+
+                string M(object x) =>
+                    x switch
+                    {
+                        string longTextValue
+                            when longTextValue.Length > 10
+                            => Describe(longTextValue),
+
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_discard_when_arm_over_seventy_with_header_over_fifty_keeps_when_with_discard() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(string longTextValue) =>
+                    ↓longTextValue switch
+                    {
+                        _ when longTextValue.StartsWith("prefix", System.StringComparison.Ordinal) => 1,
+                        _ => 0
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(string longTextValue) =>
+                    longTextValue switch
+                    {
+                        _ when longTextValue.StartsWith("prefix", System.StringComparison.Ordinal)
+                            => 1,
+
+                        _ => 0
+                    };
+            }
+            """
+        );
 }

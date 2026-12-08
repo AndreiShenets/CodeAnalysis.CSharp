@@ -134,10 +134,10 @@ public sealed class TrailingWhitespaceTests
                 trim_trailing_whitespace = true
                 """
         }
-            .VerifyFixAsync(
-                "class C;↓  ↑",
-                "class C;"
-            );
+        .VerifyFixAsync(
+            "class C;↓  ↑",
+            "class C;"
+        );
 
     [Test]
     public Task Fix_removes_a_no_break_space() =>
@@ -150,10 +150,10 @@ public sealed class TrailingWhitespaceTests
                 trim_trailing_whitespace = true
                 """
         }
-            .VerifyFixAsync(
-                "class C;↓\u00A0↑\n",
-                "class C;\n"
-            );
+        .VerifyFixAsync(
+            "class C;↓\u00A0↑\n",
+            "class C;\n"
+        );
 
 #pragma warning disable ASCA0001
     [Test]
@@ -373,9 +373,9 @@ public sealed class TrailingWhitespaceTests
                 trim_trailing_whitespace = false
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                "class C;  \n"
-            );
+        .VerifyNoDiagnosticAsync(
+            "class C;  \n"
+        );
 
     [Test]
     public Task No_diagnostic_when_trimming_is_off_for_the_file() =>
@@ -390,9 +390,9 @@ public sealed class TrailingWhitespaceTests
                 trim_trailing_whitespace = false
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                "class C;  \n"
-            );
+        .VerifyNoDiagnosticAsync(
+            "class C;  \n"
+        );
 
     [Test]
     public Task No_diagnostic_without_the_setting() =>
@@ -405,9 +405,9 @@ public sealed class TrailingWhitespaceTests
                 end_of_line = lf
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                "class C;  \n"
-            );
+        .VerifyNoDiagnosticAsync(
+            "class C;  \n"
+        );
 
     [Test]
     public Task No_diagnostic_with_an_invalid_setting() =>
@@ -420,9 +420,9 @@ public sealed class TrailingWhitespaceTests
                 trim_trailing_whitespace = unset
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                "class C;  \n"
-            );
+        .VerifyNoDiagnosticAsync(
+            "class C;  \n"
+        );
 
 #pragma warning disable ASCA0001
     [Test]

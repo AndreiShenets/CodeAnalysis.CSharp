@@ -28,7 +28,10 @@ internal sealed class RefTypeExpressionFormatter : SyntaxFormatter<RefTypeExpres
     internal static RefTypeExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(RefTypeExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         RefTypeExpressionSyntax node,
@@ -44,7 +47,11 @@ internal sealed class RefTypeExpressionFormatter : SyntaxFormatter<RefTypeExpres
         };
 
     protected override void Join(RefTypeExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression]);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression]
+        );
 
     protected override void ReformatLayout(RefTypeExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -69,5 +76,11 @@ internal sealed class RefTypeExpressionFormatter : SyntaxFormatter<RefTypeExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

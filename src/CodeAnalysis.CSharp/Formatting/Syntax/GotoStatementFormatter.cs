@@ -60,7 +60,10 @@ internal sealed class GotoStatementFormatter : SyntaxFormatter<GotoStatementSynt
             parts.Add(expression);
         }
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Structural(indent + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Structural(indent + 1, breakRequired: false)
+        );
 
         _ = context.ReformatBoundary(
             context.PreviousToken(node.SemicolonToken),

@@ -75,13 +75,20 @@ internal sealed class UnusedUsingAnalyzer : DiagnosticAnalyzer
         {
             HashSet<TextSpan> unusedInProject = FindUnusedInProject(model, context.CancellationToken);
 
-            unused.RemoveAll(directive => IsGlobal(directive) && !unusedInProject.Contains(directive.Span));
+            unused.RemoveAll(
+                directive =>
+                    IsGlobal(directive)
+                    && !unusedInProject.Contains(directive.Span)
+            );
         }
 
         foreach (UsingDirectiveSyntax directive in unused)
         {
             context.ReportDiagnostic(
-                Diagnostic.Create(DiagnosticRules.UnusedUsing, Location.Create(tree, directive.Span))
+                Diagnostic.Create(
+                    DiagnosticRules.UnusedUsing,
+                    Location.Create(tree, directive.Span)
+                )
             );
         }
     }
@@ -137,12 +144,19 @@ internal sealed class UnusedUsingAnalyzer : DiagnosticAnalyzer
     }
 
     private static bool HasUsings(SyntaxNode root) =>
-        root.DescendantNodesAndSelf(static node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
+        root
+            .DescendantNodesAndSelf(
+                static node =>
+                    node
+                        is CompilationUnitSyntax
+                        or BaseNamespaceDeclarationSyntax
+            )
             .Any(static node => node is UsingDirectiveSyntax);
 
     private static bool HasDisabledCode(SyntaxNode root) =>
         root.ContainsDirectives
-        && root.DescendantTrivia().Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
+        && root.DescendantTrivia()
+            .Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
 
     // The default severity ignores warnings that the project treats as errors.
     private static bool IsCompileError(Diagnostic diagnostic) =>
@@ -174,7 +188,8 @@ internal sealed class UnusedUsingAnalyzer : DiagnosticAnalyzer
                     .ToArray();
 
             return new DocumentedCopy(
-                compilation.RemoveAllSyntaxTrees().AddSyntaxTrees(trees.Select(static tree => tree.Copy)),
+                compilation.RemoveAllSyntaxTrees()
+                    .AddSyntaxTrees(trees.Select(static tree => tree.Copy)),
                 trees.ToDictionary(static tree => tree.Original, static tree => tree.Copy)
             );
         }

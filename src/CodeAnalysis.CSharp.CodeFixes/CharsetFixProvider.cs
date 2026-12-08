@@ -25,7 +25,10 @@ internal sealed class CharsetFixProvider : CodeFixProvider
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         Document document = context.Document;
-        SourceText text = await document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
+        SourceText text =
+            await document.GetTextAsync(context.CancellationToken)
+                .ConfigureAwait(false);
 
         if (!IsUnicode(text.Encoding))
         {
@@ -52,12 +55,19 @@ internal sealed class CharsetFixProvider : CodeFixProvider
 
     private static async Task<Document> FixDocumentAsync(Document document, CancellationToken cancellationToken)
     {
-        SyntaxTree? tree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
-        SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+        SyntaxTree? tree =
+            await document.GetSyntaxTreeAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+        SourceText text =
+            await document.GetTextAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         if (tree is null
             || !IsUnicode(text.Encoding)
-            || document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+            || document.Project
+                .AnalyzerOptions
+                .AnalyzerConfigOptionsProvider
                 .GetOptions(tree)
                 .GetUtf8Charset() is not { } charset
         )
@@ -67,9 +77,21 @@ internal sealed class CharsetFixProvider : CodeFixProvider
 
         UTF8Encoding encoding = new(encoderShouldEmitUTF8Identifier: charset == Charset.Utf8Bom);
 
-        return document.WithText(SourceText.From(text.ToString(), encoding, text.ChecksumAlgorithm));
+        return document.WithText(
+            SourceText.From(
+                text.ToString(),
+                encoding,
+                text.ChecksumAlgorithm
+            )
+        );
     }
 
     // UTF-8, UTF-16 and UTF-32. The last two are only detected by their BOM.
-    private static bool IsUnicode(Encoding? encoding) => encoding?.CodePage is 65001 or 1200 or 1201 or 12000 or 12001;
+    private static bool IsUnicode(Encoding? encoding) =>
+        encoding?.CodePage
+            is 65001
+            or 1200
+            or 1201
+            or 12000
+            or 12001;
 }

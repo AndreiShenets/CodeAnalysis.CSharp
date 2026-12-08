@@ -41,7 +41,9 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
 
     protected override void Join(RecursivePatternSyntax node, FormatContext context)
     {
-        if (node.Type is { } type && node.PositionalPatternClause is { } positional)
+        if (node.Type is { } type
+            && node.PositionalPatternClause is { } positional
+        )
         {
             _ = context.JoinWhitespaceOnly(type, positional, InlineSeparator.None);
         }
@@ -59,7 +61,9 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
         uint indentCount = context.GetBaseline(node);
         BoundaryLayout layout = BoundaryLayout.Structural(indentCount + 1, breakRequired: false);
 
-        if (node.Type is { } type && node.PositionalPatternClause is { } positional)
+        if (node.Type is { } type
+            && node.PositionalPatternClause is { } positional
+        )
         {
             _ = context.ReformatBoundary(type, positional, layout);
         }
@@ -80,9 +84,18 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
     }
 
     protected override bool WillBeMultiline(RecursivePatternSyntax node, FormatContext context, bool includeWidth) =>
-        (node.Type is { } type && context.WillBeMultiline(type, includeWidth))
-        || (node.PositionalPatternClause is { } positional && context.WillBeMultiline(positional, includeWidth))
-        || (node.PropertyPatternClause is { } property && context.WillBeMultiline(property, includeWidth))
+        (
+            node.Type is { } type
+            && context.WillBeMultiline(type, includeWidth)
+        )
+        || (
+            node.PositionalPatternClause is { } positional
+            && context.WillBeMultiline(positional, includeWidth)
+        )
+        || (
+            node.PropertyPatternClause is { } property
+            && context.WillBeMultiline(property, includeWidth)
+        )
         || KeepsBreakBefore(node, node.PositionalPatternClause, context)
         || KeepsBreakBefore(node, node.PropertyPatternClause, context)
         || (

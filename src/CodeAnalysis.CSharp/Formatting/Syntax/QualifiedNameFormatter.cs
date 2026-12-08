@@ -62,6 +62,9 @@ internal sealed class QualifiedNameFormatter : SyntaxFormatter<QualifiedNameSynt
         FormatContext context
     ) =>
         child == parent.DotToken || child == parent.Right
-            ? (context.GetLineLeadingToken(parent.GetFirstToken()), context.IsLineLeading(child) ? 1u : 0u)
+            ? (
+                context.GetLineLeadingToken(parent.GetFirstToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 }

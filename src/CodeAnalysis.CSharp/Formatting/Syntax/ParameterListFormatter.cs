@@ -31,7 +31,10 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
     internal static ParameterListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ParameterListSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ParameterListSyntax node, FormatContext context)
     {
@@ -50,7 +53,11 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
         uint indent = context.GetBaseline(node);
 
         bool expanded =
-            context.IsAuthoredMultiline(node.OpenParenToken, node.Parameters.GetWithSeparators(), node.CloseParenToken);
+            context.IsAuthoredMultiline(
+                node.OpenParenToken,
+                node.Parameters.GetWithSeparators(),
+                node.CloseParenToken
+            );
 
         if (node.Parameters.Count == 0)
         {
@@ -65,7 +72,10 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
             expanded
         );
 
-        if (!expanded && node.Parameters.Count > 0 && WillChop(node, context, includeWidth: true))
+        if (!expanded
+            && node.Parameters.Count > 0
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenParenToken,
@@ -80,26 +90,29 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
     protected override bool WillBeMultiline(ParameterListSyntax node, FormatContext context, bool includeWidth) =>
         node.Parameters.Count == 0
             ? context.StaysSeparated(node.OpenParenToken, node.CloseParenToken)
-            : context.IsAuthoredMultiline(
-                node.OpenParenToken,
-                node.Parameters.GetWithSeparators(),
-                node.CloseParenToken,
-                includeWidth
-            )
-            || WillChop(node, context, includeWidth);
+            :
+                context.IsAuthoredMultiline(
+                    node.OpenParenToken,
+                    node.Parameters.GetWithSeparators(),
+                    node.CloseParenToken,
+                    includeWidth
+                )
+                || WillChop(node, context, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ParameterListSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            SyntaxKind.CommaToken => (parent, 1u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.CommaToken => (parent, 1u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     // A line that fits through a following arrow does not chop: the expression moves below the arrow, or the clause
     // moves intact below the header.
@@ -118,9 +131,10 @@ internal sealed class ParameterListFormatter : SyntaxFormatter<ParameterListSynt
                 _ => null
             };
 
-        return expressionBody is not null && context.OnSameLine(node.OpenParenToken, expressionBody.ArrowToken)
-            ? context.IsMaxLineLengthExceeded(node.OpenParenToken, context.Root, expressionBody.ArrowToken)
-            : context.IsMaxLineLengthExceeded(node.OpenParenToken);
+        return expressionBody is not null
+            && context.OnSameLine(node.OpenParenToken, expressionBody.ArrowToken)
+                ? context.IsMaxLineLengthExceeded(node.OpenParenToken, context.Root, expressionBody.ArrowToken)
+                : context.IsMaxLineLengthExceeded(node.OpenParenToken);
     }
 
     private static InlineSeparator? InlineSeparatorFor(

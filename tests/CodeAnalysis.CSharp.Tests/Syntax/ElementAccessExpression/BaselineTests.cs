@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task Attached_list_uses_receiver_last_line_level_and_detached_list_one_level_below_it()
     {
         BracketedArgumentListSyntax[] lists =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -41,12 +42,30 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(lists[0])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(lists[0].Arguments[0])).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(lists[0].Arguments.GetSeparator(0))).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(lists[0].CloseBracketToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(lists[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(lists[1].Arguments[0])).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(lists[1].CloseBracketToken)).IsEqualTo(4u);
+        await Assert.That(baselines.GetBaseline(lists[0]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Arguments[0]))
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Arguments.GetSeparator(0)))
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].CloseBracketToken))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(lists[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Arguments[0]))
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].CloseBracketToken))
+            .IsEqualTo(4u);
     }
 }

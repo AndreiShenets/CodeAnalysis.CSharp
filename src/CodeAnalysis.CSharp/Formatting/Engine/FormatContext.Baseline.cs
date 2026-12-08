@@ -68,7 +68,9 @@ internal sealed partial class FormatContext
 
         while (true)
         {
-            if (current.Parent is not { } parent || FirstToken(current) != GetFirstHeaderToken(parent))
+            if (current.Parent is not { } parent
+                || FirstToken(current) != GetFirstHeaderToken(parent)
+            )
             {
                 break;
             }
@@ -110,7 +112,9 @@ internal sealed partial class FormatContext
 
         return attributes.Count == 0
             ? FirstToken(node)
-            : attributes[attributes.Count - 1].GetLastToken().GetNextToken();
+            : attributes[attributes.Count - 1]
+                .GetLastToken()
+                .GetNextToken();
     }
 
 
@@ -125,7 +129,9 @@ internal sealed partial class FormatContext
 
         // Resolve a shared beginning through the parent, never back through its own first token.
         // Nodes were already lifted past every shared beginning by GetSharedBeginningRoot.
-        if (part.IsToken && FirstToken(part) == GetFirstHeaderToken(parent))
+        if (part.IsToken
+            && FirstToken(part) == GetFirstHeaderToken(parent)
+        )
         {
             return (parent, 0);
         }

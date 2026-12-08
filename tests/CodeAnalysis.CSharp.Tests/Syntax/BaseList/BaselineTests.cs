@@ -29,11 +29,21 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.Types[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(list.Types.GetSeparator(0))).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(list.Types[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Types.GetSeparator(0)))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -57,11 +67,21 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Types.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Types[1])).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Types.GetSeparator(0)))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[1]))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -83,11 +103,21 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.Types[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list.Types.GetSeparator(0))).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(list.Types[1]))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Types.GetSeparator(0)))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(1u);
     }
 
     [Test]
@@ -108,8 +138,11 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -129,8 +162,11 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -157,10 +193,18 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.Types.GetSeparator(0))).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(list.Types[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(list.Types.GetSeparator(0)))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[1]))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -182,9 +226,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.ColonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.ColonToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -219,12 +268,23 @@ public class BaselineTests
         BaseListSyntax leading = ((BaseTypeDeclarationSyntax)host.Members[0]).BaseList!;
         BaseListSyntax trailing = ((BaseTypeDeclarationSyntax)host.Members[1]).BaseList!;
 
-        await Assert.That(baselines.GetBaseline(leading.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(leading.ColonToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(leading)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(trailing.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(trailing.ColonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(trailing)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(leading.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(leading.ColonToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(leading))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(trailing.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(trailing.ColonToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(trailing))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -252,12 +312,23 @@ public class BaselineTests
         BaseListSyntax leading = ((EnumDeclarationSyntax)host.Members[0]).BaseList!;
         BaseListSyntax trailing = ((EnumDeclarationSyntax)host.Members[1]).BaseList!;
 
-        await Assert.That(baselines.GetBaseline(leading.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(leading.ColonToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(leading)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(trailing.Types[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(trailing.ColonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(trailing)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(leading.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(leading.ColonToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(leading))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(trailing.Types[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(trailing.ColonToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(trailing))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -284,10 +355,21 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.Types[2])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Types.GetSeparator(1))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Types[1])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list.Types.GetSeparator(0))).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list.Types[0])).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(list.Types[2]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Types.GetSeparator(1)))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[1]))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Types.GetSeparator(0)))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(list.Types[0]))
+            .IsEqualTo(1u);
     }
 }

@@ -19,7 +19,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_nested_continued_name_rebases_base_and_constraints() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface Outer
@@ -54,7 +55,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_file_local_partial_interface_in_file_scoped_namespace() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N;
@@ -84,11 +86,15 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.Documentation | TriviaKind.Literal,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.Documentation
+            | TriviaKind.Literal,
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_member_starts_insert_required_gaps_and_preserve_child_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -179,7 +185,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_body_expansion_separates_attribute_sequence_without_changing_list_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)] interface I { void M(); }↑

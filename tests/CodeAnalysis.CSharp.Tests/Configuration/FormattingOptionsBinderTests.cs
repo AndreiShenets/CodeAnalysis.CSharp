@@ -14,8 +14,12 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.MaxLineLength).IsEqualTo(120u);
         await Assert.That(options.IndentSize).IsEqualTo(4u);
-        await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Space);
-        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.Infer);
+
+        await Assert.That(options.IndentStyle)
+            .IsEqualTo(IndentStyle.Space);
+
+        await Assert.That(options.LineEnding)
+            .IsEqualTo(EndOfLine.Infer);
     }
 
     [Test]
@@ -32,8 +36,12 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
-        await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.CrLf);
+
+        await Assert.That(options.IndentStyle)
+            .IsEqualTo(IndentStyle.Tab);
+
+        await Assert.That(options.LineEnding)
+            .IsEqualTo(EndOfLine.CrLf);
     }
 
     [Test]
@@ -50,8 +58,12 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
-        await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.CrLf);
+
+        await Assert.That(options.IndentStyle)
+            .IsEqualTo(IndentStyle.Tab);
+
+        await Assert.That(options.LineEnding)
+            .IsEqualTo(EndOfLine.CrLf);
     }
 
     [Test]
@@ -73,7 +85,8 @@ public sealed class FormattingOptionsBinderTests
     {
         FormattingOptions options = CreateOptions(("max_line_length", "4294967295")).ToFormattingOptions();
 
-        await Assert.That(options.MaxLineLength).IsEqualTo(uint.MaxValue);
+        await Assert.That(options.MaxLineLength)
+            .IsEqualTo(uint.MaxValue);
     }
 
     [Test]
@@ -141,8 +154,12 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(4u);
-        await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.Lf);
+
+        await Assert.That(options.IndentStyle)
+            .IsEqualTo(IndentStyle.Tab);
+
+        await Assert.That(options.LineEnding)
+            .IsEqualTo(EndOfLine.Lf);
     }
 
     [Test]
@@ -159,8 +176,12 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.MaxLineLength).IsEqualTo(120u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
-        await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.Cr);
+
+        await Assert.That(options.IndentStyle)
+            .IsEqualTo(IndentStyle.Tab);
+
+        await Assert.That(options.LineEnding)
+            .IsEqualTo(EndOfLine.Cr);
     }
 
     [Test]
@@ -213,14 +234,16 @@ public sealed class FormattingOptionsBinderTests
     {
         FormattingOptions options = CreateOptions(("indent_style", value)).ToFormattingOptions();
 
-        await Assert.That(options.IndentStyle).IsEqualTo(expected);
+        await Assert.That(options.IndentStyle)
+            .IsEqualTo(expected);
     }
 
     private static async Task VerifyLineEndingAsync(string value, EndOfLine expected)
     {
         FormattingOptions options = CreateOptions(("end_of_line", value)).ToFormattingOptions();
 
-        await Assert.That(options.LineEnding).IsEqualTo(expected);
+        await Assert.That(options.LineEnding)
+            .IsEqualTo(expected);
     }
 
     private static AnalyzerConfigOptions CreateOptions(params (string Key, string Value)[] values)
@@ -235,6 +258,7 @@ public sealed class FormattingOptionsBinderTests
                     call =>
                     {
                         call[1] = value;
+
                         return true;
                     }
                 );

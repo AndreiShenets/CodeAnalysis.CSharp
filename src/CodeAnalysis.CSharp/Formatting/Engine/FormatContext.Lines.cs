@@ -25,7 +25,8 @@ internal sealed partial class FormatContext
 
     /// <summary>Tests whether a token's own text spans lines, such as a verbatim or raw string.</summary>
     internal bool TokenSpansLines(SyntaxToken token) =>
-        token.RawKind != 0 && _gaps.TokenHasBreak(_gaps.IndexOf(token));
+        token.RawKind != 0
+        && _gaps.TokenHasBreak(_gaps.IndexOf(token));
 
     /// <summary>Tests whether the text from <paramref name="first"/> through <paramref name="last"/> spans lines.</summary>
     internal bool SpansLines(SyntaxToken first, SyntaxToken last) =>
@@ -42,7 +43,8 @@ internal sealed partial class FormatContext
     {
         SyntaxToken first = FirstToken(part);
 
-        return first.RawKind != 0 && GapTrivia.IsLeading(_gaps, _gaps.IndexOf(first));
+        return first.RawKind != 0
+            && GapTrivia.IsLeading(_gaps, _gaps.IndexOf(first));
     }
 
     /// <summary>
@@ -60,7 +62,8 @@ internal sealed partial class FormatContext
 
         SyntaxToken previous = PreviousToken(first);
 
-        return previous.RawKind == 0 || !OnSameLine(previous, first);
+        return previous.RawKind == 0
+            || !OnSameLine(previous, first);
     }
 
     /// <summary>Returns the first code token on the line holding <paramref name="token"/>.</summary>
@@ -71,7 +74,8 @@ internal sealed partial class FormatContext
 
         for (
             SyntaxToken previous = PreviousToken(leading);
-            previous.RawKind != 0 && OnSameLine(previous, leading);
+            previous.RawKind != 0
+            && OnSameLine(previous, leading);
             previous = PreviousToken(leading)
         )
         {
@@ -88,7 +92,8 @@ internal sealed partial class FormatContext
     {
         int gapIndex = GapIndexBetween(left, right);
 
-        return gapIndex >= 0 && GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
+        return gapIndex >= 0
+            && GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
     }
 
     /// <summary>
@@ -108,7 +113,8 @@ internal sealed partial class FormatContext
 
         int gapIndex = _gaps.IndexOf(secondStart);
 
-        return _gaps.IsFrozenGap(gapIndex) || !GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
+        return _gaps.IsFrozenGap(gapIndex)
+            || !GapTrivia.IsWhitespaceOnlyGap(_gaps, gapIndex);
     }
 
     /// <summary>Tests whether a part has non-whitespace trivia in its own leading trivia list.</summary>
@@ -116,7 +122,10 @@ internal sealed partial class FormatContext
     {
         foreach (SyntaxTrivia trivia in GetTrailingTrivia(left))
         {
-            if (trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia)
+            if (trivia.Kind()
+                is SyntaxKind.SingleLineCommentTrivia
+                or SyntaxKind.MultiLineCommentTrivia
+            )
             {
                 return true;
             }
@@ -124,7 +133,10 @@ internal sealed partial class FormatContext
 
         foreach (SyntaxTrivia trivia in GetLeadingTrivia(right))
         {
-            if (trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia)
+            if (trivia.Kind()
+                is SyntaxKind.SingleLineCommentTrivia
+                or SyntaxKind.MultiLineCommentTrivia
+            )
             {
                 return true;
             }

@@ -27,12 +27,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///             items?[first]
 /// </code></example>
-internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<ConditionalAccessExpressionSyntax>
+internal sealed class ConditionalAccessExpressionFormatter
+    : SyntaxFormatter<ConditionalAccessExpressionSyntax>
 {
     internal static ConditionalAccessExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ConditionalAccessExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ConditionalAccessExpressionSyntax node, FormatContext context)
     {
@@ -43,7 +47,10 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
         }
         else
         {
-            context.MoveBreakBefore(node.OperatorToken, node.WhenNotNull.GetFirstToken());
+            context.MoveBreakBefore(
+                node.OperatorToken,
+                node.WhenNotNull.GetFirstToken()
+            );
         }
     }
 
@@ -54,25 +61,45 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
         if (node.GetConditionalBinding() is not MemberBindingExpressionSyntax)
         {
             PlaceElementBinding(node, context);
+
             return;
         }
 
         ExpressionSyntax root = node.GetAccessChainRoot();
         ConnectedAccessChain chain = context.GetAccessChain(root);
         int hop = chain.FindCountedHop(node);
-        uint hopIndent = context.GetBaseline(root) + 1;
+        uint hopIndent = context.GetBaseline(root) + chain.GetHopIndentOffset();
 
         bool hopBreaks =
             hop > 0
-            && (chain.WillBreakBefore(hop, includeWidth: true) || chain.WillReceiverChopForWidth(hop));
+            && (
+                chain.WillBreakBefore(hop, includeWidth: true)
+                || chain.WillReceiverChopForWidth(hop)
+            );
 
-        uint boundIndent = hopBreaks ? hopIndent : context.GetBaseline(node.WhenNotNull);
+        uint boundIndent =
+            hopBreaks
+                ? hopIndent
+                : context.GetBaseline(node.WhenNotNull);
 
-        _ = context.ReformatBoundary(node.Expression, question, BoundaryLayout.Structural(hopIndent, hopBreaks));
-        _ = context.ReformatBoundary(question, node.WhenNotNull, BoundaryLayout.Structural(boundIndent, breakRequired: false));
+        _ = context.ReformatBoundary(
+            node.Expression,
+            question,
+            BoundaryLayout.Structural(hopIndent, hopBreaks)
+        );
+
+        _ = context.ReformatBoundary(
+            question,
+            node.WhenNotNull,
+            BoundaryLayout.Structural(boundIndent, breakRequired: false)
+        );
     }
 
-    protected override bool WillBeMultiline(ConditionalAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ConditionalAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -82,12 +109,27 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
     ) =>
         child switch
         {
-            _ when child.Is(parent.OperatorToken) && context.IsLineLeading(child) =>
-                parent.GetConditionalBinding() is MemberBindingExpressionSyntax
-                    ? (parent.GetAccessChainRoot(), 1u)
-                    : (context.GetLineLeadingToken(parent.Expression.GetLastToken()), 1u),
-            _ when child.Is(parent.WhenNotNull) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+            _
+                when
+                    child.Is(parent.OperatorToken)
+                    && context.IsLineLeading(child)
+                => parent.GetConditionalBinding() is MemberBindingExpressionSyntax
+                    ? (
+                        parent.GetAccessChainRoot(),
+                        context.GetAccessChain(parent.GetAccessChainRoot())
+                            .GetHopIndentOffset()
+                    )
+                    : (
+                        context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                        1u
+                    ),
+
+            _
+                when
+                    child.Is(parent.WhenNotNull)
+                    && context.IsLineLeading(child)
+                => (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
@@ -96,13 +138,19 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
         _ = context.ReformatBoundary(
             node.Expression,
             node.OperatorToken,
-            BoundaryLayout.Structural(context.GetBaseline(node.OperatorToken), breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node.OperatorToken),
+                breakRequired: false
+            )
         );
 
         _ = context.ReformatBoundary(
             node.OperatorToken,
             node.WhenNotNull,
-            BoundaryLayout.Structural(context.GetBaseline(node.WhenNotNull), breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node.WhenNotNull),
+                breakRequired: false
+            )
         );
     }
 

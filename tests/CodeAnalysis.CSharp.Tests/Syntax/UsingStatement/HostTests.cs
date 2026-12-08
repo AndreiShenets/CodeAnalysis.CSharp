@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_top_level_using_chops_embedded_statement_from_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

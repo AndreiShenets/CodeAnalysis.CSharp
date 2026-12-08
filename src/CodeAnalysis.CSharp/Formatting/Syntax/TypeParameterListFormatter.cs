@@ -58,7 +58,9 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
             expanded
         );
 
-        if (!expanded && IsWidthExceededAfterExpectedParameterChopping(node, context, indentCount))
+        if (!expanded
+            && IsWidthExceededAfterExpectedParameterChopping(node, context, indentCount)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.LessThanToken,
@@ -78,7 +80,13 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
         child.Kind() switch
         {
             SyntaxKind.GreaterThanToken => (parent, 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken) => (parent, 1u),
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
+                => (parent, 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
@@ -101,6 +109,9 @@ internal sealed class TypeParameterListFormatter : SyntaxFormatter<TypeParameter
         SyntaxToken opener = node.LessThanToken;
 
         return context.IsMaxLineLengthExceeded(opener)
-            && (parameters is null || !context.FitsAfterParameterChopping(parameters, node.Parent!, opener, indentCount));
+            && (
+                parameters is null
+                || !context.FitsAfterParameterChopping(parameters, node.Parent!, opener, indentCount)
+            );
     }
 }

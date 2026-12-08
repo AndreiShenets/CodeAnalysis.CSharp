@@ -49,7 +49,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_body_one_character_above_limit_moves_before_header_and_stops_when_line_fits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
@@ -88,7 +89,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_body_then_keyword_movement_stops_when_remaining_modifiers_fit_exactly() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
@@ -128,7 +130,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_body_then_keyword_then_rightmost_modifier_use_flat_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -168,7 +171,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_bodyless_header_moves_keyword_before_modifiers() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -236,7 +240,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_attribute_separation_satisfies_width_before_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

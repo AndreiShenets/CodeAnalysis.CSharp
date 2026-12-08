@@ -30,9 +30,11 @@ public class LayoutTests
                     [In] ref int first,
                     ref
                         int second,
+
                     [Out]
                     out
                         int third,
+
                     ref
                         System.Collections.Generic.Dictionary<
                             string,
@@ -219,16 +221,16 @@ public class LayoutTests
 
             class C
             {
-                void M(
-                    ↓[In]
+                void M↓(
+                    [In]
 
-                    [Out] ref int first↑,
-                    ↓[In] ref
-                int second↑,
-                    ↓[In] string third =
+                    [Out] ref int first,
+                    [In] ref
+                int second,
+                    [In] string third =
                         @"first
-              last"↑
-                )
+              last"
+                )↑
                 { }
             }
             """,
@@ -241,9 +243,11 @@ public class LayoutTests
                     [In]
                     [Out]
                     ref int first,
+
                     [In]
                     ref
                         int second,
+
                     [In]
                     string third =
                         @"first

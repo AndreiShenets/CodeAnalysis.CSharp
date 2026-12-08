@@ -26,7 +26,10 @@ internal sealed class DeclarationExpressionFormatter : SyntaxFormatter<Declarati
     internal static DeclarationExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(DeclarationExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(DeclarationExpressionSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.Type, node.Designation, InlineSeparator.Space);
@@ -38,7 +41,11 @@ internal sealed class DeclarationExpressionFormatter : SyntaxFormatter<Declarati
             context.GetBaseline(node)
         );
 
-    protected override bool WillBeMultiline(DeclarationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        DeclarationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.StaysSeparated(node.Type, node.Designation)
         || context.WillBeMultiline(node.Type, includeWidth)
         || context.WillBeMultiline(node.Designation, includeWidth);

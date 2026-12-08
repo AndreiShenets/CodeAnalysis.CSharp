@@ -94,7 +94,13 @@ internal static class FrozenRegions
                 }
 
                 // The file end is zero-width but owns the trailing trivia of a region that runs to the end.
-                if ((!token.Span.IsEmpty || token.IsKind(SyntaxKind.EndOfFileToken)) && region.Contains(token.Span))
+                if (
+                    (
+                        !token.Span.IsEmpty
+                        || token.IsKind(SyntaxKind.EndOfFileToken)
+                    )
+                    && region.Contains(token.Span)
+                )
                 {
                     frozenTokens[index] = true;
                     frozenGaps[index] = true;
@@ -104,13 +110,19 @@ internal static class FrozenRegions
                     continue;
                 }
 
-                if (TextSpan.FromBounds(token.FullSpan.Start, token.SpanStart).OverlapsWith(region))
+                if (
+                    TextSpan.FromBounds(token.FullSpan.Start, token.SpanStart)
+                        .OverlapsWith(region)
+                )
                 {
                     frozenGaps[index] = true;
                     any = true;
                 }
 
-                if (TextSpan.FromBounds(token.Span.End, token.FullSpan.End).OverlapsWith(region))
+                if (
+                    TextSpan.FromBounds(token.Span.End, token.FullSpan.End)
+                        .OverlapsWith(region)
+                )
                 {
                     frozenGaps[gaps.GetTrailingGapIndex(index)] = true;
                     any = true;
@@ -122,8 +134,15 @@ internal static class FrozenRegions
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (!gaps.TryGetIndex(node.GetFirstToken(includeZeroWidth: true), out int first)
-                || !gaps.TryGetIndex(node.GetLastToken(includeZeroWidth: true), out int last)
+            if (
+                !gaps.TryGetIndex(
+                    node.GetFirstToken(includeZeroWidth: true),
+                    out int first
+                )
+                || !gaps.TryGetIndex(
+                    node.GetLastToken(includeZeroWidth: true),
+                    out int last
+                )
             )
             {
                 continue;

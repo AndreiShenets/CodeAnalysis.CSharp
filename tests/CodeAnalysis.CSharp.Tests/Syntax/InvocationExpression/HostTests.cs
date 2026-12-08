@@ -103,7 +103,8 @@ public class HostTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_opener_after_leading_switch_arm_arrow_continues_the_arrow_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

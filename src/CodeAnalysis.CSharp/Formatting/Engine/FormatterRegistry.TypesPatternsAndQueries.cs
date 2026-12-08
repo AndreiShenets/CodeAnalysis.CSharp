@@ -10,6 +10,7 @@ internal static partial class FormatterRegistry
         List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations
     )
     {
+#pragma warning disable ASCA0001
         registrations.Add((GenericNameFormatter.Instance, [SyntaxKind.GenericName]));
         registrations.Add((QualifiedNameFormatter.Instance, [SyntaxKind.QualifiedName]));
         registrations.Add((AliasQualifiedNameFormatter.Instance, [SyntaxKind.AliasQualifiedName]));
@@ -58,5 +59,6 @@ internal static partial class FormatterRegistry
         registrations.Add((OrderingFormatter.Instance, [SyntaxKind.AscendingOrdering, SyntaxKind.DescendingOrdering]));
         registrations.Add((SelectClauseFormatter.Instance, [SyntaxKind.SelectClause]));
         registrations.Add((GroupClauseFormatter.Instance, [SyntaxKind.GroupClause]));
+#pragma warning restore ASCA0001
     }
 }

@@ -20,9 +20,16 @@ internal sealed class AttributeTargetSpecifierFormatter : SyntaxFormatter<Attrib
     internal static AttributeTargetSpecifierFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AttributeTargetSpecifierSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(AttributeTargetSpecifierSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        AttributeTargetSpecifierSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.Identifier) => InlineSeparator.None,
@@ -33,8 +40,16 @@ internal sealed class AttributeTargetSpecifierFormatter : SyntaxFormatter<Attrib
         _ = context.JoinWhitespaceOnly(node.Identifier, node.ColonToken, InlineSeparator.None);
 
     protected override void ReformatLayout(AttributeTargetSpecifierSyntax node, FormatContext context) =>
-        _ = context.ReformatUnaryOperandBoundary(node.Identifier, node.ColonToken, context.GetBaseline(node));
+        _ = context.ReformatUnaryOperandBoundary(
+            node.Identifier,
+            node.ColonToken,
+            context.GetBaseline(node)
+        );
 
-    protected override bool WillBeMultiline(AttributeTargetSpecifierSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        AttributeTargetSpecifierSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.StaysSeparated(node.Identifier, node.ColonToken);
 }

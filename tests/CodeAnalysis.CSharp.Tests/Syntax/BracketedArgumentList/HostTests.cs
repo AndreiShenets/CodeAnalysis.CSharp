@@ -115,7 +115,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_fixed_size_buffer_list_chops_at_declarator_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

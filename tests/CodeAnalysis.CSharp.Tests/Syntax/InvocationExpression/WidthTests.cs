@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_callee_opener_join_precedes_argument_list_width_chopping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -59,7 +60,8 @@ public class WidthTests
         MaxLineLength = 36
     )]
     public Task Fix_generic_callee_keeps_attached_opener_while_argument_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
@@ -101,7 +103,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_nested_chain_in_chopped_argument_uses_argument_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -150,7 +153,8 @@ public class WidthTests
         MaxLineLength = 35
     )]
     public Task Fix_block_lambda_argument_expansion_moves_hop_and_keeps_its_arguments_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -179,7 +183,7 @@ public class WidthTests
                                 return x;
                             }
                         )
-                            .Bar(1, 2);
+                        .Bar(1, 2);
                     }
 
                     C Foo(System.Func<int, int> f)

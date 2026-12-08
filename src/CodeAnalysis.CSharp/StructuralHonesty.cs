@@ -81,8 +81,13 @@ internal static class StructuralHonesty
             return node;
         }
 
-        SourceText text = node.SyntaxTree.GetText(cancellationToken).WithChanges(changes);
+        SourceText text =
+            node.SyntaxTree
+                .GetText(cancellationToken)
+                .WithChanges(changes);
 
-        return node.SyntaxTree.WithChangedText(text).GetRoot(cancellationToken);
+        return node.SyntaxTree
+            .WithChangedText(text)
+            .GetRoot(cancellationToken);
     }
 }

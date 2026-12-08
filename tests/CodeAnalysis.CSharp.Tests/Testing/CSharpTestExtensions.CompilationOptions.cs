@@ -15,6 +15,7 @@ public static partial class DiagnosticTestExtensions
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithOutputKind(OutputKind outputKind)
         {
             test.TestState.OutputKind = outputKind;
+
             return test;
         }
 
@@ -27,7 +28,8 @@ public static partial class DiagnosticTestExtensions
                 (solution, projectId) =>
                 {
                     CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions
+                        ?? CSharpParseOptions.Default;
 
                     return solution.WithProjectParseOptions(
                         projectId,
@@ -45,7 +47,8 @@ public static partial class DiagnosticTestExtensions
                 (solution, projectId) =>
                 {
                     CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions
+                        ?? CSharpParseOptions.Default;
 
                     return solution.WithProjectParseOptions(
                         projectId,
@@ -63,7 +66,9 @@ public static partial class DiagnosticTestExtensions
                 (solution, projectId) =>
                     solution.WithProjectCompilationOptions(
                         projectId,
-                        ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                        (
+                            (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                        ).WithAllowUnsafe(true)
                     )
             );
 
@@ -78,6 +83,7 @@ public static partial class DiagnosticTestExtensions
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithOutputKind(OutputKind outputKind)
         {
             test.TestState.OutputKind = outputKind;
+
             return test;
         }
 
@@ -90,7 +96,8 @@ public static partial class DiagnosticTestExtensions
                 (solution, projectId) =>
                 {
                     CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions
+                        ?? CSharpParseOptions.Default;
 
                     return solution.WithProjectParseOptions(
                         projectId,
@@ -108,7 +115,8 @@ public static partial class DiagnosticTestExtensions
                 (solution, projectId) =>
                 {
                     CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions
+                        ?? CSharpParseOptions.Default;
 
                     return solution.WithProjectParseOptions(
                         projectId,
@@ -126,7 +134,9 @@ public static partial class DiagnosticTestExtensions
                 (solution, projectId) =>
                     solution.WithProjectCompilationOptions(
                         projectId,
-                        ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                        (
+                            (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                        ).WithAllowUnsafe(true)
                     )
             );
 

@@ -36,12 +36,14 @@ internal sealed class WhereClauseFormatter : SyntaxFormatter<WhereClauseSyntax>
     }
 
     protected override bool WillBeMultiline(WhereClauseSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDefault(node, includeWidth) || context.WillBeMultiline(node.Condition, includeWidth);
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillBeMultiline(node.Condition, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         WhereClauseSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ?? context.GetQueryClauseChildBaseline(child);
+        context.GetAttachedChildBaseline(parent, child)
+        ?? context.GetQueryClauseChildBaseline(child);
 }

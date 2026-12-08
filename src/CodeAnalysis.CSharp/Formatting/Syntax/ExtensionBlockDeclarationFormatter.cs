@@ -22,9 +22,16 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
     internal static ExtensionBlockDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ExtensionBlockDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(ExtensionBlockDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        ExtensionBlockDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.Keyword) => InlineSeparator.None,
@@ -40,7 +47,12 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
     protected override void Join(ExtensionBlockDeclarationSyntax node, FormatContext context)
     {
         _ = context.JoinListOpener(node.Keyword, node.TypeParameterList);
-        _ = context.JoinListOpener(node.TypeParameterList?.GetLastToken() ?? node.Keyword, node.ParameterList);
+
+        _ = context.JoinListOpener(
+            node.TypeParameterList?.GetLastToken()
+            ?? node.Keyword,
+            node.ParameterList
+        );
     }
 
     protected override void ReformatLayout(ExtensionBlockDeclarationSyntax node, FormatContext context)
@@ -53,7 +65,12 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
         if (node.OpenBraceToken.RawKind != 0
             && context.OnSameLine(lastHeader, node.OpenBraceToken)
             && context.IsMaxLineLengthExceeded(node.OpenBraceToken, node)
-            && context.ReformatBoundary(lastHeader, node.OpenBraceToken, BoundaryLayout.Structural(indent, true)))
+            && context.ReformatBoundary(
+                lastHeader,
+                node.OpenBraceToken,
+                BoundaryLayout.Structural(indent, true)
+            )
+        )
         {
             ReformatStructure(node, context, indent);
         }
@@ -78,8 +95,17 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
             header.Add(parameters);
         }
 
-        _ = context.ReformatBoundaries(header, BoundaryLayout.Structural(indent + 1, false));
-        _ = context.ReformatConstraintSection(node.ConstraintClauses, node.Keyword, GetHeaderBeforeSection(node), indent + 1);
+        _ = context.ReformatBoundaries(
+            header,
+            BoundaryLayout.Structural(indent + 1, false)
+        );
+
+        _ = context.ReformatConstraintSection(
+            node.ConstraintClauses,
+            node.Keyword,
+            GetHeaderBeforeSection(node),
+            indent + 1
+        );
 
         SyntaxNodeOrToken lastHeader = GetLastHeaderPart(node);
 
@@ -101,8 +127,16 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
 
         if (node.SemicolonToken.RawKind != 0)
         {
-            SyntaxNodeOrToken previous = node.CloseBraceToken.RawKind != 0 ? node.CloseBraceToken : lastHeader;
-            _ = context.ReformatBoundary(previous, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+            SyntaxNodeOrToken previous =
+                node.CloseBraceToken.RawKind != 0
+                    ? node.CloseBraceToken
+                    : lastHeader;
+
+            _ = context.ReformatBoundary(
+                previous,
+                node.SemicolonToken,
+                BoundaryLayout.Structural(indent, false)
+            );
         }
     }
 
@@ -110,13 +144,18 @@ internal sealed class ExtensionBlockDeclarationFormatter : SyntaxFormatter<Exten
         ExtensionBlockDeclarationSyntax node,
         FormatContext context
     ) =>
-        node.TypeParameterList is { } typeParameters && node.ParameterList is { } parameters
+        node.TypeParameterList is { } typeParameters
+        && node.ParameterList is { } parameters
             ? (typeParameters, parameters)
             : null;
 
     private static SyntaxNodeOrToken GetHeaderBeforeSection(ExtensionBlockDeclarationSyntax node) =>
-        node.ParameterList?.AsSyntaxNodeOrToken() ?? node.TypeParameterList?.AsSyntaxNodeOrToken() ?? node.Keyword;
+        node.ParameterList?.AsSyntaxNodeOrToken()
+        ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
+        ?? node.Keyword;
 
     private static SyntaxNodeOrToken GetLastHeaderPart(ExtensionBlockDeclarationSyntax node) =>
-        node.ConstraintClauses.Count > 0 ? node.ConstraintClauses.Last() : GetHeaderBeforeSection(node);
+        node.ConstraintClauses.Count > 0
+            ? node.ConstraintClauses.Last()
+            : GetHeaderBeforeSection(node);
 }

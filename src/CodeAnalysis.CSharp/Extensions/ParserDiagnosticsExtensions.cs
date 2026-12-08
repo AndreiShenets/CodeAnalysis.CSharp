@@ -14,6 +14,7 @@ internal static class ParserDiagnosticsExtensions
         /// <example><c>#warning check</c>: false. <c>#error check</c> or a missing token: true.</example>
         internal bool ContainsParserErrors() =>
             node.ContainsDiagnostics
-            && node.GetDiagnostics().Any(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+            && node.GetDiagnostics()
+                .Any(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 }

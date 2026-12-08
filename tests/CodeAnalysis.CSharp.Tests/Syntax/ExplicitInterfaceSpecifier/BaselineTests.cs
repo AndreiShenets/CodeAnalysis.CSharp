@@ -26,10 +26,17 @@ public class BaselineTests
         ExplicitInterfaceSpecifierSyntax specifier = method.ExplicitInterfaceSpecifier!;
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(method.Identifier)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(specifier.DotToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(specifier)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(method.ParameterList)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(method.Identifier))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(specifier.DotToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(specifier))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(method.ParameterList))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -54,15 +61,33 @@ public class BaselineTests
         StructuralBaselines tokenFirst = new();
         StructuralBaselines specifierFirst = new();
 
-        await Assert.That(tokenFirst.GetBaseline(method.Identifier)).IsEqualTo(3u);
-        await Assert.That(tokenFirst.GetBaseline(specifier.DotToken)).IsEqualTo(3u);
-        await Assert.That(tokenFirst.GetBaseline(specifier)).IsEqualTo(2u);
-        await Assert.That(tokenFirst.GetBaseline(method.ParameterList)).IsEqualTo(3u);
+        await Assert.That(tokenFirst.GetBaseline(method.Identifier))
+            .IsEqualTo(3u);
 
-        await Assert.That(specifierFirst.GetBaseline(specifier)).IsEqualTo(2u);
-        await Assert.That(specifierFirst.GetBaseline(specifier.DotToken)).IsEqualTo(3u);
-        await Assert.That(specifierFirst.GetBaseline(method.Identifier)).IsEqualTo(3u);
-        await Assert.That(specifierFirst.GetBaseline(method.ParameterList)).IsEqualTo(3u);
+        await Assert.That(tokenFirst.GetBaseline(specifier.DotToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(tokenFirst.GetBaseline(specifier))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(tokenFirst.GetBaseline(method.ParameterList))
+            .IsEqualTo(3u);
+
+        await Assert.That(specifierFirst.GetBaseline(specifier))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(specifierFirst.GetBaseline(specifier.DotToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(specifierFirst.GetBaseline(method.Identifier))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(specifierFirst.GetBaseline(method.ParameterList))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -83,9 +108,15 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(method.ParameterList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(method.Identifier)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(method.ExplicitInterfaceSpecifier!.DotToken)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(method.ParameterList))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(method.Identifier))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(method.ExplicitInterfaceSpecifier!.DotToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -111,10 +142,18 @@ public class BaselineTests
         OperatorDeclarationSyntax node = (OperatorDeclarationSyntax)host.Members[0];
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(node.ParameterList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.OperatorToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.OperatorKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.ExplicitInterfaceSpecifier)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(node.ParameterList))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(node.OperatorToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(node.OperatorKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.ExplicitInterfaceSpecifier))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -140,10 +179,18 @@ public class BaselineTests
         ConversionOperatorDeclarationSyntax node = (ConversionOperatorDeclarationSyntax)host.Members[0];
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(node.ParameterList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.Type)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.OperatorKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.ExplicitInterfaceSpecifier)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(node.ParameterList))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(node.Type))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(node.OperatorKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.ExplicitInterfaceSpecifier))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -169,7 +216,11 @@ public class BaselineTests
         IndexerDeclarationSyntax node = (IndexerDeclarationSyntax)host.Members[0];
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(node.ThisKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.ExplicitInterfaceSpecifier)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(node.ThisKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.ExplicitInterfaceSpecifier))
+            .IsEqualTo(2u);
     }
 }

@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_entries_and_commas_uses_opener_line_plus_one_and_closer_opener_line()
     {
         FunctionPointerParameterListSyntax[] lists =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     unsafe class C
                     {
@@ -37,11 +38,28 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].Parameters[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(lists[0].GreaterThanToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(lists[1].Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(lists[1].GreaterThanToken)).IsEqualTo(2u);
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters.GetSeparator(0)))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].Parameters[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[0].GreaterThanToken))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(lists[1].GreaterThanToken))
+            .IsEqualTo(2u);
     }
 }

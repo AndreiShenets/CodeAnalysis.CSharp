@@ -42,7 +42,10 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
     internal static ConditionalExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ConditionalExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ConditionalExpressionSyntax node,
@@ -58,11 +61,21 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             _ => null
         };
 
-    /// <summary>Each operator joins its branch; a guarded break keeps the operator trailing.</summary>
+    /// <summary>
+    /// Each operator joins its branch unless the branch requires its own leading line; a guarded break keeps the
+    /// operator trailing.
+    /// </summary>
     protected override void Join(ConditionalExpressionSyntax node, FormatContext context)
     {
-        _ = context.JoinWhitespaceOnly(node.QuestionToken, node.WhenTrue, InlineSeparator.Space);
-        _ = context.JoinWhitespaceOnly(node.ColonToken, node.WhenFalse, InlineSeparator.Space);
+        if (!context.RequiresLeadingLine(node.WhenTrue))
+        {
+            _ = context.JoinWhitespaceOnly(node.QuestionToken, node.WhenTrue, InlineSeparator.Space);
+        }
+
+        if (!context.RequiresLeadingLine(node.WhenFalse))
+        {
+            _ = context.JoinWhitespaceOnly(node.ColonToken, node.WhenFalse, InlineSeparator.Space);
+        }
     }
 
     protected override void ReformatLayout(ConditionalExpressionSyntax node, FormatContext context)
@@ -72,23 +85,52 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             return;
         }
 
-        uint indentCount = context.GetBaseline(node) + 1;
+        uint indentCount = context.GetBaseline(node) + GetOperatorOffset(node, context);
         bool questionTrailing = StaysTrailing(node.Condition, node.QuestionToken, node.WhenTrue, context);
         bool colonTrailing = StaysTrailing(node.WhenTrue, node.ColonToken, node.WhenFalse, context);
 
-        PlaceBranch(node.Condition, node.QuestionToken, node.WhenTrue, questionTrailing, indentCount, context);
-        PlaceBranch(node.WhenTrue, node.ColonToken, node.WhenFalse, colonTrailing, indentCount, context);
+        PlaceBranch(
+            node.Condition,
+            node.QuestionToken,
+            node.WhenTrue,
+            questionTrailing,
+            indentCount,
+            context
+        );
+
+        PlaceBranch(
+            node.WhenTrue,
+            node.ColonToken,
+            node.WhenFalse,
+            colonTrailing,
+            indentCount,
+            context
+        );
     }
 
-    protected override bool WillBeMultiline(ConditionalExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ConditionalExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || !context.OnSameLine(node.QuestionToken, node.WhenTrue.GetFirstToken())
+        || !context.OnSameLine(
+            node.QuestionToken,
+            node.WhenTrue.GetFirstToken()
+        )
         || !context.OnSameLine(node.ColonToken, node.WhenFalse.GetFirstToken())
         || IsConditional(node.WhenTrue)
         || IsConditional(node.WhenFalse)
         || IsNested(node)
-        || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.GetFirstToken()));
+        || context.IsSyntaxWidthExceeded(
+            node.GetFirstToken(),
+            node.GetLastToken(),
+            ChopTextLimit
+        )
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ConditionalExpressionSyntax parent,
@@ -104,12 +146,38 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         if (child != parent.Condition
             && (
                 context.IsLineLeading(child)
-                || (child.Is(parent.WhenTrue) && context.IsLineLeading(parent.QuestionToken))
-                || (child.Is(parent.WhenFalse) && context.IsLineLeading(parent.ColonToken))
+                || (
+                    child.Is(parent.WhenTrue)
+                    && context.IsLineLeading(parent.QuestionToken)
+                )
+                || (
+                    child.Is(parent.WhenFalse)
+                    && context.IsLineLeading(parent.ColonToken)
+                )
             )
         )
         {
-            return (parent, 1);
+            bool belowLeadingOperator =
+                context.IsLineLeading(child)
+                && (
+                    (
+                        child.Is(parent.WhenTrue)
+                        && context.IsLineLeading(parent.QuestionToken)
+                    )
+                    || (
+                        child.Is(parent.WhenFalse)
+                        && context.IsLineLeading(parent.ColonToken)
+                    )
+                );
+
+            uint operatorOffset = GetOperatorOffset(parent, context);
+
+            return (
+                parent,
+                belowLeadingOperator
+                    ? operatorOffset + 1u
+                    : operatorOffset
+            );
         }
 
         return context.GetDefaultChildBaseline(parent, child);
@@ -118,6 +186,19 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
 
     private const uint ChopTextLimit = 50;
 
+    private static uint GetOperatorOffset(ConditionalExpressionSyntax node, FormatContext context) =>
+        !context.IsLeading(node)
+        && node.Condition is BinaryExpressionSyntax
+        && (
+            context.SpansLines(
+                node.Condition.GetFirstToken(),
+                node.Condition.GetLastToken()
+            )
+            || context.WillBeMultiline(node.Condition, includeWidth: true)
+        )
+            ? 2u
+            : 1u;
+
     private static bool StaysTrailing(
         ExpressionSyntax before,
         SyntaxToken operatorToken,
@@ -125,7 +206,8 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         FormatContext context
     ) =>
         !context.OnSameLine(operatorToken, branch)
-        && context.OnSameLine(before, operatorToken);
+        && context.OnSameLine(before, operatorToken)
+        && !context.CanJoin(branch);
 
     private static void PlaceBranch(
         ExpressionSyntax before,
@@ -145,21 +227,28 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             );
         }
 
-        _ = context.ReformatBoundary(operatorToken, branch, BoundaryLayout.Structural(indentCount, trailing));
+        bool requiresLeadingLine =
+            !trailing
+            && context.RequiresLeadingLine(branch);
+
+        uint branchIndent =
+            requiresLeadingLine
+                ? indentCount + 1
+                : indentCount;
+
+        _ = context.ReformatBoundary(
+            operatorToken,
+            branch,
+            BoundaryLayout.Structural(branchIndent, trailing || requiresLeadingLine)
+        );
     }
 
-    private static bool IsNested(ConditionalExpressionSyntax node)
-    {
-        SyntaxNode current = node;
-
-        while (current.Parent is ParenthesizedExpressionSyntax parentheses)
-        {
-            current = parentheses;
-        }
-
-        return current.Parent is ConditionalExpressionSyntax parent
-            && (current == parent.WhenTrue || current == parent.WhenFalse);
-    }
+    private static bool IsNested(ConditionalExpressionSyntax node) =>
+        node.Parent is ConditionalExpressionSyntax parent
+        && (
+            node == parent.WhenTrue
+            || node == parent.WhenFalse
+        );
 
     private static bool IsConditional(ExpressionSyntax branch)
     {

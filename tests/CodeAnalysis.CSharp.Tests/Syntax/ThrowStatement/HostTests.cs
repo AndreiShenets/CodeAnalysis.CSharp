@@ -21,7 +21,8 @@ public class HostTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_terminator_in_top_level_statement_uses_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

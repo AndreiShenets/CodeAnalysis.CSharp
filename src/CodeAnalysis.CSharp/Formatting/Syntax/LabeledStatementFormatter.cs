@@ -33,7 +33,13 @@ internal sealed class LabeledStatementFormatter : SyntaxFormatter<LabeledStateme
                 {
                     _ when left.IsIn(node.AttributeLists) => InlineSeparator.Space,
                     _ when left.Is(node.Identifier) => InlineSeparator.None,
-                    _ when left.Is(node.ColonToken) && right.AsNode() is EmptyStatementSyntax => InlineSeparator.None,
+
+                    _
+                        when
+                            left.Is(node.ColonToken)
+                            && right.AsNode() is EmptyStatementSyntax
+                        => InlineSeparator.None,
+
                     _ when left.Is(node.ColonToken) => InlineSeparator.Space,
                     _ => null
                 }
@@ -53,7 +59,9 @@ internal sealed class LabeledStatementFormatter : SyntaxFormatter<LabeledStateme
             node.ColonToken,
             node.Statement,
             BoundaryLayout.Structural(
-                node.Statement is LabeledStatementSyntax ? labelIndent : indent,
+                node.Statement is LabeledStatementSyntax
+                    ? labelIndent
+                    : indent,
                 breakRequired: true
             )
         );

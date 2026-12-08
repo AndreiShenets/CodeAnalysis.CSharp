@@ -96,7 +96,8 @@ public class WidthTests
         MaxLineLength = 42
     )]
     public Task Fix_over_width_chops_whole_query() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """

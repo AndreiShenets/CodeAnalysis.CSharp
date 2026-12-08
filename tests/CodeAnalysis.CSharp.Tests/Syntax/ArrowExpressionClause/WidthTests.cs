@@ -91,7 +91,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_leading_join_is_not_undone_when_pair_remains_unavoidably_overlong() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -123,7 +124,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_joinable_designation_break_moves_arrow_like_single_line_input() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

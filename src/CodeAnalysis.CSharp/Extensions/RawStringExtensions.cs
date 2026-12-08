@@ -15,7 +15,14 @@ internal static class RawStringExtensions
     private const char LineFeed = (char)0x0A;
 
     // C# line terminators: CR, LF, next line, line separator, paragraph separator.
-    private static readonly char[] LineBreakCharacters = [CarriageReturn, LineFeed, (char)0x85, (char)0x2028, (char)0x2029];
+    private static readonly char[] LineBreakCharacters =
+        [
+            CarriageReturn,
+            LineFeed,
+            (char)0x85, // Next line (NEL)
+            (char)0x2028, // Line separator (LS)
+            (char)0x2029 // Paragraph separator (PS)
+        ];
 
     extension(string text)
     {
@@ -34,7 +41,10 @@ internal static class RawStringExtensions
             int start = text.LastIndexOfAny(LineBreakCharacters) + 1;
             int end = start;
 
-            while (end < text.Length && IsIndentationCharacter(text[end]))
+            while (
+                end < text.Length
+                && IsIndentationCharacter(text[end])
+            )
             {
                 end++;
             }
@@ -89,15 +99,25 @@ internal static class RawStringExtensions
             StringBuilder? result = null;
             int copyStart = 0;
             int lineStart = 0;
-            bool continuesPastEnd = followingCharacter is char next && !IsLineBreakCharacter(next);
 
-            while (lineStart < source.Length || (precedingLineBreak.HasValue && continuesPastEnd))
+            bool continuesPastEnd =
+                followingCharacter is char next
+                && !IsLineBreakCharacter(next);
+
+            while (
+                lineStart < source.Length
+                || (precedingLineBreak.HasValue && continuesPastEnd)
+            )
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 ReadOnlySpan<char> remaining = source.Slice(lineStart);
                 int breakIndex = remaining.IndexOfAny(LineBreakCharacters);
-                ReadOnlySpan<char> line = breakIndex < 0 ? remaining : remaining.Slice(0, breakIndex);
+
+                ReadOnlySpan<char> line =
+                    breakIndex < 0
+                        ? remaining
+                        : remaining.Slice(0, breakIndex);
 
                 if (precedingLineBreak.HasValue)
                 {
@@ -122,7 +142,10 @@ internal static class RawStringExtensions
                         return null;
                     }
 
-                    char? nextCharacter = breakIndex >= 0 ? remaining[breakIndex] : followingCharacter;
+                    char? nextCharacter =
+                        breakIndex >= 0
+                            ? remaining[breakIndex]
+                            : followingCharacter;
 
                     if (removeLength == line.Length
                         && replacement.Length == 0
@@ -138,10 +161,16 @@ internal static class RawStringExtensions
                         replacement = newIndentation;
                     }
 
-                    if (!line.Slice(0, removeLength).SequenceEqual(replacement.AsSpan()))
+                    if (
+                        !line.Slice(0, removeLength)
+                            .SequenceEqual(replacement.AsSpan())
+                    )
                     {
                         result ??= new(text.Length);
-                        _ = result.Append(text, copyStart, lineStart - copyStart).Append(replacement);
+
+                        _ = result.Append(text, copyStart, lineStart - copyStart)
+                            .Append(replacement);
+
                         copyStart = lineStart + removeLength;
                     }
                 }
@@ -168,7 +197,8 @@ internal static class RawStringExtensions
 
             return result is null
                 ? text
-                : result.Append(text, copyStart, text.Length - copyStart).ToString();
+                : result.Append(text, copyStart, text.Length - copyStart)
+                    .ToString();
         }
     }
 
@@ -186,7 +216,8 @@ internal static class RawStringExtensions
     }
 
     private static bool IsIndentationCharacter(char character) =>
-        char.IsWhiteSpace(character) && !IsLineBreakCharacter(character);
+        char.IsWhiteSpace(character)
+        && !IsLineBreakCharacter(character);
 
     private static bool IsLineBreakCharacter(char character) =>
         Array.IndexOf(LineBreakCharacters, character) >= 0;

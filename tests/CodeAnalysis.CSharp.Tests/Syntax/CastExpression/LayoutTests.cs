@@ -104,7 +104,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_whitespace_only_breaks_inside_type_parentheses_join() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

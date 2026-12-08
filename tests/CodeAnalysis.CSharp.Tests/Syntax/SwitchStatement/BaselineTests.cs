@@ -30,11 +30,23 @@ public class BaselineTests
         StructuralBaselines baselines = new();
         SwitchSectionSyntax section = statement.Sections[0];
 
-        await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.OpenBraceToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.CloseBraceToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(section)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(section.Statements[0])).IsEqualTo(4u);
+        await Assert.That(baselines.GetBaseline(statement))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenBraceToken))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseBraceToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(section))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(section.Statements[0]))
+            .IsEqualTo(4u);
     }
 
     [Test]
@@ -60,8 +72,12 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(statement.Expression)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(statement.Expression))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -89,10 +105,20 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(statement.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Expression)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.OpenBraceToken)).IsEqualTo(2u);
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenParenToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(statement.Expression))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenBraceToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -117,9 +143,16 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(statement.OpenParenToken.RawKind).IsEqualTo(0);
-        await Assert.That(statement.CloseParenToken.RawKind).IsEqualTo(0);
-        await Assert.That(statement.Expression).IsTypeOf<TupleExpressionSyntax>();
-        await Assert.That(baselines.GetBaseline(statement.Expression)).IsEqualTo(3u);
+        await Assert.That(statement.OpenParenToken.RawKind)
+            .IsEqualTo(0);
+
+        await Assert.That(statement.CloseParenToken.RawKind)
+            .IsEqualTo(0);
+
+        await Assert.That(statement.Expression)
+            .IsTypeOf<TupleExpressionSyntax>();
+
+        await Assert.That(baselines.GetBaseline(statement.Expression))
+            .IsEqualTo(3u);
     }
 }

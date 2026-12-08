@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_three_short_entries_chop_without_expanding_primary_base_arguments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface A { }
@@ -58,7 +59,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_three_entries_in_struct_reconciles_declaration_owned_placement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface A { }
@@ -91,7 +93,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_both_record_kinds_chop_entries_preserving_primary_parameters_and_terminators() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface A { }
@@ -135,7 +138,8 @@ public class HostTests
         ExplicitUniqueAttribute = "Underlying type joins leading colon only"
     )]
     public Task Fix_enum_single_integral_entry_joins_leading_but_not_trailing_colon() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 enum E

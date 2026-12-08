@@ -184,11 +184,7 @@ public class LayoutTests
                     var parenthesized =
                         isA
                             ? 1
-                            : (
-                                isB
-                                    ? 2
-                                    : 0
-                            );
+                            : (isB ? 2 : 0);
                 }
             }
             """
@@ -538,6 +534,61 @@ public class LayoutTests
                 void M(bool b)
                 {
                     var x = b ? 1 : 2;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalExpressionSyntax),
+        typeof(BinaryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_branches_with_multiline_leftmost_binary_operand_move_below_question_and_colon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(bool cond, bool a, bool b, bool c, bool d, bool e, bool f)
+                {
+                    return ↓cond
+                        ? (
+                            a
+                            && b
+                        )
+                            || c
+                        : (
+                            d
+                            && e
+                        )
+                            || f↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool M(bool cond, bool a, bool b, bool c, bool d, bool e, bool f)
+                {
+                    return cond
+                        ?
+                            (
+                                a
+                                && b
+                            )
+                            || c
+                        :
+                            (
+                                d
+                                && e
+                            )
+                            || f;
                 }
             }
             """

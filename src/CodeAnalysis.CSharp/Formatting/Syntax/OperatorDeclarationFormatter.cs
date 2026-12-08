@@ -52,13 +52,28 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         // keeps the header together, and width reductions stay with the header's own steps.
         bool typeStaysMultiline =
             context.WillBeMultiline(node.ReturnType, includeWidth: false);
+
         uint parameterListIndentCount = context.GetBaseline(node.ParameterList);
+
         HeaderPrediction prediction =
             context.PredictHeader(node, GetFirstHeaderToken(node));
 
-        ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, parameterListIndentCount);
+        ReformatStructure(
+            node,
+            context,
+            indentCount,
+            typeStaysMultiline,
+            prediction,
+            parameterListIndentCount
+        );
 
-        if (context.FitsAfterParameterChopping(node.ParameterList, node, GetFirstHeaderToken(node), indentCount)
+        if (
+            context.FitsAfterParameterChopping(
+                node.ParameterList,
+                node,
+                GetFirstHeaderToken(node),
+                indentCount
+            )
         )
         {
             return;
@@ -66,13 +81,33 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
 
         if (context.ReformatHeaderPartsForWidth(node, () => GetHeaderParts(node), indentCount))
         {
-            uint movedListIndentCount = context.GetMovedListIndentCount(GetFirstHeaderToken(node), node.ParameterList.OpenParenToken, indentCount, parameterListIndentCount);
-            ReformatStructure(node, context, indentCount, typeStaysMultiline, prediction, movedListIndentCount);
-        }
+            uint movedListIndentCount =
+                context.GetMovedListIndentCount(
+                    GetFirstHeaderToken(node),
+                    node.ParameterList.OpenParenToken,
+                    indentCount,
+                    parameterListIndentCount
+                );
 
+            ReformatStructure(
+                node,
+                context,
+                indentCount,
+                typeStaysMultiline,
+                prediction,
+                movedListIndentCount
+            );
+        }
     }
 
-    private static void ReformatStructure(OperatorDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline, HeaderPrediction prediction, uint parameterListIndentCount)
+    private static void ReformatStructure(
+        OperatorDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool typeStaysMultiline,
+        HeaderPrediction prediction,
+        uint parameterListIndentCount
+    )
     {
         _ = ReformatHeader(node, context, indentCount, typeStaysMultiline);
 
@@ -87,17 +122,25 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         {
             bool separate =
                 prediction.HeaderPartStaysMultiline
-                || context.HasBreakBetweenDirectParts(node, GetFirstHeaderToken(node), body.GetLastToken())
+                || context.HasBreakBetweenDirectParts(
+                    node,
+                    GetFirstHeaderToken(node),
+                    body.GetLastToken()
+                )
                 || context.IsMaxLineLengthExceeded(body.GetFirstToken(), node);
 
-            _ = context.ReformatBoundaries([node.ParameterList, body], BoundaryLayout.Structural(indentCount, separate));
+            _ = context.ReformatBoundaries(
+                [node.ParameterList, body],
+                BoundaryLayout.Structural(indentCount, separate)
+            );
         }
         else if (node.ExpressionBody is { } expressionBody)
         {
             // An already separated expression belongs to the clause's interior layout.
             // After a multiline signature, a compact clause continues the line where the parameter list starts.
             bool multilineSignature =
-                prediction.SignatureStaysMultiline && context.HasMultilineSignature(node);
+                prediction.SignatureStaysMultiline
+                && context.HasMultilineSignature(node);
 
             bool separate =
                 !context.WillBeMultiline(expressionBody, includeWidth: false)
@@ -106,24 +149,42 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
                     || context.IsMaxLineLengthExceeded(expressionBody.GetFirstToken(), node)
                 );
 
-            _ = context.ReformatBoundaries([node.ParameterList, expressionBody], BoundaryLayout.Structural((multilineSignature ? parameterListIndentCount : indentCount) + 1, separate));
+            _ = context.ReformatBoundaries(
+                [node.ParameterList, expressionBody],
+                BoundaryLayout.Structural(
+                    (
+                        multilineSignature
+                            ? parameterListIndentCount
+                            : indentCount
+                    )
+                    + 1,
+                    separate
+                )
+            );
         }
 
         _ = context.ReformatAttributeSequence(node, indentCount);
-
     }
 
-    private static bool ReformatHeader(OperatorDeclarationSyntax node, FormatContext context, uint indentCount, bool typeStaysMultiline)
+    private static bool ReformatHeader(
+        OperatorDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool typeStaysMultiline
+    )
     {
         bool headerStartChanged = false;
         SyntaxToken firstHeader = GetFirstHeaderToken(node);
 
-        if (node.AttributeLists.Count > 0 && context.IsLeading(firstHeader))
+        if (node.AttributeLists.Count > 0
+            && context.IsLeading(firstHeader)
+        )
         {
             // Declaration-leading trivia belongs to the attributes. Correct a separately
             // placed header token without altering attribute placement or exterior gaps.
             bool leadingChanged =
                 context.ReformatLeadingTrivia(firstHeader, indentCount);
+
             headerStartChanged |= leadingChanged;
         }
 
@@ -131,7 +192,8 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
             [
                 .. node.Modifiers,
                 node.ReturnType,
-                node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.OperatorKeyword
+                node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken()
+                ?? node.OperatorKeyword
             ];
 
         // A specifier's following operator component uses the specifier baseline instead.
@@ -141,7 +203,10 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         }
 
         bool boundariesChanged =
-            context.ReformatBoundaries(parts, BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+            );
 
         bool specifierChanged = false;
 
@@ -163,40 +228,60 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
             }
 
             separated.Add(node.ReturnType);
-            separated.Add(node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.OperatorKeyword);
+
+            separated.Add(
+                node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken()
+                ?? node.OperatorKeyword
+            );
 
             returnTypeChanged =
-                context.ReformatBoundaries(separated, BoundaryLayout.Structural(indentCount + 1, breakRequired: true));
+                context.ReformatBoundaries(
+                    separated,
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: true)
+                );
         }
 
         return headerStartChanged
-                || boundariesChanged
-                || specifierChanged
-                || returnTypeChanged
-        ;
+            || boundariesChanged
+            || specifierChanged
+            || returnTypeChanged;
     }
 
-    private static bool ReformatSpecifiedComponent(OperatorDeclarationSyntax node, FormatContext context, uint indentCount)
+    private static bool ReformatSpecifiedComponent(
+        OperatorDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount
+    )
     {
         ExplicitInterfaceSpecifierSyntax specifier =
-            node.ExplicitInterfaceSpecifier ?? throw new InvalidOperationException();
+            node.ExplicitInterfaceSpecifier
+            ?? throw new InvalidOperationException();
 
         // The specifier's starting line is the operator line or an ordinary continuation line.
         uint specifierIndentCount =
             indentCount
             + (
-                context.OnSameLine(GetFirstHeaderToken(node), specifier.GetFirstToken())
+                context.OnSameLine(
+                    GetFirstHeaderToken(node),
+                    specifier.GetFirstToken()
+                )
                     ? 0u
                     : 1u
             );
 
         bool keywordChanged =
-            context.ReformatBoundaries([specifier, node.OperatorKeyword], BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                [specifier, node.OperatorKeyword],
+                BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false)
+            );
 
         List<SyntaxNodeOrToken> componentParts = [node.OperatorKeyword, .. GetComponentTail(node)];
 
         bool componentChanged =
-            context.ReformatBoundaries(componentParts, BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+            context.ReformatBoundaries(
+                componentParts,
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+            );
 
         return keywordChanged || componentChanged;
     }
@@ -242,14 +327,29 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         return parts;
     }
 
-    private static bool ReformatSemicolonBoundary(OperatorDeclarationSyntax node, FormatContext context, uint indentCount) =>
-
-        context.ReformatBoundary(node.ExpressionBody?.GetLastToken() ?? node.ParameterList.GetLastToken(), node.SemicolonToken, BoundaryLayout.Structural(indentCount, breakRequired: false));
+    private static bool ReformatSemicolonBoundary(
+        OperatorDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount
+    ) =>
+        context.ReformatBoundary(
+            node.ExpressionBody?.GetLastToken()
+            ?? node.ParameterList.GetLastToken(),
+            node.SemicolonToken,
+            BoundaryLayout.Structural(indentCount, breakRequired: false)
+        );
 
     protected override void NormalizeInlineSpacing(OperatorDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(OperatorDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        OperatorDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
@@ -258,7 +358,10 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
             _ when left.Is(node.OperatorToken) => InlineSeparator.None,
             _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
             _ when left.Is(node.CheckedKeyword) => InlineSeparator.Space,
-            _ when left.Is(node.ExplicitInterfaceSpecifier) => InlineSeparator.None,
+
+            _ when left.Is(node.ExplicitInterfaceSpecifier)
+                => InlineSeparator.None,
+
             _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
             _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
             _ when right.Is(node.Body) => InlineSeparator.Space,
@@ -273,17 +376,33 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         FormatContext context
     )
     {
-        if (child.Kind() is SyntaxKind.IdentifierToken or SyntaxKind.ThisKeyword or SyntaxKind.OperatorKeyword
-            && ChildBaselines.GetPrecedingDirectComponent(parent, child).AsNode() is ExplicitInterfaceSpecifierSyntax specifier)
+        if (
+            child.Kind()
+                is SyntaxKind.IdentifierToken
+                or SyntaxKind.ThisKeyword
+                or SyntaxKind.OperatorKeyword
+            && ChildBaselines.GetPrecedingDirectComponent(parent, child)
+                .AsNode()
+                is ExplicitInterfaceSpecifierSyntax specifier
+        )
         {
-            return context.IsLineLeading(child) ? (specifier, 1u) : (specifier.DotToken, 0u);
+            return context.IsLineLeading(child)
+                ? (specifier, 1u)
+                : (specifier.DotToken, 0u);
         }
 
         if (parent.ExplicitInterfaceSpecifier is not null
             && !context.IsLineLeading(child)
-            && (child == parent.CheckedKeyword || child == parent.OperatorToken))
+            && (
+                child == parent.CheckedKeyword
+                || child == parent.OperatorToken
+            )
+        )
         {
-            return (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0);
+            return (
+                ChildBaselines.GetPrecedingDirectComponent(parent, child),
+                0
+            );
         }
 
         if (context.GetAttachedChildBaseline(parent, child) is { } attached)
@@ -299,7 +418,8 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         if (child.IsKind(SyntaxKind.ArrowExpressionClause)
             && context.IsLineLeading(child)
             && DeclarationLayout.GetSignatureList(parent) is { } signatureList
-            && context.HasMultilineSignature(parent))
+            && context.HasMultilineSignature(parent)
+        )
         {
             return (signatureList, 1);
         }
@@ -307,12 +427,18 @@ internal sealed class OperatorDeclarationFormatter : SyntaxFormatter<OperatorDec
         if (child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             return !context.IsLineLeading(child)
-                ? (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u)
+                ? (
+                    ChildBaselines.GetPrecedingDirectComponent(parent, child),
+                    0u
+                )
                 : context.GetDefaultChildBaseline(parent, child);
         }
 
         uint offset =
-            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(
+                context.GetFirstHeaderToken(parent),
+                context.FirstToken(child)
+            )
                 ? 0u
                 : 1u;
 

@@ -8,7 +8,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.SwitchExpression;
 
 public class WidthTests
 {
-
     [Test]
     [TestArea(
         typeof(SwitchExpressionSyntax),
@@ -22,7 +21,8 @@ public class WidthTests
         MaxLineLength = 35
     )]
     public Task Fix_overwidth_compact_switch_chops_single_line_arms_without_blank_lines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """

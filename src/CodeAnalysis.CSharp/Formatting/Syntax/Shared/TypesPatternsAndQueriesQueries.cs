@@ -12,7 +12,11 @@ internal static class TypesPatternsAndQueriesQueries
     {
         for (int index = 0; index < entries.SeparatorCount; index++)
         {
-            _ = context.JoinWhitespaceOnly(entries[index], entries.GetSeparator(index), InlineSeparator.None);
+            _ = context.JoinWhitespaceOnly(
+                entries[index],
+                entries.GetSeparator(index),
+                InlineSeparator.None
+            );
         }
     }
 
@@ -25,7 +29,10 @@ internal static class TypesPatternsAndQueriesQueries
         SyntaxToken first = context.FirstToken(child);
 
         return context.IsLineLeading(child)
-            ? (context.GetLineLeadingToken(context.PreviousToken(first)), 1u)
+            ? (
+                context.GetLineLeadingToken(context.PreviousToken(first)),
+                1u
+            )
             : (context.GetLineLeadingToken(first), 0u);
     }
 

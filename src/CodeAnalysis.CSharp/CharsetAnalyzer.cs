@@ -31,9 +31,16 @@ internal sealed class CharsetAnalyzer : DiagnosticAnalyzer
     {
         foreach (SyntaxTree tree in context.Compilation.SyntaxTrees)
         {
-            string? charset = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree).GetUtf8Charset();
+            string? charset =
+                context.Options
+                    .AnalyzerConfigOptionsProvider
+                    .GetOptions(tree)
+                    .GetUtf8Charset();
 
-            if (charset is null || tree.Encoding is not { } encoding || encoding.Matches(charset))
+            if (charset is null
+                || tree.Encoding is not { } encoding
+                || encoding.Matches(charset)
+            )
             {
                 continue;
             }

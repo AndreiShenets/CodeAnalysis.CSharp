@@ -21,7 +21,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_required_join_precedes_width_and_keeps_fitting_arguments_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -54,7 +55,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_join_that_exceeds_width_delegates_argument_chopping_in_one_fix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

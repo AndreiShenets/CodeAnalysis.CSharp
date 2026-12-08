@@ -70,6 +70,7 @@ public class LayoutTests
                 {
                     System.GC.KeepAlive(this);
                     ;
+
                     return;
                 }
             }
@@ -306,7 +307,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_unary_break_adds_no_blank_line_after_statement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -409,6 +411,64 @@ public class LayoutTests
                     using System.IO.Stream d = s;
 
                     System.GC.KeepAlive(d);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_inserts_blank_line_before_return_statement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x)
+                ↓{
+                    x++;
+                    return x;
+                }↑
+
+                int FirstOnly(int x)
+                {
+                    return x;
+                }
+
+                System.Collections.Generic.IEnumerable<int> Yielding()
+                {
+                    yield return 1;
+                    yield return 2;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x)
+                {
+                    x++;
+
+                    return x;
+                }
+
+                int FirstOnly(int x)
+                {
+                    return x;
+                }
+
+                System.Collections.Generic.IEnumerable<int> Yielding()
+                {
+                    yield return 1;
+                    yield return 2;
                 }
             }
             """

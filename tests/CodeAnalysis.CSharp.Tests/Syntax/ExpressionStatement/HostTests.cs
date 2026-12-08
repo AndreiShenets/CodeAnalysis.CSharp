@@ -19,7 +19,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_top_level_terminator_joins_at_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

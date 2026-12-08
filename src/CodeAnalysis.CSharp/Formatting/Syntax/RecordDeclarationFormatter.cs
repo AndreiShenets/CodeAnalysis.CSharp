@@ -21,9 +21,16 @@ internal sealed class RecordDeclarationFormatter : SyntaxFormatter<RecordDeclara
     internal static RecordDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(RecordDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(RecordDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        RecordDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,

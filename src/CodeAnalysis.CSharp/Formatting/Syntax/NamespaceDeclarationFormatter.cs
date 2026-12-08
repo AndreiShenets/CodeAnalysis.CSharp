@@ -29,9 +29,16 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
     internal static NamespaceDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(NamespaceDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(NamespaceDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        NamespaceDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
@@ -47,7 +54,12 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
     protected override void ReformatLayout(NamespaceDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        _ = context.ReformatBoundary(node.NamespaceKeyword, node.Name, BoundaryLayout.Structural(indent + 1, false));
+
+        _ = context.ReformatBoundary(
+            node.NamespaceKeyword,
+            node.Name,
+            BoundaryLayout.Structural(indent + 1, false)
+        );
 
         List<SyntaxNode> entries = [.. node.Externs, .. node.Usings, .. node.Members];
         bool hasEntries = entries.Count != 0;
@@ -57,15 +69,27 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
         _ = context.ReformatBoundary(
             node.Name,
             node.OpenBraceToken,
-            BoundaryLayout.Structural(indent, hasEntries || headerMultiline || bodyMultiline)
+            BoundaryLayout.Structural(
+                indent,
+                hasEntries || headerMultiline || bodyMultiline
+            )
         );
 
         SyntaxToken previous = node.OpenBraceToken;
 
         if (hasEntries)
         {
-            _ = context.ReformatBoundary(previous, entries[0], BoundaryLayout.BlockStart(indent + 1));
-            _ = context.ReformatBoundaries(entries, BoundaryLayout.Grouped(indent + 1, breakRequired: true));
+            _ = context.ReformatBoundary(
+                previous,
+                entries[0],
+                BoundaryLayout.BlockStart(indent + 1)
+            );
+
+            _ = context.ReformatBoundaries(
+                entries,
+                BoundaryLayout.Grouped(indent + 1, breakRequired: true)
+            );
+
             _ = context.ReformatSectionGaps(entries);
             previous = entries[entries.Count - 1].GetLastToken();
         }
@@ -79,7 +103,11 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
 
         if (node.SemicolonToken.RawKind != 0)
         {
-            _ = context.ReformatBoundary(node.CloseBraceToken, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+            _ = context.ReformatBoundary(
+                node.CloseBraceToken,
+                node.SemicolonToken,
+                BoundaryLayout.Structural(indent, false)
+            );
         }
     }
 
@@ -90,8 +118,14 @@ internal sealed class NamespaceDeclarationFormatter : SyntaxFormatter<NamespaceD
     ) =>
         child.Kind() switch
         {
-            SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken => (parent, 0u),
-            _ when child == parent.Name => (parent, context.IsLineLeading(child) ? 1u : 0u),
+            SyntaxKind.OpenBraceToken
+            or SyntaxKind.CloseBraceToken
+            or SyntaxKind.SemicolonToken
+                => (parent, 0u),
+
+            _ when child == parent.Name
+                => (parent, context.IsLineLeading(child) ? 1u : 0u),
+
             _ => (parent, 1u)
         };
 }

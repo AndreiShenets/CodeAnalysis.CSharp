@@ -22,14 +22,22 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// </code>
 /// namespace Example; with no entries remains unchanged, including its final-newline presence.
 /// </example>
-internal sealed class FileScopedNamespaceDeclarationFormatter : SyntaxFormatter<FileScopedNamespaceDeclarationSyntax>
+internal sealed class FileScopedNamespaceDeclarationFormatter
+    : SyntaxFormatter<FileScopedNamespaceDeclarationSyntax>
 {
     internal static FileScopedNamespaceDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(FileScopedNamespaceDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(FileScopedNamespaceDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        FileScopedNamespaceDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
@@ -41,13 +49,27 @@ internal sealed class FileScopedNamespaceDeclarationFormatter : SyntaxFormatter<
     protected override void ReformatLayout(FileScopedNamespaceDeclarationSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
-        _ = context.ReformatBoundary(node.NamespaceKeyword, node.Name, BoundaryLayout.Structural(indent + 1, false));
-        _ = context.ReformatBoundary(node.Name, node.SemicolonToken, BoundaryLayout.Structural(indent, false));
+
+        _ = context.ReformatBoundary(
+            node.NamespaceKeyword,
+            node.Name,
+            BoundaryLayout.Structural(indent + 1, false)
+        );
+
+        _ = context.ReformatBoundary(
+            node.Name,
+            node.SemicolonToken,
+            BoundaryLayout.Structural(indent, false)
+        );
 
         List<SyntaxNode> entries = [.. node.Externs, .. node.Usings, .. node.Members];
         List<SyntaxNodeOrToken> parts = [node.SemicolonToken, .. entries];
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Grouped(indent, breakRequired: true));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Grouped(indent, breakRequired: true)
+        );
+
         _ = context.ReformatSectionGaps(entries, node.SemicolonToken);
     }
 
@@ -55,5 +77,12 @@ internal sealed class FileScopedNamespaceDeclarationFormatter : SyntaxFormatter<
         FileScopedNamespaceDeclarationSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
-    ) => (parent, child == parent.Name && context.IsLineLeading(child) ? 1u : 0u);
+    ) =>
+        (
+            parent,
+            child == parent.Name
+            && context.IsLineLeading(child)
+                ? 1u
+                : 0u
+        );
 }

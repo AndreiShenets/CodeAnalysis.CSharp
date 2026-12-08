@@ -21,7 +21,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_assignment_split_precedes_lambda_arrow_move_on_embedded_statement_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

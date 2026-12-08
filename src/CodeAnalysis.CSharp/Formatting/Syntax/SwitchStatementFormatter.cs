@@ -72,17 +72,26 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
                 BoundaryLayout.Structural(parenIndent, breakRequired: false)
             );
 
-            bool aligned = leading && context.StartsOneIndentLevelAfter(expressionStart, node.SwitchKeyword);
+            bool aligned =
+                leading
+                && context.StartsOneIndentLevelAfter(expressionStart, node.SwitchKeyword)
+                && context.CanAlignInParenthesizedHeader(node.Expression);
+
             bool closerBreak = !context.OnSameLine(node.Expression, node.CloseParenToken);
 
             _ = context.ReformatBoundary(
                 node.OpenParenToken,
                 node.Expression,
-                BoundaryLayout.Structural(parenIndent + 1, breakRequired: multiline ? !aligned : closerBreak)
+                BoundaryLayout.Structural(
+                    parenIndent + 1,
+                    breakRequired: multiline ? !aligned : closerBreak
+                )
             );
 
             bool close =
-                multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, expressionStart);
+                multiline
+                || closerBreak
+                || !context.OnSameLine(node.OpenParenToken, expressionStart);
 
             _ = context.ReformatBoundary(
                 node.Expression,
@@ -92,12 +101,17 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
         }
         else
         {
-            bool separate = multiline || !context.OnSameLine(node.SwitchKeyword, expressionStart);
+            bool separate =
+                multiline
+                || !context.OnSameLine(node.SwitchKeyword, expressionStart);
 
             _ = context.ReformatBoundary(
                 node.SwitchKeyword,
                 node.Expression,
-                BoundaryLayout.Structural(indent + (separate ? 1u : 0u), breakRequired: multiline)
+                BoundaryLayout.Structural(
+                    indent + (separate ? 1u : 0u),
+                    breakRequired: multiline
+                )
             );
         }
 
@@ -106,8 +120,12 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
         if (hasParens
             && context.OnSameLine(node.SwitchKeyword, node.OpenParenToken)
             && context.OnSameLine(node.OpenParenToken, expressionStart)
-            && !(leading && context.FollowsNarrowLeftPart(expressionStart))
-            && context.IsMaxLineLengthExceeded(node.GetFirstToken()))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(expressionStart)
+            )
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        )
         {
             _ = context.ReformatBoundary(
                 node.OpenParenToken,
@@ -134,7 +152,11 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
             parent.SwitchKeyword,
             parent.OpenParenToken,
             parent.CloseParenToken,
-            child.Kind() is SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
+            child.Kind()
+                is SyntaxKind.OpenBraceToken
+                or SyntaxKind.CloseBraceToken
+                or SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
                 ? (parent, 0u)
                 : context.GetDefaultChildBaseline(parent, child)
         );
@@ -165,8 +187,17 @@ internal sealed class SwitchStatementFormatter : SyntaxFormatter<SwitchStatement
             return;
         }
 
-        _ = context.ReformatBoundary(node.OpenBraceToken, node.Sections[0], BoundaryLayout.BlockStart(indent + 1));
-        _ = context.ReformatBoundaries(node.Sections, BoundaryLayout.BetweenStatements(indent + 1));
+        _ = context.ReformatBoundary(
+            node.OpenBraceToken,
+            node.Sections[0],
+            BoundaryLayout.BlockStart(indent + 1)
+        );
+
+        _ = context.ReformatBoundaries(
+            node.Sections,
+            BoundaryLayout.BetweenStatements(indent + 1)
+        );
+
         _ = context.ReformatSectionGaps(node.Sections);
 
         _ = context.ReformatBoundary(

@@ -50,7 +50,10 @@ internal sealed class CaseSwitchLabelFormatter : SyntaxFormatter<CaseSwitchLabel
     {
         uint indent = context.GetBaseline(node);
         bool multiline = context.WillBeMultiline(node.Value);
-        bool separate = multiline || !context.OnSameLine(node.Keyword, node.Value);
+
+        bool separate =
+            multiline
+            || !context.OnSameLine(node.Keyword, node.Value);
 
         _ = context.ReformatBoundary(
             node.Keyword,

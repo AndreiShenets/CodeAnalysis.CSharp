@@ -58,7 +58,8 @@ public class WidthTests
         MaxLineLength = 36
     )]
     public Task Fix_headers_one_above_limit_break_after_open_paren_without_moving_using_below_await() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
@@ -151,7 +152,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_overwidth_expression_resource_after_guarded_await_expands_header() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -205,7 +207,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_open_paren_with_overwidth_declaration_places_split_declaration_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """

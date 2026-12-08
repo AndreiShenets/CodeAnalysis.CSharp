@@ -19,7 +19,8 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Comment-protected detached list follows the continued explicit-interface identifier baseline without joining"
+        ExplicitUniqueAttribute =
+            "Comment-protected detached list follows the continued explicit-interface identifier baseline without joining"
     )]
     public Task No_diagnostic_for_protected_detached_list_below_continued_explicit_identifier() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -52,10 +53,12 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Attached identifier and list inherit the separated terminal-dot line, not the specifier start"
+        ExplicitUniqueAttribute =
+            "Attached identifier and list inherit the separated terminal-dot line, not the specifier start"
     )]
     public Task Fix_attached_list_follows_identifier_inline_with_separated_terminal_dot() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -104,7 +107,8 @@ public class HostTests
         ExplicitUniqueAttribute = "Attached list follows an identifier separated below an already continued specifier"
     )]
     public Task Fix_continued_explicit_interface_identifier_supplies_attached_list_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -150,10 +154,12 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Explicit operator list follows operator separated below an already continued specifier"
+        ExplicitUniqueAttribute =
+            "Explicit operator list follows operator separated below an already continued specifier"
     )]
     public Task Fix_explicit_operator_parameters_follow_separated_operator_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I<T> where T : I<T>
@@ -199,10 +205,12 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Explicit conversion list follows operator separated below an already continued specifier"
+        ExplicitUniqueAttribute =
+            "Explicit conversion list follows operator separated below an already continued specifier"
     )]
     public Task Fix_explicit_conversion_parameters_follow_separated_operator_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I<T> where T : I<T>
@@ -251,7 +259,8 @@ public class HostTests
         ExplicitUniqueAttribute = "Explicit-interface identifier, not qualifier, supplies the attached-list baseline"
     )]
     public Task Fix_explicit_interface_identifier_supplies_attached_list_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I
@@ -297,7 +306,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_continued_semicolon_only_header_supplies_list_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 abstract class C
@@ -331,7 +341,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_operator_parameters_use_continued_operator_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -370,7 +381,8 @@ public class HostTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_conversion_parameters_use_detached_opener_baseline_without_joining() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -406,7 +418,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_lambda_list_uses_assigned_continuation_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -442,7 +455,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_anonymous_method_list_preserves_preformatted_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -478,7 +492,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_extension_receiver_list_uses_header_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -515,7 +530,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_primary_constructor_parameters_use_type_header_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓(int first,
@@ -568,7 +584,8 @@ public class HostTests
         Trivia = TriviaKind.Literal | TriviaKind.BlockComment
     )]
     public Task Fix_parameter_starts_preserves_preformatted_attributes_and_delegated_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 delegate void D↓(
@@ -588,6 +605,7 @@ public class HostTests
                     [System.Runtime.InteropServices.In]
                     ref
                         int first,
+
                     string second =
                         @"first
 

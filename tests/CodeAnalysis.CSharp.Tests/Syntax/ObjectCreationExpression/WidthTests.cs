@@ -53,7 +53,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_overlong_initializer_moves_below_header_before_arguments_chop() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

@@ -20,9 +20,16 @@ internal sealed class InterfaceDeclarationFormatter : SyntaxFormatter<InterfaceD
     internal static InterfaceDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(InterfaceDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(InterfaceDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        InterfaceDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             // Before the base list and constraint arms, which would space the gap after them.

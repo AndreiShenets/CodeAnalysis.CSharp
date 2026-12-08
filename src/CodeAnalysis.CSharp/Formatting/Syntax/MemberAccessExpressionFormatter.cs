@@ -32,7 +32,10 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     internal static MemberAccessExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(MemberAccessExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     /// <summary>Joins the name to the dot, and moves a break after a <c>!</c> hop prefix before it.</summary>
     protected override void Join(MemberAccessExpressionSyntax node, FormatContext context)
@@ -53,9 +56,16 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
         ExpressionSyntax root = node.GetAccessChainRoot();
         ConnectedAccessChain chain = context.GetAccessChain(root);
         int hop = chain.FindCountedHop(node);
-        uint hopIndent = context.GetBaseline(root) + 1;
-        bool hopBreaks = hop > 0 && chain.WillBreakBefore(hop, includeWidth: true);
-        uint nameIndent = hopBreaks ? hopIndent : context.GetBaseline(node.Name);
+        uint hopIndent = context.GetBaseline(root) + chain.GetHopIndentOffset();
+
+        bool hopBreaks =
+            hop > 0
+            && chain.WillBreakBefore(hop, includeWidth: true);
+
+        uint nameIndent =
+            hopBreaks
+                ? hopIndent
+                : context.GetBaseline(node.Name);
 
         SyntaxToken leading = node.OperatorToken;
 
@@ -82,7 +92,11 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
         );
     }
 
-    protected override bool WillBeMultiline(MemberAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        MemberAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -92,9 +106,22 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     ) =>
         child switch
         {
-            _ when child.Is(parent.OperatorToken) && context.IsLineLeading(child) => (parent.GetAccessChainRoot(), 1u),
-            _ when child.Is(parent.Name) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+            _
+                when
+                    child.Is(parent.OperatorToken)
+                    && context.IsLineLeading(child)
+                => (
+                    parent.GetAccessChainRoot(),
+                    context.GetAccessChain(parent.GetAccessChainRoot())
+                        .GetHopIndentOffset()
+                ),
+
+            _
+                when
+                    child.Is(parent.Name)
+                    && context.IsLineLeading(child)
+                => (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

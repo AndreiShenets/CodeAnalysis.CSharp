@@ -20,7 +20,10 @@ internal sealed class ExpressionColonFormatter : SyntaxFormatter<ExpressionColon
     internal static ExpressionColonFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ExpressionColonSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ExpressionColonSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.Expression, node.ColonToken, InlineSeparator.None);

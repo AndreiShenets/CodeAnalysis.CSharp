@@ -21,7 +21,8 @@ public class LayoutTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_attribute_span_preserves_preformatted_child_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓<[
@@ -131,7 +132,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_single_entry_physical_multiline_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓<T
@@ -159,7 +161,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_owned_gaps_and_whitespace_only_comma_join_before_chopping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓<
@@ -196,7 +199,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_comma_join_removes_the_lists_only_break_and_keeps_it_inline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓<T
@@ -223,7 +227,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_boundary_comments_select_entry_comma_and_closer_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓<  // opener
@@ -268,7 +273,8 @@ public class LayoutTests
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_opener_comment_span_triggers_shape_without_moving_comment_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓< /* opener
@@ -298,7 +304,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_directive_protected_comma_and_adjacent_owned_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C↓<
@@ -343,7 +350,8 @@ public class LayoutTests
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_delegated_variance_comment_break_without_interior_edits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface I↓<in /* delegated

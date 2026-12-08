@@ -49,7 +49,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_type_moves_below_wide_modifiers_and_narrow_modifier_keeps_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .WithMaxLineLength(55)
             .VerifyAsync(

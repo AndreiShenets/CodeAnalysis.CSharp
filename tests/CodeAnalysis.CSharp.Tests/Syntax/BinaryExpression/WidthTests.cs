@@ -51,7 +51,8 @@ public class WidthTests
         MaxLineLength = 28
     )]
     public Task Fix_over_width_chops_whole_unit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """
@@ -99,7 +100,8 @@ public class WidthTests
         MaxLineLength = 24
     )]
     public Task Fix_over_width_chops_whole_unit_of_mixed_kinds() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -181,7 +183,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_unary_break_in_compact_threshold_places_operands_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -226,7 +229,8 @@ public class WidthTests
         MaxLineLength = 34
     )]
     public Task Fix_joinable_operand_break_measures_the_unit_as_joined() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
@@ -253,6 +257,32 @@ public class WidthTests
                     }
 
                     class Base<T> { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_when_single_comparison_exceeds_50_under_max_line_length() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .VerifyAsync(
+                """
+                using System.Text;
+
+                class C
+                {
+                    bool Matches(Encoding encoding, string charset) =>
+                        encoding.CodePage == Encoding.UTF8.CodePage
+                        && (encoding.GetPreamble().Length > 0) == (charset == "utf-8-bom");
                 }
                 """
             );

@@ -77,7 +77,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_whitespace_only_type_parameter_and_receiver_breaks_join() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -109,7 +110,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_realigns_detached_multiline_type_parameters_with_attached_multiline_receiver() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -151,7 +153,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_receiver_opener_joins_extension_keyword() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -184,7 +187,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_protected_receiver_opener_uses_flat_header_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -217,7 +221,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_single_clause_start_through_extension_host() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -249,7 +254,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_three_fitting_clauses_as_one_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -281,7 +287,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_mixed_clause_starts_expand_the_whole_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -314,7 +321,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_section_after_canonical_receiver_uses_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -353,7 +361,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_section_after_detached_lists_uses_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -389,7 +398,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_member_bearing_body_and_inline_post_brace_terminator() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -421,7 +431,8 @@ public class LayoutTests
         Items = ItemCount.Empty
     )]
     public Task Fix_multiline_header_moves_compact_body_and_standalone_terminator_to_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -457,7 +468,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_empty_multiline_body_removes_structural_gaps_without_collapsing_braces() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -490,11 +502,14 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_comment_only_body_places_closer_at_declaration_and_comments_at_member_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions

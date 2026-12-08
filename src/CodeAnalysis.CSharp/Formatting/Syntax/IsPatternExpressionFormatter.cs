@@ -21,11 +21,18 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             Age: &gt; 18
 ///         };
 /// // After:
-///         return person
-///             is {
-///                 Name: "A",
-///                 Age: &gt; 18
-///             };
+///         return person is {
+///             Name: "A",
+///             Age: &gt; 18
+///         };
+/// // Before:
+///         return value is &gt; 0 and &lt; 10 or &gt; 100 and &lt; 200;
+/// // After:
+///         return value
+///             is &gt; 0
+///             and &lt; 10
+///             or &gt; 100
+///             and &lt; 200;
 /// // Before:
 ///         return o is
 ///
@@ -38,7 +45,10 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
     internal static IsPatternExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(IsPatternExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         IsPatternExpressionSyntax node,
@@ -60,7 +70,9 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         uint indentCount = context.GetBaseline(node);
         bool isLeading = !context.OnSameLine(node.Expression, node.IsKeyword);
 
-        bool moveIs = !isLeading && WillMoveIs(node, context, includeWidth: true);
+        bool moveIs =
+            !isLeading
+            && WillMoveIs(node, context, includeWidth: true);
 
         _ = context.ReformatBoundary(
             node.Expression,
@@ -85,24 +97,41 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.Pattern) && !context.IsLineLeading(child) && context.IsLineLeading(parent.IsKeyword)
-            ? (parent.IsKeyword, 0u)
-            : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.Pattern)
+            && !context.IsLineLeading(child)
+                ? (context.GetLineLeadingToken(parent.IsKeyword), 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 
     private const uint PatternTextLimit = 50;
+
+    internal static bool WillMoveIsKeyword(IsPatternExpressionSyntax node, FormatContext context, bool includeWidth) =>
+        !context.OnSameLine(node.Expression, node.IsKeyword)
+        || WillMoveIs(node, context, includeWidth);
 
     private static bool WillMoveIs(IsPatternExpressionSyntax node, FormatContext context, bool includeWidth)
     {
         if (context.WillBeMultiline(node.Pattern, includeWidth))
         {
-            return (
-                    !IsDelimited(node.Pattern)
-                    && !context.WillBeContinuationOnlyMultiline(node.Pattern)
-                )
+            if (TryGetDelimitedOpener(node.Pattern, context, includeWidth, out SyntaxToken opener))
+            {
+                return includeWidth
+                    && context.IsMaxLineLengthExceeded(
+                        node.IsKeyword,
+                        context.Root,
+                        opener,
+                        includeRetainedBoundaryTrivia: true
+                    )
+                    && !context.FollowsNarrowLeftPart(node.IsKeyword);
+            }
+
+            return !context.WillBeContinuationOnlyMultiline(node.Pattern)
                 || !context.FollowsNarrowLeftPart(node.IsKeyword);
         }
 
-        return context.IsSyntaxWidthExceeded(
+        return
+            context.IsSyntaxWidthExceeded(
                 node.Pattern.GetFirstToken(),
                 node.Pattern.GetLastToken(),
                 PatternTextLimit
@@ -114,13 +143,58 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
             );
     }
 
-    private static bool IsDelimited(PatternSyntax pattern)
+    private static bool TryGetDelimitedOpener(
+        PatternSyntax pattern,
+        FormatContext context,
+        bool includeWidth,
+        out SyntaxToken opener
+    )
     {
         while (pattern is UnaryPatternSyntax unary)
         {
             pattern = unary.Pattern;
         }
 
-        return pattern is RecursivePatternSyntax or ListPatternSyntax or ParenthesizedPatternSyntax;
+        switch (pattern)
+        {
+            case ParenthesizedPatternSyntax parenthesized:
+                opener = parenthesized.OpenParenToken;
+
+                return true;
+
+            case ListPatternSyntax list:
+                opener = list.OpenBracketToken;
+
+                return true;
+
+            case RecursivePatternSyntax recursive:
+                if (recursive.PositionalPatternClause is { } positional
+                    && (
+                        recursive.PropertyPatternClause is null
+                        || context.WillBeMultiline(positional, includeWidth)
+                    )
+                )
+                {
+                    opener = positional.OpenParenToken;
+
+                    return true;
+                }
+
+                if (recursive.PropertyPatternClause is { } property)
+                {
+                    opener = property.OpenBraceToken;
+
+                    return true;
+                }
+
+                opener = default;
+
+                return false;
+
+            default:
+                opener = default;
+
+                return false;
+        }
     }
 }

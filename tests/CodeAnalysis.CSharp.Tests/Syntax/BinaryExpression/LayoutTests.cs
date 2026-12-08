@@ -786,4 +786,72 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ParenthesizedExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_parenthesized_grouping_binary_chops_when_closing_three_or_more_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool Check(int x) => x > 0;
+
+                void M(bool flag, int[] items, int index)
+                {
+                    if (flag
+                        && ↓(index == 0 || Check(items[index - 1]))↑
+                    )
+                    {
+                    }
+
+                    if (flag
+                        && (index == 0 || Check(index))
+                    )
+                    {
+                    }
+
+                    if (index == 0 || Check(items[index - 1]))
+                    {
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool Check(int x) => x > 0;
+
+                void M(bool flag, int[] items, int index)
+                {
+                    if (flag
+                        && (
+                            index == 0
+                            || Check(items[index - 1])
+                        )
+                    )
+                    {
+                    }
+
+                    if (flag
+                        && (index == 0 || Check(index))
+                    )
+                    {
+                    }
+
+                    if (index == 0 || Check(items[index - 1]))
+                    {
+                    }
+                }
+            }
+            """
+        );
 }

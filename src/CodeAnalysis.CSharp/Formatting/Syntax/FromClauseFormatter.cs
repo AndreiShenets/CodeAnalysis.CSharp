@@ -50,7 +50,9 @@ internal sealed class FromClauseFormatter : SyntaxFormatter<FromClauseSyntax>
             BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
         );
 
-        bool inBreakRequired = sourceMultiline || context.IsMaxLineLengthExceeded(node.FromKeyword);
+        bool inBreakRequired =
+            sourceMultiline
+            || context.IsMaxLineLengthExceeded(node.FromKeyword);
 
         bool inChanged =
             context.ReformatBoundary(
@@ -63,17 +65,25 @@ internal sealed class FromClauseFormatter : SyntaxFormatter<FromClauseSyntax>
 
         bool sourceBreaks =
             sourceMultiline
-            || (inChanged && inLeading && context.IsMaxLineLengthExceeded(node.InKeyword));
+            || (
+                inChanged
+                && inLeading
+                && context.IsMaxLineLengthExceeded(node.InKeyword)
+            );
 
         _ = context.ReformatBoundary(
             node.InKeyword,
             node.Expression,
-            BoundaryLayout.Structural(indentCount + (inLeading ? 2u : 1u), sourceBreaks)
+            BoundaryLayout.Structural(
+                indentCount + (inLeading ? 2u : 1u),
+                sourceBreaks
+            )
         );
     }
 
     protected override bool WillBeMultiline(FromClauseSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDefault(node, includeWidth) || context.WillBeMultiline(node.Expression, includeWidth);
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillBeMultiline(node.Expression, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         FromClauseSyntax parent,
@@ -82,7 +92,8 @@ internal sealed class FromClauseFormatter : SyntaxFormatter<FromClauseSyntax>
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child == parent.InKeyword && context.IsLineLeading(child)
+            child == parent.InKeyword
+            && context.IsLineLeading(child)
                 ? (parent, 1u)
                 : context.GetQueryClauseChildBaseline(child)
         );

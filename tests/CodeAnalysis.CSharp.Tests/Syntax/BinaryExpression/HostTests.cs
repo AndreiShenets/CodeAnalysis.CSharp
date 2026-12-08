@@ -57,7 +57,8 @@ public class HostTests
         MaxLineLength = 40
     )]
     public Task Fix_over_width_moves_value_below_equals_without_chopping_fitting_unit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -102,7 +103,8 @@ public class HostTests
         MaxLineLength = 20
     )]
     public Task Fix_over_width_after_equals_move_chops_unit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """

@@ -19,24 +19,40 @@ internal static class BinaryExpressionSyntaxExtensions
         private int GetBinaryUnitLevel() =>
             kind switch
             {
-                SyntaxKind.MultiplyExpression or SyntaxKind.DivideExpression or SyntaxKind.ModuloExpression => 1,
-                SyntaxKind.AddExpression or SyntaxKind.SubtractExpression => 2,
+                SyntaxKind.MultiplyExpression
+                or SyntaxKind.DivideExpression
+                or SyntaxKind.ModuloExpression
+                    => 1,
+
+                SyntaxKind.AddExpression
+                or SyntaxKind.SubtractExpression
+                    => 2,
+
                 SyntaxKind.LeftShiftExpression
-                    or SyntaxKind.RightShiftExpression
-                    or SyntaxKind.UnsignedRightShiftExpression
+                or SyntaxKind.RightShiftExpression
+                or SyntaxKind.UnsignedRightShiftExpression
                     => 3,
+
                 SyntaxKind.LessThanExpression
-                    or SyntaxKind.LessThanOrEqualExpression
-                    or SyntaxKind.GreaterThanExpression
-                    or SyntaxKind.GreaterThanOrEqualExpression
-                    or SyntaxKind.IsExpression
-                    or SyntaxKind.AsExpression
+                or SyntaxKind.LessThanOrEqualExpression
+                or SyntaxKind.GreaterThanExpression
+                or SyntaxKind.GreaterThanOrEqualExpression
+                or SyntaxKind.IsExpression
+                or SyntaxKind.AsExpression
                     => 4,
-                SyntaxKind.EqualsExpression or SyntaxKind.NotEqualsExpression => 5,
+
+                SyntaxKind.EqualsExpression
+                or SyntaxKind.NotEqualsExpression
+                    => 5,
+
                 SyntaxKind.BitwiseAndExpression => 6,
                 SyntaxKind.ExclusiveOrExpression => 7,
                 SyntaxKind.BitwiseOrExpression => 8,
-                SyntaxKind.LogicalAndExpression or SyntaxKind.LogicalOrExpression => 9,
+
+                SyntaxKind.LogicalAndExpression
+                or SyntaxKind.LogicalOrExpression
+                    => 9,
+
                 SyntaxKind.CoalesceExpression => 10,
                 _ => 0
             };

@@ -22,7 +22,10 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
     internal static VariableDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(VariableDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(VariableDeclarationSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Variables);
@@ -43,7 +46,11 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
 
             bool breakRequired = part.IsNode && part != node.Variables[0];
 
-            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(indent + 1, breakRequired));
+            _ = context.ReformatBoundary(
+                previous,
+                part,
+                BoundaryLayout.Structural(indent + 1, breakRequired)
+            );
 
             previous = part;
         }
@@ -51,17 +58,24 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         VariableDeclaratorSyntax first = node.Variables[0];
         SyntaxToken typeStart = node.Type.GetFirstToken();
 
-        if (context.IsLeading(node) && CanMoveDeclaratorsForWidth(node, context))
+        if (context.IsLeading(node)
+            && CanMoveDeclaratorsForWidth(node, context)
+        )
         {
             if (context.IsMaxLineLengthExceeded(typeStart))
             {
-                _ = context.ReformatBoundary(node.Type, first, BoundaryLayout.Structural(indent + 1, breakRequired: true));
+                _ = context.ReformatBoundary(
+                    node.Type,
+                    first,
+                    BoundaryLayout.Structural(indent + 1, breakRequired: true)
+                );
             }
         }
     }
 
     protected override bool WillBeMultiline(VariableDeclarationSyntax node, FormatContext context, bool includeWidth) =>
-        node.Variables.Count > 1 || context.IsMultilineByDefault(node, includeWidth);
+        node.Variables.Count > 1
+        || context.IsMultilineByDefault(node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         VariableDeclarationSyntax parent,
@@ -71,7 +85,11 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
         child.IsKind(SyntaxKind.VariableDeclarator)
         && !context.IsLineLeading(child)
         && parent.Parent is { } host
-        && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
+        && host is not (
+            ForStatementSyntax
+            or UsingStatementSyntax
+            or FixedStatementSyntax
+        )
         && parent.GetFirstToken() != context.GetFirstHeaderToken(host)
         && context.IsLineLeading(parent)
             ? (parent, 1u)
@@ -85,7 +103,11 @@ internal sealed class VariableDeclarationFormatter : SyntaxFormatter<VariableDec
 
         if (!context.OnSameLine(type, first)
             || context.WillBeMultiline(type, includeWidth: false)
-            || !context.IsSyntaxWidthExceeded(type.GetFirstToken(), type.GetLastToken(), indentSize)
+            || !context.IsSyntaxWidthExceeded(
+                type.GetFirstToken(),
+                type.GetLastToken(),
+                indentSize
+            )
         )
         {
             return false;

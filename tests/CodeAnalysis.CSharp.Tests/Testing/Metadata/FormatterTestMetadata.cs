@@ -22,9 +22,17 @@ internal static class FormatterTestMetadata
         List<string> errors = [];
         Dictionary<object, List<string>> identities = [];
 
-        foreach (Type testClass in testClasses.Distinct().OrderBy(type => type.FullName, StringComparer.Ordinal))
+        foreach (
+            Type testClass
+            in testClasses.Distinct()
+                .OrderBy(type => type.FullName, StringComparer.Ordinal)
+        )
         {
-            foreach (MethodInfo method in testClass.GetMethods().OrderBy(method => method.Name, StringComparer.Ordinal))
+            foreach (
+                MethodInfo method
+                in testClass.GetMethods()
+                    .OrderBy(method => method.Name, StringComparer.Ordinal)
+            )
             {
                 if (!method.IsDefined(typeof(TestAttribute), inherit: true))
                 {
@@ -95,11 +103,20 @@ internal static class FormatterTestMetadata
             TestContext.Current
             ?? throw new InvalidOperationException("TestArea validation requires a running TUnit test.");
 
-        string name = $"{context.Metadata.TestDetails.Class.ClassType.FullName}.{context.Metadata.TestName}";
+        string name =
+            $"{
+                context.Metadata
+                    .TestDetails
+                    .Class
+                    .ClassType
+                    .FullName
+            }.{context.Metadata.TestName}";
 
         TestAreaAttribute area =
-            context.Metadata.TestDetails
-                .Class.ClassType
+            context.Metadata
+                .TestDetails
+                .Class
+                .ClassType
                 .GetMethod(context.Metadata.TestName, Type.EmptyTypes)
                 ?.GetCustomAttribute<TestAreaAttribute>()
             ?? throw new InvalidOperationException($"Missing TestArea: {name}");

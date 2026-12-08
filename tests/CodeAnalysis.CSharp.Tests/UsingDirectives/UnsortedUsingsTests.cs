@@ -108,27 +108,27 @@ public sealed class UnsortedUsingsTests
                 dotnet_separate_import_directive_groups = true
                 """
         }
-            .VerifyFixAsync(
-                """
-                using Alpha;
+        .VerifyFixAsync(
+            """
+            using Alpha;
 
-                ↓using System;↑
+            ↓using System;↑
 
-                namespace Alpha
-                {
-                    class A;
-                }
-                """,
-                """
-                using System;
-                using Alpha;
+            namespace Alpha
+            {
+                class A;
+            }
+            """,
+            """
+            using System;
+            using Alpha;
 
-                namespace Alpha
-                {
-                    class A;
-                }
-                """
-            );
+            namespace Alpha
+            {
+                class A;
+            }
+            """
+        );
 
     [Test]
     public Task Fix_removes_blank_lines_from_a_sorted_list() =>

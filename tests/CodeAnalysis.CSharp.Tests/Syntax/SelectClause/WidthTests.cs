@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 32
     )]
     public Task Fix_over_width_moves_selection_below_select() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """

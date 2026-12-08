@@ -68,7 +68,11 @@ internal sealed class GroupClauseFormatter : SyntaxFormatter<GroupClauseSyntax>
 
         bool keyStartsBelowBy =
             keyMultiline
-            || (byBreakRequired && context.IsMaxLineLengthExceeded(node.ByKeyword) && keyWillBeMultiline);
+            || (
+                byBreakRequired
+                && context.IsMaxLineLengthExceeded(node.ByKeyword)
+                && keyWillBeMultiline
+            );
 
         _ = context.ReformatBoundary(
             node.ByKeyword,
@@ -89,7 +93,8 @@ internal sealed class GroupClauseFormatter : SyntaxFormatter<GroupClauseSyntax>
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child == parent.ByKeyword && context.IsLineLeading(child)
+            child == parent.ByKeyword
+            && context.IsLineLeading(child)
                 ? (parent, 1u)
                 : context.GetQueryClauseChildBaseline(child)
         );

@@ -62,5 +62,9 @@ internal sealed class QueryContinuationFormatter : SyntaxFormatter<QueryContinua
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child == parent.Body ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child == parent.Body
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

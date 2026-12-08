@@ -3,6 +3,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -22,7 +23,10 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
     internal static BinaryExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(BinaryExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         BinaryExpressionSyntax node,
@@ -86,11 +90,24 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
             return attached;
         }
 
-        if ((child.Is(parent.OperatorToken) || child.Is(parent.Right))
-            && (context.IsLineLeading(child) || (child.IsNode && context.IsLineLeading(parent.OperatorToken)))
+        if (
+            (
+                child.Is(parent.OperatorToken)
+                || child.Is(parent.Right)
+            )
+            && (
+                context.IsLineLeading(child)
+                || (
+                    child.IsNode
+                    && context.IsLineLeading(parent.OperatorToken)
+                )
+            )
         )
         {
-            return (parent, GetOperatorExtraLevel(GetUnitRoot(parent), context));
+            return (
+                parent,
+                GetOperatorExtraLevel(GetUnitRoot(parent), context)
+            );
         }
 
         return context.GetDefaultChildBaseline(parent, child);
@@ -102,7 +119,10 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
     private static BinaryExpressionSyntax GetUnitRoot(BinaryExpressionSyntax node)
     {
-        while (node.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(node))
+        while (
+            node.Parent is BinaryExpressionSyntax parent
+            && parent.IsUnitMember(node)
+        )
         {
             node = parent;
         }
@@ -126,7 +146,10 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
             if (++operators >= ChopOperandLimit
                 || !context.OnSameLine(current.Left, current.OperatorToken)
-                || !context.OnSameLine(current.OperatorToken, current.Right.GetFirstToken())
+                || !context.OnSameLine(
+                    current.OperatorToken,
+                    current.Right.GetFirstToken()
+                )
             )
             {
                 return true;
@@ -134,7 +157,9 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
 
             foreach (ExpressionSyntax operand in new[] { current.Left, current.Right })
             {
-                if (operand is BinaryExpressionSyntax member && current.IsUnitMember(member))
+                if (operand is BinaryExpressionSyntax member
+                    && current.IsUnitMember(member)
+                )
                 {
                     pending.Push(member);
                 }
@@ -148,10 +173,38 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
         SyntaxToken first = node.GetFirstToken();
         SyntaxToken last = node.GetLastToken();
 
-        return context.IsSyntaxWidthExceeded(first, last, ChopTextLimit)
+        return
+            (
+                UsesCompactTextLimit(node, operators)
+                && context.IsSyntaxWidthExceeded(first, last, ChopTextLimit)
+            )
+            || HasCrowdedParenthesizedClosers(node, last)
             || (
                 includeWidth
                 && context.IsMaxLineLengthExceeded(first)
             );
     }
+
+    private static bool HasCrowdedParenthesizedClosers(BinaryExpressionSyntax node, SyntaxToken last) =>
+        node.Parent is ParenthesizedExpressionSyntax
+        && IsGroupingBinary(node)
+        && IsCloserToken(last)
+        && IsCloserToken(last.GetPreviousToken());
+
+    private static bool IsCloserToken(SyntaxToken token) =>
+        token.IsKind(SyntaxKind.CloseParenToken)
+        || token.IsKind(SyntaxKind.CloseBracketToken);
+
+    private static bool UsesCompactTextLimit(BinaryExpressionSyntax node, int operators) =>
+        operators >= 2
+        || IsGroupingBinary(node);
+
+    private static bool IsGroupingBinary(BinaryExpressionSyntax node) =>
+        node.Kind()
+            is SyntaxKind.LogicalAndExpression
+            or SyntaxKind.LogicalOrExpression
+            or SyntaxKind.CoalesceExpression
+            or SyntaxKind.BitwiseOrExpression
+            or SyntaxKind.BitwiseAndExpression
+            or SyntaxKind.ExclusiveOrExpression;
 }

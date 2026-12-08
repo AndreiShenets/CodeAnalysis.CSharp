@@ -21,7 +21,8 @@ public partial class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_overlong_list_expands_while_short_root_list_stays_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -51,7 +52,8 @@ public partial class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_both_overlong_root_lists_expand() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """

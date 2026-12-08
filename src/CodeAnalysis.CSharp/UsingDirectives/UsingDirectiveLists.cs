@@ -18,7 +18,9 @@ internal static class UsingDirectiveLists
 
     /// <summary>Finds the using a diagnostic marks. A lone using can share its span with the whole file.</summary>
     internal static UsingDirectiveSyntax? FindUsing(this SyntaxNode root, TextSpan span) =>
-        root.FindToken(span.Start).Parent?.FirstAncestorOrSelf<UsingDirectiveSyntax>();
+        root.FindToken(span.Start)
+            .Parent
+            ?.FirstAncestorOrSelf<UsingDirectiveSyntax>();
 
     /// <summary>
     /// Finds the first using that is out of order or follows a blank line. A list with a preprocessor directive inside
@@ -26,7 +28,9 @@ internal static class UsingDirectiveLists
     /// </summary>
     internal static UsingDirectiveSyntax? FindFirstUnsorted(this SyntaxList<UsingDirectiveSyntax> usings)
     {
-        if (usings.Count < 2 || HasInnerPreprocessorDirective(usings))
+        if (usings.Count < 2
+            || HasInnerPreprocessorDirective(usings)
+        )
         {
             return null;
         }

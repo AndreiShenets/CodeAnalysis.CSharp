@@ -62,7 +62,10 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
                 node.CloseParenToken,
                 includeWidth: true
             )
-            || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit);
+            || (
+                node.Elements.Count >= 3
+                && context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
+            );
 
         _ = context.ReformatSeparatedList(
             node.OpenParenToken,
@@ -91,7 +94,10 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
             node.CloseParenToken,
             includeWidth
         )
-        || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
+        || (
+            node.Elements.Count >= 3
+            && context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit)
+        )
         || (includeWidth && ExceedsWidth(node, context));
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -102,8 +108,13 @@ internal sealed class TupleTypeFormatter : SyntaxFormatter<TupleTypeSyntax>
         child.Kind() switch
         {
             SyntaxKind.CloseParenToken => (context.GetLineLeadingToken(parent.OpenParenToken), 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken)
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
                 => (context.GetLineLeadingToken(parent.OpenParenToken), 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

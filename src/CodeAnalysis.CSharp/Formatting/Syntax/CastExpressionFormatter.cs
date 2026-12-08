@@ -37,7 +37,10 @@ internal sealed class CastExpressionFormatter : SyntaxFormatter<CastExpressionSy
     internal static CastExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(CastExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         CastExpressionSyntax node,

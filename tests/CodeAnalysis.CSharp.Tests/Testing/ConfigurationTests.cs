@@ -47,9 +47,13 @@ public sealed class ConfigurationTests
 
         (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
 
-        await Assert.That(fileName).IsEqualTo("/0/.editorconfig");
+        await Assert.That(fileName)
+            .IsEqualTo("/0/.editorconfig");
 
-        await Assert.That(content.ToString().ReplaceLineEndings("\n"))
+        await Assert
+            .That(
+                content.ToString().ReplaceLineEndings("\n")
+            )
             .IsEqualTo(
                 """
                 root = true
@@ -74,7 +78,8 @@ public sealed class ConfigurationTests
     public async Task Fixer_updates_and_crlf_match_generated_configuration_and_metadata()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
                 .WithIndentSize(2)
                 .WithIndentSize(8)
                 .WithEndOfLine("crlf")
@@ -86,9 +91,13 @@ public sealed class ConfigurationTests
 
         (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
 
-        await Assert.That(fileName).IsEqualTo("/0/.editorconfig");
+        await Assert.That(fileName)
+            .IsEqualTo("/0/.editorconfig");
 
-        await Assert.That(content.ToString().ReplaceLineEndings("\n"))
+        await Assert
+            .That(
+                content.ToString().ReplaceLineEndings("\n")
+            )
             .IsEqualTo(
                 """
                 root = true
@@ -126,7 +135,8 @@ public sealed class ConfigurationTests
         NotSupportedException? exception =
             await Assert.ThrowsAsync<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptionsAsync(test));
 
-        await Assert.That(exception!.Message).Contains("[Special.cs]");
+        await Assert.That(exception!.Message)
+            .Contains("[Special.cs]");
     }
 
     [Test]
@@ -143,17 +153,21 @@ public sealed class ConfigurationTests
     {
         InvalidOperationException? exception =
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => StructuralHonestyAnalyzer.CreateTest()
-                    .WithMaxLineLength(80)
-                    .VerifyAsync(
-                        """
-                        class C { }
-                        """
-                    )
+                () =>
+                    StructuralHonestyAnalyzer.CreateTest()
+                        .WithMaxLineLength(80)
+                        .VerifyAsync(
+                            """
+                            class C { }
+                            """
+                        )
             );
 
-        await Assert.That(exception!.Message).Contains(nameof(Analyzer_verification_reports_the_test_and_mismatched_setting));
-        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
+        await Assert.That(exception!.Message)
+            .Contains(nameof(Analyzer_verification_reports_the_test_and_mismatched_setting));
+
+        await Assert.That(exception.Message)
+            .Contains(nameof(TestAreaAttribute.MaxLineLength));
     }
 
     [Test]
@@ -161,19 +175,25 @@ public sealed class ConfigurationTests
     {
         InvalidOperationException? exception =
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-                    """
-                    class C { }
-                    """,
-                    """
-                    class C { }
-                    """
-                )
+                () =>
+                    T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                        """
+                        class C { }
+                        """,
+                        """
+                        class C { }
+                        """
+                    )
             );
 
-        await Assert.That(exception!.Message).Contains(nameof(Fixer_verification_reports_missing_metadata));
-        await Assert.That(exception.Message).Contains("TestArea");
-        await Assert.That(exception.Message.ToLowerInvariant()).Contains("missing");
+        await Assert.That(exception!.Message)
+            .Contains(nameof(Fixer_verification_reports_missing_metadata));
+
+        await Assert.That(exception.Message)
+            .Contains("TestArea");
+
+        await Assert.That(exception.Message.ToLowerInvariant())
+            .Contains("missing");
     }
 
     [Test]
@@ -190,16 +210,22 @@ public sealed class ConfigurationTests
     {
         InvalidOperationException? exception =
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => StructuralHonestyAnalyzer.VerifyAsync(
-                    """
-                    class C { }
-                    """
-                )
+                () =>
+                    StructuralHonestyAnalyzer.VerifyAsync(
+                        """
+                        class C { }
+                        """
+                    )
             );
 
-        await Assert.That(exception!.Message).Contains(nameof(Analyzer_verification_reports_an_assertion_kind_mismatch));
-        await Assert.That(exception.Message).Contains(nameof(AssertionKind.Diagnostic));
-        await Assert.That(exception.Message).Contains(nameof(AssertionKind.NoDiagnostic));
+        await Assert.That(exception!.Message)
+            .Contains(nameof(Analyzer_verification_reports_an_assertion_kind_mismatch));
+
+        await Assert.That(exception.Message)
+            .Contains(nameof(AssertionKind.Diagnostic));
+
+        await Assert.That(exception.Message)
+            .Contains(nameof(AssertionKind.NoDiagnostic));
     }
 
     private static TestAreaAttribute CreateArea(AssertionKind assertion) =>

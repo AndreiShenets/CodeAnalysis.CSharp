@@ -19,13 +19,23 @@ internal static class DeclarationLayout
             return false;
         }
 
-        return context.WillBeMultiline(list, includeWidth: false) || context.IsMultilineReturnType(returnType);
+        return context.WillBeMultiline(list, includeWidth: false)
+            || context.IsMultilineReturnType(returnType);
     }
 
     /// <summary>Predicts a header: a header part that stays multiline, and whether the signature stays multiline.</summary>
-    internal static HeaderPrediction PredictHeader(this FormatContext context, SyntaxNode host, SyntaxToken firstHeaderToken) =>
+    internal static HeaderPrediction PredictHeader(
+        this FormatContext context,
+        SyntaxNode host,
+        SyntaxToken firstHeaderToken
+    ) =>
         new(
-            context.HasPartThatWillBeMultiline(host, firstHeaderToken, host.GetLastToken(), includeWidth: false),
+            context.HasPartThatWillBeMultiline(
+                host,
+                firstHeaderToken,
+                host.GetLastToken(),
+                includeWidth: false
+            ),
             context.SignatureStaysMultiline(host)
         );
 
@@ -34,8 +44,15 @@ internal static class DeclarationLayout
     {
         (TypeSyntax? returnType, SyntaxNode? list) = GetSignatureParts(host);
 
-        return (returnType is not null && context.WillBeMultiline(returnType, includeWidth: false))
-            || (list is not null && context.WillBeMultiline(list, includeWidth: false));
+        return
+            (
+                returnType is not null
+                && context.WillBeMultiline(returnType, includeWidth: false)
+            )
+            || (
+                list is not null
+                && context.WillBeMultiline(list, includeWidth: false)
+            );
     }
 
     /// <summary>Returns a host's parameter list, or null for a host without one.</summary>
@@ -43,12 +60,20 @@ internal static class DeclarationLayout
 
     /// <summary>Tests whether a return type, looking through <c>ref</c>, spans lines.</summary>
     internal static bool IsMultilineReturnType(this FormatContext context, TypeSyntax? returnType) =>
-        (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
+        (
+            returnType is RefTypeSyntax refType
+                ? refType.Type
+                : returnType
+        ) is { } type
         && context.WillBeMultiline(type, includeWidth: false);
 
     /// <summary>Tests whether a return type, looking through <c>ref</c>, stays multiline without width steps.</summary>
     internal static bool ReturnTypeStaysMultiline(this FormatContext context, TypeSyntax? returnType) =>
-        (returnType is RefTypeSyntax refType ? refType.Type : returnType) is { } type
+        (
+            returnType is RefTypeSyntax refType
+                ? refType.Type
+                : returnType
+        ) is { } type
         && context.WillBeMultiline(type, includeWidth: false);
 
     /// <summary>
@@ -129,9 +154,12 @@ internal static class DeclarationLayout
     {
         SyntaxNode outermost = GetOutermostTypeWrapper(type);
 
-        return outermost.Parent is VariableDeclarationSyntax declaration && declaration.Type == outermost
-            ? declaration.Variables.FirstOrDefault()?.Initializer
-            : null;
+        return outermost.Parent is VariableDeclarationSyntax declaration
+            && declaration.Type == outermost
+                ? declaration.Variables
+                    .FirstOrDefault()
+                    ?.Initializer
+                : null;
     }
 
     /// <summary>Returns the parameter list after a signature's return type, looking through type wrappers.</summary>
@@ -141,14 +169,34 @@ internal static class DeclarationLayout
 
         return outermost.Parent switch
         {
-            MethodDeclarationSyntax method when method.ReturnType == outermost => method.ParameterList,
-            LocalFunctionStatementSyntax function when function.ReturnType == outermost => function.ParameterList,
-            DelegateDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ParameterList,
-            OperatorDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ParameterList,
-            ConversionOperatorDeclarationSyntax declaration when declaration.Type == outermost
+            MethodDeclarationSyntax method
+                when method.ReturnType == outermost
+                => method.ParameterList,
+
+            LocalFunctionStatementSyntax function
+                when function.ReturnType == outermost
+                => function.ParameterList,
+
+            DelegateDeclarationSyntax declaration
+                when declaration.ReturnType == outermost
                 => declaration.ParameterList,
-            IndexerDeclarationSyntax indexer when indexer.Type == outermost => indexer.ParameterList,
-            ParenthesizedLambdaExpressionSyntax lambda when lambda.ReturnType == outermost => lambda.ParameterList,
+
+            OperatorDeclarationSyntax declaration
+                when declaration.ReturnType == outermost
+                => declaration.ParameterList,
+
+            ConversionOperatorDeclarationSyntax declaration
+                when declaration.Type == outermost
+                => declaration.ParameterList,
+
+            IndexerDeclarationSyntax indexer
+                when indexer.Type == outermost
+                => indexer.ParameterList,
+
+            ParenthesizedLambdaExpressionSyntax lambda
+                when lambda.ReturnType == outermost
+                => lambda.ParameterList,
+
             _ => null
         };
     }
@@ -160,12 +208,26 @@ internal static class DeclarationLayout
 
         return outermost.Parent switch
         {
-            MethodDeclarationSyntax method when method.ReturnType == outermost => method.ExpressionBody,
-            LocalFunctionStatementSyntax function when function.ReturnType == outermost => function.ExpressionBody,
-            OperatorDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ExpressionBody,
-            ConversionOperatorDeclarationSyntax declaration when declaration.Type == outermost
+            MethodDeclarationSyntax method
+                when method.ReturnType == outermost
+                => method.ExpressionBody,
+
+            LocalFunctionStatementSyntax function
+                when function.ReturnType == outermost
+                => function.ExpressionBody,
+
+            OperatorDeclarationSyntax declaration
+                when declaration.ReturnType == outermost
                 => declaration.ExpressionBody,
-            IndexerDeclarationSyntax indexer when indexer.Type == outermost => indexer.ExpressionBody,
+
+            ConversionOperatorDeclarationSyntax declaration
+                when declaration.Type == outermost
+                => declaration.ExpressionBody,
+
+            IndexerDeclarationSyntax indexer
+                when indexer.Type == outermost
+                => indexer.ExpressionBody,
+
             _ => null
         };
     }
@@ -182,7 +244,12 @@ internal static class DeclarationLayout
         bool willBeMultiline
     )
     {
-        if (initializer is null || (!willBeMultiline && !context.PlacesInitializerBelowHeader(node, initializer)))
+        if (initializer is null
+            || (
+                !willBeMultiline
+                && !context.PlacesInitializerBelowHeader(node, initializer)
+            )
+        )
         {
             return false;
         }
@@ -259,7 +326,11 @@ internal static class DeclarationLayout
         );
     }
 
-    private static bool CanSplitAfterEquals(FormatContext context, EqualsValueClauseSyntax clause, SyntaxToken tokenOnLine)
+    private static bool CanSplitAfterEquals(
+        FormatContext context,
+        EqualsValueClauseSyntax clause,
+        SyntaxToken tokenOnLine
+    )
     {
         SyntaxToken equalsToken = clause.EqualsToken;
 
@@ -285,7 +356,8 @@ internal static class DeclarationLayout
     {
         SyntaxNode current = type;
 
-        while (current.Parent is { } parent
+        while (
+            current.Parent is { } parent
             && parent switch
             {
                 QualifiedNameSyntax => true,

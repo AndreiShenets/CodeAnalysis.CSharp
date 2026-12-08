@@ -104,7 +104,8 @@ public class HostTests
         MaxLineLength = 22
     )]
     public Task Fix_chained_assignment_in_expanding_interpolation_continues_targets_one_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """

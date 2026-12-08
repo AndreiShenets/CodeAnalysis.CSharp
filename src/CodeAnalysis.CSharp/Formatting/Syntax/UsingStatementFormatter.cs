@@ -99,7 +99,8 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
 
         bool aligned =
             leading
-            && context.StartsOneIndentLevelAfter(operandStart, lineStart);
+            && context.StartsOneIndentLevelAfter(operandStart, lineStart)
+            && context.CanAlignInParenthesizedHeader(resource);
 
         _ = context.ReformatBoundary(
             node.UsingKeyword,
@@ -122,7 +123,9 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             resource,
@@ -130,7 +133,10 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
             BoundaryLayout.Structural(parenIndent, breakRequired: closerSeparated)
         );
 
-        uint bodyIndent = node.Statement is BlockSyntax or UsingStatementSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax or UsingStatementSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.CloseParenToken,
@@ -140,7 +146,10 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.OpenParenToken)
         )
         {
@@ -171,7 +180,11 @@ internal sealed class UsingStatementFormatter : SyntaxFormatter<UsingStatementSy
             parent.CloseParenToken,
             child.Kind() switch
             {
-                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.UsingStatement => (parent, 0u),
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.UsingStatement
+                    => (parent, 0u),
+
                 SyntaxKind.VariableDeclaration => (parent, context.IsLineLeading(child) ? 1u : 0u),
                 _ => context.GetDefaultChildBaseline(parent, child)
             },

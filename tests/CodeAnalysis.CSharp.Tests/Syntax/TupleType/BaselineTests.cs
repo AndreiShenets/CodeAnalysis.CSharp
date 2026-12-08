@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_elements_and_commas_uses_line_baseline_plus_one_and_closer_line_baseline()
     {
         TupleTypeSyntax[] tuples =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -37,13 +38,35 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(tuples[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(tuples[0].Elements[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuples[0].Elements.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuples[0].Elements[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuples[0].CloseParenToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(tuples[1].Elements[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuples[1].Elements[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuples[1].CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(tuples[0]))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[0].Elements[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[0].Elements.GetSeparator(0)))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[0].Elements[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[0].CloseParenToken))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[1].Elements[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[1].Elements[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuples[1].CloseParenToken))
+            .IsEqualTo(2u);
     }
 }

@@ -53,7 +53,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_overwidth_content_chopping_for_width_expands_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
             .WithMaxLineLength(40)

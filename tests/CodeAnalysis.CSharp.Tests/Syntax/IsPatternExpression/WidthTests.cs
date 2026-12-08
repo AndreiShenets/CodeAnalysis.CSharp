@@ -75,11 +75,50 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 40,
+        MaxLineLength = 35,
         Items = ItemCount.Single
     )]
     public Task Fix_overlong_line_moves_is_with_fitting_pattern_intact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    bool M(string personName)
+                    {
+                        return ↓personName is "Alice"↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    bool M(string personName)
+                    {
+                        return personName
+                            is "Alice";
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_overlong_delimited_pattern_keeps_is_when_opener_fits_and_moves_is_when_opener_exceeds_max_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -88,11 +127,23 @@ public class WidthTests
                     public string Name;
                 }
 
+                class VeryLongPersonTypeName
+                {
+                    public string Name;
+                }
+
                 class C
                 {
-                    bool M(Person person)
+                    bool FitsOpener(Person person)
                     {
-                        return ↓person is { Name: "Alice" }↑;
+                        return person is ↓{ Name: "Alice" }↑;
+                    }
+
+                    bool OverlongOpener(object person)
+                    {
+                        return ↓person is VeryLongPersonTypeName {
+                            Name: "Alice"
+                        }↑;
                     }
                 }
                 """,
@@ -102,12 +153,26 @@ public class WidthTests
                     public string Name;
                 }
 
+                class VeryLongPersonTypeName
+                {
+                    public string Name;
+                }
+
                 class C
                 {
-                    bool M(Person person)
+                    bool FitsOpener(Person person)
+                    {
+                        return person is {
+                            Name: "Alice"
+                        };
+                    }
+
+                    bool OverlongOpener(object person)
                     {
                         return person
-                            is { Name: "Alice" };
+                            is VeryLongPersonTypeName {
+                                Name: "Alice"
+                            };
                     }
                 }
                 """

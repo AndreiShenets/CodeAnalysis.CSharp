@@ -122,71 +122,72 @@ public class LayoutTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_predicted_multiline_expression_expands_interpolation_with_alignment_on_own_line_and_format_before_close_brace() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using System.Linq;
+    public Task
+        Fix_predicted_multiline_expression_expands_interpolation_with_alignment_on_own_line_and_format_before_close_brace() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                """
+                using System.Linq;
 
-            class C
-            {
-                void M(int[] items)
+                class C
                 {
-                    string value =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
+                    void M(int[] items)
+                    {
+                        string value =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
 
-                    string aligned =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10}↑ end";
+                        string aligned =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10}↑ end";
 
-                    string formatted =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
+                        string formatted =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
 
-                    string alignedFormatted =
-                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
+                        string alignedFormatted =
+                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
+                    }
                 }
-            }
-            """,
-            """
-            using System.Linq;
+                """,
+                """
+                using System.Linq;
 
-            class C
-            {
-                void M(int[] items)
+                class C
                 {
-                    string value =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First()
-                        } end";
+                    void M(int[] items)
+                    {
+                        string value =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First()
+                            } end";
 
-                    string aligned =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First(),
-                            10
-                        } end";
+                        string aligned =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First(),
+                                10
+                            } end";
 
-                    string formatted =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First():N0} end";
+                        string formatted =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First():N0} end";
 
-                    string alignedFormatted =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First(),
-                            10:N0} end";
+                        string alignedFormatted =
+                            $"Value {
+                                items.Where(x => x > 0)
+                                    .Select(x => x * 2)
+                                    .OrderBy(x => x)
+                                    .First(),
+                                10:N0} end";
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     [TestArea(

@@ -51,7 +51,8 @@ public class WidthTests
         MaxLineLength = 50
     )]
     public Task Fix_sized_rank_line_one_above_limit_chops_sizes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -95,7 +96,8 @@ public class WidthTests
         MaxLineLength = 51
     )]
     public Task Fix_inline_value_moves_below_equals_before_rank_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(51)
             .VerifyAsync(
                 """

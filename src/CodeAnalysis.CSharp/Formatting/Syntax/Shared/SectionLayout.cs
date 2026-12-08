@@ -36,7 +36,12 @@ internal static class SectionLayout
                     ? previous
                     : preceding;
 
-            if (last.RawKind != 0 && (previous is null || RequiresGap(context, previous, entry)))
+            if (last.RawKind != 0
+                && (
+                    previous is null
+                    || RequiresGap(context, previous, entry)
+                )
+            )
             {
                 changed |= context.EnsureBlankLines(last, entry);
             }
@@ -49,7 +54,7 @@ internal static class SectionLayout
 
     /// <summary>
     /// Places constraint clauses after <paramref name="precedingHeader"/> at <paramref name="sectionIndentCount"/>,
-    /// each on its own line when there are more than two, the header spans lines, or a clause is or will be
+    /// each on its own line when there are more than one, the header spans lines, or a clause is or will be
     /// separated.
     /// </summary>
     internal static bool ReformatConstraintSection(
@@ -66,8 +71,11 @@ internal static class SectionLayout
         }
 
         bool expanded =
-            clauses.Count > 2
-            || context.SpansLines(firstHeaderToken, context.LastToken(precedingHeader))
+            clauses.Count > 1
+            || context.SpansLines(
+                firstHeaderToken,
+                context.LastToken(precedingHeader)
+            )
             || HasSeparatedClause(context, clauses);
 
         List<SyntaxNodeOrToken> parts = [precedingHeader];
@@ -77,7 +85,10 @@ internal static class SectionLayout
             parts.Add(clause);
         }
 
-        return context.ReformatBoundaries(parts, BoundaryLayout.Structural(sectionIndentCount, expanded));
+        return context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Structural(sectionIndentCount, expanded)
+        );
     }
 
     /// <summary>
@@ -108,7 +119,11 @@ internal static class SectionLayout
             context.OnSameLine(firstWhere, lastClauseToken)
             && (
                 context.IsMaxLineLengthExceeded(firstWhere, node)
-                || context.IsSyntaxLineWidthExceeded(node, firstWhere, HeaderWidthLayout.PlacementSyntaxWidthLimit)
+                || context.IsSyntaxWidthExceeded(
+                    firstWhere,
+                    lastClauseToken,
+                    HeaderWidthLayout.PlacementSyntaxWidthLimit
+                )
             );
 
         if (!exceeded)
@@ -123,15 +138,24 @@ internal static class SectionLayout
             parts.Add(clause);
         }
 
-        return context.ReformatBoundaries(parts, BoundaryLayout.Structural(sectionIndentCount, breakRequired: true));
+        return context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Structural(sectionIndentCount, breakRequired: true)
+        );
     }
 
-    private static bool HasSeparatedClause(FormatContext context, SyntaxList<TypeParameterConstraintClauseSyntax> clauses)
+    private static bool HasSeparatedClause(
+        FormatContext context,
+        SyntaxList<TypeParameterConstraintClauseSyntax> clauses
+    )
     {
         foreach (TypeParameterConstraintClauseSyntax clause in clauses)
         {
             if (context.WillBeMultiline(clause)
-                || !context.OnSameLine(context.PreviousToken(clause.WhereKeyword), clause.WhereKeyword)
+                || !context.OnSameLine(
+                    context.PreviousToken(clause.WhereKeyword),
+                    clause.WhereKeyword
+                )
             )
             {
                 return true;
@@ -144,13 +168,23 @@ internal static class SectionLayout
     private static bool RequiresGap(FormatContext context, SyntaxNode previous, SyntaxNode following) =>
         (previous, following) switch
         {
-            (ExternAliasDirectiveSyntax, ExternAliasDirectiveSyntax) => false,
+            (
+                ExternAliasDirectiveSyntax,
+                ExternAliasDirectiveSyntax
+            )
+                => false,
+
             (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
+
             (SwitchSectionSyntax, SwitchSectionSyntax) =>
-                context.StaysMultiline(previous) || context.StaysMultiline(following),
+                context.StaysMultiline(previous)
+                || context.StaysMultiline(following),
+
             (AttributeListSyntax, AttributeListSyntax) => false,
+
             (GlobalStatementSyntax, GlobalStatementSyntax) =>
                 StatementLayout.RequiresGap(context, previous, following),
+
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
                 previous is ClassDeclarationSyntax
                 || following is ClassDeclarationSyntax
@@ -158,6 +192,7 @@ internal static class SectionLayout
                 || StatementLayout.IsUsingLocalDeclaration(following)
                 || context.StaysMultiline(previous)
                 || context.StaysMultiline(following),
+
             _ => true
         };
 }

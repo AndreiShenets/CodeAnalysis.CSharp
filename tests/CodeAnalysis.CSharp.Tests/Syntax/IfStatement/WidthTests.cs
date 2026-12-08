@@ -49,7 +49,8 @@ public class WidthTests
         MaxLineLength = 28
     )]
     public Task Fix_overlong_else_if_condition_breaks_after_open_paren_and_before_close_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

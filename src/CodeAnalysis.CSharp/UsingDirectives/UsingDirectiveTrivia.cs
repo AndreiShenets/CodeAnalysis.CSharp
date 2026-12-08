@@ -30,7 +30,12 @@ internal static class UsingDirectiveTrivia
 
         foreach (SyntaxTrivia trivia in directive.GetLeadingTrivia())
         {
-            if (trivia.IsDirective || (trivia.IsKind(SyntaxKind.EndOfLineTrivia) && isLineBlank))
+            if (trivia.IsDirective
+                || (
+                    trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                    && isLineBlank
+                )
+            )
             {
                 start = trivia.FullSpan.End;
                 lineStart = start;

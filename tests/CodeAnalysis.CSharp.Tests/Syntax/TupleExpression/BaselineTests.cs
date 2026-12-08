@@ -27,12 +27,25 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(tuple)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuple.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuple.Arguments[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuple.Arguments.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuple.Arguments[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuple.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(tuple))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(tuple.OpenParenToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(tuple.Arguments[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuple.Arguments.GetSeparator(0)))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(tuple.Arguments[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuple.CloseParenToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -56,9 +69,17 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(tuple)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(tuple.Arguments[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuple.Arguments[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(tuple.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(tuple))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(tuple.Arguments[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(tuple.Arguments[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(tuple.CloseParenToken))
+            .IsEqualTo(2u);
     }
 }

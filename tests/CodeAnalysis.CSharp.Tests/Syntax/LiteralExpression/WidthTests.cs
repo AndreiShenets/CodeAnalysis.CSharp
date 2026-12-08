@@ -48,7 +48,8 @@ public class WidthTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_shift_right_accepts_content_line_becoming_overwidth() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """"

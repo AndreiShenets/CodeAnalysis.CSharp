@@ -98,7 +98,10 @@ internal sealed class GapTable
     internal int IndexOf(SyntaxToken token) =>
         _indexes.TryGetValue(token, out int index)
             ? index
-            : throw new ArgumentException("The token does not belong to the formatted tree.", nameof(token));
+            : throw new ArgumentException(
+                "The token does not belong to the formatted tree.",
+                nameof(token)
+            );
 
     internal bool TryGetIndex(SyntaxToken token, out int index) => _indexes.TryGetValue(token, out index);
 
@@ -111,9 +114,11 @@ internal sealed class GapTable
         TextSpan span = node.FullSpan;
         int end = span.End;
 
-        for (int index = FindFirstStartingAtOrAfter(span.Start);
+        for (
+            int index = FindFirstStartingAtOrAfter(span.Start);
             index < _entries.Length && _ends[index] <= end;
-            index++)
+            index++
+        )
         {
             if (!_entries[index].Token.Span.IsEmpty)
             {
@@ -131,9 +136,11 @@ internal sealed class GapTable
         TextSpan span = node.FullSpan;
         int start = span.Start;
 
-        for (int index = FindFirstEndingAfter(span.End) - 1;
+        for (
+            int index = FindFirstEndingAfter(span.End) - 1;
             index >= 0 && _starts[index] >= start;
-            index--)
+            index--
+        )
         {
             if (!_entries[index].Token.Span.IsEmpty)
             {
@@ -197,7 +204,9 @@ internal sealed class GapTable
     /// have none.
     /// </summary>
     internal SyntaxTriviaList GetGapTrailing(int gapIndex) =>
-        _entries[gapIndex].TrailingOwner is int owner and >= 0 ? _entries[owner].Trailing : default;
+        _entries[gapIndex].TrailingOwner is int owner and >= 0
+            ? _entries[owner].Trailing
+            : default;
 
     /// <summary>
     /// Returns the token whose trailing trivia is the trailing side of gap <paramref name="gapIndex"/>, or -1 when
@@ -223,9 +232,13 @@ internal sealed class GapTable
     }
 
     /// <summary>Tests whether gap <paramref name="gapIndex"/> is the empty gap of a zero-width token.</summary>
-    internal bool IsEmptyGap(int gapIndex) => _entries[gapIndex].Token.FullSpan.IsEmpty && gapIndex + 1 < _entries.Length;
+    internal bool IsEmptyGap(int gapIndex) =>
+        _entries[gapIndex].Token.FullSpan.IsEmpty
+        && gapIndex + 1 < _entries.Length;
 
-    internal string GetTokenText(int tokenIndex) => _entries[tokenIndex].TokenText ?? _entries[tokenIndex].Token.Text;
+    internal string GetTokenText(int tokenIndex) =>
+        _entries[tokenIndex].TokenText
+        ?? _entries[tokenIndex].Token.Text;
 
     internal bool GapHasBreak(int gapIndex) => _entries[gapIndex].GapBreak;
 
@@ -245,7 +258,9 @@ internal sealed class GapTable
     }
 
     /// <summary>Tests whether a node is kept as written with its whole subtree.</summary>
-    internal bool IsFrozenNode(SyntaxNode node) => _frozenNodes is not null && _frozenNodes.Contains(node);
+    internal bool IsFrozenNode(SyntaxNode node) =>
+        _frozenNodes is not null
+        && _frozenNodes.Contains(node);
 
     internal bool IsFrozenGap(int gapIndex) => _entries[gapIndex].FrozenGap;
 
@@ -255,14 +270,17 @@ internal sealed class GapTable
     /// Replaces both sides of a gap. Frozen gaps ignore writes. Returns true when either side's text changed.
     /// </summary>
     internal bool WriteGap(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
-        !IsFrozenGap(gapIndex) && !IsEmptyGap(gapIndex) && WriteGapCore(gapIndex, trailing, leading);
+        !IsFrozenGap(gapIndex)
+        && !IsEmptyGap(gapIndex)
+        && WriteGapCore(gapIndex, trailing, leading);
 
     /// <summary>
     /// Replaces both sides of a frozen gap with trivia that keeps its suppressed part verbatim: only the active
     /// trivia after a <c>#pragma warning restore</c>, or the line endings around the region, differ.
     /// </summary>
     internal bool WriteFrozenBoundary(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading) =>
-        !IsEmptyGap(gapIndex) && WriteGapCore(gapIndex, trailing, leading);
+        !IsEmptyGap(gapIndex)
+        && WriteGapCore(gapIndex, trailing, leading);
 
     private bool WriteGapCore(int gapIndex, SyntaxTriviaList trailing, SyntaxTriviaList leading)
     {
@@ -272,7 +290,9 @@ internal sealed class GapTable
         SyntaxTriviaList oldTrailing = GetGapTrailing(gapIndex);
         SyntaxTriviaList oldLeading = gap.Leading;
 
-        if (owner >= 0 && !SameText(_entries[owner].Trailing, trailing))
+        if (owner >= 0
+            && !SameText(_entries[owner].Trailing, trailing)
+        )
         {
             _entries[owner].Trailing = trailing;
             changed = true;
@@ -297,13 +317,29 @@ internal sealed class GapTable
     /// <summary>Overrides a token's text, as raw-string indentation does. Frozen tokens ignore writes.</summary>
     internal bool WriteTokenText(int tokenIndex, string text)
     {
-        if (IsFrozenToken(tokenIndex) || GetTokenText(tokenIndex) == text)
+        if (IsFrozenToken(tokenIndex)
+            || GetTokenText(tokenIndex) == text
+        )
         {
             return false;
         }
 
-        _undo?.Add(new UndoEntry(tokenIndex, IsToken: true, default, default, _entries[tokenIndex].TokenText));
-        SetTokenText(tokenIndex, text == _entries[tokenIndex].Token.Text ? null : text);
+        _undo?.Add(
+            new UndoEntry(
+                tokenIndex,
+                IsToken: true,
+                default,
+                default,
+                _entries[tokenIndex].TokenText
+            )
+        );
+
+        SetTokenText(
+            tokenIndex,
+            text == _entries[tokenIndex].Token.Text
+                ? null
+                : text
+        );
 
         return true;
     }
@@ -481,14 +517,29 @@ internal sealed class GapTable
             ref Entry entry = ref _entries[index];
             SyntaxToken token = entry.Token;
             int owner = entry.TrailingOwner;
-            SyntaxTriviaList originalTrailing = owner >= 0 ? _entries[owner].Token.TrailingTrivia : default;
 
-            if (!SameText(originalTrailing, GetGapTrailing(index)) || !SameText(token.LeadingTrivia, entry.Leading))
+            SyntaxTriviaList originalTrailing =
+                owner >= 0
+                    ? _entries[owner].Token.TrailingTrivia
+                    : default;
+
+            if (!SameText(originalTrailing, GetGapTrailing(index))
+                || !SameText(token.LeadingTrivia, entry.Leading)
+            )
             {
-                int start = owner >= 0 ? _entries[owner].Token.Span.End : token.FullSpan.Start;
+                int start =
+                    owner >= 0
+                        ? _entries[owner].Token.Span.End
+                        : token.FullSpan.Start;
+
                 string text = GetGapTrailing(index).ToFullString() + entry.Leading.ToFullString();
 
-                changes.Add(new TextChange(TextSpan.FromBounds(start, token.SpanStart), text));
+                changes.Add(
+                    new TextChange(
+                        TextSpan.FromBounds(start, token.SpanStart),
+                        text
+                    )
+                );
             }
 
             if (entry.TokenText is { } tokenText)
@@ -514,7 +565,13 @@ internal sealed class GapTable
         return false;
     }
 
-    internal static bool IsLineBreak(char character) => character is '\r' or '\n' or '\u0085' or '\u2028' or '\u2029';
+    internal static bool IsLineBreak(char character) =>
+        character
+            is '\r'
+            or '\n'
+            or '\u0085'
+            or '\u2028'
+            or '\u2029';
 
     /// <summary>Tests whether a trivia's text contains a line break, including a directive's own terminator.</summary>
     internal static bool ContainsLineBreak(SyntaxTrivia trivia) =>
@@ -553,7 +610,11 @@ internal sealed class GapTable
         }
 
         return left.FullSpan.Length == right.FullSpan.Length
-            && string.Equals(left.ToFullString(), right.ToFullString(), StringComparison.Ordinal);
+            && string.Equals(
+                left.ToFullString(),
+                right.ToFullString(),
+                StringComparison.Ordinal
+            );
     }
 
     /// <summary>Collects the tokens in order with their original trivia and token breaks.</summary>

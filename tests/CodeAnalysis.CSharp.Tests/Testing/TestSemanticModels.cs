@@ -20,7 +20,8 @@ internal static class TestSemanticModels
 
     /// <summary>Returns the semantic model of a tree compiled alone against the .NET 11 reference assemblies.</summary>
     internal static SemanticModel Create(SyntaxTree tree) =>
-        CSharpCompilation.Create(
+        CSharpCompilation
+            .Create(
                 "Test",
                 [tree],
                 References.Value,

@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task Separated_hops_use_chain_start_level_plus_one_and_separated_name_keeps_its_dot_level()
     {
         MemberAccessExpressionSyntax[] accesses =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -40,11 +41,22 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(filterBy.OperatorToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(orderBy.OperatorToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(thenBy.OperatorToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(name.OperatorToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(name.Name)).IsEqualTo(4u);
+        await Assert
+            .That(baselines.GetBaseline(filterBy.OperatorToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(orderBy.OperatorToken))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(thenBy.OperatorToken))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(name.OperatorToken))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(name.Name))
+            .IsEqualTo(4u);
     }
 
     [Test]
@@ -66,6 +78,7 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(access.OperatorToken)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(access.OperatorToken))
+            .IsEqualTo(3u);
     }
 }

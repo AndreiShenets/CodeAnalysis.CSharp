@@ -30,8 +30,11 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(with)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(with.Initializer)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(with))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(with.Initializer))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -58,9 +61,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(with)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(with.WithKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(with.Initializer)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(with))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(with.WithKeyword))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(with.Initializer))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -89,8 +97,13 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(with)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(with.WithKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(with.Initializer)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(with))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(with.WithKeyword))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(with.Initializer))
+            .IsEqualTo(3u);
     }
 }

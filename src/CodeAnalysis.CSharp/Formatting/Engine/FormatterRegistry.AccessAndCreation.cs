@@ -8,6 +8,7 @@ internal static partial class FormatterRegistry
 {
     static partial void RegisterAccessAndCreation(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
     {
+#pragma warning disable ASCA0001
         registrations.Add((InvocationExpressionFormatter.Instance, [SyntaxKind.InvocationExpression]));
         registrations.Add((ArgumentListFormatter.Instance, [SyntaxKind.ArgumentList]));
         registrations.Add((ArgumentFormatter.Instance, [SyntaxKind.Argument]));
@@ -62,5 +63,6 @@ internal static partial class FormatterRegistry
         registrations.Add((EqualsValueClauseFormatter.Instance, [SyntaxKind.EqualsValueClause]));
         registrations.Add((VariableDeclarationFormatter.Instance, [SyntaxKind.VariableDeclaration]));
         registrations.Add((VariableDeclaratorFormatter.Instance, [SyntaxKind.VariableDeclarator]));
+#pragma warning restore ASCA0001
     }
 }

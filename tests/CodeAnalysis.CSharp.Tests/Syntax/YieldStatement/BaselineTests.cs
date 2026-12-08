@@ -33,11 +33,27 @@ public class BaselineTests
         YieldStatementSyntax yieldReturn = (YieldStatementSyntax)method.Body!.Statements[0];
         YieldStatementSyntax yieldBreak = (YieldStatementSyntax)method.Body!.Statements[1];
 
-        await Assert.That(baselines.GetBaseline(yieldReturn)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(yieldReturn.ReturnOrBreakKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(yieldReturn.Expression!)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(yieldReturn.SemicolonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(yieldBreak.ReturnOrBreakKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(yieldBreak.SemicolonToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(yieldReturn))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(yieldReturn.ReturnOrBreakKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(yieldReturn.Expression!))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(yieldReturn.SemicolonToken))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(yieldBreak.ReturnOrBreakKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(yieldBreak.SemicolonToken))
+            .IsEqualTo(2u);
     }
 }

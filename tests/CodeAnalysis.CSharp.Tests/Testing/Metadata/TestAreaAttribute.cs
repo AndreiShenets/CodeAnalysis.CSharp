@@ -5,16 +5,74 @@ using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
-public enum AssertionKind { Unspecified, NoDiagnostic, Fix, Diagnostic }
-public enum Trigger { Unspecified, None, Multiline, JoinableBreak, OverWidth, ChildExpansion, LineEndingMismatch, CompactExpansionThreshold, EntryCount, MissingWhitespace, ExcessWhitespace }
-public enum Layout { Unspecified, SingleLine, Multiline }
-public enum ExpectedAction { Unspecified, NoAction, Normalize, Expand }
-public enum WidthPosition { Unspecified, NotRelevant, Below, At, Above }
+public enum AssertionKind
+{
+    Unspecified,
+    NoDiagnostic,
+    Fix,
+    Diagnostic
+}
+
+public enum Trigger
+{
+    Unspecified,
+    None,
+    Multiline,
+    JoinableBreak,
+    OverWidth,
+    ChildExpansion,
+    LineEndingMismatch,
+    CompactExpansionThreshold,
+    EntryCount,
+    MissingWhitespace,
+    ExcessWhitespace
+}
+
+public enum Layout
+{
+    Unspecified,
+    SingleLine,
+    Multiline
+}
+
+public enum ExpectedAction
+{
+    Unspecified,
+    NoAction,
+    Normalize,
+    Expand
+}
+
+public enum WidthPosition
+{
+    Unspecified,
+    NotRelevant,
+    Below,
+    At,
+    Above
+}
+
 #pragma warning disable CA1720 // 'Single' denotes item cardinality, not System.Single
-public enum ItemCount { Unspecified, Empty, Single, Multiple }
+
+public enum ItemCount
+{
+    Unspecified,
+    Empty,
+    Single,
+    Multiple
+}
+
 #pragma warning restore CA1720
+
 public enum Indentation { Space, Tab }
-public enum LineEnding { Infer, Lf, CrLf, Cr }
+
+public enum LineEnding
+{
+    Infer,
+    Lf,
+    CrLf,
+    Cr
+}
 
 [Flags]
 public enum TriviaKind
@@ -29,11 +87,46 @@ public enum TriviaKind
     Literal = 64
 }
 
-public enum Gap { Unspecified, NoBlankLines, SingleBlankLine, MultipleBlankLines, WhitespaceOnlyLines }
-public enum InputLineEnding { Unspecified, None, Lf, CrLf, Cr, Mixed }
-public enum FinalNewline { Unspecified, Absent, Present }
-public enum ConditionalBranch { Unspecified, First, Alternative }
-public enum SettingsInput { Default, InvalidEndOfLine, InvalidIndentStyle, InvalidNumeric }
+public enum Gap
+{
+    Unspecified,
+    NoBlankLines,
+    SingleBlankLine,
+    MultipleBlankLines,
+    WhitespaceOnlyLines
+}
+
+public enum InputLineEnding
+{
+    Unspecified,
+    None,
+    Lf,
+    CrLf,
+    Cr,
+    Mixed
+}
+
+public enum FinalNewline
+{
+    Unspecified,
+    Absent,
+    Present
+}
+
+public enum ConditionalBranch
+{
+    Unspecified,
+    First,
+    Alternative
+}
+
+public enum SettingsInput
+{
+    Default,
+    InvalidEndOfLine,
+    InvalidIndentStyle,
+    InvalidNumeric
+}
 
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class TestAreaAttribute(
@@ -44,7 +137,8 @@ public sealed class TestAreaAttribute(
     Layout initialLayout,
     ExpectedAction action,
     WidthPosition widthPosition
-) : Attribute
+)
+    : Attribute
 {
     private const TriviaKind KnownTrivia =
         TriviaKind.LineComment
@@ -150,10 +244,33 @@ public sealed class TestAreaAttribute(
             throw new InvalidOperationException($"Test '{testName}' has invalid TestArea metadata.");
         }
 
-        ValidateValue(testName, nameof(Assertion), Assertion, assertion);
-        ValidateValue(testName, nameof(MaxLineLength), MaxLineLength, actual.MaxLineLength);
-        ValidateValue(testName, nameof(IndentStyle), IndentStyle, (Indentation)actual.IndentStyle);
-        ValidateValue(testName, nameof(IndentSize), IndentSize, actual.IndentSize);
+        ValidateValue(
+            testName,
+            nameof(Assertion),
+            Assertion,
+            assertion
+        );
+
+        ValidateValue(
+            testName,
+            nameof(MaxLineLength),
+            MaxLineLength,
+            actual.MaxLineLength
+        );
+
+        ValidateValue(
+            testName,
+            nameof(IndentStyle),
+            IndentStyle,
+            (Indentation)actual.IndentStyle
+        );
+
+        ValidateValue(
+            testName,
+            nameof(IndentSize),
+            IndentSize,
+            actual.IndentSize
+        );
 
         EndOfLine declaredLineEnding =
             EndOfLine switch
@@ -165,7 +282,12 @@ public sealed class TestAreaAttribute(
                 _ => throw new InvalidOperationException($"Test '{testName}' has invalid {nameof(EndOfLine)} metadata.")
             };
 
-        ValidateValue(testName, nameof(EndOfLine), declaredLineEnding, actual.LineEnding);
+        ValidateValue(
+            testName,
+            nameof(EndOfLine),
+            declaredLineEnding,
+            actual.LineEnding
+        );
     }
 
     private static void ValidateValue<TValue>(string testName, string property, TValue declared, TValue actual)
@@ -173,7 +295,9 @@ public sealed class TestAreaAttribute(
         if (!EqualityComparer<TValue>.Default.Equals(declared, actual))
         {
             throw new InvalidOperationException(
-                $"Test '{testName}' has mismatched {property}: declared {DescribeValue(declared)}, actual {DescribeValue(actual)}."
+                $"Test '{testName}' has mismatched {property}: declared {
+                    DescribeValue(declared)
+                }, actual {DescribeValue(actual)}."
             );
         }
     }

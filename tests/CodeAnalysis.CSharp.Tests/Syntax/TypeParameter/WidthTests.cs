@@ -21,14 +21,15 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_entry_line_one_above_width_splits_exterior_before_attribute_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C<
-                    ↓[A(nameof(System.String))] T↑,
+                class C↓<
+                    [A(nameof(System.String))] T,
                     U
-                >
+                >↑
                 { }
 
                 class AAttribute
@@ -44,6 +45,7 @@ public class WidthTests
                 class C<
                     [A(nameof(System.String))]
                     T,
+
                     U
                 >
                 { }
@@ -55,6 +57,49 @@ public class WidthTests
                         string value
                     )
                     { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_entry_line_over_50_splits_attribute_and_adds_blank_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .VerifyAsync(
+                """
+                class C↓<
+                    TFirst,
+                    [A("Long enough to exceed 50 columns in total")] TSecond
+                >↑
+                { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value) { }
+                }
+                """,
+                """
+                class C<
+                    TFirst,
+
+                    [A("Long enough to exceed 50 columns in total")]
+                    TSecond
+                >
+                { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value) { }
                 }
                 """
             );
@@ -106,7 +151,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_inline_entry_leaves_following_parameter_width_to_parameter_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

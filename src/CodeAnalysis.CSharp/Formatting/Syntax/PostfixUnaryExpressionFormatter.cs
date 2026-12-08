@@ -35,7 +35,10 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
     internal static PostfixUnaryExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(PostfixUnaryExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         PostfixUnaryExpressionSyntax node,
@@ -68,7 +71,11 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
         }
     }
 
-    protected override bool WillBeMultiline(PostfixUnaryExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PostfixUnaryExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         (
             StartsAccessChainHop(node)
                 ? context.IsMultilineByDefault(node, includeWidth)
@@ -87,9 +94,16 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
             return attached;
         }
 
-        return child.IsKind(SyntaxKind.ExclamationToken) && context.IsLineLeading(child) && StartsAccessChainHop(parent)
-            ? (parent.GetAccessChainRoot(), 1u)
-            : context.GetDefaultChildBaseline(parent, child);
+        return
+            child.IsKind(SyntaxKind.ExclamationToken)
+            && context.IsLineLeading(child)
+            && StartsAccessChainHop(parent)
+                ? (
+                    parent.GetAccessChainRoot(),
+                    context.GetAccessChain(parent.GetAccessChainRoot())
+                        .GetHopIndentOffset()
+                )
+                : context.GetDefaultChildBaseline(parent, child);
     }
 
     private static bool StartsAccessChainHop(PostfixUnaryExpressionSyntax node) =>

@@ -41,7 +41,8 @@ public class WidthTests
         MaxLineLength = 32
     )]
     public Task Fix_lone_equals_joins_even_when_the_joined_header_exceeds_maximum_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """

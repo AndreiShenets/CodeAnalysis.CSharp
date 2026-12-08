@@ -433,7 +433,8 @@ public class LayoutTests
         IndentSize = 2
     )]
     public Task Fix_multiline_condition_not_aligned_one_level_in_starts_after_open_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -602,7 +603,8 @@ public class LayoutTests
             {
                 void M()
                 {
-                    if ("""
+                    if (
+                        """
                         a
                         """
                         == "a"
@@ -616,5 +618,124 @@ public class LayoutTests
                 }
             }
             """"
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BinaryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_breaks_after_if_opener_for_binary_with_multiline_leftmost_operand() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b, bool c)
+                {
+                    ↓if ((
+                        a
+                        || b
+                    )
+                        && c
+                    )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b, bool c)
+                {
+                    if (
+                        (
+                            a
+                            || b
+                        )
+                        && c
+                    )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_breaks_after_if_opener_for_multiline_delimited_conditions() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool TryGet(int a, out int b)
+                {
+                    b = a;
+
+                    return true;
+                }
+
+                void M(int value)
+                {
+                    ↓if (TryGet(
+                        value,
+                        out int found
+                    )
+                    )
+                    { }↑
+
+                    ↓if (value is not (
+                        1
+                        or 2
+                    )
+                    )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool TryGet(int a, out int b)
+                {
+                    b = a;
+
+                    return true;
+                }
+
+                void M(int value)
+                {
+                    if (
+                        TryGet(
+                            value,
+                            out int found
+                        )
+                    )
+                    { }
+
+                    if (
+                        value is not (
+                            1
+                            or 2
+                        )
+                    )
+                    { }
+                }
+            }
+            """
         );
 }

@@ -34,7 +34,12 @@ internal sealed class UsingDirectiveComparer : IComparer<UsingDirectiveSyntax>
 
         difference = IsSystem(yParts).CompareTo(IsSystem(xParts));
 
-        for (int index = 0; difference == 0 && index < Math.Min(xParts.Length, yParts.Length); index++)
+        for (
+            int index = 0;
+            difference == 0
+            && index < Math.Min(xParts.Length, yParts.Length);
+            index++
+        )
         {
             difference = CompareText(xParts[index], yParts[index]);
         }

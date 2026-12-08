@@ -21,7 +21,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Clause-owned interiors; parent section placement is established"
     )]
     public Task Fix_multiline_clause_moves_colon_and_chops_constraints() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -53,7 +54,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_leading_colon_joins_first_constraint_across_structural_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -85,7 +87,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_trailing_colon_moves_before_joining_the_first_constraint() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -115,7 +118,8 @@ public class LayoutTests
         Gaps = Gap.WhitespaceOnlyLines
     )]
     public Task Fix_owned_gaps_and_detached_commas_preserves_the_authored_name_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -160,7 +164,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_guarded_parts_and_commas_share_one_flat_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -231,10 +236,13 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment
+        Trivia =
+            TriviaKind.MultilineComment
+            | TriviaKind.BlockComment
     )]
     public Task Fix_multiline_boundary_comments_trigger_shape_without_moving_their_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -278,7 +286,8 @@ public class LayoutTests
         Branch = ConditionalBranch.First
     )]
     public Task Fix_directive_guarded_colon_and_commas_preserves_disabled_text() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -385,7 +394,9 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment
+        Trivia =
+            TriviaKind.Documentation
+            | TriviaKind.MultilineComment
     )]
     public Task No_diagnostic_for_breaks_in_parent_owned_exterior_trivia() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -540,7 +551,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Type declaration host"
     )]
     public Task Fix_constraint_type_arguments_in_type_declaration_place_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓class K<T> where T : I

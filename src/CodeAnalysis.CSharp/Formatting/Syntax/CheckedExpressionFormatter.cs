@@ -28,7 +28,10 @@ internal sealed class CheckedExpressionFormatter : SyntaxFormatter<CheckedExpres
     internal static CheckedExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(CheckedExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         CheckedExpressionSyntax node,
@@ -44,7 +47,11 @@ internal sealed class CheckedExpressionFormatter : SyntaxFormatter<CheckedExpres
         };
 
     protected override void Join(CheckedExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression]);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression]
+        );
 
     protected override void ReformatLayout(CheckedExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -69,5 +76,11 @@ internal sealed class CheckedExpressionFormatter : SyntaxFormatter<CheckedExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

@@ -25,11 +25,17 @@ internal static class DeclarationsQueries
         SyntaxToken opener = list.GetFirstToken();
 
         return list.Parameters.Count != 0
-            && (willChop || !context.WillBeMultiline(list, includeWidth: false))
-            && context.OnSameLine(tokenOnLine, opener)
-            && context.GetTrailingTrivia(opener).All(static trivia =>
-                trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+            && (
+                willChop
+                || !context.WillBeMultiline(list, includeWidth: false)
             )
+            && context.OnSameLine(tokenOnLine, opener)
+            && context.GetTrailingTrivia(opener)
+                .All(
+                    static trivia =>
+                        trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                        || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
             && !context.IsMaxLineLengthExceeded(tokenOnLine, host, indentCount, opener);
     }
 
@@ -58,6 +64,11 @@ internal static class DeclarationsQueries
 
         return declaration.Variables.Count > 0
             && declaration.Variables[0].Initializer is { } initializer
-            && context.FitsAfterValueSplit(initializer, host, declaration.GetFirstToken(), indentCount);
+            && context.FitsAfterValueSplit(
+                initializer,
+                host,
+                declaration.GetFirstToken(),
+                indentCount
+            );
     }
 }

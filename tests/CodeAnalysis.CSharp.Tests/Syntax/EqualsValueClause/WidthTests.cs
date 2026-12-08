@@ -43,7 +43,8 @@ public class WidthTests
         MaxLineLength = 26
     )]
     public Task Fix_splits_after_trailing_equals_when_line_exceeds_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
@@ -103,7 +104,8 @@ public class WidthTests
         MaxLineLength = 44
     )]
     public Task Fix_overwidth_value_moves_below_equals_with_trailing_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -134,7 +136,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_moved_header_places_value_after_equals_comment_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

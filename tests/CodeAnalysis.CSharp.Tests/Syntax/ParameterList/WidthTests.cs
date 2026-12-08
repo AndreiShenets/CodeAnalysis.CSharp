@@ -63,7 +63,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_full_line_one_above_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """
@@ -90,7 +91,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_shared_suffix_width_with_preplaced_leading_arrow_is_stable_despite_unavoidable_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -125,7 +127,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_normalized_indentation_is_measured_before_additional_width_reductions() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -208,7 +211,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_excess_whitespace_and_overwidth_chop_parameters_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -243,7 +247,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_joinable_parameter_type_break_chops_overwidth_list_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -281,18 +286,18 @@ public class WidthTests
             """
             class C
             {
-                ↓int Total(int value) => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);↑
+                ↓int Total(int value) => Compute("012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789");↑
 
-                int Compute(params int[] values) => 0;
+                int Compute(string text) => text.Length;
             }
             """,
             """
             class C
             {
                 int Total(int value)
-                    => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);
+                    => Compute("012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789");
 
-                int Compute(params int[] values) => 0;
+                int Compute(string text) => text.Length;
             }
             """
         );
@@ -311,7 +316,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_line_fitting_through_the_arrow_keeps_parameters_compact_while_the_expression_moves_below() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

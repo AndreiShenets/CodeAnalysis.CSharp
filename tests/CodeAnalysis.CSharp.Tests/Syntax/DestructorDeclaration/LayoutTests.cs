@@ -57,7 +57,8 @@ public class LayoutTests
         Items = ItemCount.Empty
     )]
     public Task Fix_whitespace_only_tilde_name_and_parameter_boundaries_join() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -89,7 +90,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_guarded_tilde_and_parameter_boundaries_keep_separation_at_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -124,7 +126,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_modifier_continuations_share_one_level_and_guarded_semicolon_uses_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -161,7 +164,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_multiline_header_moves_compact_block_intact_and_removes_body_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -196,7 +200,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_preformatted_multiline_body_moves_intact_and_separates_attributes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -230,7 +235,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_modifier_break_keeps_trailing_arrow_clause_attached() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -261,7 +267,8 @@ public class LayoutTests
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_expression_semicolon_below_multiline_comment_separates_terminator_and_attributes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -295,7 +302,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_multiline_host_separates_attribute_sequence_and_preserves_compact_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -360,7 +368,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Empty-interior join precedes host classification"
     )]
     public Task Fix_empty_parameter_join_precedes_attribute_classification() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

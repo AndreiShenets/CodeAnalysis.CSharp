@@ -173,7 +173,6 @@ public sealed class CharsetTests
             new()
             {
                 ReferenceAssemblies = TestReferenceAssemblies.Net110,
-
                 // The rule reports at the end of the compilation, and a #pragma cannot precede the start of the file.
                 CodeFixTestBehaviors = CodeFixTestBehaviors.SkipLocalDiagnosticCheck,
                 TestBehaviors = TestBehaviors.SkipSuppressionCheck

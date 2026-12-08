@@ -129,7 +129,11 @@ internal static class GapTrivia
                 horizontalWhitespace.Clear();
 
                 // Preserve an existing break unless its ending is explicitly configured.
-                boundaryLineEnding ??= options.LineEnding == EndOfLine.Infer ? trivia : newLine;
+                boundaryLineEnding ??=
+                    options.LineEnding == EndOfLine.Infer
+                        ? trivia
+                        : newLine;
+
                 lineBreak = true;
                 commentIndentationDelta = 0;
                 continue;
@@ -155,7 +159,11 @@ internal static class GapTrivia
             // Preserve ownership of meaningful trivia. Separators follow the side currently being
             // built; once leading trivia begins, subsequent separators belong to the child.
             List<SyntaxTrivia> separatorResult = leadingRegion ? leadingResult : trailingResult;
-            List<SyntaxTrivia> triviaResult = index < trailingTrivia.Count ? trailingResult : leadingResult;
+
+            List<SyntaxTrivia> triviaResult =
+                index < trailingTrivia.Count
+                    ? trailingResult
+                    : leadingResult;
 
             if (lineBreak || leadingComment || trivia.IsDirective)
             {
@@ -172,7 +180,10 @@ internal static class GapTrivia
                         (leading ? leadingResult : trailingResult).Add(whitespace);
                     }
                 }
-                else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && commentIndentation.Length > 0)
+                else if (
+                    !trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                    && commentIndentation.Length > 0
+                )
                 {
                     triviaResult.Add(SyntaxFactory.Whitespace(commentIndentation));
                 }
@@ -220,7 +231,9 @@ internal static class GapTrivia
                     && EndsWithLineBreak(trivia)
                 );
 
-            lineBreak = atLineStart || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
+            lineBreak =
+                atLineStart
+                || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
 
             // A standalone or multiline comment puts the following code below it. This is kept
             // separate from lineBreak so adjacent comments sharing a line remain together.
@@ -228,7 +241,10 @@ internal static class GapTrivia
             newLineRequired |=
                 leadingComment
                 || (
-                    (layout.BreakAfterMultilineComment || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                    (
+                        layout.BreakAfterMultilineComment
+                        || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                    )
                     && GapTable.ContainsLineBreak(trivia)
                 );
         }
@@ -245,13 +261,18 @@ internal static class GapTrivia
                 && whitespaceRun[0].Trivia.IsKind(SyntaxKind.EndOfLineTrivia)
             )
             {
-                ReplaceFinalBareCarriageReturn(whitespaceRun[0].Leading ? leadingResult : trailingResult);
+                ReplaceFinalBareCarriageReturn(
+                    whitespaceRun[0].Leading
+                        ? leadingResult
+                        : trailingResult
+                );
             }
 
             foreach ((SyntaxTrivia trivia, bool leading) in whitespaceRun)
             {
                 (leading ? leadingResult : trailingResult).Add(
-                    trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding != EndOfLine.Infer
+                    trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                    && options.LineEnding != EndOfLine.Infer
                         ? newLine
                         : trivia
                 );
@@ -259,7 +280,9 @@ internal static class GapTrivia
         }
         else if (newLineRequired || lineBreak)
         {
-            if (!EmitPreservedBreaks(boundaryCount) && !atLineStart)
+            if (!EmitPreservedBreaks(boundaryCount)
+                && !atLineStart
+            )
             {
                 finalSeparatorResult.Add(boundaryLineEnding ?? newLine);
             }
@@ -312,9 +335,16 @@ internal static class GapTrivia
             // CR followed immediately by LF is parsed as ONE line ending, so normalizing the next empty line
             // to LF would erase it: "#nullable enable\r\r" -> "#nullable enable\r\n". The directive's
             // own CR takes the configured ending too.
-            if (atLineStart && firstBreak == 0 && options.LineEnding != EndOfLine.Infer)
+            if (atLineStart
+                && firstBreak == 0
+                && options.LineEnding != EndOfLine.Infer
+            )
             {
-                ReplaceFinalBareCarriageReturn(whitespaceRun[0].Leading ? leadingResult : trailingResult);
+                ReplaceFinalBareCarriageReturn(
+                    whitespaceRun[0].Leading
+                        ? leadingResult
+                        : trailingResult
+                );
             }
 
             // Preserve blank-line contents and ordering, but the final prefix is owned indentation.
@@ -325,7 +355,8 @@ internal static class GapTrivia
                 (SyntaxTrivia trivia, bool leading) = whitespaceRun[index];
 
                 (leading ? leadingResult : trailingResult).Add(
-                    trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding != EndOfLine.Infer
+                    trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                    && options.LineEnding != EndOfLine.Infer
                         ? newLine
                         : trivia
                 );
@@ -378,7 +409,10 @@ internal static class GapTrivia
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            SyntaxTrivia trivia = index < boundaryCount ? GetBoundaryTrivia(trailing, leading, index) : default;
+            SyntaxTrivia trivia =
+                index < boundaryCount
+                    ? GetBoundaryTrivia(trailing, leading, index)
+                    : default;
 
             if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
             {
@@ -396,7 +430,10 @@ internal static class GapTrivia
                 trivia.IsKind(SyntaxKind.DisabledTextTrivia)
                 || (afterProtectedTrivia && trivia.IsDirective);
 
-            if (gapRequired && breaks > 0 && !protectedContinuation)
+            if (gapRequired
+                && breaks > 0
+                && !protectedContinuation
+            )
             {
                 if (breaks < 2)
                 {
@@ -417,7 +454,10 @@ internal static class GapTrivia
                 gapRequired = false;
             }
 
-            afterProtectedTrivia = trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia);
+            afterProtectedTrivia =
+                trivia.IsDirective
+                || trivia.IsKind(SyntaxKind.DisabledTextTrivia);
+
             breaks = trivia.IsDirective ? 1 : 0;
             firstBreak = -1;
             runStart = index + 1;
@@ -430,19 +470,30 @@ internal static class GapTrivia
 
             // An inserted break next to a bare CR or LF would read back as one CRLF and lose the gap, so the
             // adjacent break takes the supplied ending too, including a directive's own final break.
-            if (position > 0 && JoinsIntoOneBreak(GetBoundaryTrivia(trailing, leading, position - 1), newLine))
+            if (position > 0
+                && JoinsIntoOneBreak(
+                    GetBoundaryTrivia(trailing, leading, position - 1),
+                    newLine
+                )
+            )
             {
                 (trailing, leading) =
                     ReplaceBoundaryTrivia(
                         trailing,
                         leading,
                         position - 1,
-                        WithFinalBreak(GetBoundaryTrivia(trailing, leading, position - 1), newLine)
+                        WithFinalBreak(
+                            GetBoundaryTrivia(trailing, leading, position - 1),
+                            newLine
+                        )
                     );
             }
 
             if (position < trailing.Count + leading.Count
-                && JoinsIntoOneBreak(newLine, GetBoundaryTrivia(trailing, leading, position))
+                && JoinsIntoOneBreak(
+                    newLine,
+                    GetBoundaryTrivia(trailing, leading, position)
+                )
             )
             {
                 (trailing, leading) = ReplaceBoundaryTrivia(trailing, leading, position, newLine);
@@ -473,7 +524,10 @@ internal static class GapTrivia
         SyntaxTriviaList separator
     )
     {
-        if (!gaps.GapHasBreak(gapIndex) || gaps.IsFrozenGap(gapIndex) || !IsWhitespaceOnlyGap(gaps, gapIndex))
+        if (!gaps.GapHasBreak(gapIndex)
+            || gaps.IsFrozenGap(gapIndex)
+            || !IsWhitespaceOnlyGap(gaps, gapIndex)
+        )
         {
             return null;
         }
@@ -486,7 +540,12 @@ internal static class GapTrivia
     {
         foreach (SyntaxTrivia trivia in gaps.GetGapTrailing(gapIndex))
         {
-            if (trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
+            if (
+                trivia.Kind() is not (
+                    SyntaxKind.WhitespaceTrivia
+                    or SyntaxKind.EndOfLineTrivia
+                )
+            )
             {
                 return false;
             }
@@ -494,7 +553,12 @@ internal static class GapTrivia
 
         foreach (SyntaxTrivia trivia in gaps.GetLeading(gapIndex))
         {
-            if (trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
+            if (
+                trivia.Kind() is not (
+                    SyntaxKind.WhitespaceTrivia
+                    or SyntaxKind.EndOfLineTrivia
+                )
+            )
             {
                 return false;
             }
@@ -537,7 +601,9 @@ internal static class GapTrivia
         }
 
         // An absent inline prefix is not missing indentation.
-        if (!IsLeading(gaps, tokenIndex) && triviaList.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)))
+        if (!IsLeading(gaps, tokenIndex)
+            && triviaList.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+        )
         {
             return triviaList;
         }
@@ -580,7 +646,10 @@ internal static class GapTrivia
 
             // A whitespace-only line keeps no whitespace: it is a blank line, not indentation.
             if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
-                && (index == 0 || IsEndOfLine(triviaList[index - 1]))
+                && (
+                    index == 0
+                    || IsEndOfLine(triviaList[index - 1])
+                )
                 && index + 1 < triviaList.Count
                 && triviaList[index + 1].IsKind(SyntaxKind.EndOfLineTrivia)
             )
@@ -590,11 +659,17 @@ internal static class GapTrivia
             }
 
             string triviaExpectedIndentation =
-                index == triviaList.Count - 1 && trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                index == triviaList.Count - 1
+                && trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                     ? expectedLastIndentation
                     : expectedIndentation;
 
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia) && (index == 0 || IsEndOfLine(triviaList[index - 1])))
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                && (
+                    index == 0
+                    || IsEndOfLine(triviaList[index - 1])
+                )
+            )
             {
                 if (trivia.ToFullString() == triviaExpectedIndentation)
                 {
@@ -615,7 +690,10 @@ internal static class GapTrivia
 
             if (triviaExpectedIndentation.Length > 0
                 && IsComment(trivia)
-                && (index == 0 || IsEndOfLine(triviaList[index - 1]))
+                && (
+                    index == 0
+                    || IsEndOfLine(triviaList[index - 1])
+                )
             )
             {
                 newTrivia.Add(SyntaxFactory.Whitespace(triviaExpectedIndentation));
@@ -685,7 +763,9 @@ internal static class GapTrivia
                 int preLastTriviaIndex = newTrivia.Count - 2;
 
                 // Multiline comment followed by whitespaces, the token must be on a new line.
-                if (preLastTriviaIndex >= 0 && !IsEndOfLine(newTrivia[preLastTriviaIndex]))
+                if (preLastTriviaIndex >= 0
+                    && !IsEndOfLine(newTrivia[preLastTriviaIndex])
+                )
                 {
                     newTrivia.Insert(newTrivia.Count - 1, newLine);
                     changesExist = true;
@@ -714,7 +794,9 @@ internal static class GapTrivia
             }
         }
 
-        return changesExist ? SyntaxFactory.TriviaList(newTrivia) : triviaList;
+        return changesExist
+            ? SyntaxFactory.TriviaList(newTrivia)
+            : triviaList;
     }
 
     /// <summary>
@@ -778,14 +860,18 @@ internal static class GapTrivia
         {
             SyntaxTrivia trivia = triviaList[index];
 
-            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia) && trivia.ToFullString() != lineEnding)
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                && trivia.ToFullString() != lineEnding
+            )
             {
                 result ??= [.. triviaList];
                 result[index] = newLine;
             }
         }
 
-        return result is null ? triviaList : SyntaxFactory.TriviaList(result);
+        return result is null
+            ? triviaList
+            : SyntaxFactory.TriviaList(result);
     }
 
     private static (SyntaxTriviaList Trailing, SyntaxTriviaList Leading) ReformatFrozenBoundary(
@@ -806,7 +892,9 @@ internal static class GapTrivia
         int trailingOwner = gaps.GetGapTrailingOwner(gapIndex);
 
         SyntaxTriviaList activeTrailing =
-            configuredEnding && trailingOwner >= 0 && !gaps.IsFrozenToken(trailingOwner)
+            configuredEnding
+            && trailingOwner >= 0
+            && !gaps.IsFrozenToken(trailingOwner)
                 ? NormalizeEndOfLineTrivia(trailingTrivia, newLine)
                 : trailingTrivia;
 
@@ -830,23 +918,34 @@ internal static class GapTrivia
             {
                 // Everything through the restore is kept verbatim, so the prefix keeps its trivia count.
                 SyntaxTriviaList restoredTail =
-                    NormalizeEndOfLineTrivia(SyntaxFactory.TriviaList(restoredLeading.Skip(restoreIndex + 1)), newLine);
+                    NormalizeEndOfLineTrivia(
+                        SyntaxFactory.TriviaList(restoredLeading.Skip(restoreIndex + 1)),
+                        newLine
+                    );
 
                 restoredLeading =
-                    SyntaxFactory.TriviaList(restoredLeading.Take(restoreIndex + 1).Concat(restoredTail));
+                    SyntaxFactory.TriviaList(
+                        restoredLeading.Take(restoreIndex + 1)
+                            .Concat(restoredTail)
+                    );
             }
 
             // The file end keeps the presence of a final newline, so no break is added before it.
             if (!layout.HasFollowingCode
                 && leadingTrivia.Count > 0
-                && !leadingTrivia.Last().IsKind(SyntaxKind.EndOfLineTrivia)
-                && !leadingTrivia.Last().IsKind(SyntaxKind.WhitespaceTrivia)
+                && !leadingTrivia.Last()
+                    .IsKind(SyntaxKind.EndOfLineTrivia)
+                && !leadingTrivia.Last()
+                    .IsKind(SyntaxKind.WhitespaceTrivia)
             )
             {
                 int end = restoredLeading.Count;
 
-                while (end > restoreIndex + 1
-                    && restoredLeading[end - 1].Kind() is SyntaxKind.EndOfLineTrivia or SyntaxKind.WhitespaceTrivia
+                while (
+                    end > restoreIndex + 1
+                    && restoredLeading[end - 1].Kind()
+                        is SyntaxKind.EndOfLineTrivia
+                        or SyntaxKind.WhitespaceTrivia
                 )
                 {
                     end--;
@@ -869,9 +968,15 @@ internal static class GapTrivia
         if (configuredEnding && disableIndex > 0)
         {
             SyntaxTriviaList activePrefix =
-                NormalizeEndOfLineTrivia(SyntaxFactory.TriviaList(leadingTrivia.Take(disableIndex)), newLine);
+                NormalizeEndOfLineTrivia(
+                    SyntaxFactory.TriviaList(leadingTrivia.Take(disableIndex)),
+                    newLine
+                );
 
-            return (activeTrailing, SyntaxFactory.TriviaList(activePrefix.Concat(leadingTrivia.Skip(disableIndex))));
+            return (
+                activeTrailing,
+                SyntaxFactory.TriviaList(activePrefix.Concat(leadingTrivia.Skip(disableIndex)))
+            );
         }
 
         return (activeTrailing, leadingTrivia);
@@ -901,12 +1006,13 @@ internal static class GapTrivia
             {
                 foreach (char character in trivia.ToFullString())
                 {
-                    column += character switch
-                    {
-                        '\t' => (int)indentSize,
-                        ' ' => 1,
-                        _ => 0
-                    };
+                    column +=
+                        character switch
+                        {
+                            '\t' => (int)indentSize,
+                            ' ' => 1,
+                            _ => 0
+                        };
 
                     if (character is not (' ' or '\t'))
                     {
@@ -954,7 +1060,8 @@ internal static class GapTrivia
     {
         string text = trivia.ToFullString();
 
-        return text.Length > 0 && GapTable.IsLineBreak(text[text.Length - 1]);
+        return text.Length > 0
+            && GapTable.IsLineBreak(text[text.Length - 1]);
     }
 
     private static bool SameJoinedText(
@@ -972,7 +1079,10 @@ internal static class GapTrivia
 
             for (int index = 0; index < count; index++)
             {
-                SyntaxTrivia expected = index < trailing.Count ? trailing[index] : leading[index - trailing.Count];
+                SyntaxTrivia expected =
+                    index < trailing.Count
+                        ? trailing[index]
+                        : leading[index - trailing.Count];
 
                 if (GetBoundaryTrivia(originalTrailing, originalLeading, index) != expected)
                 {
@@ -990,7 +1100,8 @@ internal static class GapTrivia
         StringBuilder original = new();
         StringBuilder result = new();
 
-        _ = original.Append(originalTrailing.ToFullString()).Append(originalLeading.ToFullString());
+        _ = original.Append(originalTrailing.ToFullString())
+            .Append(originalLeading.ToFullString());
 
         foreach (SyntaxTrivia trivia in trailing)
         {
@@ -1017,12 +1128,21 @@ internal static class GapTrivia
         SyntaxTrivia replacement
     ) =>
         index < trailing.Count
-            ? (trailing.RemoveAt(index).Insert(index, replacement), leading)
-            : (trailing, leading.RemoveAt(index - trailing.Count).Insert(index - trailing.Count, replacement));
+            ? (
+                trailing.RemoveAt(index)
+                    .Insert(index, replacement),
+                leading
+            )
+            : (
+                trailing,
+                leading.RemoveAt(index - trailing.Count)
+                    .Insert(index - trailing.Count, replacement)
+            );
 
     /// <summary>Two adjacent breaks read back as one CRLF: a bare CR (or a trivia ending with one) then a bare LF.</summary>
     private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second) =>
-        EndsWithBareCarriageReturn(first) && second.IsEquivalentTo(SyntaxFactory.LineFeed);
+        EndsWithBareCarriageReturn(first)
+        && second.IsEquivalentTo(SyntaxFactory.LineFeed);
 
     private static SyntaxTriviaList SeparateJoiningBreaks(SyntaxTriviaList triviaList, int start, SyntaxTrivia newLine)
     {
@@ -1049,7 +1169,9 @@ internal static class GapTrivia
             changed = true;
         }
 
-        return changed ? SyntaxFactory.TriviaList(result) : triviaList;
+        return changed
+            ? SyntaxFactory.TriviaList(result)
+            : triviaList;
     }
 
     private static bool EndsWithBareCarriageReturn(SyntaxTrivia trivia) =>
@@ -1057,16 +1179,18 @@ internal static class GapTrivia
         || (
             trivia.GetStructure() is DirectiveTriviaSyntax directive
             && directive.EndOfDirectiveToken.TrailingTrivia is { Count: > 0 } trailing
-            && trailing.Last().IsEquivalentTo(SyntaxFactory.CarriageReturn)
+            && trailing.Last()
+                .IsEquivalentTo(SyntaxFactory.CarriageReturn)
         )
         || GetFinalDocumentationBreak(trivia) is { Text: "\r" };
 
     private static SyntaxToken? GetFinalDocumentationBreak(SyntaxTrivia trivia) =>
         trivia.GetStructure() is DocumentationCommentTriviaSyntax comment
-        && comment.Content.LastOrDefault()?.GetLastToken() is
-        {
-            RawKind: (int)SyntaxKind.XmlTextLiteralNewLineToken
-        } finalBreak
+        && comment.Content
+            .LastOrDefault()
+            ?.GetLastToken() is {
+                RawKind: (int)SyntaxKind.XmlTextLiteralNewLineToken
+            } finalBreak
         && finalBreak.Span.End == comment.EndOfComment.SpanStart
             ? finalBreak
             : null;
@@ -1100,8 +1224,7 @@ internal static class GapTrivia
 
         if (trivia.GetStructure() is not DirectiveTriviaSyntax directive
             || directive.EndOfDirectiveToken.TrailingTrivia is not { Count: > 0 } trailing
-            || trailing.Last() is not
-            {
+            || trailing.Last() is not {
                 RawKind: (int)SyntaxKind.EndOfLineTrivia
             } finalBreak
         )
@@ -1112,7 +1235,10 @@ internal static class GapTrivia
         SyntaxToken end = directive.EndOfDirectiveToken;
 
         return SyntaxFactory.Trivia(
-            directive.ReplaceToken(end, end.WithTrailingTrivia(end.TrailingTrivia.Replace(finalBreak, newLine)))
+            directive.ReplaceToken(
+                end,
+                end.WithTrailingTrivia(end.TrailingTrivia.Replace(finalBreak, newLine))
+            )
         );
     }
 
@@ -1130,7 +1256,11 @@ internal static class GapTrivia
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            int lineEnd = text.IndexOfAny(['\r', '\n', '\u0085', '\u2028', '\u2029'], position);
+            int lineEnd =
+                text.IndexOfAny(
+                    ['\r', '\n', '\u0085', '\u2028', '\u2029'],
+                    position
+                );
 
             if (lineEnd < 0)
             {
@@ -1139,14 +1269,24 @@ internal static class GapTrivia
             }
 
             int nextLine =
-                lineEnd + (text[lineEnd] == '\r' && lineEnd + 1 < text.Length && text[lineEnd + 1] == '\n' ? 2 : 1);
+                lineEnd
+                + (
+                    text[lineEnd] == '\r'
+                    && lineEnd + 1 < text.Length
+                    && text[lineEnd + 1] == '\n'
+                        ? 2
+                        : 1
+                );
 
             _ = builder.Append(text, position, nextLine - position);
 
             int contentStart = nextLine;
 
             // Any C# whitespace, such as an em space, belongs to the line's indentation.
-            while (contentStart < text.Length && SyntaxFacts.IsWhitespace(text[contentStart]))
+            while (
+                contentStart < text.Length
+                && SyntaxFacts.IsWhitespace(text[contentStart])
+            )
             {
                 contentStart++;
             }
@@ -1176,7 +1316,10 @@ internal static class GapTrivia
     )
     {
         if (indentationDelta == 0
-            || trivia.Kind() is not (SyntaxKind.MultiLineCommentTrivia or SyntaxKind.MultiLineDocumentationCommentTrivia)
+            || trivia.Kind() is not (
+                SyntaxKind.MultiLineCommentTrivia
+                or SyntaxKind.MultiLineDocumentationCommentTrivia
+            )
             || !GapTable.ContainsLineBreak(trivia)
         )
         {
@@ -1200,7 +1343,10 @@ internal static class GapTrivia
             // The caller places the first line. Whitespace-only interior lines keep their exact bytes.
             int expectedWidth = Math.Max(0, indentation + indentationDelta);
 
-            if (line.Start == 0 || contentStart == line.End || expectedWidth == indentation)
+            if (line.Start == 0
+                || contentStart == line.End
+                || expectedWidth == indentation
+            )
             {
                 _ = result.Append(comment, line.Start, line.SpanIncludingLineBreak.Length);
                 continue;
@@ -1274,13 +1420,19 @@ internal static class GapTrivia
             return leading.Count == 0;
         }
 
-        if (leading.Count != 1 || !leading[0].IsKind(SyntaxKind.WhitespaceTrivia))
+        if (leading.Count != 1
+            || !leading[0].IsKind(SyntaxKind.WhitespaceTrivia)
+        )
         {
             return false;
         }
 
         string text = leading[0].ToFullString();
-        char expectedChar = options.IndentStyle == IndentStyle.Tab ? '\t' : ' ';
+
+        char expectedChar =
+            options.IndentStyle == IndentStyle.Tab
+                ? '\t'
+                : ' ';
 
         int expectedLength =
             options.IndentStyle == IndentStyle.Tab

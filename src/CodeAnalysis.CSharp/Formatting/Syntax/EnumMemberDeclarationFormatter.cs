@@ -28,9 +28,16 @@ internal sealed class EnumMemberDeclarationFormatter : SyntaxFormatter<EnumMembe
     internal static EnumMemberDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(EnumMemberDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(EnumMemberDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        EnumMemberDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.Identifier) => InlineSeparator.Space,
@@ -43,7 +50,8 @@ internal sealed class EnumMemberDeclarationFormatter : SyntaxFormatter<EnumMembe
     {
         if (node.EqualsValue is { } clause
             && !context.OnSameLine(node.Identifier, clause.EqualsToken)
-            && !context.OnSameLine(clause.EqualsToken, clause.Value))
+            && !context.OnSameLine(clause.EqualsToken, clause.Value)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.Identifier, clause.EqualsToken, InlineSeparator.Space);
         }
@@ -55,4 +63,12 @@ internal sealed class EnumMemberDeclarationFormatter : SyntaxFormatter<EnumMembe
 
         _ = context.ReformatAttributeSequence(node, indent);
     }
+
+    protected override bool WillBeMultiline(
+        EnumMemberDeclarationSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillSplitAttributeSequence(node, includeWidth);
 }

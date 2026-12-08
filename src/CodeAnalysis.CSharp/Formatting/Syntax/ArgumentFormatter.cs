@@ -40,7 +40,10 @@ internal sealed class ArgumentFormatter : SyntaxFormatter<ArgumentSyntax>
     internal static ArgumentFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ArgumentSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void ReformatLayout(ArgumentSyntax node, FormatContext context)
     {
@@ -55,7 +58,11 @@ internal sealed class ArgumentFormatter : SyntaxFormatter<ArgumentSyntax>
 
             bool breakRequired = context.WillBeMultiline(node.Expression);
 
-            _ = context.ReformatBoundary(name, start, BoundaryLayout.Structural(indent, breakRequired));
+            _ = context.ReformatBoundary(
+                name,
+                start,
+                BoundaryLayout.Structural(indent, breakRequired)
+            );
         }
 
         if (node.RefKindKeyword.RawKind != 0)

@@ -25,6 +25,7 @@ public abstract class T<TAnalyzer, TFix>
 // False positive IDE0051: The method is used inside extension blocks
 // False positive CA1000: Static members in generic C# 14 extension<T> blocks
 #pragma warning disable IDE0051, CA1000
+
 public static partial class CSharpTestExtensions
 {
     extension<TAnalyzer>(TAnalyzer)
@@ -39,7 +40,9 @@ public static partial class CSharpTestExtensions
         public static Task VerifyAsync(string code, CancellationToken cancellationToken = default) =>
             CreateTest<TAnalyzer>().VerifyAsync(code, cancellationToken);
 
-        private static (string Source, IEnumerable<DiagnosticResult> ExpectedDiagnostics) GetExpectedDiagnostics(string code)
+        private static (string Source, IEnumerable<DiagnosticResult> ExpectedDiagnostics) GetExpectedDiagnostics(
+            string code
+        )
         {
             ParsedDiagnosticMarkup markup = DiagnosticMarkupParser.Parse(code);
 
@@ -89,7 +92,11 @@ public static partial class CSharpTestExtensions
     {
         public async Task VerifyAsync(string code, CancellationToken cancellationToken = default)
         {
-            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
+            (
+                string source,
+                IEnumerable<DiagnosticResult> expectedDiagnosticResults
+            )
+                = GetExpectedDiagnostics<TAnalyzer>(code);
 
             test.TestCode = source;
             test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
@@ -115,12 +122,17 @@ public static partial class CSharpTestExtensions
         {
             test.NumberOfIncrementalIterations = incrementalIterations;
             test.NumberOfFixAllIterations = fixAllIterations;
+
             return test;
         }
 
         public async Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default)
         {
-            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
+            (
+                string source,
+                IEnumerable<DiagnosticResult> expectedDiagnosticResults
+            )
+                = GetExpectedDiagnostics<TAnalyzer>(code);
 
             test.TestCode = source;
             test.FixedCode = fixedCode;

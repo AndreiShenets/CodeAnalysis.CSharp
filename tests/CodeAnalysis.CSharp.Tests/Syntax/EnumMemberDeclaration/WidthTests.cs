@@ -45,7 +45,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_width_splits_whole_attribute_sequence_and_stops_with_fitting_children() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

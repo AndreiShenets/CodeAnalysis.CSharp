@@ -25,8 +25,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(element)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(element.Expression)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(element.Expression.GetFirstToken())).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(element))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(element.Expression))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(element.Expression.GetFirstToken()))
+            .IsEqualTo(3u);
     }
 }

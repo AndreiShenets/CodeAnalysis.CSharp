@@ -24,7 +24,10 @@ internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<Element
     internal static ElementAccessExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ElementAccessExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ElementAccessExpressionSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.Expression, node.ArgumentList, InlineSeparator.None);
@@ -39,11 +42,18 @@ internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<Element
         _ = context.ReformatBoundary(
             node.Expression,
             node.ArgumentList,
-            BoundaryLayout.Structural(context.GetBaseline(node.ArgumentList), breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node.ArgumentList),
+                breakRequired: false
+            )
         );
     }
 
-    protected override bool WillBeMultiline(ElementAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ElementAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -52,7 +62,10 @@ internal sealed class ElementAccessExpressionFormatter : SyntaxFormatter<Element
         FormatContext context
     ) =>
         child.Is(parent.ArgumentList)
-            ? (context.GetLineLeadingToken(parent.Expression.GetLastToken()), context.IsLineLeading(child) ? 1u : 0u)
+            ? (
+                context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 
     private static InlineSeparator? InlineSeparatorFor(

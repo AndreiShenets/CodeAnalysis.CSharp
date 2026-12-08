@@ -21,19 +21,19 @@ public sealed class FinalNewlineTests
                 insert_final_newline = true
                 """
         }
-            .VerifyFixAsync(
-                """
-                class C
-                {
-                }↓↑
-                """,
-                """
-                class C
-                {
-                }
+        .VerifyFixAsync(
+            """
+            class C
+            {
+            }↓↑
+            """,
+            """
+            class C
+            {
+            }
 
-                """
-            );
+            """
+        );
 
     [Test]
     public Task Fix_adds_a_missing_final_newline_after_a_comment() =>
@@ -46,17 +46,17 @@ public sealed class FinalNewlineTests
                 insert_final_newline = true
                 """
         }
-            .VerifyFixAsync(
-                """
-                class C;
-                // Done.↓↑
-                """,
-                """
-                class C;
-                // Done.
+        .VerifyFixAsync(
+            """
+            class C;
+            // Done.↓↑
+            """,
+            """
+            class C;
+            // Done.
 
-                """
-            );
+            """
+        );
 
     [Test]
     public Task Fix_adds_a_missing_final_newline_after_a_directive() =>
@@ -69,19 +69,19 @@ public sealed class FinalNewlineTests
                 insert_final_newline = true
                 """
         }
-            .VerifyFixAsync(
-                """
-                #region Types
-                class C;
-                #endregion↓↑
-                """,
-                """
-                #region Types
-                class C;
-                #endregion
+        .VerifyFixAsync(
+            """
+            #region Types
+            class C;
+            #endregion↓↑
+            """,
+            """
+            #region Types
+            class C;
+            #endregion
 
-                """
-            );
+            """
+        );
 
 #pragma warning disable ASCA0001
     [Test]
@@ -158,15 +158,15 @@ public sealed class FinalNewlineTests
                 insert_final_newline = false
                 """
         }
-            .VerifyFixAsync(
-                """
-                class C;↓
-                ↑
-                """,
-                """
-                class C;
-                """
-            );
+        .VerifyFixAsync(
+            """
+            class C;↓
+            ↑
+            """,
+            """
+            class C;
+            """
+        );
 
 #pragma warning disable ASCA0001
     [Test]
@@ -199,12 +199,12 @@ public sealed class FinalNewlineTests
                 insert_final_newline = true
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                class C;
+        .VerifyNoDiagnosticAsync(
+            """
+            class C;
 
-                """
-            );
+            """
+        );
 
     [Test]
     public Task No_diagnostic_for_extra_final_newlines() =>
@@ -217,14 +217,14 @@ public sealed class FinalNewlineTests
                 insert_final_newline = true
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                class C;
+        .VerifyNoDiagnosticAsync(
+            """
+            class C;
 
 
 
-                """
-            );
+            """
+        );
 
     [Test]
     public Task No_diagnostic_when_an_unwanted_final_newline_is_absent() =>
@@ -237,11 +237,11 @@ public sealed class FinalNewlineTests
                 insert_final_newline = false
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                class C;
-                """
-            );
+        .VerifyNoDiagnosticAsync(
+            """
+            class C;
+            """
+        );
 
     [Test]
     public Task No_diagnostic_for_a_missing_final_newline_without_the_setting() =>
@@ -254,11 +254,11 @@ public sealed class FinalNewlineTests
                 end_of_line = lf
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                class C;
-                """
-            );
+        .VerifyNoDiagnosticAsync(
+            """
+            class C;
+            """
+        );
 
     [Test]
     public Task No_diagnostic_for_a_final_newline_without_the_setting() =>
@@ -271,12 +271,12 @@ public sealed class FinalNewlineTests
                 end_of_line = lf
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                class C;
+        .VerifyNoDiagnosticAsync(
+            """
+            class C;
 
-                """
-            );
+            """
+        );
 
     [Test]
     public Task No_diagnostic_with_an_invalid_setting() =>
@@ -289,11 +289,11 @@ public sealed class FinalNewlineTests
                 insert_final_newline = unset
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                class C;
-                """
-            );
+        .VerifyNoDiagnosticAsync(
+            """
+            class C;
+            """
+        );
 
     [Test]
     public Task No_diagnostic_in_generated_code() =>
@@ -306,12 +306,12 @@ public sealed class FinalNewlineTests
                 insert_final_newline = true
                 """
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                // <auto-generated/>
-                class C;
-                """
-            );
+        .VerifyNoDiagnosticAsync(
+            """
+            // <auto-generated/>
+            class C;
+            """
+        );
 
     [Test]
     public Task No_diagnostic_in_an_empty_file() =>
@@ -319,20 +319,20 @@ public sealed class FinalNewlineTests
         {
             ReferenceAssemblies = TestReferenceAssemblies.Net110,
             TestState =
-            {
-                Sources = { string.Empty },
-                AnalyzerConfigFiles =
                 {
-                    (
-                        "/0/.editorconfig",
-                        """
-                        root = true
-                        [*.cs]
-                        insert_final_newline = true
-                        """
-                    )
+                    Sources = { string.Empty },
+                    AnalyzerConfigFiles =
+                        {
+                            (
+                                "/0/.editorconfig",
+                                """
+                                root = true
+                                [*.cs]
+                                insert_final_newline = true
+                                """
+                            )
+                        }
                 }
-            }
         }
-            .RunAsync();
+        .RunAsync();
 }

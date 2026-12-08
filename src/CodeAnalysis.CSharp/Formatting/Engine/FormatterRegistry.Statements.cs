@@ -8,6 +8,7 @@ internal static partial class FormatterRegistry
 {
     static partial void RegisterStatements(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
     {
+#pragma warning disable ASCA0001
         registrations.Add((BlockFormatter.Instance, [SyntaxKind.Block]));
         registrations.Add((ExpressionStatementFormatter.Instance, [SyntaxKind.ExpressionStatement]));
         registrations.Add((ReturnStatementFormatter.Instance, [SyntaxKind.ReturnStatement]));
@@ -42,5 +43,6 @@ internal static partial class FormatterRegistry
         registrations.Add((CheckedStatementFormatter.Instance, [SyntaxKind.CheckedStatement, SyntaxKind.UncheckedStatement]));
         registrations.Add((LocalDeclarationStatementFormatter.Instance, [SyntaxKind.LocalDeclarationStatement]));
         registrations.Add((LocalFunctionStatementFormatter.Instance, [SyntaxKind.LocalFunctionStatement]));
+#pragma warning restore ASCA0001
     }
 }

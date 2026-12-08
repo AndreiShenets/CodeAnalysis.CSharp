@@ -23,12 +23,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         stackalloc int[] { 1, 2 }
 /// </code></example>
-internal sealed class StackAllocArrayCreationExpressionFormatter : SyntaxFormatter<StackAllocArrayCreationExpressionSyntax>
+internal sealed class StackAllocArrayCreationExpressionFormatter
+    : SyntaxFormatter<StackAllocArrayCreationExpressionSyntax>
 {
     internal static StackAllocArrayCreationExpressionFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(StackAllocArrayCreationExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+    protected override void NormalizeInlineSpacing(
+        StackAllocArrayCreationExpressionSyntax node,
+        FormatContext context
+    ) =>
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(StackAllocArrayCreationExpressionSyntax node, FormatContext context)
     {
@@ -40,7 +47,10 @@ internal sealed class StackAllocArrayCreationExpressionFormatter : SyntaxFormatt
         uint indent = context.GetBaseline(node);
 
         bool initializerMultiline =
-            (node.Initializer is { } initializer && context.WillBeMultiline(initializer))
+            (
+                node.Initializer is { } initializer
+                && context.WillBeMultiline(initializer)
+            )
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
         _ = context.PlaceHeaderBoundary(node.StackAllocKeyword, node.Type, indent + 1);
@@ -48,7 +58,11 @@ internal sealed class StackAllocArrayCreationExpressionFormatter : SyntaxFormatt
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
 
-    protected override bool WillBeMultiline(StackAllocArrayCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        StackAllocArrayCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -56,12 +70,14 @@ internal sealed class StackAllocArrayCreationExpressionFormatter : SyntaxFormatt
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child switch
-        {
-            _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child switch
+            {
+                _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         StackAllocArrayCreationExpressionSyntax node,

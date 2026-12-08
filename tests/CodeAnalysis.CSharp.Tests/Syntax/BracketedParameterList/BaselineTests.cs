@@ -27,10 +27,19 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(list.Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Parameters.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(list.Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.Parameters.GetSeparator(0)))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CloseBracketToken))
+            .IsEqualTo(1u);
     }
 
     [Test]
@@ -51,9 +60,15 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CloseBracketToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -74,9 +89,15 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CloseBracketToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -84,7 +105,8 @@ public class BaselineTests
     {
         IndexerDeclarationSyntax[] indexers =
             [
-                .. CSharpSyntaxTree.ParseText(
+                .. CSharpSyntaxTree
+                    .ParseText(
                         """
                         class C
                         {
@@ -112,12 +134,29 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(indexers[0].ParameterList)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(indexers[0].ParameterList.Parameters[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(indexers[0].ParameterList.CloseBracketToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(indexers[1].ParameterList)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(indexers[1].ParameterList.Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(indexers[1].ParameterList.CloseBracketToken)).IsEqualTo(2u);
+        await Assert
+            .That(baselines.GetBaseline(indexers[0].ParameterList))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(indexers[0].ParameterList.Parameters[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(indexers[0].ParameterList.CloseBracketToken))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(indexers[1].ParameterList))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(indexers[1].ParameterList.Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(indexers[1].ParameterList.CloseBracketToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -142,8 +181,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.Parameters[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(list))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(list.Parameters[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CloseBracketToken))
+            .IsEqualTo(2u);
     }
 }

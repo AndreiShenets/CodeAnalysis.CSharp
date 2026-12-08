@@ -48,7 +48,8 @@ public class WidthTests
         Trivia = TriviaKind.BlockComment
     )]
     public Task Fix_compact_comment_body_one_above_limit_breaks_only_closer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
@@ -82,7 +83,8 @@ public class WidthTests
         Trivia = TriviaKind.BlockComment | TriviaKind.LineComment
     )]
     public Task Fix_unavoidable_comment_width_preserves_comment_sequence_and_suffix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -113,10 +115,13 @@ public class WidthTests
         WidthPosition.Above,
         Items = ItemCount.Empty,
         MaxLineLength = 25,
-        Trivia = TriviaKind.BlockComment | TriviaKind.MultilineComment
+        Trivia =
+            TriviaKind.BlockComment
+            | TriviaKind.MultilineComment
     )]
     public Task Fix_compact_comment_width_includes_closer_trailing_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """

@@ -45,7 +45,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_full_declaration_width_expands_list_with_host_and_preserves_fitting_accessors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(52)
             .VerifyAsync(
                 """
@@ -79,7 +80,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_over_width_list_already_below_header_chops_at_its_own_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
@@ -115,7 +117,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_trailing_comment_width_expands_fitting_code_and_keeps_comment_on_closer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """

@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task Separated_question_uses_chain_start_plus_one_and_a_separated_binding_keeps_its_level()
     {
         ConditionalAccessExpressionSyntax[] accesses =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     class C
                     {
@@ -34,9 +35,20 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(accesses[0].OperatorToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(accesses[0].WhenNotNull)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(accesses[1].OperatorToken)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(accesses[1].WhenNotNull)).IsEqualTo(4u);
+        await Assert
+            .That(baselines.GetBaseline(accesses[0].OperatorToken))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(accesses[0].WhenNotNull))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(accesses[1].OperatorToken))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(accesses[1].WhenNotNull))
+            .IsEqualTo(4u);
     }
 }

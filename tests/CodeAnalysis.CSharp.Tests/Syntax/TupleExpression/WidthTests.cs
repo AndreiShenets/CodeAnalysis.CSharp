@@ -94,6 +94,30 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(TupleExpressionSyntax),
+        typeof(AssignmentExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_two_element_tuple_above_50_within_line_limit() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M((string, string) pair)
+                {
+                    (string firstLongVariableName, string secondLongVariableName) = pair;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
@@ -128,6 +152,50 @@ public class WidthTests
                             1000
                         );
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
+        typeof(ConditionalExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_two_element_tuple_expands_when_any_element_exceeds_50() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int GetLineLeadingToken(int token) => token;
+                int GetFirstToken() => 0;
+                bool IsLineLeading(int child) => child > 0;
+
+                (int, uint) M(C context, C parent, int child, bool flag) =>
+                    flag
+                        ? ↓(context.GetLineLeadingToken(parent.GetFirstToken()), context.IsLineLeading(child) ? 1u : 0u)↑
+                        : (0, 0u);
+            }
+            """,
+            """
+            class C
+            {
+                int GetLineLeadingToken(int token) => token;
+                int GetFirstToken() => 0;
+                bool IsLineLeading(int child) => child > 0;
+
+                (int, uint) M(C context, C parent, int child, bool flag) =>
+                    flag
+                        ? (
+                            context.GetLineLeadingToken(parent.GetFirstToken()),
+                            context.IsLineLeading(child) ? 1u : 0u
+                        )
+                        : (0, 0u);
             }
             """
         );

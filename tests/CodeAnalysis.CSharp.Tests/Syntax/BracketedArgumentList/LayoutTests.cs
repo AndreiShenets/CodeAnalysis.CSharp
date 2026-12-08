@@ -128,7 +128,10 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.MultilineComment,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.BlockComment
+            | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_owned_comment_boundaries_select_entry_comma_and_closer_baselines() =>

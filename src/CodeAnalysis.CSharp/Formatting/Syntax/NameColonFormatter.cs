@@ -20,7 +20,10 @@ internal sealed class NameColonFormatter : SyntaxFormatter<NameColonSyntax>
     internal static NameColonFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(NameColonSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(NameColonSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.Name, node.ColonToken, InlineSeparator.None);

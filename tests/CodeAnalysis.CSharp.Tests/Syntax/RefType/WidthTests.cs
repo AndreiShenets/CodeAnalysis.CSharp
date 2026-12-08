@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 25
     )]
     public Task Fix_deindentation_satisfies_parent_width_without_moving_the_method_name() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -58,7 +59,8 @@ public class WidthTests
         MaxLineLength = 18
     )]
     public Task Fix_continued_ref_type_moves_underlying_type_then_readonly_flat_below_ref() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(18)
             .VerifyAsync(
                 """
@@ -106,7 +108,8 @@ public class WidthTests
         MaxLineLength = 18
     )]
     public Task Fix_indentation_crossing_width_limit_moves_underlying_type_below_readonly() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(18)
             .VerifyAsync(
                 """
@@ -145,7 +148,8 @@ public class WidthTests
         MaxLineLength = 24
     )]
     public Task Fix_host_moves_whole_ref_type_after_name_and_ref_type_keeps_fitting_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -177,7 +181,8 @@ public class WidthTests
         MaxLineLength = 16
     )]
     public Task Fix_ref_type_parts_move_right_to_left_below_a_leading_modifier() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
@@ -211,7 +216,8 @@ public class WidthTests
         MaxLineLength = 15
     )]
     public Task Fix_readonly_stays_after_host_leading_ref_not_wider_than_one_indent() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(15)
             .VerifyAsync(
                 """
@@ -244,7 +250,8 @@ public class WidthTests
         MaxLineLength = 13
     )]
     public Task Fix_readonly_moves_after_host_leading_ref_wider_than_one_indent() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithIndentSize(2)
             .WithMaxLineLength(13)
             .VerifyAsync(
@@ -277,7 +284,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_value_move_below_equals_keeps_ref_type_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

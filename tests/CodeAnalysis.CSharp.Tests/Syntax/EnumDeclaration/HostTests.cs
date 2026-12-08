@@ -39,7 +39,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_nested_enum_uses_containing_type_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N
@@ -81,7 +82,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_file_local_enum_in_file_scoped_namespace() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N;
@@ -111,7 +113,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_expanded_enum_splits_attribute_exterior_without_expanding_attribute_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Flags] enum E

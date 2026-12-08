@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 63
     )]
     public Task Fix_moved_statement_measures_width_at_the_statement_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(63)
             .VerifyAsync(
                 """

@@ -31,7 +31,10 @@ internal sealed class PrefixUnaryExpressionFormatter : SyntaxFormatter<PrefixUna
     internal static PrefixUnaryExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(PrefixUnaryExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         PrefixUnaryExpressionSyntax node,
@@ -45,7 +48,11 @@ internal sealed class PrefixUnaryExpressionFormatter : SyntaxFormatter<PrefixUna
         };
 
     protected override void Join(PrefixUnaryExpressionSyntax node, FormatContext context) =>
-        _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Operand, GetOperatorSeparator(node));
+        _ = context.JoinWhitespaceOnly(
+            node.OperatorToken,
+            node.Operand,
+            GetOperatorSeparator(node)
+        );
 
     protected override void ReformatLayout(PrefixUnaryExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatUnaryOperandBoundary(
@@ -54,7 +61,11 @@ internal sealed class PrefixUnaryExpressionFormatter : SyntaxFormatter<PrefixUna
             context.GetBaseline(node)
         );
 
-    protected override bool WillBeMultiline(PrefixUnaryExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PrefixUnaryExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.StaysSeparated(node.OperatorToken, node.Operand)
         || context.WillBeMultiline(node.Operand, includeWidth);
 

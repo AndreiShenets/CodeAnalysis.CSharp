@@ -35,17 +35,29 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     {
         SyntaxTree tree = context.SemanticModel.SyntaxTree;
         SyntaxNode root = tree.GetRoot(context.CancellationToken);
-        AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
+
+        AnalyzerConfigOptions options =
+            context.Options
+                .AnalyzerConfigOptionsProvider
+                .GetOptions(tree);
 
         List<(SyntaxNode Owner, TextSpan ReportedSpan)> owners =
-            root.AnalyzeTree(options, context.SemanticModel, context.CancellationToken, context.FilterSpan);
+            root.AnalyzeTree(
+                options,
+                context.SemanticModel,
+                context.CancellationToken,
+                context.FilterSpan
+            );
 
         foreach ((_, TextSpan span) in owners)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
             context.ReportDiagnostic(
-                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, span))
+                Diagnostic.Create(
+                    DiagnosticRules.StructurallyHonestLayout,
+                    Location.Create(tree, span)
+                )
             );
         }
     }

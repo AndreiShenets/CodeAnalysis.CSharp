@@ -23,12 +23,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         var (key, (code, name))
 /// </code></example>
-internal sealed class ParenthesizedVariableDesignationFormatter : SyntaxFormatter<ParenthesizedVariableDesignationSyntax>
+internal sealed class ParenthesizedVariableDesignationFormatter
+    : SyntaxFormatter<ParenthesizedVariableDesignationSyntax>
 {
     internal static ParenthesizedVariableDesignationFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(ParenthesizedVariableDesignationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+    protected override void NormalizeInlineSpacing(
+        ParenthesizedVariableDesignationSyntax node,
+        FormatContext context
+    ) =>
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ParenthesizedVariableDesignationSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Variables);
@@ -47,21 +54,30 @@ internal sealed class ParenthesizedVariableDesignationFormatter : SyntaxFormatte
         );
     }
 
-    protected override bool WillBeMultiline(ParenthesizedVariableDesignationSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ParenthesizedVariableDesignationSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDefault(node, includeWidth)
-        || context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);
+        || (
+            node.Variables.Count >= 3
+            && context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ParenthesizedVariableDesignationSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ParenthesizedVariableDesignationSyntax node,

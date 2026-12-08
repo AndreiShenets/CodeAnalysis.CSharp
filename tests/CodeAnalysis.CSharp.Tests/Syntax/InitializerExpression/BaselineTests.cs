@@ -29,12 +29,28 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(initializer)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.OpenBraceToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializer.Expressions[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(initializer.Expressions.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(initializer.Expressions[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(initializer.CloseBraceToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(initializer))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.OpenBraceToken))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.Expressions[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.Expressions.GetSeparator(0)))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.Expressions[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializer.CloseBraceToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -83,10 +99,21 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(initializers[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(initializers[2])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(initializers[4])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(initializers[4].Expressions[0])).IsEqualTo(5u);
-        await Assert.That(baselines.GetBaseline(initializers[4].CloseBraceToken)).IsEqualTo(4u);
+        await Assert.That(baselines.GetBaseline(initializers[0]))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(initializers[2]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(initializers[4]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializers[4].Expressions[0]))
+            .IsEqualTo(5u);
+
+        await Assert
+            .That(baselines.GetBaseline(initializers[4].CloseBraceToken))
+            .IsEqualTo(4u);
     }
 }

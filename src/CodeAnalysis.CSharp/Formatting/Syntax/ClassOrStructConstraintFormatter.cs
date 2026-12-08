@@ -68,8 +68,13 @@ internal sealed class ClassOrStructConstraintFormatter : SyntaxFormatter<ClassOr
         );
     }
 
-    protected override bool WillBeMultiline(ClassOrStructConstraintSyntax node, FormatContext context, bool includeWidth) =>
-        node.QuestionToken.RawKind != 0 && context.StaysSeparated(node.ClassOrStructKeyword, node.QuestionToken);
+    protected override bool WillBeMultiline(
+        ClassOrStructConstraintSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        node.QuestionToken.RawKind != 0
+        && context.StaysSeparated(node.ClassOrStructKeyword, node.QuestionToken);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ClassOrStructConstraintSyntax parent,
@@ -77,6 +82,9 @@ internal sealed class ClassOrStructConstraintFormatter : SyntaxFormatter<ClassOr
         FormatContext context
     ) =>
         child == parent.QuestionToken
-            ? (context.GetLineLeadingToken(parent.GetFirstToken()), 1u)
+            ? (
+                context.GetLineLeadingToken(parent.GetFirstToken()),
+                1u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 }

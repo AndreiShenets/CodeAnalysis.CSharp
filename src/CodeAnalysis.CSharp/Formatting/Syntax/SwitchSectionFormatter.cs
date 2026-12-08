@@ -45,7 +45,10 @@ internal sealed class SwitchSectionFormatter : SyntaxFormatter<SwitchSectionSynt
     {
         uint indent = context.GetBaseline(node);
 
-        _ = context.ReformatBoundaries(node.Labels, BoundaryLayout.Structural(indent, breakRequired: true));
+        _ = context.ReformatBoundaries(
+            node.Labels,
+            BoundaryLayout.Structural(indent, breakRequired: true)
+        );
 
         if (node.Statements.Count == 0)
         {
@@ -67,7 +70,11 @@ internal sealed class SwitchSectionFormatter : SyntaxFormatter<SwitchSectionSynt
             StatementSyntax statement = node.Statements[index];
             uint statementIndent = StatementLayout.GetStartIndent(statement, indent + 1);
 
-            _ = context.ReformatBoundary(previous, statement, BoundaryLayout.BetweenStatements(statementIndent));
+            _ = context.ReformatBoundary(
+                previous,
+                statement,
+                BoundaryLayout.BetweenStatements(statementIndent)
+            );
 
             if (StatementLayout.RequiresGap(context, previous, statement))
             {
@@ -84,8 +91,12 @@ internal sealed class SwitchSectionFormatter : SyntaxFormatter<SwitchSectionSynt
         child.Kind() switch
         {
             SyntaxKind.Block => (parent, 1u),
-            SyntaxKind.CaseSwitchLabel or SyntaxKind.CasePatternSwitchLabel or SyntaxKind.DefaultSwitchLabel
+
+            SyntaxKind.CaseSwitchLabel
+            or SyntaxKind.CasePatternSwitchLabel
+            or SyntaxKind.DefaultSwitchLabel
                 => (parent, 0u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 }

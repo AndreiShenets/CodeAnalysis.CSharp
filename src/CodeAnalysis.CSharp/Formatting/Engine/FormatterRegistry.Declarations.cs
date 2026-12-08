@@ -8,6 +8,7 @@ internal static partial class FormatterRegistry
 {
     static partial void RegisterDeclarations(List<(ISyntaxFormatter Formatter, SyntaxKind[] Kinds)> registrations)
     {
+#pragma warning disable ASCA0001
         registrations.Add((CompilationUnitFormatter.Instance, [SyntaxKind.CompilationUnit]));
         registrations.Add((NamespaceDeclarationFormatter.Instance, [SyntaxKind.NamespaceDeclaration]));
         registrations.Add((FileScopedNamespaceDeclarationFormatter.Instance, [SyntaxKind.FileScopedNamespaceDeclaration]));
@@ -31,5 +32,6 @@ internal static partial class FormatterRegistry
         registrations.Add((AttributeArgumentListFormatter.Instance, [SyntaxKind.AttributeArgumentList]));
         registrations.Add((AttributeArgumentFormatter.Instance, [SyntaxKind.AttributeArgument]));
         registrations.Add((AttributeTargetSpecifierFormatter.Instance, [SyntaxKind.AttributeTargetSpecifier]));
+#pragma warning restore ASCA0001
     }
 }

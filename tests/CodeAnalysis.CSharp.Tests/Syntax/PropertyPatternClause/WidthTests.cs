@@ -153,7 +153,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_clause_still_overlong_after_arm_moves_arrow_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -210,7 +211,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_joinable_unary_break_in_compact_threshold_places_subpatterns_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -243,7 +245,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_joinable_nested_subpattern_colon_break_keeps_inner_clause_compact_when_joined_line_fits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -268,4 +271,63 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(IfStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_recursive_pattern_over_fifty_expands_property_clause_first_and_keeps_is_with_narrow_left_part() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class LambdaExpressionSyntax
+            {
+                public object? ExpressionBody { get; init; }
+            }
+
+            class C
+            {
+                bool M(object node, bool flag)
+                {
+                    ↓if (node is LambdaExpressionSyntax { ExpressionBody: { } expression } lambda
+                        && flag)
+                    {
+                        return expression is not null;
+                    }↑
+
+                    return false;
+                }
+            }
+            """,
+            """
+            class LambdaExpressionSyntax
+            {
+                public object? ExpressionBody { get; init; }
+            }
+
+            class C
+            {
+                bool M(object node, bool flag)
+                {
+                    if (
+                        node is LambdaExpressionSyntax {
+                            ExpressionBody: { } expression
+                        } lambda
+                        && flag
+                    )
+                    {
+                        return expression is not null;
+                    }
+
+                    return false;
+                }
+            }
+            """
+        );
 }

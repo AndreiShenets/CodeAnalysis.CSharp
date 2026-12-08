@@ -15,12 +15,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 /// {n,5}
 /// ]]></code></example>
-internal sealed class InterpolationAlignmentClauseFormatter : SyntaxFormatter<InterpolationAlignmentClauseSyntax>
+internal sealed class InterpolationAlignmentClauseFormatter
+    : SyntaxFormatter<InterpolationAlignmentClauseSyntax>
 {
     internal static InterpolationAlignmentClauseFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(InterpolationAlignmentClauseSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         InterpolationAlignmentClauseSyntax node,
@@ -32,6 +36,4 @@ internal sealed class InterpolationAlignmentClauseFormatter : SyntaxFormatter<In
             _ when left.Is(node.CommaToken) => InlineSeparator.None,
             _ => null
         };
-
-
 }

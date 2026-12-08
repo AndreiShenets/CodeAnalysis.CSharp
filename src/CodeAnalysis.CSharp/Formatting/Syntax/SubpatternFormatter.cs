@@ -48,7 +48,9 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
         SyntaxToken colon = expressionColon.ColonToken;
         SyntaxToken patternStart = node.Pattern.GetFirstToken();
 
-        if (context.GetTrailingTrivia(colon).Count == 0 && context.GetLeadingTrivia(patternStart).Count == 0)
+        if (context.GetTrailingTrivia(colon).Count == 0
+            && context.GetLeadingTrivia(patternStart).Count == 0
+        )
         {
             _ = context.SetInlineSeparator(colon, patternStart, InlineSeparator.Space);
         }
@@ -68,7 +70,10 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
         _ = context.ReformatBoundary(
             expressionColon,
             node.Pattern,
-            BoundaryLayout.Structural(context.GetBaseline(node) + 1, breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node) + 1,
+                breakRequired: false
+            )
         );
     }
 

@@ -27,20 +27,39 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(node)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(node.NamespaceKeyword)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(node.Name)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(node.SemicolonToken)).IsEqualTo(0u);
+        await Assert.That(baselines.GetBaseline(node))
+            .IsEqualTo(0u);
 
-        foreach (SyntaxNode entry in node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members))
+        await Assert
+            .That(baselines.GetBaseline(node.NamespaceKeyword))
+            .IsEqualTo(0u);
+
+        await Assert.That(baselines.GetBaseline(node.Name))
+            .IsEqualTo(0u);
+
+        await Assert.That(baselines.GetBaseline(node.SemicolonToken))
+            .IsEqualTo(0u);
+
+        foreach (
+            SyntaxNode entry
+            in node.Externs
+                .Cast<SyntaxNode>()
+                .Concat(node.Usings)
+                .Concat(node.Members)
+        )
         {
-            await Assert.That(baselines.GetBaseline(entry)).IsEqualTo(0u);
-            await Assert.That(baselines.GetBaseline(entry.GetFirstToken())).IsEqualTo(0u);
+            await Assert.That(baselines.GetBaseline(entry))
+                .IsEqualTo(0u);
+
+            await Assert
+                .That(baselines.GetBaseline(entry.GetFirstToken()))
+                .IsEqualTo(0u);
         }
 
         ClassDeclarationSyntax member = (ClassDeclarationSyntax)node.Members[0];
 
-        await Assert.That(baselines.GetBaseline(member.Members[0])).IsEqualTo(1u);
+        await Assert.That(baselines.GetBaseline(member.Members[0]))
+            .IsEqualTo(1u);
     }
 
     [Test]
@@ -60,13 +79,30 @@ public class BaselineTests
         StructuralBaselines childFirst = new();
         StructuralBaselines parentFirst = new();
 
-        await Assert.That(childFirst.GetBaseline(node.Name)).IsEqualTo(1u);
-        await Assert.That(childFirst.GetBaseline(node.Name.GetFirstToken())).IsEqualTo(1u);
-        await Assert.That(childFirst.GetBaseline(node)).IsEqualTo(0u);
-        await Assert.That(parentFirst.GetBaseline(node)).IsEqualTo(0u);
-        await Assert.That(parentFirst.GetBaseline(node.Name)).IsEqualTo(1u);
-        await Assert.That(parentFirst.GetBaseline(node.SemicolonToken)).IsEqualTo(0u);
-        await Assert.That(parentFirst.GetBaseline(node.Usings[0])).IsEqualTo(0u);
-        await Assert.That(parentFirst.GetBaseline(node.Members[0])).IsEqualTo(0u);
+        await Assert.That(childFirst.GetBaseline(node.Name))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(childFirst.GetBaseline(node.Name.GetFirstToken()))
+            .IsEqualTo(1u);
+
+        await Assert.That(childFirst.GetBaseline(node))
+            .IsEqualTo(0u);
+
+        await Assert.That(parentFirst.GetBaseline(node))
+            .IsEqualTo(0u);
+
+        await Assert.That(parentFirst.GetBaseline(node.Name))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(parentFirst.GetBaseline(node.SemicolonToken))
+            .IsEqualTo(0u);
+
+        await Assert.That(parentFirst.GetBaseline(node.Usings[0]))
+            .IsEqualTo(0u);
+
+        await Assert.That(parentFirst.GetBaseline(node.Members[0]))
+            .IsEqualTo(0u);
     }
 }

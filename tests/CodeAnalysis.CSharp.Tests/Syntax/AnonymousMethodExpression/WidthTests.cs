@@ -21,7 +21,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_overlong_compact_block_body_moves_below_header_before_parameter_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -88,7 +89,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_delegate_moves_after_body_when_empty_parameter_list_cannot_chop() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -122,7 +124,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_delegate_stays_when_parameter_list_chopping_fits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

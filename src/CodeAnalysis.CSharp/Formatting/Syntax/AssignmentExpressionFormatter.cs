@@ -63,7 +63,10 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
     internal static AssignmentExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AssignmentExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         AssignmentExpressionSyntax node,
@@ -105,7 +108,10 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
             context.ReformatBoundary(
                 node.Left,
                 node.OperatorToken,
-                BoundaryLayout.Structural(indentCount + 1, targetMultiline || targetChopsForWidth)
+                BoundaryLayout.Structural(
+                    indentCount + 1,
+                    targetMultiline || targetChopsForWidth
+                )
             );
 
         bool leadingOperator = !context.OnSameLine(node.Left, node.OperatorToken);
@@ -134,7 +140,11 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
         );
     }
 
-    protected override bool WillBeMultiline(AssignmentExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        AssignmentExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
         || (includeWidth && CanSplitForWidth(node, context));
 
@@ -155,12 +165,17 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
         {
             bool assignment = child.AsNode() is AssignmentExpressionSyntax;
 
-            if (lineLeading && assignment && IsChainedTarget(parent))
+            if (lineLeading
+                && assignment
+                && IsChainedTarget(parent)
+            )
             {
                 return (parent, 0);
             }
 
-            if (context.IsLineLeading(parent.OperatorToken) && (lineLeading || !assignment))
+            if (context.IsLineLeading(parent.OperatorToken)
+                && (lineLeading || !assignment)
+            )
             {
                 return (parent.OperatorToken, lineLeading ? 1u : 0u);
             }
@@ -173,7 +188,9 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
     /// <summary>Joins a lone operator to its target, or to its value when the target will be multiline.</summary>
     protected override void Join(AssignmentExpressionSyntax node, FormatContext context)
     {
-        if (context.OnSameLine(node.Left, node.OperatorToken) || context.OnSameLine(node.OperatorToken, node.Right))
+        if (context.OnSameLine(node.Left, node.OperatorToken)
+            || context.OnSameLine(node.OperatorToken, node.Right)
+        )
         {
             return;
         }
@@ -187,10 +204,14 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
     }
 
     private static uint GetTrailingRightIndent(AssignmentExpressionSyntax node, uint indentCount) =>
-        node.Right is AssignmentExpressionSyntax && IsChainedTarget(node) ? indentCount : indentCount + 1;
+        node.Right is AssignmentExpressionSyntax
+        && IsChainedTarget(node)
+            ? indentCount
+            : indentCount + 1;
 
     private static bool IsChainedTarget(AssignmentExpressionSyntax node) =>
-        node.Parent is AssignmentExpressionSyntax outer && outer.Right == node;
+        node.Parent is AssignmentExpressionSyntax outer
+        && outer.Right == node;
 
     private static bool IsLeadingDiscard(AssignmentExpressionSyntax node, FormatContext context) =>
         node.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -199,7 +220,8 @@ internal sealed class AssignmentExpressionFormatter : SyntaxFormatter<Assignment
 
     private static bool CanSplitForWidth(AssignmentExpressionSyntax node, FormatContext context) =>
         !IsLeadingDiscard(node, context)
-        && context.GetTrailingTrivia(node.OperatorToken).All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+        && context.GetTrailingTrivia(node.OperatorToken)
+            .All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
         && !context.FollowsNarrowLeftPart(node.Right.GetFirstToken())
         && context.IsMaxLineLengthExceeded(node.OperatorToken);
 }

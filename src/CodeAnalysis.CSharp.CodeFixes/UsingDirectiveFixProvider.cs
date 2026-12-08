@@ -61,17 +61,23 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
         CancellationToken cancellationToken
     )
     {
-        SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        SyntaxNode? root =
+            await document.GetSyntaxRootAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         if (root is null)
         {
             return document;
         }
 
-        SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+        SourceText text =
+            await document.GetTextAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         string lineEnding =
-            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+            document.Project
+                .AnalyzerOptions
+                .AnalyzerConfigOptionsProvider
                 .GetOptions(root.SyntaxTree)
                 .ToFormattingOptions()
                 .GetLineEnding(root, cancellationToken);
@@ -81,13 +87,14 @@ internal abstract class UsingDirectiveFixProvider(string diagnosticId, string ti
                 .Select(diagnostic => root.FindUsing(diagnostic.Location.SourceSpan))
                 .OfType<UsingDirectiveSyntax>()
                 .GroupBy(static directive => directive.Parent!)
-                .SelectMany(list =>
-                    GetChanges(
-                        list.Key.GetUsings(),
-                        new HashSet<UsingDirectiveSyntax>(list),
-                        text,
-                        lineEnding
-                    )
+                .SelectMany(
+                    list =>
+                        GetChanges(
+                            list.Key.GetUsings(),
+                            new HashSet<UsingDirectiveSyntax>(list),
+                            text,
+                            lineEnding
+                        )
                 )
                 .OrderBy(static change => change.Span.Start);
 

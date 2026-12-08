@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_top_level_unsafe_places_block_at_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .WithAllowUnsafe()
             .VerifyAsync(

@@ -74,15 +74,26 @@ internal sealed class TypeParameterFormatter : SyntaxFormatter<TypeParameterSynt
         }
 
         parts.Add(following);
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Attached(indentCount, breakRequired: false));
+
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Attached(indentCount, breakRequired: false)
+        );
 
         bool remainderMultiline = !context.OnSameLine(following, node.Identifier);
 
         bool splitForWidth =
             !remainderMultiline
-            && context.IsLeading(node)
-            && context.IsMaxLineLengthExceeded(node.GetFirstToken());
+            && context.WillSplitAttributeSequence(node, includeWidth: true, requireLeading: true);
 
-        _ = context.NormalizeAttributeSequence(node, indentCount, remainderMultiline || splitForWidth);
+        _ = context.NormalizeAttributeSequence(
+            node,
+            indentCount,
+            remainderMultiline || splitForWidth
+        );
     }
+
+    protected override bool WillBeMultiline(TypeParameterSyntax node, FormatContext context, bool includeWidth) =>
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillSplitAttributeSequence(node, includeWidth, requireLeading: true);
 }

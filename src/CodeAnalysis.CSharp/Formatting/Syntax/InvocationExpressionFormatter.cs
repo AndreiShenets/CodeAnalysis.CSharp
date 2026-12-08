@@ -26,7 +26,10 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
     internal static InvocationExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(InvocationExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(InvocationExpressionSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.Expression, node.ArgumentList, InlineSeparator.None);
@@ -41,11 +44,18 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
         _ = context.ReformatBoundary(
             node.Expression,
             node.ArgumentList,
-            BoundaryLayout.Structural(context.GetBaseline(node.ArgumentList), breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node.ArgumentList),
+                breakRequired: false
+            )
         );
     }
 
-    protected override bool WillBeMultiline(InvocationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        InvocationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -54,7 +64,10 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
         FormatContext context
     ) =>
         child.Is(parent.ArgumentList)
-            ? (context.GetLineLeadingToken(parent.Expression.GetLastToken()), context.IsLineLeading(child) ? 1u : 0u)
+            ? (
+                context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                context.IsLineLeading(child) ? 1u : 0u
+            )
             : context.GetDefaultChildBaseline(parent, child);
 
     protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
@@ -62,18 +75,20 @@ internal sealed class InvocationExpressionFormatter : SyntaxFormatter<Invocation
         FormatContext context
     ) =>
         node.Expression is GenericNameSyntax
-            || (
-                node.Expression is MemberAccessExpressionSyntax { Name: GenericNameSyntax } access
-                && (
-                    access.Expression is not (
-                        MemberAccessExpressionSyntax
-                        or InvocationExpressionSyntax
-                        or ConditionalAccessExpressionSyntax
-                        or PostfixUnaryExpressionSyntax
-                    )
-                    || context.IsStaticPath(access.Expression)
+        || (
+            node.Expression is MemberAccessExpressionSyntax {
+                Name: GenericNameSyntax
+            } access
+            && (
+                access.Expression is not (
+                    MemberAccessExpressionSyntax
+                    or InvocationExpressionSyntax
+                    or ConditionalAccessExpressionSyntax
+                    or PostfixUnaryExpressionSyntax
                 )
+                || context.IsStaticPath(access.Expression)
             )
+        )
             ? (node.Expression, node.ArgumentList)
             : null;
 

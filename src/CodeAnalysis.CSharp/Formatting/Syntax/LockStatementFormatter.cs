@@ -71,7 +71,8 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
 
         bool aligned =
             leading
-            && context.StartsOneIndentLevelAfter(operandStart, node.LockKeyword);
+            && context.StartsOneIndentLevelAfter(operandStart, node.LockKeyword)
+            && context.CanAlignInParenthesizedHeader(node.Expression);
 
         _ = context.ReformatBoundary(
             node.LockKeyword,
@@ -94,7 +95,9 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             node.Expression,
@@ -102,7 +105,10 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
             BoundaryLayout.Structural(parenIndent, breakRequired: closerSeparated)
         );
 
-        uint bodyIndent = node.Statement is BlockSyntax or LockStatementSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax or LockStatementSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.CloseParenToken,
@@ -112,7 +118,10 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
@@ -141,7 +150,10 @@ internal sealed class LockStatementFormatter : SyntaxFormatter<LockStatementSynt
             parent.LockKeyword,
             parent.OpenParenToken,
             parent.CloseParenToken,
-            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken or SyntaxKind.LockStatement
+            child.Kind()
+                is SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.LockStatement
                 ? (parent, 0u)
                 : context.GetDefaultChildBaseline(parent, child)
         );

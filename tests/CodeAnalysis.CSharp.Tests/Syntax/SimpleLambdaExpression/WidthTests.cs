@@ -46,7 +46,8 @@ public class WidthTests
         Items = ItemCount.Empty
     )]
     public Task Fix_overlong_compact_block_body_moves_below_header() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -104,7 +105,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_parameter_moves_after_arrow_and_accepts_unavoidable_overlong_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -141,7 +143,8 @@ public class WidthTests
         MaxLineLength = 35
     )]
     public Task Fix_excess_spacing_keeps_left_part_width_for_arrow_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -189,7 +192,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_joinable_body_break_keeps_lambda_on_one_line_in_chopped_argument() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

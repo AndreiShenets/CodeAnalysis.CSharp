@@ -31,7 +31,10 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
     internal static UnsafeExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(UnsafeExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         UnsafeExpressionSyntax node,
@@ -47,7 +50,12 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
         };
 
     protected override void Join(UnsafeExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression], InlineSeparator.Space);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression],
+            InlineSeparator.Space
+        );
 
     protected override void ReformatLayout(UnsafeExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -72,5 +80,11 @@ internal sealed class UnsafeExpressionFormatter : SyntaxFormatter<UnsafeExpressi
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

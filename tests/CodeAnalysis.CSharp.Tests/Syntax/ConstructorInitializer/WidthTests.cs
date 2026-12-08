@@ -21,7 +21,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_keyword_opener_join_causes_overlength_and_argument_list_chopping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -63,7 +64,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_keyword_indentation_before_argument_width_preserves_short_attached_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """

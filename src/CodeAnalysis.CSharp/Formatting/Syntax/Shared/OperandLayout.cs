@@ -1,3 +1,4 @@
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -65,7 +66,8 @@ internal static class OperandLayout
 
     /// <summary>Joins a whitespace-only break before a list opener with no separator: <c>M</c> / <c>()</c> → <c>M()</c>.</summary>
     internal static bool JoinListOpener(this FormatContext context, SyntaxNodeOrToken previous, SyntaxNode? list) =>
-        list is not null && context.JoinWhitespaceOnly(previous, list, InlineSeparator.None);
+        list is not null
+        && context.JoinWhitespaceOnly(previous, list, InlineSeparator.None);
 
     /// <summary>Joins whitespace-only breaks on both sides of a name separator such as <c>.</c> or <c>::</c>.</summary>
     internal static bool JoinSeparatorBoundaries(
@@ -86,7 +88,11 @@ internal static class OperandLayout
     {
         SyntaxToken semicolon = statement.GetLastToken();
 
-        return context.JoinWhitespaceOnly(context.PreviousToken(semicolon), semicolon, InlineSeparator.None);
+        return context.JoinWhitespaceOnly(
+            context.PreviousToken(semicolon),
+            semicolon,
+            InlineSeparator.None
+        );
     }
 
     /// <summary>
@@ -111,7 +117,10 @@ internal static class OperandLayout
                 context.ReformatBoundary(
                     keyword,
                     operand,
-                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+                    BoundaryLayout.Structural(
+                        indentCount + 1,
+                        breakRequired: context.RequiresLeadingLine(operand)
+                    )
                 );
         }
 
@@ -121,9 +130,96 @@ internal static class OperandLayout
                 : keyword;
 
         bool terminatorChanged =
-            context.ReformatBoundary(last, semicolon, BoundaryLayout.Structural(indentCount, breakRequired: false));
+            context.ReformatBoundary(
+                last,
+                semicolon,
+                BoundaryLayout.Structural(indentCount, breakRequired: false)
+            );
 
         return operandChanged || terminatorChanged;
+    }
+
+    /// <summary>
+    /// Tests whether an expression must start its own line so its leading sub-expression's closer or continuations
+    /// do not collide with its own outer operators (a conditional expression with a multiline condition, or a binary
+    /// expression whose leftmost operand is multiline).
+    /// </summary>
+    internal static bool RequiresLeadingLine(this FormatContext context, SyntaxNode? expression)
+    {
+        if (expression is ConditionalExpressionSyntax conditional)
+        {
+            return conditional.Condition is BinaryExpressionSyntax binaryCondition
+                ? context.RequiresLeadingLine(binaryCondition)
+                : context.WillBeMultiline(conditional.Condition, includeWidth: false);
+        }
+
+        if (expression is BinaryExpressionSyntax binary)
+        {
+            ExpressionSyntax leftmost = binary.Left;
+
+            while (
+                leftmost is BinaryExpressionSyntax nested
+                && binary.IsUnitMember(nested)
+            )
+            {
+                binary = nested;
+                leftmost = binary.Left;
+            }
+
+            return context.WillBeMultiline(leftmost, includeWidth: false);
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Reports whether a multiline expression may stay on a parenthesized header opener line (such as <c>if (</c>)
+    /// without returning a closing delimiter to the header's own baseline.
+    /// </summary>
+    internal static bool CanAlignInParenthesizedHeader(this FormatContext context, SyntaxNode? expression)
+    {
+        if (expression is null
+            || context.RequiresLeadingLine(expression)
+        )
+        {
+            return false;
+        }
+
+        while (true)
+        {
+            switch (expression)
+            {
+                case BinaryExpressionSyntax:
+                case ConditionalExpressionSyntax:
+                    return true;
+
+                case IsPatternExpressionSyntax isPattern:
+                    return !context.WillBeMultiline(isPattern.Expression)
+                        && IsPatternExpressionFormatter.WillMoveIsKeyword(isPattern, context, includeWidth: true);
+
+                case InvocationExpressionSyntax:
+                case ElementAccessExpressionSyntax:
+                case MemberAccessExpressionSyntax:
+                case ConditionalAccessExpressionSyntax:
+                    return context.GetAccessChain((ExpressionSyntax)expression)
+                        .CanAlignInParenthesizedHeader(includeWidth: true);
+
+                case PrefixUnaryExpressionSyntax unary:
+                    expression = unary.Operand;
+                    continue;
+
+                case AwaitExpressionSyntax awaitExpression:
+                    expression = awaitExpression.Expression;
+                    continue;
+
+                case CastExpressionSyntax cast:
+                    expression = cast.Expression;
+                    continue;
+
+                default:
+                    return false;
+            }
+        }
     }
 
     /// <summary>

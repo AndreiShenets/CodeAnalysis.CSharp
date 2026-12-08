@@ -20,7 +20,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_inline_specifier_dot_removes_gap_and_preserves_code_line_separation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C : System.IDisposable
@@ -53,7 +54,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Continued specifier establishes the separated terminal-dot baseline"
     )]
     public Task Fix_continued_specifier_dot_uses_starting_line_baseline_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C : System.IDisposable
@@ -111,7 +113,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Alias-qualified name interiors neither reset the baseline nor move with the dot"
     )]
     public Task Fix_terminal_dot_preserves_multiline_alias_qualified_name_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N
@@ -163,7 +166,8 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Multiline delegated name alone does not separate the terminal dot or following identifier"
+        ExplicitUniqueAttribute =
+            "Multiline delegated name alone does not separate the terminal dot or following identifier"
     )]
     public Task No_diagnostic_for_inline_dot_and_identifier_after_multiline_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(

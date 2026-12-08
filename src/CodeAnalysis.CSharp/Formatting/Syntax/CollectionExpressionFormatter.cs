@@ -29,7 +29,10 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
     internal static CollectionExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(CollectionExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(CollectionExpressionSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Elements);
@@ -48,7 +51,11 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
         );
     }
 
-    protected override bool WillBeMultiline(CollectionExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        CollectionExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenBracketToken,
             node.Elements.GetWithSeparators(),
@@ -71,12 +78,14 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseBracketToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseBracketToken => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool ExceedsCompactWidth(CollectionExpressionSyntax node, FormatContext context) =>
         context.IsSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, 50);
@@ -88,7 +97,12 @@ internal sealed class CollectionExpressionFormatter : SyntaxFormatter<Collection
     ) =>
         (left, right) switch
         {
-            _ when left.IsSeparatorOf(node.Elements) && right.IsIn(node.Elements) => InlineSeparator.Space,
+            _
+                when
+                    left.IsSeparatorOf(node.Elements)
+                    && right.IsIn(node.Elements)
+                => InlineSeparator.Space,
+
             _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
             _ when left.IsIn(node.Elements) => InlineSeparator.None,
             _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,

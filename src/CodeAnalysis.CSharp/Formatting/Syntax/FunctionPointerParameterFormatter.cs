@@ -56,7 +56,10 @@ internal sealed class FunctionPointerParameterFormatter : SyntaxFormatter<Functi
         List<SyntaxNodeOrToken> parts = GetParts(node);
         bool typeMultiline = context.WillBeMultiline(node.Type);
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Attached(indentCount, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Attached(indentCount, breakRequired: false)
+        );
 
         if (typeMultiline)
         {
@@ -73,7 +76,11 @@ internal sealed class FunctionPointerParameterFormatter : SyntaxFormatter<Functi
         }
     }
 
-    protected override bool WillBeMultiline(FunctionPointerParameterSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        FunctionPointerParameterSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDefault(node, includeWidth);
 
     private static List<SyntaxNodeOrToken> GetParts(FunctionPointerParameterSyntax node)

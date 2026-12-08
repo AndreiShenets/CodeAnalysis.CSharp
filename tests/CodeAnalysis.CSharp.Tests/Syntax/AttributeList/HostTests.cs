@@ -20,7 +20,8 @@ public partial class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_enum_declaration_sequence() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)]
@@ -46,7 +47,8 @@ public partial class HostTests
         FinalNewline = FinalNewline.Absent
     )]
     public Task Fix_assembly_and_module_sequence_at_eof_without_final_newline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[assembly: System.CLSCompliant(false)][module:
@@ -72,7 +74,8 @@ public partial class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_compilation_unit_sequence_with_following_member() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓using System;
@@ -121,7 +124,8 @@ public partial class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_declaration_threshold_separates_attributes_in_member_and_delegate_hosts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 using System;

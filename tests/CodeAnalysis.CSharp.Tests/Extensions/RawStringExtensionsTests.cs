@@ -162,7 +162,9 @@ public class RawStringExtensionsTests
     }
 
     private static string ParseLiteral(string source) =>
-        ((LiteralExpressionSyntax)SyntaxFactory.ParseExpression(source)).Token.Text;
+        ((LiteralExpressionSyntax)SyntaxFactory.ParseExpression(source))
+            .Token
+            .Text;
 
     private static InterpolatedStringExpressionSyntax ParseInterpolated(string source) =>
         (InterpolatedStringExpressionSyntax)SyntaxFactory.ParseExpression(source);

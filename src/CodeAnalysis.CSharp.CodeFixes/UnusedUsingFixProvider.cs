@@ -66,14 +66,17 @@ internal sealed class UnusedUsingFixProvider()
     {
         SyntaxTriviaList trailing = directive.GetTrailingTrivia();
 
-        return trailing.Count > 0 && trailing[trailing.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia)
-            ? trailing[trailing.Count - 1].FullSpan.Length
-            : 0;
+        return trailing.Count > 0
+            && trailing[trailing.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia)
+                ? trailing[trailing.Count - 1].FullSpan.Length
+                : 0;
     }
 
     private static int SkipBlankLines(UsingDirectiveSyntax directive, int position)
     {
-        SyntaxToken next = directive.GetLastToken().GetNextToken(includeZeroWidth: true);
+        SyntaxToken next =
+            directive.GetLastToken()
+                .GetNextToken(includeZeroWidth: true);
 
         foreach (SyntaxTrivia trivia in next.LeadingTrivia)
         {

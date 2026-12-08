@@ -73,7 +73,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_top_level_label_stays_at_column_zero_and_statement_starts_its_own_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

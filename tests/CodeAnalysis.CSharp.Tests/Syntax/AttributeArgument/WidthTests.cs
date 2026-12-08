@@ -20,23 +20,22 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_joinable_name_colon_break_keeps_other_arguments_on_one_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓[System.Obsolete(message
-                    : "x", DiagnosticId = "A")]↑
+                [System.Obsolete↓(message
+                    : "x", DiagnosticId = "A")↑]
                 class C
                 {
                 }
                 """,
                 """
-                [
-                    System.Obsolete(
-                        message: "x",
-                        DiagnosticId = "A"
-                    )
-                ]
+                [System.Obsolete(
+                    message: "x",
+                    DiagnosticId = "A"
+                )]
                 class C
                 {
                 }

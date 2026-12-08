@@ -59,12 +59,25 @@ internal sealed class YieldStatementFormatter : SyntaxFormatter<YieldStatementSy
 
         if (node.Expression is { } expression)
         {
-            _ = context.ReformatBoundary(node.ReturnOrBreakKeyword, expression, continuation);
+            _ = context.ReformatBoundary(
+                node.ReturnOrBreakKeyword,
+                expression,
+                BoundaryLayout.Structural(
+                    indent + 1,
+                    breakRequired: context.RequiresLeadingLine(expression)
+                )
+            );
         }
 
-        SyntaxNodeOrToken last = (SyntaxNodeOrToken?)node.Expression ?? node.ReturnOrBreakKeyword;
+        SyntaxNodeOrToken last =
+            (SyntaxNodeOrToken?)node.Expression
+            ?? node.ReturnOrBreakKeyword;
 
-        _ = context.ReformatBoundary(last, node.SemicolonToken, BoundaryLayout.Structural(indent, breakRequired: false));
+        _ = context.ReformatBoundary(
+            last,
+            node.SemicolonToken,
+            BoundaryLayout.Structural(indent, breakRequired: false)
+        );
     }
 
     protected override bool WillBeMultiline(YieldStatementSyntax node, FormatContext context, bool includeWidth) =>

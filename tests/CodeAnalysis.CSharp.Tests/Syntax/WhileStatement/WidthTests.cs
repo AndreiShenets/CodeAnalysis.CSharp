@@ -51,7 +51,8 @@ public class WidthTests
         MaxLineLength = 31
     )]
     public Task Fix_header_one_above_limit_breaks_after_open_paren_and_before_close_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(31)
             .VerifyAsync(
                 """
@@ -126,7 +127,8 @@ public class WidthTests
         MaxLineLength = 28
     )]
     public Task Fix_joinable_unary_break_in_condition_breaks_parentheses_without_chopping_call_arguments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

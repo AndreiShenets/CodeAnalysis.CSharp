@@ -78,7 +78,9 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
             BoundaryLayout.Structural(indentCount + 2, breakRequired: false)
         );
 
-        bool equalsBreakRequired = keyMultiline || context.IsMaxLineLengthExceeded(node.OnKeyword);
+        bool equalsBreakRequired =
+            keyMultiline
+            || context.IsMaxLineLengthExceeded(node.OnKeyword);
 
         _ = context.ReformatBoundary(
             node.LeftExpression,
@@ -94,7 +96,9 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
             BoundaryLayout.Structural(keyIndentCount, keyMultiline)
         );
 
-        bool inBreakRequired = sourceMultiline || context.IsMaxLineLengthExceeded(node.JoinKeyword);
+        bool inBreakRequired =
+            sourceMultiline
+            || context.IsMaxLineLengthExceeded(node.JoinKeyword);
 
         _ = context.ReformatBoundary(
             node.Identifier,
@@ -123,7 +127,13 @@ internal sealed class JoinClauseFormatter : SyntaxFormatter<JoinClauseSyntax>
         ?? (child.Kind(), context.IsLineLeading(child)) switch
         {
             (SyntaxKind.JoinIntoClause, _) => (parent, 0u),
-            (SyntaxKind.InKeyword or SyntaxKind.OnKeyword, true) => (parent, 1u),
+
+            (
+                SyntaxKind.InKeyword or SyntaxKind.OnKeyword,
+                true
+            )
+                => (parent, 1u),
+
             (SyntaxKind.EqualsKeyword, true) => (context.GetLineLeadingToken(parent.OnKeyword), 1u),
             _ => context.GetQueryClauseChildBaseline(child)
         };

@@ -26,17 +26,19 @@ public class LayoutTests
             {
                 C this[int index] => this;
                 C Settings => this;
+                C Filter(C other) => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
                 C FilterBy(C other) => this;
+                C Order(int value) => this;
                 C OrderBy(int value) => this;
                 C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
 
                 void M(C items, C other, int value, int key)
                 {
-                    var nested = items.FilterBy(other.Settings.OrderBy(key)).OrderBy(key);
+                    var nested = items.Filter(other.Settings.Order(key)).Order(key);
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items.FilterBy(value).OrderBy(value);
                     var named = items.FilterBy(nameof(value)).OrderBy(value);
@@ -125,13 +127,16 @@ public class LayoutTests
                 void M(C items, int value, int values, int first, int second)
                 {
                     var twoHops =
-                        items.FilterBy(value, values).OrderBy(value, values);
+                        items.FilterBy(value, first).OrderBy(value, first);
 
                     var threeHops =
                         ↓items.FilterBy(value).OrderBy(value).ThenBy↑(value);
 
-                    var properties =
-                        ↓items.Next.Next.Next↑;
+                    var shortProperties =
+                        items.Next.Next.Next;
+
+                    var longProperties =
+                        ↓items.Settings.Display.Settings.Display.Settings.Next↑;
 
                     var sorted =
                         ↓items.Settings.Display.FilterBy(value).OrderBy↑(value);
@@ -139,8 +144,11 @@ public class LayoutTests
                     var range =
                         ↓System.Linq.Enumerable.Range(first, second).Where(IsPositive).ToList↑();
 
+                    var shortForgiving =
+                        items!.Next!.Next!.FilterBy(value);
+
                     var forgiving =
-                        ↓items!.Next!.Next!.FilterBy↑(value);
+                        ↓items!.Next!.Next!.FilterBy(value).OrderBy↑(value);
                 }
             }
             """,
@@ -162,16 +170,22 @@ public class LayoutTests
                 void M(C items, int value, int values, int first, int second)
                 {
                     var twoHops =
-                        items.FilterBy(value, values).OrderBy(value, values);
+                        items.FilterBy(value, first).OrderBy(value, first);
 
                     var threeHops =
                         items.FilterBy(value)
                             .OrderBy(value)
                             .ThenBy(value);
 
-                    var properties =
-                        items.Next
-                            .Next
+                    var shortProperties =
+                        items.Next.Next.Next;
+
+                    var longProperties =
+                        items.Settings
+                            .Display
+                            .Settings
+                            .Display
+                            .Settings
                             .Next;
 
                     var sorted =
@@ -185,10 +199,14 @@ public class LayoutTests
                             .Where(IsPositive)
                             .ToList();
 
+                    var shortForgiving =
+                        items!.Next!.Next!.FilterBy(value);
+
                     var forgiving =
                         items!.Next
                             !.Next
-                            !.FilterBy(value);
+                            !.FilterBy(value)
+                            .OrderBy(value);
                 }
             }
             """
@@ -671,7 +689,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_pointer_member_access_hops_lead_with_arrow() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -787,7 +806,7 @@ public class LayoutTests
                             return x;
                         }
                     )
-                        .Bar(1, 2);
+                    .Bar(1, 2);
                 }
 
                 C Foo(System.Func<int, int> f) => this;
@@ -808,7 +827,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_receiver_call_to_method_named_nameof_expands_chain() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -834,7 +854,7 @@ public class LayoutTests
                             1,
                             2
                         )
-                            .N();
+                        .N();
 
                     int N() => 0;
                 }
@@ -852,7 +872,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_generic_name_break_keeps_two_hop_chain_on_one_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -891,7 +912,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_multiline_nameof_receiver_expands_one_hop_chain() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -930,13 +952,13 @@ public class LayoutTests
                         @nameof(
                             1
                         )
-                            .N();
+                        .N();
 
                     C Second() =>
                         nameof(
                             1
                         )
-                            .N();
+                        .N();
                 }
 
                 class D
@@ -945,7 +967,7 @@ public class LayoutTests
                         nameof(
                             value
                         )
-                            .Length;
+                        .Length;
                 }
                 """
             );
@@ -961,7 +983,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_delegate_invocation_after_index_expands_one_hop_chain() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 using System;
@@ -987,7 +1010,241 @@ public class LayoutTests
                         fs[
                             0
                         ]()
-                            .N();
+                        .N();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ElementAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_head_call_and_computed_indexer_break_before_first_hop_while_simple_indexer_stays_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                int Count => 1;
+                C this[int index] => this;
+                C this[Index index] => this;
+                C GetAttributes() => this;
+                C GetLastToken() => this;
+                C GetNextToken() => this;
+
+                void M(C attributes)
+                {
+                    var simple =
+                        ↓attributes[0].GetLastToken().GetNextToken().GetNextToken↑();
+
+                    var fromEnd =
+                        ↓attributes[^1].GetLastToken().GetNextToken().GetNextToken↑();
+
+                    var computed =
+                        ↓attributes[attributes.Count - 1].GetLastToken().GetNextToken↑();
+
+                    var callHead =
+                        ↓GetAttributes().GetLastToken().GetNextToken().GetNextToken↑();
+                }
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                int Count => 1;
+                C this[int index] => this;
+                C this[Index index] => this;
+                C GetAttributes() => this;
+                C GetLastToken() => this;
+                C GetNextToken() => this;
+
+                void M(C attributes)
+                {
+                    var simple =
+                        attributes[0].GetLastToken()
+                            .GetNextToken()
+                            .GetNextToken();
+
+                    var fromEnd =
+                        attributes[^1].GetLastToken()
+                            .GetNextToken()
+                            .GetNextToken();
+
+                    var computed =
+                        attributes[attributes.Count - 1]
+                            .GetLastToken()
+                            .GetNextToken();
+
+                    var callHead =
+                        GetAttributes()
+                            .GetLastToken()
+                            .GetNextToken()
+                            .GetNextToken();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "MultilineDelimitedHeadAlignment"
+    )]
+    public Task Fix_leading_multiline_delimited_heads_align_broken_hops_with_closing_delimiter() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C Create(int a, int b) => this;
+                C Next() => this;
+                Task<C> CreateAsync() => Task.FromResult(this);
+
+                async Task M(bool flag)
+                {
+                    var dict =
+                        ↓new Dictionary<string, string>()
+                        {
+                            ["a"] = "b"
+                        }
+                            .ToArray↑();
+
+                    var list =
+                        ↓new[]
+                        {
+                            "a",
+                            "b"
+                        }
+                            .ToList↑();
+
+                    var call =
+                        ↓Create(
+                            1,
+                            2
+                        )
+                            .Next↑();
+
+                    var awaited =
+                        await ↓(
+                            flag
+                                ? CreateAsync()
+                                : CreateAsync()
+                        )
+                            .ConfigureAwait↑(false);
+                }
+            }
+            """,
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C Create(int a, int b) => this;
+                C Next() => this;
+                Task<C> CreateAsync() => Task.FromResult(this);
+
+                async Task M(bool flag)
+                {
+                    var dict =
+                        new Dictionary<string, string>()
+                        {
+                            ["a"] = "b"
+                        }
+                        .ToArray();
+
+                    var list =
+                        new[]
+                        {
+                            "a",
+                            "b"
+                        }
+                        .ToList();
+
+                    var call =
+                        Create(
+                            1,
+                            2
+                        )
+                        .Next();
+
+                    var awaited =
+                        await (
+                            flag
+                                ? CreateAsync()
+                                : CreateAsync()
+                        )
+                        .ConfigureAwait(false);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "SingleTerminalCallPropertyPath"
+    )]
+    public Task No_diagnostic_single_terminal_call_on_short_property_path_keeps_path_joined() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C TestState => this;
+                    C AdditionalReferences => this;
+                    C AdditionalFiles => this;
+                    C SolutionTransforms => this;
+                    void Add(object item) { }
+                    static object Create(object first, object second) => first;
+
+                    void M(C test, string fileName, string content)
+                    {
+                        test.TestState.AdditionalReferences.Add(
+                            Create(
+                                fileName,
+                                content
+                            )
+                        );
+
+                        test.SolutionTransforms.Add(
+                            Create(
+                                fileName,
+                                content
+                            )
+                        );
+
+                        test.TestState.AdditionalFiles.Add((fileName, content));
+                    }
                 }
                 """
             );

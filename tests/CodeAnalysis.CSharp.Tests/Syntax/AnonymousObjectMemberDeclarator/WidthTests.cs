@@ -49,7 +49,8 @@ public class WidthTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_overlong_anonymous_member_moves_expression_below_name_equals() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """

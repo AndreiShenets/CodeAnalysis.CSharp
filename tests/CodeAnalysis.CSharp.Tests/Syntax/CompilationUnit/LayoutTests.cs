@@ -23,7 +23,8 @@ public partial class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_child_expansion_reconciles_root_spacing_without_broadening_diagnostics() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓namespace N { struct A { } }↑
@@ -139,7 +140,9 @@ public partial class LayoutTests
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
         test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
+            MetadataReference
+                .CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location)
+                .WithAliases(["First", "Second"])
         );
 
         return test.VerifyAsync(
@@ -181,7 +184,9 @@ public partial class LayoutTests
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
         test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
+            MetadataReference
+                .CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location)
+                .WithAliases(["First", "Second"])
         );
 
         return test.VerifyAsync(
@@ -662,7 +667,9 @@ public partial class LayoutTests
     public Task Fix_line_endings_after_pragma_restore_take_configured_line_ending()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("lf");
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithEndOfLine("lf");
 
         // The fixture's own restore re-enables ASCA0001 under a prepended blanket disable, so the framework's
         // suppression pass does not apply.
@@ -717,7 +724,9 @@ public partial class LayoutTests
     public Task Fix_bare_cr_next_to_pragma_disable_keeps_blank_line_in_one_pass()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("cr");
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithEndOfLine("cr");
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
@@ -756,7 +765,9 @@ public partial class LayoutTests
     public Task Fix_bare_cr_after_pragma_restore_keeps_blank_line_under_lf()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithEndOfLine("lf");
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithEndOfLine("lf");
 
         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
 
@@ -908,7 +919,8 @@ public partial class LayoutTests
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_top_level_using_declaration_gaps_and_grouping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

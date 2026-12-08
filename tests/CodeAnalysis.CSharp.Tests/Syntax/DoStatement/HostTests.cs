@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_top_level_do_chops_body_and_while_from_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

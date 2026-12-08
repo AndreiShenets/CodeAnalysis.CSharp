@@ -46,7 +46,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_whole_compact_arrow_moves_for_suffix_width_before_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -77,7 +78,8 @@ public class WidthTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_whole_multiline_arrow_moves_before_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -110,7 +112,8 @@ public class WidthTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_multiline_arrow_then_name_type_and_modifier_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
@@ -145,7 +148,8 @@ public class WidthTests
         MaxLineLength = 27
     )]
     public Task Fix_whole_initializer_moves_before_accessor_expansion_or_header_wrapping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -176,7 +180,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_attribute_exteriors_satisfy_width_without_expanding_lists_or_moving_initializer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -207,7 +212,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_name_move_stops_when_remaining_modifier_type_prefix_fits_exactly() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -243,7 +249,8 @@ public class WidthTests
         MaxLineLength = 29
     )]
     public Task Fix_name_then_type_movement_preserves_preformatted_accessor_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(29)
             .VerifyAsync(
                 """
@@ -280,7 +287,8 @@ public class WidthTests
         MaxLineLength = 23
     )]
     public Task Fix_moves_initially_inline_specifier_and_identifier_together_without_dot_splitting() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
@@ -359,7 +367,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_owned_indentation_and_body_placement_before_header_width_measurement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -393,7 +402,8 @@ public class WidthTests
         MaxLineLength = 24
     )]
     public Task Fix_authored_type_break_still_lets_modifiers_move_right_to_left() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -427,7 +437,8 @@ public class WidthTests
         MaxLineLength = 16
     )]
     public Task Fix_authored_type_break_lets_every_modifier_after_the_first_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
@@ -462,7 +473,8 @@ public class WidthTests
         MaxLineLength = 35
     )]
     public Task Fix_overwidth_property_moves_initializer_then_accessor_list_then_name_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -500,7 +512,8 @@ public class WidthTests
         MaxLineLength = 50
     )]
     public Task Fix_overwidth_initializer_moves_before_the_accessor_list_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -534,7 +547,8 @@ public class WidthTests
         MaxLineLength = 26
     )]
     public Task Fix_joinable_unary_break_in_expression_body_moves_arrow_like_single_line_input() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """

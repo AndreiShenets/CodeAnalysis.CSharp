@@ -123,7 +123,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_list_still_overlong_after_arm_moves_arrow_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """
@@ -189,23 +190,22 @@ public class WidthTests
                 void M(int[] items)
                 {
                     bool matchesTheExpectedShapeOfTheIncomingItemsArray =
-                        items
-                            is [
-                                1,
-                                2,
-                                3,
-                                4,
-                                5,
-                                6,
-                                7,
-                                8,
-                                9,
-                                10,
-                                11,
-                                12,
-                                13,
-                                .. var rest
-                            ];
+                        items is [
+                            1,
+                            2,
+                            3,
+                            4,
+                            5,
+                            6,
+                            7,
+                            8,
+                            9,
+                            10,
+                            11,
+                            12,
+                            13,
+                            .. var rest
+                        ];
                 }
             }
             """
@@ -224,7 +224,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_slice_designation_break_matches_single_line_layout() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

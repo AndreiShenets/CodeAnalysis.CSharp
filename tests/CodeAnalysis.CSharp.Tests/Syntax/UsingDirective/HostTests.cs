@@ -72,7 +72,9 @@ public class HostTests
             (solution, projectId) =>
                 solution.WithProjectCompilationOptions(
                     projectId,
-                    ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                    (
+                        (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                    ).WithAllowUnsafe(true)
                 )
         );
 

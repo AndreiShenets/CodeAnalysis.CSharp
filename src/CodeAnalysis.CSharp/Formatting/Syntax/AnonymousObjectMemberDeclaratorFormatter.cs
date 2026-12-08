@@ -29,17 +29,23 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             Name
 ///                 = "A deliberately long value"
 /// </code></example>
-internal sealed class AnonymousObjectMemberDeclaratorFormatter : SyntaxFormatter<AnonymousObjectMemberDeclaratorSyntax>
+internal sealed class AnonymousObjectMemberDeclaratorFormatter
+    : SyntaxFormatter<AnonymousObjectMemberDeclaratorSyntax>
 {
     internal static AnonymousObjectMemberDeclaratorFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AnonymousObjectMemberDeclaratorSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     /// <summary>Joins the value to an <c>=</c> that protective trivia keeps apart from its name.</summary>
     protected override void Join(AnonymousObjectMemberDeclaratorSyntax node, FormatContext context)
     {
-        if (node.NameEquals is { } name && context.StaysSeparated(name.Name, name.EqualsToken))
+        if (node.NameEquals is { } name
+            && context.StaysSeparated(name.Name, name.EqualsToken)
+        )
         {
             _ = context.JoinWhitespaceOnly(name, node.Expression, InlineSeparator.Space);
         }
@@ -56,13 +62,22 @@ internal sealed class AnonymousObjectMemberDeclaratorFormatter : SyntaxFormatter
 
         if (context.WillBeMultiline(name, includeWidth: false))
         {
-            _ = context.ReformatBoundary(name, node.Expression, BoundaryLayout.Structural(indent + 2, breakRequired: false));
+            _ = context.ReformatBoundary(
+                name,
+                node.Expression,
+                BoundaryLayout.Structural(indent + 2, breakRequired: false)
+            );
+
             return;
         }
 
         bool breakRequired = WillBreakAfterEquals(node, context, includeWidth: true);
 
-        _ = context.ReformatBoundary(name, node.Expression, BoundaryLayout.Structural(indent + 1, breakRequired));
+        _ = context.ReformatBoundary(
+            name,
+            node.Expression,
+            BoundaryLayout.Structural(indent + 1, breakRequired)
+        );
     }
 
     protected override bool WillBeMultiline(
@@ -86,7 +101,8 @@ internal sealed class AnonymousObjectMemberDeclaratorFormatter : SyntaxFormatter
             context.WillBeMultiline(node.Expression, includeWidth)
             || (
                 includeWidth
-                && context.GetTrailingTrivia(name.EqualsToken).All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                && context.GetTrailingTrivia(name.EqualsToken)
+                    .All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 && !context.FollowsNarrowLeftPart(node.Expression.GetFirstToken())
                 && context.IsMaxLineLengthExceeded(name.EqualsToken)
             )

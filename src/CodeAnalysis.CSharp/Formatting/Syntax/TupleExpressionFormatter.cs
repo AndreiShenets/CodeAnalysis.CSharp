@@ -29,7 +29,10 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
     internal static TupleExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(TupleExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(TupleExpressionSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Arguments);
@@ -55,8 +58,9 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
             node.CloseParenToken,
             includeWidth
         )
+        || HasOverlongArgument(node, context)
         || (
-            node.Arguments.Count > 0
+            node.Arguments.Count >= 3
             && ExceedsCompactWidth(node, context)
         );
 
@@ -65,12 +69,33 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
+
+    private static bool HasOverlongArgument(TupleExpressionSyntax node, FormatContext context)
+    {
+        foreach (ArgumentSyntax argument in node.Arguments)
         {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+            if (
+                context.IsSyntaxWidthExceeded(
+                    argument.GetFirstToken(),
+                    argument.GetLastToken(),
+                    50
+                )
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static bool ExceedsCompactWidth(TupleExpressionSyntax node, FormatContext context) =>
         context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, 50);

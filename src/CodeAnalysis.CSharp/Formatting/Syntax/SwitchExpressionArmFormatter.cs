@@ -34,7 +34,10 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
     internal static SwitchExpressionArmFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(SwitchExpressionArmSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         SwitchExpressionArmSyntax node,
@@ -49,51 +52,100 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
             _ => null
         };
 
-    /// <summary>A leading arrow joins its result.</summary>
+    /// <summary>A leading arrow joins its result unless the result requires its own leading line.</summary>
     protected override void Join(SwitchExpressionArmSyntax node, FormatContext context)
     {
-        if (ArrowStartsLine(node, context))
+        if (ArrowStartsLine(node, context)
+            && !context.RequiresLeadingLine(node.Expression)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.EqualsGreaterThanToken, node.Expression, InlineSeparator.Space);
         }
     }
 
+    private const uint WhenArmLengthThreshold = 70;
+    private const uint WhenHeaderLengthThreshold = 50;
+
     protected override void ReformatLayout(SwitchExpressionArmSyntax node, FormatContext context)
     {
         uint indentCount = context.GetBaseline(node);
-        bool includeWidth = ArrowStartsLine(node, context) || !context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken);
+
+        bool arrowOverWidth =
+            !ArrowStartsLine(node, context)
+            && (
+                ExceedsWhenArmLength(node, context)
+                || context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken)
+            );
+
+        bool includeWidth = !arrowOverWidth;
         bool patternMultiline = context.WillBeMultiline(node.Pattern, includeWidth);
-        bool whenMultiline = node.WhenClause is { } when && context.WillBeMultiline(when, includeWidth);
+
+        bool whenMultiline =
+            node.WhenClause is { } when
+            && context.WillBeMultiline(when, includeWidth);
+
         bool resultMultiline = context.WillBeMultiline(node.Expression, includeWidth);
 
-        ReformatParts(node, context, indentCount, patternMultiline, whenMultiline, resultMultiline, WidthStep.None);
+        ReformatParts(
+            node,
+            context,
+            indentCount,
+            patternMultiline,
+            whenMultiline,
+            resultMultiline,
+            WidthStep.None
+        );
 
-        if (ArrowStartsLine(node, context) || !context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken))
+        if (arrowOverWidth)
         {
-            return;
+            ReformatParts(
+                node,
+                context,
+                indentCount,
+                patternMultiline,
+                whenMultiline,
+                resultMultiline,
+                WidthStep.Arrow
+            );
         }
 
-        ReformatParts(node, context, indentCount, patternMultiline, whenMultiline, resultMultiline, WidthStep.Arrow);
-
-        if (node.WhenClause is { } clause
+        if (ArrowStartsLine(node, context)
+            && node.WhenClause is { } clause
             && !WhenStartsLine(node, context)
-            && context.IsMaxLineLengthExceeded(clause.WhenKeyword)
+            && !context.FollowsNarrowLeftPart(clause.WhenKeyword)
+            && (
+                ExceedsWhenHeaderLength(node, clause, context)
+                || context.IsMaxLineLengthExceeded(clause.WhenKeyword)
+            )
         )
         {
-            ReformatParts(node, context, indentCount, patternMultiline, whenMultiline, resultMultiline, WidthStep.When);
+            ReformatParts(
+                node,
+                context,
+                indentCount,
+                patternMultiline,
+                whenMultiline,
+                resultMultiline,
+                WidthStep.When
+            );
         }
     }
 
     protected override bool WillBeMultiline(SwitchExpressionArmSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken));
+        || ExceedsWhenArmLength(node, context)
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.EqualsGreaterThanToken)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         SwitchExpressionArmSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Is(parent.Expression) && context.IsLineLeading(parent.EqualsGreaterThanToken)
+        child.Is(parent.Expression)
+        && context.IsLineLeading(parent.EqualsGreaterThanToken)
             ? (parent.EqualsGreaterThanToken, context.IsLineLeading(child) ? 1u : 0u)
             : context.GetDefaultChildBaseline(parent, child);
 
@@ -115,20 +167,35 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
             _ = context.ReformatBoundary(
                 node.Pattern,
                 when,
-                BoundaryLayout.Structural(indentCount + 1, widthStep == WidthStep.When || patternMultiline || whenMultiline)
+                BoundaryLayout.Structural(
+                    indentCount + 1,
+                    widthStep == WidthStep.When
+                    || patternMultiline
+                    || whenMultiline
+                )
             );
 
             beforeArrow = when;
         }
 
-        bool arrowBreak = widthStep != WidthStep.None
-            || (node.WhenClause is null ? patternMultiline : WhenStartsLine(node, context));
+        bool arrowBreak =
+            widthStep != WidthStep.None
+            || (
+                node.WhenClause is null
+                    ? patternMultiline
+                    : WhenStartsLine(node, context)
+            );
 
-        _ = context.ReformatBoundary(beforeArrow, arrow, BoundaryLayout.Structural(indentCount + 1, arrowBreak));
+        _ = context.ReformatBoundary(
+            beforeArrow,
+            arrow,
+            BoundaryLayout.Structural(indentCount + 1, arrowBreak)
+        );
 
         bool leadingArrow = ArrowStartsLine(node, context);
+        bool requiresLeadingLine = context.RequiresLeadingLine(node.Expression);
 
-        if (leadingArrow)
+        if (leadingArrow && !requiresLeadingLine)
         {
             _ = context.JoinWhitespaceOnly(arrow, node.Expression, InlineSeparator.Space);
         }
@@ -136,17 +203,48 @@ internal sealed class SwitchExpressionArmFormatter : SyntaxFormatter<SwitchExpre
         _ = context.ReformatBoundary(
             arrow,
             node.Expression,
-            BoundaryLayout.Structural(indentCount + (leadingArrow ? 2u : 1u), !leadingArrow && resultMultiline)
+            BoundaryLayout.Structural(
+                indentCount + (leadingArrow ? 2u : 1u),
+                leadingArrow
+                    ? requiresLeadingLine
+                    : resultMultiline
+            )
         );
 
-        _ = context.SetInlineSeparator(arrow, node.Expression.GetFirstToken(), InlineSeparator.Space);
+        _ = context.SetInlineSeparator(
+            arrow,
+            node.Expression.GetFirstToken(),
+            InlineSeparator.Space
+        );
     }
+
+    private static bool ExceedsWhenArmLength(SwitchExpressionArmSyntax node, FormatContext context) =>
+        node.WhenClause is not null
+        && context.OnSameLine(node.Pattern, node.Expression)
+        && context.IsSyntaxWidthExceeded(
+            node.GetFirstToken(),
+            node.GetLastToken(),
+            WhenArmLengthThreshold
+        );
+
+    private static bool ExceedsWhenHeaderLength(
+        SwitchExpressionArmSyntax node,
+        WhenClauseSyntax clause,
+        FormatContext context
+    ) =>
+        context.OnSameLine(node.Pattern, clause.GetLastToken())
+        && context.IsSyntaxWidthExceeded(
+            node.GetFirstToken(),
+            clause.GetLastToken(),
+            WhenHeaderLengthThreshold
+        );
 
     private static bool ArrowStartsLine(SwitchExpressionArmSyntax node, FormatContext context) =>
         context.IsLineLeading(node.EqualsGreaterThanToken);
 
     private static bool WhenStartsLine(SwitchExpressionArmSyntax node, FormatContext context) =>
-        node.WhenClause is { } when && !context.OnSameLine(node.Pattern, when.WhenKeyword);
+        node.WhenClause is { } when
+        && !context.OnSameLine(node.Pattern, when.WhenKeyword);
 
     private enum WidthStep
     {

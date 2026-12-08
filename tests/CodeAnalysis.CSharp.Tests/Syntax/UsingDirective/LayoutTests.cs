@@ -31,7 +31,9 @@ public class LayoutTests
             (solution, projectId) =>
                 solution.WithProjectCompilationOptions(
                     projectId,
-                    ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                    (
+                        (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                    ).WithAllowUnsafe(true)
                 )
         );
 
@@ -74,7 +76,9 @@ public class LayoutTests
             (solution, projectId) =>
                 solution.WithProjectCompilationOptions(
                     projectId,
-                    ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                    (
+                        (CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!
+                    ).WithAllowUnsafe(true)
                 )
         );
 
@@ -182,7 +186,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_missing_whitespace_after_alias_equals() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -214,7 +219,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_excess_whitespace_between_header_parts_and_before_semicolon() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

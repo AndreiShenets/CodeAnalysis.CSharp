@@ -162,7 +162,8 @@ public class LayoutTests
         IndentStyle = Indentation.Tab
     )]
     public Task Fix_tab_indented_label_uses_one_tab_less_than_statements() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """

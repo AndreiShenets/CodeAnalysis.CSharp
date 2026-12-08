@@ -42,14 +42,33 @@ public class BaselineTests
         UsingStatementSyntax declared = (UsingStatementSyntax)method.Body!.Statements[2];
         BlockSyntax body = (BlockSyntax)braced.Statement;
 
-        await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Expression!)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(body)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(body.Statements[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(declared.Declaration!)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(declared.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(statement))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.Expression!))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(statement.Statement))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(body))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(body.Statements[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(declared.Declaration!))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(declared.CloseParenToken))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -74,9 +93,14 @@ public class BaselineTests
         UsingStatementSyntax outer = (UsingStatementSyntax)method.Body!.Statements[0];
         UsingStatementSyntax inner = (UsingStatementSyntax)outer.Statement;
 
-        await Assert.That(baselines.GetBaseline(outer)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(inner)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(inner.Statement)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(outer))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(inner))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(inner.Statement))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -109,14 +133,36 @@ public class BaselineTests
         UsingStatementSyntax guardedParen = (UsingStatementSyntax)method.Body!.Statements[0];
         UsingStatementSyntax guardedUsing = (UsingStatementSyntax)method.Body!.Statements[1];
 
-        await Assert.That(baselines.GetBaseline(guardedParen.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedParen.Declaration!)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedParen.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedParen.Statement)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.OpenParenToken))
+            .IsEqualTo(3u);
 
-        await Assert.That(baselines.GetBaseline(guardedUsing.UsingKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedUsing.Declaration!)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(guardedUsing.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(guardedUsing.Statement)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.Declaration!))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedParen.Statement))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedUsing.UsingKeyword))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedUsing.Declaration!))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedUsing.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(guardedUsing.Statement))
+            .IsEqualTo(3u);
     }
 }
