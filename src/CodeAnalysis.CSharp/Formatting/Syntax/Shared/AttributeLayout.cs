@@ -35,10 +35,17 @@ internal static class AttributeLayout
             node is not CompilationUnitSyntax
             && (
                 hostMultiline
-                ?? context.SpansLines(context.NextToken(lists[lists.Count - 1].CloseBracketToken), node.GetLastToken())
+                ?? context.SpansLines(
+                    context.NextToken(lists[lists.Count - 1].CloseBracketToken),
+                    node.GetLastToken()
+                )
             );
 
-        return context.NormalizeAttributeSequence(node, indentCount, multilineHost || splitForWidth);
+        return context.NormalizeAttributeSequence(
+            node,
+            indentCount,
+            multilineHost || splitForWidth
+        );
     }
 
     /// <summary>
@@ -64,11 +71,12 @@ internal static class AttributeLayout
             return false;
         }
 
-        return context.IsSyntaxLineWidthExceeded(
-            node,
-            lists[0].OpenBracketToken,
-            HeaderWidthLayout.PlacementSyntaxWidthLimit
-        )
+        return
+            context.IsSyntaxLineWidthExceeded(
+                node,
+                lists[0].OpenBracketToken,
+                HeaderWidthLayout.PlacementSyntaxWidthLimit
+            )
             || (
                 includeWidth
                 && context.IsAttributeLineLengthExceeded(node, lists[0])
@@ -95,14 +103,20 @@ internal static class AttributeLayout
 
         SyntaxToken last = lists[lists.Count - 1].CloseBracketToken;
         SyntaxToken following = last.GetNextToken();
-        bool hasFollowing = following.RawKind != 0 && !following.IsKind(SyntaxKind.EndOfFileToken);
+
+        bool hasFollowing =
+            following.RawKind != 0
+            && !following.IsKind(SyntaxKind.EndOfFileToken);
 
         SyntaxToken end =
             hasFollowing
                 ? following
                 : last;
 
-        bool split = breakRequired || !context.OnSameLine(lists[0].OpenBracketToken, end);
+        bool split =
+            breakRequired
+            || !context.OnSameLine(lists[0].OpenBracketToken, end);
+
         List<SyntaxNodeOrToken> parts = [];
 
         foreach (AttributeListSyntax list in lists)
@@ -127,8 +141,15 @@ internal static class AttributeLayout
     /// <summary>
     /// Tests the first attribute list's line: bounded to the host for declarations, the full line otherwise.
     /// </summary>
-    internal static bool IsAttributeLineLengthExceeded(this FormatContext context, SyntaxNode host, AttributeListSyntax list) =>
-        host is MemberDeclarationSyntax or LocalFunctionStatementSyntax or AccessorDeclarationSyntax
+    internal static bool IsAttributeLineLengthExceeded(
+        this FormatContext context,
+        SyntaxNode host,
+        AttributeListSyntax list
+    ) =>
+        host
+            is MemberDeclarationSyntax
+            or LocalFunctionStatementSyntax
+            or AccessorDeclarationSyntax
             ? context.IsMaxLineLengthExceeded(list.OpenBracketToken, host)
             : context.IsMaxLineLengthExceeded(list.OpenBracketToken);
 }

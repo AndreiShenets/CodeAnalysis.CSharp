@@ -21,7 +21,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_whole_type_moves_below_scoped_after_the_declarator() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -63,7 +64,8 @@ public class WidthTests
         MaxLineLength = 26
     )]
     public Task Fix_ref_type_splits_its_underlying_type_after_moving_below_scoped() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
@@ -106,7 +108,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_extreme_width_chops_every_part_flat_below_scoped() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -150,7 +153,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_value_move_below_equals_keeps_scoped_type_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

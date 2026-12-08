@@ -63,7 +63,10 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
     {
         uint indent = context.GetBaseline(node);
         bool multilinePattern = context.WillBeMultiline(node.Pattern);
-        bool separatePattern = multilinePattern || !context.OnSameLine(node.Keyword, node.Pattern);
+
+        bool separatePattern =
+            multilinePattern
+            || !context.OnSameLine(node.Keyword, node.Pattern);
 
         _ = context.ReformatBoundary(
             node.Keyword,

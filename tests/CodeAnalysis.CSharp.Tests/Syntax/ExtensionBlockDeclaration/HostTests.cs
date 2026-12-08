@@ -18,11 +18,15 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal | TriviaKind.Documentation | TriviaKind.LineComment,
+        Trivia =
+            TriviaKind.Literal
+            | TriviaKind.Documentation
+            | TriviaKind.LineComment,
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_member_starts_preserve_child_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions
@@ -75,7 +79,8 @@ public class HostTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_nested_namespace_host_supplies_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N
@@ -118,7 +123,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_method_section_remains_reachable_under_unconstrained_extension() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 static class Extensions

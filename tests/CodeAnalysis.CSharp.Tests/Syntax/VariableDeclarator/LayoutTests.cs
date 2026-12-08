@@ -173,7 +173,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_fixed_buffer_bracket_reattaches_unless_guarded_by_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -241,7 +242,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_missing_whitespace_before_initializer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -279,7 +281,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_excess_whitespace_before_initializer_and_fixed_buffer_bracket() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

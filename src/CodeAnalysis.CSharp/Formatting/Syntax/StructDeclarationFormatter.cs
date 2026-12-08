@@ -18,9 +18,16 @@ internal sealed class StructDeclarationFormatter : SyntaxFormatter<StructDeclara
     internal static StructDeclarationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(StructDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(StructDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        StructDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             // Before the base list and constraint arms, which would space the gap after them.

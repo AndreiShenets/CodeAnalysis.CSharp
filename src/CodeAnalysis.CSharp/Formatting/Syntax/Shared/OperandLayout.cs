@@ -66,7 +66,8 @@ internal static class OperandLayout
 
     /// <summary>Joins a whitespace-only break before a list opener with no separator: <c>M</c> / <c>()</c> → <c>M()</c>.</summary>
     internal static bool JoinListOpener(this FormatContext context, SyntaxNodeOrToken previous, SyntaxNode? list) =>
-        list is not null && context.JoinWhitespaceOnly(previous, list, InlineSeparator.None);
+        list is not null
+        && context.JoinWhitespaceOnly(previous, list, InlineSeparator.None);
 
     /// <summary>Joins whitespace-only breaks on both sides of a name separator such as <c>.</c> or <c>::</c>.</summary>
     internal static bool JoinSeparatorBoundaries(
@@ -87,7 +88,11 @@ internal static class OperandLayout
     {
         SyntaxToken semicolon = statement.GetLastToken();
 
-        return context.JoinWhitespaceOnly(context.PreviousToken(semicolon), semicolon, InlineSeparator.None);
+        return context.JoinWhitespaceOnly(
+            context.PreviousToken(semicolon),
+            semicolon,
+            InlineSeparator.None
+        );
     }
 
     /// <summary>
@@ -112,7 +117,10 @@ internal static class OperandLayout
                 context.ReformatBoundary(
                     keyword,
                     operand,
-                    BoundaryLayout.Structural(indentCount + 1, breakRequired: context.RequiresLeadingLine(operand))
+                    BoundaryLayout.Structural(
+                        indentCount + 1,
+                        breakRequired: context.RequiresLeadingLine(operand)
+                    )
                 );
         }
 
@@ -122,7 +130,11 @@ internal static class OperandLayout
                 : keyword;
 
         bool terminatorChanged =
-            context.ReformatBoundary(last, semicolon, BoundaryLayout.Structural(indentCount, breakRequired: false));
+            context.ReformatBoundary(
+                last,
+                semicolon,
+                BoundaryLayout.Structural(indentCount, breakRequired: false)
+            );
 
         return operandChanged || terminatorChanged;
     }
@@ -166,7 +178,9 @@ internal static class OperandLayout
     /// </summary>
     internal static bool CanAlignInParenthesizedHeader(this FormatContext context, SyntaxNode? expression)
     {
-        if (expression is null || context.RequiresLeadingLine(expression))
+        if (expression is null
+            || context.RequiresLeadingLine(expression)
+        )
         {
             return false;
         }

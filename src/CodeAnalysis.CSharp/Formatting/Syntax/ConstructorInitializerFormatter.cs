@@ -56,14 +56,30 @@ internal sealed class ConstructorInitializerFormatter : SyntaxFormatter<Construc
         uint keywordIndentCount = context.GetBaseline(node.ThisOrBaseKeyword);
         uint openerIndentCount = context.GetBaseline(node.ArgumentList);
 
-        _ = context.ReformatBoundary(node.ColonToken, node.ThisOrBaseKeyword, BoundaryLayout.Structural(keywordIndentCount, breakRequired: false));
-        _ = context.ReformatBoundary(node.ThisOrBaseKeyword, node.ArgumentList, BoundaryLayout.Structural(openerIndentCount, breakRequired: false));
+        _ = context.ReformatBoundary(
+            node.ColonToken,
+            node.ThisOrBaseKeyword,
+            BoundaryLayout.Structural(keywordIndentCount, breakRequired: false)
+        );
+
+        _ = context.ReformatBoundary(
+            node.ThisOrBaseKeyword,
+            node.ArgumentList,
+            BoundaryLayout.Structural(openerIndentCount, breakRequired: false)
+        );
     }
 
     protected override void NormalizeInlineSpacing(ConstructorInitializerSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(ConstructorInitializerSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        ConstructorInitializerSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.ColonToken) => InlineSeparator.Space,
@@ -82,6 +98,12 @@ internal sealed class ConstructorInitializerFormatter : SyntaxFormatter<Construc
             return attached;
         }
 
-        return (parent, context.IsLineLeading(child) && !context.IsLeading(parent) ? 1u : 0u);
+        return (
+            parent,
+            context.IsLineLeading(child)
+            && !context.IsLeading(parent)
+                ? 1u
+                : 0u
+        );
     }
 }

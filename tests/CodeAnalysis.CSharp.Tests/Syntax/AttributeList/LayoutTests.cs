@@ -76,7 +76,8 @@ public partial class LayoutTests
         ExplicitUniqueAttribute = "Inline target: entries at B+1"
     )]
     public Task Fix_inline_target_keeps_one_entry_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[assembly: System.CLSCompliant(true)
@@ -102,7 +103,8 @@ public partial class LayoutTests
         ExplicitUniqueAttribute = "Detached target: entries at B+2"
     )]
     public Task Fix_detached_target_keeps_two_entry_levels() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[

@@ -46,10 +46,16 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
                 (left, right) switch
                 {
                     // Only a header with no parts keeps a space before the closer: for (; ; ).
-                    _ when left.Is(node.SecondSemicolonToken) && right.Is(node.CloseParenToken) =>
-                        node.Declaration is null && node.Initializers.Count == 0 && node.Condition is null
-                            ? InlineSeparator.Space
-                            : InlineSeparator.None,
+                    _
+                        when
+                            left.Is(node.SecondSemicolonToken)
+                            && right.Is(node.CloseParenToken)
+                        => node.Declaration is null
+                            && node.Initializers.Count == 0
+                            && node.Condition is null
+                                ? InlineSeparator.Space
+                                : InlineSeparator.None,
+
                     _ when left.Is(node.ForKeyword) => InlineSeparator.Space,
                     _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
                     _ when left.Is(node.Declaration) => InlineSeparator.None,
@@ -82,7 +88,10 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
                 part.IsKind(SyntaxKind.CommaToken)
                 || (
                     part.IsKind(SyntaxKind.SemicolonToken)
-                    && previous.Kind() is not (SyntaxKind.OpenParenToken or SyntaxKind.SemicolonToken)
+                    && previous.Kind() is not (
+                        SyntaxKind.OpenParenToken
+                        or SyntaxKind.SemicolonToken
+                    )
                 );
 
             if (joins)
@@ -99,7 +108,11 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
 
         bool openerInline = context.OnSameLine(node.ForKeyword, node.OpenParenToken);
         uint parenIndent = indent + (openerInline ? 0u : 1u);
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.ForKeyword,
@@ -119,13 +132,22 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
         bool expanded =
             context.HasBreakBetweenDirectParts(node, node.OpenParenToken, last)
             || !context.OnSameLine(last, node.CloseParenToken)
-            || (node.Declaration is { } declaration && context.WillBeMultiline(declaration))
-            || (node.Condition is { } condition && context.WillBeMultiline(condition))
+            || (
+                node.Declaration is { } declaration
+                && context.WillBeMultiline(declaration)
+            )
+            || (
+                node.Condition is { } condition
+                && context.WillBeMultiline(condition)
+            )
             || node.Initializers.Any(entry => context.WillBeMultiline(entry))
             || node.Incrementors.Any(entry => context.WillBeMultiline(entry))
             || node.Declaration is { Variables.Count: > 1 }
             || (
-                (node.Initializers.Count > 1 || node.Incrementors.Count > 1)
+                (
+                    node.Initializers.Count > 1
+                    || node.Incrementors.Count > 1
+                )
                 && context.IsSyntaxWidthExceeded(first, last, CompactHeaderLengthThreshold)
             );
 
@@ -134,7 +156,8 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
         if (!expanded
             && openerInline
             && !(leading && context.FollowsNarrowLeftPart(first))
-            && context.IsMaxLineLengthExceeded(node.GetFirstToken()))
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        )
         {
             ReformatHeader(node, context, parenIndent, expanded: true);
         }
@@ -153,12 +176,22 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
             parent.CloseParenToken,
             child.Kind() switch
             {
-                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                    => (parent, 0u),
+
                 SyntaxKind.VariableDeclaration => (parent, context.IsLineLeading(child) ? 1u : 0u),
-                _ when child.AsNode() is ExpressionSyntax expression
-                    && context.IsLineLeading(child)
-                    && (parent.Initializers.IndexOf(expression) > 0 || parent.Incrementors.IndexOf(expression) > 0)
+
+                _
+                    when
+                        child.AsNode() is ExpressionSyntax expression
+                        && context.IsLineLeading(child)
+                        && (
+                            parent.Initializers.IndexOf(expression) > 0
+                            || parent.Incrementors.IndexOf(expression) > 0
+                        )
                     => (parent, 2u),
+
                 _ => context.GetDefaultChildBaseline(parent, child)
             }
         );
@@ -173,7 +206,11 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
 
             SyntaxNodeOrToken previous = parts[index - 1];
             SyntaxNodeOrToken part = parts[index];
-            bool atSectionStart = previous.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.SemicolonToken;
+
+            bool atSectionStart =
+                previous.Kind()
+                    is SyntaxKind.OpenParenToken
+                    or SyntaxKind.SemicolonToken;
 
             if (part.IsKind(SyntaxKind.CloseParenToken))
             {
@@ -183,7 +220,10 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
             {
                 Place(previous, part, indent + 2, required: false);
             }
-            else if (part.IsKind(SyntaxKind.SemicolonToken) && !atSectionStart)
+            else if (
+                part.IsKind(SyntaxKind.SemicolonToken)
+                && !atSectionStart
+            )
             {
                 Place(previous, part, indent + 1, required: false);
             }
@@ -195,7 +235,11 @@ internal sealed class ForStatementFormatter : SyntaxFormatter<ForStatementSyntax
         }
 
         void Place(SyntaxNodeOrToken previous, SyntaxNodeOrToken part, uint partIndent, bool required) =>
-            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(partIndent, required));
+            _ = context.ReformatBoundary(
+                previous,
+                part,
+                BoundaryLayout.Structural(partIndent, required)
+            );
     }
 
     private static List<SyntaxNodeOrToken> GetHeaderParts(ForStatementSyntax node)

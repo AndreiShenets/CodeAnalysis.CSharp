@@ -31,12 +31,27 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(constructor)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(constructor.Modifiers[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(constructor.Identifier)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(constructor.ParameterList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(constructor.Initializer)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(constructor.Body)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(constructor))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructor.Modifiers[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructor.Identifier))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructor.ParameterList))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructor.Initializer))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(constructor.Body))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -58,33 +73,48 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(constructor.ExpressionBody)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(constructor.SemicolonToken)).IsEqualTo(1u);
+        await Assert
+            .That(baselines.GetBaseline(constructor.ExpressionBody))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructor.SemicolonToken))
+            .IsEqualTo(1u);
     }
 
     [Test]
     public async Task Partial_constructor_semicolons_use_declaration_baseline()
     {
         SyntaxNode root =
-            CSharpSyntaxTree.ParseText(
-                """
-                partial class C
-                {
-                    public partial C()
-                        ;
-                    public extern partial C()
-                        ;
-                }
-                """
-            ).GetRoot();
+            CSharpSyntaxTree
+                .ParseText(
+                    """
+                    partial class C
+                    {
+                        public partial C()
+                            ;
+                        public extern partial C()
+                            ;
+                    }
+                    """
+                )
+                .GetRoot();
 
         ConstructorDeclarationSyntax[] constructors =
-            root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().ToArray();
+            root.DescendantNodes()
+                .OfType<ConstructorDeclarationSyntax>()
+                .ToArray();
 
         StructuralBaselines baselines = new();
 
         await Assert.That(constructors.Length).IsEqualTo(2);
-        await Assert.That(baselines.GetBaseline(constructors[0].SemicolonToken)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(constructors[1].SemicolonToken)).IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructors[0].SemicolonToken))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(constructors[1].SemicolonToken))
+            .IsEqualTo(1u);
     }
 }

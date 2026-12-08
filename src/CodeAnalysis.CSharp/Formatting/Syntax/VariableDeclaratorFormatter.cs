@@ -28,7 +28,10 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
     internal static VariableDeclaratorFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(VariableDeclaratorSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(VariableDeclaratorSyntax node, FormatContext context)
     {
@@ -37,7 +40,9 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
             _ = context.JoinWhitespaceOnly(node.Identifier, arguments, InlineSeparator.None);
         }
 
-        if (node.Initializer is { } initializer && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer.EqualsToken))
+        if (node.Initializer is { } initializer
+            && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer.EqualsToken)
+        )
         {
             _ = context.JoinWhitespaceOnly(node.Identifier, initializer, InlineSeparator.Space);
         }
@@ -49,7 +54,11 @@ internal sealed class VariableDeclaratorFormatter : SyntaxFormatter<VariableDecl
 
         if (((SyntaxNode?)node.ArgumentList ?? node.Initializer) is { } child)
         {
-            _ = context.ReformatBoundary(node.Identifier, child, BoundaryLayout.Structural(indent, breakRequired: false));
+            _ = context.ReformatBoundary(
+                node.Identifier,
+                child,
+                BoundaryLayout.Structural(indent, breakRequired: false)
+            );
         }
     }
 

@@ -26,7 +26,8 @@ public class LayoutTests
     public Task No_diagnostic_for_overlong_alias_or_protected_inline_semicolon_spacing()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
-            StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(32);
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(32);
 
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(
@@ -152,12 +153,12 @@ public class LayoutTests
         );
 
         return test.VerifyAsync(
-                """
-                ↓extern  	 alias  Library  ;↑
-                """,
-                """
-                extern alias Library;
-                """
+            """
+            ↓extern  	 alias  Library  ;↑
+            """,
+            """
+            extern alias Library;
+            """
         );
     }
 }

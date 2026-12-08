@@ -342,7 +342,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_overlong_compact_body_expands_in_one_step() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """

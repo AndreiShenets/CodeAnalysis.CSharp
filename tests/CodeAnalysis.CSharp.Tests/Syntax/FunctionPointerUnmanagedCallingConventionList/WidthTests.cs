@@ -21,7 +21,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_overwidth_after_signature_chop_chops_calling_convention_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .WithAllowUnsafe()
             .VerifyAsync(

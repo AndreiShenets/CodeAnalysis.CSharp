@@ -20,7 +20,8 @@ public partial class LayoutTests
         Trivia = TriviaKind.MultilineComment | TriviaKind.Literal
     )]
     public Task Fix_preserves_argument_literal_and_code_attached_comment_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 [assembly: System.Reflection.AssemblyTitle↓(/* exact
@@ -55,7 +56,8 @@ public partial class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_comment_separated_target_colon_removes_gap_and_keeps_comment_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[assembly /* target
@@ -83,7 +85,8 @@ public partial class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_nameof_descendant_remains_reachable_through_attribute_arguments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 [assembly: System.Reflection.AssemblyTitle↓(nameof(

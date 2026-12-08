@@ -487,7 +487,8 @@ public class LayoutTests
         WidthPosition.Above
     )]
     public Task Fix_joinable_name_colon_break_places_property_pattern_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class P

@@ -48,7 +48,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_line_one_above_limit_chops_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

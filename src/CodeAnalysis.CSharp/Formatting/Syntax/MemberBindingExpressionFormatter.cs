@@ -24,7 +24,10 @@ internal sealed class MemberBindingExpressionFormatter : SyntaxFormatter<MemberB
     internal static MemberBindingExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(MemberBindingExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(MemberBindingExpressionSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Name, InlineSeparator.None);
@@ -33,18 +36,27 @@ internal sealed class MemberBindingExpressionFormatter : SyntaxFormatter<MemberB
         _ = context.ReformatBoundary(
             node.OperatorToken,
             node.Name,
-            BoundaryLayout.Structural(context.GetBaseline(node.Name), breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node.Name),
+                breakRequired: false
+            )
         );
 
-    protected override bool WillBeMultiline(MemberBindingExpressionSyntax node, FormatContext context, bool includeWidth) =>
-        context.StaysSeparated(node.OperatorToken, node.Name) || context.WillBeMultiline(node.Name, includeWidth);
+    protected override bool WillBeMultiline(
+        MemberBindingExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        context.StaysSeparated(node.OperatorToken, node.Name)
+        || context.WillBeMultiline(node.Name, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         MemberBindingExpressionSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child.Is(parent.Name) && context.IsLineLeading(child)
+        child.Is(parent.Name)
+        && context.IsLineLeading(child)
             ? (context.GetLineLeadingToken(parent.OperatorToken), 0u)
             : context.GetDefaultChildBaseline(parent, child);
 

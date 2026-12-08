@@ -22,7 +22,10 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
     internal static ArgumentListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ArgumentListSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ArgumentListSyntax node, FormatContext context)
     {
@@ -41,7 +44,11 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
         uint indent = context.GetBaseline(node);
 
         bool expanded =
-            context.IsAuthoredMultiline(node.OpenParenToken, node.Arguments.GetWithSeparators(), node.CloseParenToken);
+            context.IsAuthoredMultiline(
+                node.OpenParenToken,
+                node.Arguments.GetWithSeparators(),
+                node.CloseParenToken
+            );
 
         if (node.Arguments.Count == 0)
         {
@@ -56,7 +63,10 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
             expanded
         );
 
-        if (!expanded && node.Arguments.Count > 0 && WillChop(node, context, includeWidth: true))
+        if (!expanded
+            && node.Arguments.Count > 0
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenParenToken,
@@ -71,26 +81,29 @@ internal sealed class ArgumentListFormatter : SyntaxFormatter<ArgumentListSyntax
     protected override bool WillBeMultiline(ArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count == 0
             ? context.StaysSeparated(node.OpenParenToken, node.CloseParenToken)
-            : context.IsAuthoredMultiline(
-                node.OpenParenToken,
-                node.Arguments.GetWithSeparators(),
-                node.CloseParenToken,
-                includeWidth
-            )
-            || WillChop(node, context, includeWidth);
+            :
+                context.IsAuthoredMultiline(
+                    node.OpenParenToken,
+                    node.Arguments.GetWithSeparators(),
+                    node.CloseParenToken,
+                    includeWidth
+                )
+                || WillChop(node, context, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ArgumentListSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            SyntaxKind.CommaToken => (parent, 1u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.CommaToken => (parent, 1u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool WillChop(ArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count > 0

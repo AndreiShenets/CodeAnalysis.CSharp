@@ -32,8 +32,11 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(whenClause)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(whenClause.Condition)).IsEqualTo(4u);
+        await Assert.That(baselines.GetBaseline(whenClause))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(whenClause.Condition))
+            .IsEqualTo(4u);
     }
 
     [Test]
@@ -60,7 +63,10 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(whenClause)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(whenClause.Condition)).IsEqualTo(5u);
+        await Assert.That(baselines.GetBaseline(whenClause))
+            .IsEqualTo(4u);
+
+        await Assert.That(baselines.GetBaseline(whenClause.Condition))
+            .IsEqualTo(5u);
     }
 }

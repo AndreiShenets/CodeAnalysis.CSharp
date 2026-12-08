@@ -66,7 +66,10 @@ internal abstract class SyntaxFormatter<TNode> : ISyntaxFormatter
     ) =>
         GetChildBaseline((TNode)parent, child, context);
 
-    (SyntaxNode Left, SyntaxNode Right)? ISyntaxFormatter.GetWidthPriorityPair(SyntaxNode node, FormatContext context) =>
+    (SyntaxNode Left, SyntaxNode Right)? ISyntaxFormatter.GetWidthPriorityPair(
+        SyntaxNode node,
+        FormatContext context
+    ) =>
         GetWidthPriorityPair((TNode)node, context);
 
     protected virtual void NormalizeInlineSpacing(TNode node, FormatContext context)

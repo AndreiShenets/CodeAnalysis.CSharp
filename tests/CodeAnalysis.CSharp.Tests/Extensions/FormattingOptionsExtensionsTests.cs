@@ -12,36 +12,52 @@ public class FormattingOptionsExtensionsTests
     [Test]
     public async Task CreateEndOfLineTrivia_infers_lf_from_source()
     {
-        SyntaxNode root = CSharpSyntaxTree.ParseText("// first\ninterface I { }").GetRoot();
+        SyntaxNode root =
+            CSharpSyntaxTree.ParseText("// first\ninterface I { }")
+                .GetRoot();
+
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
         SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
 
-        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia))
+            .IsTrue();
+
         await Assert.That(result.ToFullString()).IsEqualTo("\n");
     }
 
     [Test]
     public async Task CreateEndOfLineTrivia_infers_crlf_from_source()
     {
-        SyntaxNode root = CSharpSyntaxTree.ParseText("// first\r\ninterface I { }").GetRoot();
+        SyntaxNode root =
+            CSharpSyntaxTree.ParseText("// first\r\ninterface I { }")
+                .GetRoot();
+
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
         SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
 
-        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
-        await Assert.That(result.ToFullString()).IsEqualTo("\r\n");
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia))
+            .IsTrue();
+
+        await Assert.That(result.ToFullString())
+            .IsEqualTo("\r\n");
     }
 
     [Test]
     public async Task CreateEndOfLineTrivia_infers_cr_from_source()
     {
-        SyntaxNode root = CSharpSyntaxTree.ParseText("// first\rinterface I { }").GetRoot();
+        SyntaxNode root =
+            CSharpSyntaxTree.ParseText("// first\rinterface I { }")
+                .GetRoot();
+
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
         SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
 
-        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia))
+            .IsTrue();
+
         await Assert.That(result.ToFullString()).IsEqualTo("\r");
     }
 
@@ -62,15 +78,21 @@ public class FormattingOptionsExtensionsTests
 
         SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
 
-        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
-        await Assert.That(result.ToFullString()).IsEqualTo("\r\n");
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia))
+            .IsTrue();
+
+        await Assert.That(result.ToFullString())
+            .IsEqualTo("\r\n");
     }
 
     // Escaped: a Unicode line separator inside a comment is the subject.
     [Test]
     public async Task CreateEndOfLineTrivia_ignores_unicode_line_separator_inside_comment()
     {
-        SyntaxNode root = CSharpSyntaxTree.ParseText("/* a\u2028b */\ninterface I { }").GetRoot();
+        SyntaxNode root =
+            CSharpSyntaxTree.ParseText("/* a\u2028b */\ninterface I { }")
+                .GetRoot();
+
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
         SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);

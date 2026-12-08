@@ -53,7 +53,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_separated_type_uses_entry_continuation_without_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -94,7 +95,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_type_separates_from_modifiers_without_changing_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -133,7 +135,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_excess_whitespace_at_modifiers_and_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

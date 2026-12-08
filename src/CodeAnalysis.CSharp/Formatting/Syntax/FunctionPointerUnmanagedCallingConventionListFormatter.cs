@@ -27,11 +27,15 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         SuppressGCTransition
 ///     ]<int, void> callback;
 /// ]]></code></example>
-internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : SyntaxFormatter<FunctionPointerUnmanagedCallingConventionListSyntax>
+internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter
+    : SyntaxFormatter<FunctionPointerUnmanagedCallingConventionListSyntax>
 {
     internal static FunctionPointerUnmanagedCallingConventionListFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context) =>
+    protected override void NormalizeInlineSpacing(
+        FunctionPointerUnmanagedCallingConventionListSyntax node,
+        FormatContext context
+    ) =>
         context.SetOwnedInlineSpacing(
             node,
             (left, right) =>
@@ -39,7 +43,10 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
                 {
                     _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
                     _ when left.IsIn(node.CallingConventions) => InlineSeparator.None,
-                    _ when left.IsSeparatorOf(node.CallingConventions) => InlineSeparator.Space,
+
+                    _ when left.IsSeparatorOf(node.CallingConventions)
+                        => InlineSeparator.Space,
+
                     _ => null
                 }
         );
@@ -47,7 +54,10 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
     protected override void Join(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context) =>
         context.JoinListCommas(node.CallingConventions);
 
-    protected override void ReformatLayout(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context)
+    protected override void ReformatLayout(
+        FunctionPointerUnmanagedCallingConventionListSyntax node,
+        FormatContext context
+    )
     {
         uint indentCount = context.GetBaseline(node.CloseBracketToken);
 
@@ -63,7 +73,11 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
         );
     }
 
-    protected override bool WillBeMultiline(FunctionPointerUnmanagedCallingConventionListSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        FunctionPointerUnmanagedCallingConventionListSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenBracketToken,
             node.CallingConventions.GetWithSeparators(),
@@ -79,9 +93,21 @@ internal sealed class FunctionPointerUnmanagedCallingConventionListFormatter : S
     ) =>
         child.Kind() switch
         {
-            SyntaxKind.CloseBracketToken => (context.GetLineLeadingToken(parent.OpenBracketToken), 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken)
-                => (context.GetLineLeadingToken(parent.OpenBracketToken), 1u),
+            SyntaxKind.CloseBracketToken =>
+                (
+                    context.GetLineLeadingToken(parent.OpenBracketToken),
+                    0u
+                ),
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
+                => (
+                    context.GetLineLeadingToken(parent.OpenBracketToken),
+                    1u
+                ),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

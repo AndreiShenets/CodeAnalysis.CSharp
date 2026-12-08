@@ -46,7 +46,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_overwidth_expression_chopping_for_width_expands_interpolation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

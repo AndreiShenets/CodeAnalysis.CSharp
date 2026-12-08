@@ -58,7 +58,8 @@ public class WidthTests
         MaxLineLength = 39
     )]
     public Task Fix_headers_one_above_limit_expand_without_moving_foreach_below_await() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
@@ -152,7 +153,8 @@ public class WidthTests
         MaxLineLength = 60
     )]
     public Task Fix_overwidth_foreach_places_expression_arguments_relative_to_expression() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """

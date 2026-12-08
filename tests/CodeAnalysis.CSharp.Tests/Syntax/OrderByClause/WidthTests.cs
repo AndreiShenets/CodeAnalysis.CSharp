@@ -78,7 +78,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_over_width_chops_orderings_below_orderby() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -126,7 +127,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_member_break_in_ordering_chops_clause_without_breaking_short_second_ordering() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

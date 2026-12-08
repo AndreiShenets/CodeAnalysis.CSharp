@@ -35,10 +35,23 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(clause)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(clause.Subpatterns[0])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(clause.Subpatterns.GetSeparator(0))).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(clause.Subpatterns[1])).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(clause.CloseParenToken)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(clause))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(clause.Subpatterns[0]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(clause.Subpatterns.GetSeparator(0)))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(clause.Subpatterns[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(clause.CloseParenToken))
+            .IsEqualTo(3u);
     }
 }

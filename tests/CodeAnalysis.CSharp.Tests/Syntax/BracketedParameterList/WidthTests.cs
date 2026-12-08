@@ -48,7 +48,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_list_one_above_limit_chops_before_header_parts_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
@@ -87,7 +88,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_name_moves_when_prefix_through_opener_exceeds_limit_then_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """
@@ -127,7 +129,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_overlong_multiline_opener_line_moves_name_and_list_rebaselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -163,7 +166,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_compact_accessor_list_expands_before_list_chops_only_if_still_over_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """

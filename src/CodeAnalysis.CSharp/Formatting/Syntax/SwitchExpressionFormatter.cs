@@ -47,7 +47,10 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
     internal static SwitchExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(SwitchExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         SwitchExpressionSyntax node,
@@ -87,7 +90,9 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
                     ? node.Arms[index + 1]
                     : node.CloseBraceToken;
 
-            bool isolated = context.IsLeading(arm) && !context.OnSameLine(arm, following);
+            bool isolated =
+                context.IsLeading(arm)
+                && !context.OnSameLine(arm, following);
 
             multiline[index] = context.WillBeMultiline(arm, includeWidth: isolated);
         }
@@ -104,7 +109,10 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
         _ = context.ReformatBoundary(
             node.SwitchKeyword,
             node.OpenBraceToken,
-            BoundaryLayout.Structural(bodyIndent, breakRequired: moveKeyword || armCount > 0)
+            BoundaryLayout.Structural(
+                bodyIndent,
+                breakRequired: moveKeyword || armCount > 0
+            )
         );
 
         if (armCount == 0)
@@ -112,7 +120,8 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
             _ = context.ReformatBoundary(
                 node.OpenBraceToken,
                 node.CloseBraceToken,
-                BoundaryLayout.Structural(bodyIndent, breakRequired: false).WithCommentIndent(bodyIndent + 1)
+                BoundaryLayout.Structural(bodyIndent, breakRequired: false)
+                    .WithCommentIndent(bodyIndent + 1)
             );
 
             return;
@@ -122,7 +131,8 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
     }
 
     protected override bool WillBeMultiline(SwitchExpressionSyntax node, FormatContext context, bool includeWidth) =>
-        node.Arms.Count > 0 || context.IsMultilineByDirectParts(node, includeWidth);
+        node.Arms.Count > 0
+        || context.IsMultilineByDirectParts(node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         SwitchExpressionSyntax parent,
@@ -132,9 +142,17 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
         child.Kind() switch
         {
             SyntaxKind.SwitchKeyword => (parent, context.IsLineLeading(child) ? 1u : 0u),
-            SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken =>
-                context.IsLineLeading(parent.SwitchKeyword) ? (parent.SwitchKeyword, 0u) : (parent, 0u),
-            SyntaxKind.SwitchExpressionArm or SyntaxKind.CommaToken => (parent.OpenBraceToken, 1u),
+
+            SyntaxKind.OpenBraceToken
+            or SyntaxKind.CloseBraceToken
+                => context.IsLineLeading(parent.SwitchKeyword)
+                    ? (parent.SwitchKeyword, 0u)
+                    : (parent, 0u),
+
+            SyntaxKind.SwitchExpressionArm
+            or SyntaxKind.CommaToken
+                => (parent.OpenBraceToken, 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
@@ -147,7 +165,11 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
     {
         SeparatedSyntaxList<SwitchExpressionArmSyntax> arms = node.Arms;
 
-        _ = context.ReformatBoundary(node.OpenBraceToken, arms[0], BoundaryLayout.BlockStart(indentCount + 1));
+        _ = context.ReformatBoundary(
+            node.OpenBraceToken,
+            arms[0],
+            BoundaryLayout.BlockStart(indentCount + 1)
+        );
 
         for (int index = 0; index < arms.SeparatorCount; index++)
         {
@@ -168,7 +190,11 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
 
             SwitchExpressionArmSyntax following = arms[index + 1];
 
-            _ = context.ReformatBoundary(comma, following, BoundaryLayout.BetweenStatements(indentCount + 1));
+            _ = context.ReformatBoundary(
+                comma,
+                following,
+                BoundaryLayout.BetweenStatements(indentCount + 1)
+            );
 
             if (multiline[index] || multiline[index + 1])
             {

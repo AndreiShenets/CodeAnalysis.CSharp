@@ -377,7 +377,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_open_paren_with_multiline_declaration_moves_type_below_paren_at_indent_size_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithIndentSize(1)
             .VerifyAsync(
                 """

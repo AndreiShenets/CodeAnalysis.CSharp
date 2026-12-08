@@ -58,7 +58,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_whitespace_only_asterisk_breaks_join_without_separator() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -107,7 +108,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_guarded_asterisks_use_type_baseline_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

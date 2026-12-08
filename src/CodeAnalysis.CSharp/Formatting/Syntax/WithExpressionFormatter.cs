@@ -36,7 +36,10 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
     internal static WithExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(WithExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void ReformatLayout(WithExpressionSyntax node, FormatContext context)
     {
@@ -44,7 +47,9 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
         bool initializerMultiline = context.WillBeMultiline(node.Initializer);
         bool receiverMultiline = context.WillBeMultiline(node.Expression);
 
-        if (receiverMultiline || !context.OnSameLine(node.Expression, node.WithKeyword))
+        if (receiverMultiline
+            || !context.OnSameLine(node.Expression, node.WithKeyword)
+        )
         {
             indent++;
 
@@ -55,7 +60,12 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
             );
         }
 
-        _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline || receiverMultiline);
+        _ = context.ReformatInitializerPlacement(
+            node,
+            node.Initializer,
+            indent,
+            initializerMultiline || receiverMultiline
+        );
     }
 
     protected override bool WillBeMultiline(WithExpressionSyntax node, FormatContext context, bool includeWidth) =>
@@ -68,15 +78,19 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.WithInitializerExpression when context.GetLineLeadingToken(parent.WithKeyword) == parent.WithKeyword
-                => (parent.WithKeyword, 0u),
-            SyntaxKind.WithInitializerExpression => (parent, 0u),
-            SyntaxKind.WithKeyword => (parent, context.IsLineLeading(child) ? 1u : 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.WithInitializerExpression
+                    when context.GetLineLeadingToken(parent.WithKeyword) == parent.WithKeyword
+                    => (parent.WithKeyword, 0u),
+
+                SyntaxKind.WithInitializerExpression => (parent, 0u),
+                SyntaxKind.WithKeyword => (parent, context.IsLineLeading(child) ? 1u : 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         WithExpressionSyntax node,

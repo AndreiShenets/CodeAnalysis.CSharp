@@ -21,7 +21,8 @@ public class WidthTests
         MaxLineLength = 25
     )]
     public Task Fix_guarded_indexer_in_conditional_access_chops_at_binding_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """

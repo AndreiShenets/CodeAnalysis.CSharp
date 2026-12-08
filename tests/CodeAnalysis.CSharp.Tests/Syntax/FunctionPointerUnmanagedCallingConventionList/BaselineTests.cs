@@ -26,9 +26,20 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(list.CallingConventions[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.CallingConventions.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.CallingConventions[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(list.CloseBracketToken)).IsEqualTo(1u);
+        await Assert
+            .That(baselines.GetBaseline(list.CallingConventions[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CallingConventions.GetSeparator(0)))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CallingConventions[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(list.CloseBracketToken))
+            .IsEqualTo(1u);
     }
 }

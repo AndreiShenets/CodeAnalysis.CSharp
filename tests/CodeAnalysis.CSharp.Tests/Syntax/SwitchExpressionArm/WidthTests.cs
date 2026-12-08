@@ -53,7 +53,8 @@ public class WidthTests
         MaxLineLength = 43
     )]
     public Task Fix_arm_one_above_limit_moves_arrow_and_result_intact_to_arm_level_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
                 """
@@ -100,7 +101,8 @@ public class WidthTests
         MaxLineLength = 37
     )]
     public Task Fix_arm_still_overlong_after_arrow_moves_when_clause_to_arm_level_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -178,7 +180,8 @@ public class WidthTests
         MaxLineLength = 80
     )]
     public Task Fix_overwidth_when_condition_places_operands_past_when_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(80)
             .VerifyAsync(
                 """

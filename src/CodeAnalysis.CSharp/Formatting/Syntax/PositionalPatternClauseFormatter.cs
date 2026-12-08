@@ -58,7 +58,11 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
         );
     }
 
-    protected override bool WillBeMultiline(PositionalPatternClauseSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PositionalPatternClauseSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenParenToken,
             node.Subpatterns.GetWithSeparators(),
@@ -74,8 +78,14 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
         );
 
     private static bool ExceedsCompactWidth(PositionalPatternClauseSyntax node, FormatContext context) =>
-        node.Parent is RecursivePatternSyntax { PropertyPatternClause: null or { Subpatterns.Count: 0 } } recursive
-            ? context.IsSyntaxWidthExceeded(recursive.GetFirstToken(), recursive.GetLastToken(), CompactTextLimit)
+        node.Parent is RecursivePatternSyntax {
+            PropertyPatternClause: null or { Subpatterns.Count: 0 }
+        } recursive
+            ? context.IsSyntaxWidthExceeded(
+                recursive.GetFirstToken(),
+                recursive.GetLastToken(),
+                CompactTextLimit
+            )
             : context.IsSyntaxWidthExceeded(node.OpenParenToken, node.CloseParenToken, CompactTextLimit);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -83,7 +93,9 @@ internal sealed class PositionalPatternClauseFormatter : SyntaxFormatter<Positio
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.CloseParenToken ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.CloseParenToken
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 
     private const uint CompactTextLimit = 50;
 }

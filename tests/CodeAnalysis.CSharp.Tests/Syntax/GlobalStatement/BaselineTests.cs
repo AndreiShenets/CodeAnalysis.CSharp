@@ -20,9 +20,17 @@ public class BaselineTests
         GlobalStatementSyntax wrapper = (GlobalStatementSyntax)root.Members[0];
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(root)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(wrapper)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(wrapper.Statement)).IsEqualTo(0u);
-        await Assert.That(baselines.GetBaseline(wrapper.Statement.GetFirstToken())).IsEqualTo(0u);
+        await Assert.That(baselines.GetBaseline(root))
+            .IsEqualTo(0u);
+
+        await Assert.That(baselines.GetBaseline(wrapper))
+            .IsEqualTo(0u);
+
+        await Assert.That(baselines.GetBaseline(wrapper.Statement))
+            .IsEqualTo(0u);
+
+        await Assert
+            .That(baselines.GetBaseline(wrapper.Statement.GetFirstToken()))
+            .IsEqualTo(0u);
     }
 }

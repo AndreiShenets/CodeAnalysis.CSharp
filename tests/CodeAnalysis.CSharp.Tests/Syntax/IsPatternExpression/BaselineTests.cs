@@ -28,9 +28,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(expression)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(expression.IsKeyword)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(expression.Pattern)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(expression))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(expression.IsKeyword))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(expression.Pattern))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -52,7 +57,8 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(expression.Pattern)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(expression.Pattern))
+            .IsEqualTo(3u);
     }
 
     [Test]

@@ -31,7 +31,10 @@ internal sealed class NameEqualsFormatter : SyntaxFormatter<NameEqualsSyntax>
     internal static NameEqualsFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(NameEqualsSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(NameEqualsSyntax node, FormatContext context)
     {
@@ -45,7 +48,10 @@ internal sealed class NameEqualsFormatter : SyntaxFormatter<NameEqualsSyntax>
         _ = context.ReformatBoundary(
             node.Name,
             node.EqualsToken,
-            BoundaryLayout.Structural(context.GetBaseline(node) + 1, breakRequired: false)
+            BoundaryLayout.Structural(
+                context.GetBaseline(node) + 1,
+                breakRequired: false
+            )
         );
 
     protected override bool WillBeMultiline(NameEqualsSyntax node, FormatContext context, bool includeWidth) =>

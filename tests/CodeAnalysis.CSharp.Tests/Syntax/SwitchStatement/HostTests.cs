@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_top_level_switch_uses_root_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

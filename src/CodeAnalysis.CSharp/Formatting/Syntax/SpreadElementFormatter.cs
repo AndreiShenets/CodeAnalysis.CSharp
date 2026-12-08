@@ -34,7 +34,10 @@ internal sealed class SpreadElementFormatter : SyntaxFormatter<SpreadElementSynt
     internal static SpreadElementFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(SpreadElementSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(SpreadElementSyntax node, FormatContext context) =>
         _ = context.JoinWhitespaceOnly(node.OperatorToken, node.Expression, InlineSeparator.Space);

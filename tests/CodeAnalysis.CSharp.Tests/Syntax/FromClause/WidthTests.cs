@@ -50,7 +50,8 @@ public class WidthTests
         MaxLineLength = 39
     )]
     public Task Fix_over_width_moves_in_part_below_from() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
@@ -95,7 +96,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_moved_implicit_array_source_places_braces_at_array_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """

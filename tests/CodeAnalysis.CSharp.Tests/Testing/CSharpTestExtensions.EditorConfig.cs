@@ -12,6 +12,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 // False positive IDE0051: The field is used in the string interpolation in the extension blocks
 #pragma warning disable IDE0051
+
 public static partial class CSharpTestExtensions
 {
     private const string FormattingOptionsEditorConfigFileName = "/0/.editorconfig";
@@ -36,7 +37,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(indentStyle);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentStyleOptionName, indentStyle);
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.IndentStyleOptionName,
+                indentStyle
+            );
+
             return test;
         }
 
@@ -58,6 +64,7 @@ public static partial class CSharpTestExtensions
             ArgumentException.ThrowIfNullOrWhiteSpace(endOfLine);
 
             SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.EndOfLineOptionName, endOfLine);
+
             return test;
         }
     }
@@ -83,7 +90,12 @@ public static partial class CSharpTestExtensions
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(indentStyle);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentStyleOptionName, indentStyle);
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.IndentStyleOptionName,
+                indentStyle
+            );
+
             return test;
         }
 
@@ -105,6 +117,7 @@ public static partial class CSharpTestExtensions
             ArgumentException.ThrowIfNullOrWhiteSpace(endOfLine);
 
             SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.EndOfLineOptionName, endOfLine);
+
             return test;
         }
     }
@@ -117,12 +130,19 @@ public static partial class CSharpTestExtensions
 
             if (string.Equals(fileName, FormattingOptionsEditorConfigFileName, StringComparison.Ordinal))
             {
-                analyzerConfigFiles[index] = (fileName, SourceText.From(SetEditorConfigOption(content.ToString(), key, value)));
+                analyzerConfigFiles[index] =
+                    (
+                        fileName,
+                        SourceText.From(SetEditorConfigOption(content.ToString(), key, value))
+                    );
+
                 return;
             }
         }
 
-        analyzerConfigFiles.Add((FormattingOptionsEditorConfigFileName, SourceText.From(CreateEditorConfig(key, value))));
+        analyzerConfigFiles.Add(
+            (FormattingOptionsEditorConfigFileName, SourceText.From(CreateEditorConfig(key, value)))
+        );
     }
 
     private static string CreateEditorConfig(string key, string value) =>
@@ -134,7 +154,11 @@ public static partial class CSharpTestExtensions
 
     private static string SetEditorConfigOption(string content, string key, string value)
     {
-        string[] lines = content.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        string[] lines =
+            content.Split(
+                ['\r', '\n'],
+                StringSplitOptions.RemoveEmptyEntries
+            );
 
         string optionPrefix = key + " = ";
 
@@ -143,11 +167,15 @@ public static partial class CSharpTestExtensions
             if (lines[index].StartsWith(optionPrefix, StringComparison.Ordinal))
             {
                 lines[index] = optionPrefix + value;
+
                 return string.Join(Environment.NewLine, lines);
             }
         }
 
-        return string.Join(Environment.NewLine, lines.Append($"{key} = {value}"));
+        return string.Join(
+            Environment.NewLine,
+            lines.Append($"{key} = {value}")
+        );
     }
 }
 #pragma warning restore IDE0051

@@ -50,7 +50,8 @@ public partial class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_section_movement_stops_at_fitting_inline_clause() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -83,7 +84,8 @@ public partial class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_body_movement_stops_before_section_and_clause_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """

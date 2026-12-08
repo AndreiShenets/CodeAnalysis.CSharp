@@ -19,7 +19,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joins_record_base_type_to_empty_and_nonempty_argument_lists() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 record B(int Value = 0);

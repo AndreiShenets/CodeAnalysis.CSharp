@@ -26,8 +26,11 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(creation)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(creation.Initializer)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(creation))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(creation.Initializer))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -47,8 +50,12 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(creation)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(creation.OpenBracketToken)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(creation))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(creation.OpenBracketToken))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -69,8 +76,14 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(creation)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(creation.Commas[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(creation.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(creation))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(creation.Commas[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(creation.CloseBracketToken))
+            .IsEqualTo(2u);
     }
 }

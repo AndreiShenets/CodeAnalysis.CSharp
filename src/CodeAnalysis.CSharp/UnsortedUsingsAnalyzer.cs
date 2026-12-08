@@ -32,11 +32,19 @@ internal sealed class UnsortedUsingsAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeContainer(SyntaxNodeAnalysisContext context)
     {
-        UsingDirectiveSyntax? unsorted = context.Node.GetUsings().FindFirstUnsorted();
+        UsingDirectiveSyntax? unsorted =
+            context.Node
+                .GetUsings()
+                .FindFirstUnsorted();
 
         if (unsorted is not null)
         {
-            context.ReportDiagnostic(Diagnostic.Create(DiagnosticRules.UnsortedUsings, unsorted.GetLocation()));
+            context.ReportDiagnostic(
+                Diagnostic.Create(
+                    DiagnosticRules.UnsortedUsings,
+                    unsorted.GetLocation()
+                )
+            );
         }
     }
 }

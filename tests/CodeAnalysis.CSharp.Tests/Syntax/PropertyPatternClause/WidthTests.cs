@@ -153,7 +153,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_clause_still_overlong_after_arm_moves_arrow_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -210,7 +211,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_joinable_unary_break_in_compact_threshold_places_subpatterns_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -243,7 +245,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_joinable_nested_subpattern_colon_break_keeps_inner_clause_compact_when_joined_line_fits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """

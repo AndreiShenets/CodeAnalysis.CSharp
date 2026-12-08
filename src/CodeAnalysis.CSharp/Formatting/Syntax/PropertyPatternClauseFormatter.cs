@@ -59,7 +59,11 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         );
     }
 
-    protected override bool WillBeMultiline(PropertyPatternClauseSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        PropertyPatternClauseSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.OpenBraceToken,
             node.Subpatterns.GetWithSeparators(),
@@ -71,13 +75,20 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
             && (
                 ExceedsCompactWidth(node, context)
                 || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
-                || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBraceToken))
+                || (
+                    includeWidth
+                    && context.IsMaxLineLengthExceeded(node.OpenBraceToken)
+                )
             )
         );
 
     private static bool ExceedsCompactWidth(PropertyPatternClauseSyntax node, FormatContext context) =>
         node.Parent is RecursivePatternSyntax recursive
-            ? context.IsSyntaxWidthExceeded(recursive.GetFirstToken(), recursive.GetLastToken(), CompactTextLimit)
+            ? context.IsSyntaxWidthExceeded(
+                recursive.GetFirstToken(),
+                recursive.GetLastToken(),
+                CompactTextLimit
+            )
             : context.IsSyntaxWidthExceeded(node.OpenBraceToken, node.CloseBraceToken, CompactTextLimit);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -85,7 +96,9 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.CloseBraceToken ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.CloseBraceToken
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 
     private const uint CompactTextLimit = 50;
 }

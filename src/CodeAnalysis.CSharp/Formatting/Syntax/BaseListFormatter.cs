@@ -28,9 +28,16 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
     internal static BaseListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(BaseListSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(BaseListSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        BaseListSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.ColonToken) => InlineSeparator.Space,
@@ -80,13 +87,22 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
                 : node.ColonToken;
 
         return node.Types.Count > 2
-            || (node.Types.Count > 1 && context.IsSyntaxWidthExceeded(node.ColonToken, node.GetLastToken(), 50))
+            || (
+                node.Types.Count > 1
+                && context.IsSyntaxWidthExceeded(node.ColonToken, node.GetLastToken(), 50)
+            )
             || context.StaysSeparated(node.ColonToken, node.Types[0])
-            || context.IsAuthoredMultiline(opener, node.Types.GetWithSeparators(), default, includeWidth: false);
+            || context.IsAuthoredMultiline(
+                opener,
+                node.Types.GetWithSeparators(),
+                default,
+                includeWidth: false
+            );
     }
 
     private static bool ExceedsWidth(BaseListSyntax node, FormatContext context) =>
-        node.Types.Count >= 2 && context.IsMaxLineLengthExceeded(node.ColonToken);
+        node.Types.Count >= 2
+        && context.IsMaxLineLengthExceeded(node.ColonToken);
 
     private static void Normalize(BaseListSyntax node, FormatContext context, uint indent, bool expanded)
     {
@@ -99,7 +115,12 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
             _ = context.ReformatBoundary(
                 previous,
                 part,
-                BoundaryLayout.Structural(indent, expanded && part.IsNode && previous != node.ColonToken)
+                BoundaryLayout.Structural(
+                    indent,
+                    expanded
+                    && part.IsNode
+                    && previous != node.ColonToken
+                )
             );
 
             previous = part;
@@ -121,7 +142,10 @@ internal sealed class BaseListFormatter : SyntaxFormatter<BaseListSyntax>
         {
             return context.IsLineLeading(child)
                 ? (parent, 1u)
-                : (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u);
+                : (
+                    ChildBaselines.GetPrecedingDirectComponent(parent, child),
+                    0u
+                );
         }
 
         return context.GetDefaultChildBaseline(parent, child);

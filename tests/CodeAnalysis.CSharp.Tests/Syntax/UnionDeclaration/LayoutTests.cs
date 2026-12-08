@@ -20,7 +20,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_case_type_join_removes_header_multiline_trigger() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<T>
@@ -44,7 +45,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_protected_case_type_opener_uses_flat_header_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union
@@ -71,7 +73,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_whitespace_only_type_parameter_opener_break_joins_name() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union
@@ -102,7 +105,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_section_preserves_canonical_trailing_colon_interface_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface IFirst { }
@@ -135,7 +139,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_multiline_interface_placement_preserves_generic_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface IGeneric<T, U> { }
@@ -167,7 +172,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_multiline_clause_alone_expands_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<T>(T, int) where T
@@ -222,7 +228,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_single_clause_start_through_union_host() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<T>(T, int)
@@ -248,7 +255,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_three_fitting_clauses_as_one_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<T, V, W>(T, V, W) where T : class where V : struct where W : class;↑
@@ -273,7 +281,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_mixed_clause_starts_expand_the_whole_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<T, V>(T, V) where T : class
@@ -298,7 +307,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_interface_and_section_after_canonical_case_types() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface IMarker { }
@@ -335,7 +345,8 @@ public class LayoutTests
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_sibling_starts_and_guarding_comment_use_section_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<T, V, W>(T, V, W)
@@ -367,7 +378,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_section_after_canonical_type_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U<
@@ -396,7 +408,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_readonly_prefix_and_standalone_terminator_use_structural_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓public readonly
@@ -424,7 +437,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_member_bearing_body_and_inline_post_brace_terminator() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union Pet(int, string) { public static int Count; public int Kind => 0; };↑
@@ -451,7 +465,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_empty_multiline_body_removes_structural_gaps_without_collapsing_braces() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U(int, string)
@@ -478,11 +493,14 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_comment_only_body_places_closer_at_declaration_and_comments_at_member_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U(int, string) { // opener

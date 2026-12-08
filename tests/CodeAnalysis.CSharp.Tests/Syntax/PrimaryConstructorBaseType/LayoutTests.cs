@@ -48,7 +48,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_opener_uses_nested_entry_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class B(int value) { }
@@ -88,7 +89,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_attachment_preserves_multiline_type_and_argument_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface IMarker { }

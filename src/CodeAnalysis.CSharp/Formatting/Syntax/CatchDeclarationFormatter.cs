@@ -61,15 +61,28 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
         bool multilineType = context.WillBeMultiline(node.Type);
         bool hasName = node.Identifier.RawKind != 0;
         SyntaxToken typeStart = node.Type.GetFirstToken();
-        SyntaxToken last = hasName ? node.Identifier : node.Type.GetLastToken();
 
-        bool multiline = multilineType || (hasName && !context.OnSameLine(node.Type, node.Identifier));
+        SyntaxToken last =
+            hasName
+                ? node.Identifier
+                : node.Type.GetLastToken();
+
+        bool multiline =
+            multilineType
+            || (
+                hasName
+                && !context.OnSameLine(node.Type, node.Identifier)
+            );
+
         bool closerBreak = !context.OnSameLine(last, node.CloseParenToken);
 
         _ = context.ReformatBoundary(
             node.OpenParenToken,
             node.Type,
-            BoundaryLayout.Structural(indent + 1, breakRequired: multiline || closerBreak)
+            BoundaryLayout.Structural(
+                indent + 1,
+                breakRequired: multiline || closerBreak
+            )
         );
 
         if (hasName)
@@ -86,13 +99,17 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
         _ = context.ReformatBoundary(
             last,
             node.CloseParenToken,
-            BoundaryLayout.Structural(indent, breakRequired: multiline || closerBreak || !headerInline)
+            BoundaryLayout.Structural(
+                indent,
+                breakRequired: multiline || closerBreak || !headerInline
+            )
         );
 
         if (!leading
             && headerInline
             && !context.FollowsNarrowLeftPart(typeStart)
-            && context.IsMaxLineLengthExceeded(node.OpenParenToken))
+            && context.IsMaxLineLengthExceeded(node.OpenParenToken)
+        )
         {
             _ = context.ReformatBoundary(
                 node.OpenParenToken,
@@ -116,7 +133,11 @@ internal sealed class CatchDeclarationFormatter : SyntaxFormatter<CatchDeclarati
         child.Kind() switch
         {
             SyntaxKind.CloseParenToken => (parent, 0u),
-            SyntaxKind.IdentifierToken when context.IsLineLeading(child) => (parent.Type, 1u),
+
+            SyntaxKind.IdentifierToken
+                when context.IsLineLeading(child)
+                => (parent.Type, 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 }

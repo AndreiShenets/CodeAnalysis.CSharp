@@ -37,31 +37,46 @@ public sealed class IdentityTests
                 Settings = SettingsInput.Default
             };
 
-        await Assert.That(omitted.GetIdentity()).IsEqualTo(explicitDefaults.GetIdentity());
+        await Assert.That(omitted.GetIdentity())
+            .IsEqualTo(explicitDefaults.GetIdentity());
     }
 
     [Test]
     public async Task Different_subjects_in_the_same_host_have_different_identity()
     {
         TestAreaAttribute usingDirective =
-            CreateUnchangedArea(typeof(UsingDirectiveSyntax), typeof(CompilationUnitSyntax));
+            CreateUnchangedArea(
+                typeof(UsingDirectiveSyntax),
+                typeof(CompilationUnitSyntax)
+            );
 
         TestAreaAttribute externAlias =
-            CreateUnchangedArea(typeof(ExternAliasDirectiveSyntax), typeof(CompilationUnitSyntax));
+            CreateUnchangedArea(
+                typeof(ExternAliasDirectiveSyntax),
+                typeof(CompilationUnitSyntax)
+            );
 
-        await Assert.That(usingDirective.GetIdentity()).IsNotEqualTo(externAlias.GetIdentity());
+        await Assert.That(usingDirective.GetIdentity())
+            .IsNotEqualTo(externAlias.GetIdentity());
     }
 
     [Test]
     public async Task The_same_subject_in_different_hosts_has_different_identity()
     {
         TestAreaAttribute rootUsing =
-            CreateUnchangedArea(typeof(UsingDirectiveSyntax), typeof(CompilationUnitSyntax));
+            CreateUnchangedArea(
+                typeof(UsingDirectiveSyntax),
+                typeof(CompilationUnitSyntax)
+            );
 
         TestAreaAttribute namespaceUsing =
-            CreateUnchangedArea(typeof(UsingDirectiveSyntax), typeof(NamespaceDeclarationSyntax));
+            CreateUnchangedArea(
+                typeof(UsingDirectiveSyntax),
+                typeof(NamespaceDeclarationSyntax)
+            );
 
-        await Assert.That(rootUsing.GetIdentity()).IsNotEqualTo(namespaceUsing.GetIdentity());
+        await Assert.That(rootUsing.GetIdentity())
+            .IsNotEqualTo(namespaceUsing.GetIdentity());
     }
 
     [Test]
@@ -75,8 +90,11 @@ public sealed class IdentityTests
         header.ExplicitUniqueAttribute = "Generated header";
         fileName.ExplicitUniqueAttribute = "Generated filename";
 
-        await Assert.That(header.GetIdentity()).IsNotEqualTo(baseline.GetIdentity());
-        await Assert.That(header.GetIdentity()).IsNotEqualTo(fileName.GetIdentity());
+        await Assert.That(header.GetIdentity())
+            .IsNotEqualTo(baseline.GetIdentity());
+
+        await Assert.That(header.GetIdentity())
+            .IsNotEqualTo(fileName.GetIdentity());
     }
 
     [Test]
@@ -89,7 +107,8 @@ public sealed class IdentityTests
 
         FormattingOptions actual = new(80, IndentStyle.Space, 4, EndOfLine.Infer);
 
-        await Assert.That(() => area.ValidateAgainst(actual, AssertionKind.NoDiagnostic, "ExplicitUniqueAttribute"))
+        await Assert
+            .That(() => area.ValidateAgainst(actual, AssertionKind.NoDiagnostic, "ExplicitUniqueAttribute"))
             .Throws<InvalidOperationException>();
     }
 

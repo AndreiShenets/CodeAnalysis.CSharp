@@ -70,7 +70,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_list_line_one_above_width_limit_chops_after_declaration_steps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .WithMaxLineLength(46)
             .VerifyAsync(
@@ -109,7 +110,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joined_calling_convention_list_chops_overwidth_signature_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -146,7 +148,8 @@ public class WidthTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_chopped_calling_convention_list_places_signature_at_type_baseline_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .WithAllowUnsafe()
             .VerifyAsync(

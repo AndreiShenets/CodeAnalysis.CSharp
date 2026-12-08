@@ -15,7 +15,8 @@ public sealed class DiagnosticMarkupParserTests
                 "class ↓TEST0001↓BadType↑ { ↓Other↑int Value; }"
             );
 
-        await Assert.That(markup.Source).IsEqualTo("class BadType { Otherint Value; }");
+        await Assert.That(markup.Source)
+            .IsEqualTo("class BadType { Otherint Value; }");
 
         ExpectedDiagnosticMarker[] diagnostics =
             markup.Diagnostics
@@ -24,12 +25,19 @@ public sealed class DiagnosticMarkupParserTests
 
         await Assert.That(diagnostics.Length).IsEqualTo(2);
 
-        await Assert.That(diagnostics[0].DiagnosticId).IsEqualTo("TEST0001");
-        await Assert.That(diagnostics[0].Text).IsEqualTo("BadType");
-        await Assert.That(diagnostics[0].Span).IsEqualTo(new TextSpan(6, 7));
+        await Assert.That(diagnostics[0].DiagnosticId)
+            .IsEqualTo("TEST0001");
+
+        await Assert.That(diagnostics[0].Text)
+            .IsEqualTo("BadType");
+
+        await Assert.That(diagnostics[0].Span)
+            .IsEqualTo(new TextSpan(6, 7));
 
         await Assert.That(diagnostics[1].DiagnosticId).IsNull();
-        await Assert.That(diagnostics[1].Text).IsEqualTo("Other");
+
+        await Assert.That(diagnostics[1].Text)
+            .IsEqualTo("Other");
     }
 
     [Test]
@@ -41,16 +49,25 @@ public sealed class DiagnosticMarkupParserTests
                 new DiagnosticMarkerOptions("[[", "]]")
             );
 
-        await Assert.That(markup.Source).IsEqualTo("class BadType { }");
+        await Assert.That(markup.Source)
+            .IsEqualTo("class BadType { }");
+
         await Assert.That(markup.Diagnostics.Count).IsEqualTo(1);
-        await Assert.That(markup.Diagnostics[0].DiagnosticId).IsEqualTo("TEST0001");
-        await Assert.That(markup.Diagnostics[0].Text).IsEqualTo("BadType");
+
+        await Assert.That(markup.Diagnostics[0].DiagnosticId)
+            .IsEqualTo("TEST0001");
+
+        await Assert.That(markup.Diagnostics[0].Text)
+            .IsEqualTo("BadType");
     }
 
     [Test]
     public void Throws_when_source_is_null()
     {
-        Assert.Throws<ArgumentNullException>("source", static () => DiagnosticMarkupParser.Parse(null!));
+        Assert.Throws<ArgumentNullException>(
+            "source",
+            static () => DiagnosticMarkupParser.Parse(null!)
+        );
     }
 
     [Test]
@@ -67,7 +84,8 @@ public sealed class DiagnosticMarkupParserTests
                 static () => DiagnosticMarkupParser.Parse("class BadType↑ { }")
             );
 
-        await Assert.That(exception.Message).Contains("Unexpected end marker");
+        await Assert.That(exception.Message)
+            .Contains("Unexpected end marker");
     }
 
     [Test]
@@ -78,7 +96,8 @@ public sealed class DiagnosticMarkupParserTests
                 static () => DiagnosticMarkupParser.Parse("class ↓BadType { }")
             );
 
-        await Assert.That(exception.Message).Contains("Missing end marker");
+        await Assert.That(exception.Message)
+            .Contains("Missing end marker");
     }
 
     [Test]
@@ -89,6 +108,7 @@ public sealed class DiagnosticMarkupParserTests
                 static () => DiagnosticMarkupParser.Parse("class ↓TEST0001↓BadType { }")
             );
 
-        await Assert.That(exception.Message).Contains("Missing end marker");
+        await Assert.That(exception.Message)
+            .Contains("Missing end marker");
     }
 }

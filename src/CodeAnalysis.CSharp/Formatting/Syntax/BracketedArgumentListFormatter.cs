@@ -23,7 +23,10 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
     internal static BracketedArgumentListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(BracketedArgumentListSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(BracketedArgumentListSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Arguments);
@@ -33,7 +36,11 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
         uint indent = context.GetBaseline(node);
 
         bool expanded =
-            context.IsAuthoredMultiline(node.OpenBracketToken, node.Arguments.GetWithSeparators(), node.CloseBracketToken);
+            context.IsAuthoredMultiline(
+                node.OpenBracketToken,
+                node.Arguments.GetWithSeparators(),
+                node.CloseBracketToken
+            );
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,
@@ -43,7 +50,10 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
             expanded
         );
 
-        if (!expanded && node.Arguments.Count > 0 && WillChop(node, context, includeWidth: true))
+        if (!expanded
+            && node.Arguments.Count > 0
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenBracketToken,
@@ -55,27 +65,33 @@ internal sealed class BracketedArgumentListFormatter : SyntaxFormatter<Bracketed
         }
     }
 
-    protected override bool WillBeMultiline(BracketedArgumentListSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        BracketedArgumentListSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
-                node.OpenBracketToken,
-                node.Arguments.GetWithSeparators(),
-                node.CloseBracketToken,
-                includeWidth
-            )
-            || WillChop(node, context, includeWidth);
+            node.OpenBracketToken,
+            node.Arguments.GetWithSeparators(),
+            node.CloseBracketToken,
+            includeWidth
+        )
+        || WillChop(node, context, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         BracketedArgumentListSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseBracketToken => (parent, 0u),
-            SyntaxKind.CommaToken => (parent, 1u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseBracketToken => (parent, 0u),
+                SyntaxKind.CommaToken => (parent, 1u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool WillChop(BracketedArgumentListSyntax node, FormatContext context, bool includeWidth) =>
         node.Arguments.Count > 0

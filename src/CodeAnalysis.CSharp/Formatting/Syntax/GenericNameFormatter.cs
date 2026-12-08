@@ -46,7 +46,11 @@ internal sealed class GenericNameFormatter : SyntaxFormatter<GenericNameSyntax>
 
         uint indentCount =
             context.GetBaseline(node.TypeArgumentList)
-            + (context.IsLeading(node.TypeArgumentList.LessThanToken) ? 0u : 1u);
+            + (
+                context.IsLeading(node.TypeArgumentList.LessThanToken)
+                    ? 0u
+                    : 1u
+            );
 
         _ = context.ReformatBoundary(
             node.Identifier,
@@ -67,7 +71,10 @@ internal sealed class GenericNameFormatter : SyntaxFormatter<GenericNameSyntax>
         child == parent.TypeArgumentList
             ? (
                 context.GetLineLeadingToken(parent.Identifier),
-                context.IsLineLeading(child) && context.StaysSeparated(parent.Identifier, child) ? 1u : 0u
+                context.IsLineLeading(child)
+                && context.StaysSeparated(parent.Identifier, child)
+                    ? 1u
+                    : 0u
             )
             : context.GetDefaultChildBaseline(parent, child);
 }

@@ -86,7 +86,8 @@ public class HostTests
         MaxLineLength = 60
     )]
     public Task Fix_host_moved_leading_arrow_joins_expression_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """

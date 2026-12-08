@@ -310,7 +310,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_type_break_keeps_compact_accessors_on_the_header_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

@@ -30,7 +30,12 @@ internal sealed class TrailingWhitespaceAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeTree(SyntaxTreeAnalysisContext context)
     {
-        if (!context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Tree).GetTrimTrailingWhitespace())
+        if (
+            !context.Options
+                .AnalyzerConfigOptionsProvider
+                .GetOptions(context.Tree)
+                .GetTrimTrailingWhitespace()
+        )
         {
             return;
         }
@@ -49,12 +54,18 @@ internal sealed class TrailingWhitespaceAnalyzer : DiagnosticAnalyzer
         {
             int start = line.End;
 
-            while (start > line.Start && char.IsWhiteSpace(text[start - 1]))
+            while (
+                start > line.Start
+                && char.IsWhiteSpace(text[start - 1])
+            )
             {
                 start--;
             }
 
-            if (start == line.End || JoinsLineBreaks(text, start, line.End) || IsProtected(root, line, start))
+            if (start == line.End
+                || JoinsLineBreaks(text, start, line.End)
+                || IsProtected(root, line, start)
+            )
             {
                 continue;
             }
@@ -62,7 +73,10 @@ internal sealed class TrailingWhitespaceAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     DiagnosticRules.TrailingWhitespace,
-                    Location.Create(context.Tree, TextSpan.FromBounds(start, line.End))
+                    Location.Create(
+                        context.Tree,
+                        TextSpan.FromBounds(start, line.End)
+                    )
                 )
             );
         }
@@ -70,7 +84,10 @@ internal sealed class TrailingWhitespaceAnalyzer : DiagnosticAnalyzer
 
     /// <summary>Without the whitespace between them, a bare CR and an LF become one line break.</summary>
     private static bool JoinsLineBreaks(SourceText text, int start, int end) =>
-        start > 0 && text[start - 1] == '\r' && end < text.Length && text[end] == '\n';
+        start > 0
+        && text[start - 1] == '\r'
+        && end < text.Length
+        && text[end] == '\n';
 
     /// <summary>Returns whether the whitespace belongs to string contents or <c>#if</c>-disabled code.</summary>
     private static bool IsProtected(SyntaxNode root, TextLine line, int start)
@@ -79,7 +96,8 @@ internal sealed class TrailingWhitespaceAnalyzer : DiagnosticAnalyzer
 
         if (!token.Span.Contains(start))
         {
-            return root.FindTrivia(start).IsKind(SyntaxKind.DisabledTextTrivia);
+            return root.FindTrivia(start)
+                .IsKind(SyntaxKind.DisabledTextTrivia);
         }
 
         // The rest of a multiline raw string's opening line is not part of its value.

@@ -623,7 +623,8 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_opener_after_guarded_qualified_name_places_entries_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

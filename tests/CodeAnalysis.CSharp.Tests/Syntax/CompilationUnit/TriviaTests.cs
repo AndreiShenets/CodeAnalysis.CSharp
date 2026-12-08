@@ -17,12 +17,15 @@ public class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment | TriviaKind.LineComment,
+        Trivia =
+            TriviaKind.MultilineComment
+            | TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines,
         FinalNewline = FinalNewline.Absent
     )]
     public Task Fix_root_layout_aligns_eof_comments_preserving_file_edge_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
 

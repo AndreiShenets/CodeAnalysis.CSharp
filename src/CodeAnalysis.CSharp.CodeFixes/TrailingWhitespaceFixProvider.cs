@@ -51,7 +51,9 @@ internal sealed class TrailingWhitespaceFixProvider : CodeFixProvider
         CancellationToken cancellationToken
     )
     {
-        SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+        SourceText text =
+            await document.GetTextAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         return document.WithText(
             text.WithChanges(

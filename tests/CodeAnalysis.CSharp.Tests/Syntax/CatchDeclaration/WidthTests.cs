@@ -51,7 +51,8 @@ public class WidthTests
         MaxLineLength = 49
     )]
     public Task Fix_declaration_line_one_above_limit_breaks_after_open_paren_and_before_close_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(49)
             .VerifyAsync(
                 """

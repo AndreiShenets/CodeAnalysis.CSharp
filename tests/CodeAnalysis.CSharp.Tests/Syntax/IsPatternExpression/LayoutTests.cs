@@ -330,7 +330,8 @@ public class LayoutTests
         MaxLineLength = 25
     )]
     public Task Fix_joinable_designation_break_matches_single_line_layout() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """

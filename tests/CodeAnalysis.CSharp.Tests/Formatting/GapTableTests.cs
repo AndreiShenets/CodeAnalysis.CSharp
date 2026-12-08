@@ -19,7 +19,14 @@ public class GapTableTests
         int one = IndexOf(gaps, "1");
 
         bool before = gaps.OnSameLine(0, one);
-        bool written = gaps.WriteGap(equals, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+
+        bool written =
+            gaps.WriteGap(
+                equals,
+                default,
+                SyntaxFactory.TriviaList(SyntaxFactory.Space)
+            );
+
         bool after = gaps.OnSameLine(0, one);
 
         await Assert.That(before).IsFalse();
@@ -34,9 +41,21 @@ public class GapTableTests
         GapTable gaps = Create("int a = 1;");
         int equals = IndexOf(gaps, "=");
 
-        bool unchanged = gaps.WriteGap(equals, gaps.GetGapTrailing(equals), gaps.GetLeading(equals));
+        bool unchanged =
+            gaps.WriteGap(
+                equals,
+                gaps.GetGapTrailing(equals),
+                gaps.GetLeading(equals)
+            );
+
         int versionAfterNoOp = gaps.Version;
-        bool changed = gaps.WriteGap(equals, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+
+        bool changed =
+            gaps.WriteGap(
+                equals,
+                default,
+                SyntaxFactory.TriviaList(SyntaxFactory.Space)
+            );
 
         await Assert.That(unchanged).IsFalse();
         await Assert.That(versionAfterNoOp).IsEqualTo(0);
@@ -53,10 +72,17 @@ public class GapTableTests
         frozenGaps[equals] = true;
         gaps.MarkFrozen(frozenGaps, new bool[gaps.Count], []);
 
-        bool written = gaps.WriteGap(equals, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+        bool written =
+            gaps.WriteGap(
+                equals,
+                default,
+                SyntaxFactory.TriviaList(SyntaxFactory.Space)
+            );
 
         await Assert.That(written).IsFalse();
-        await Assert.That(GetText(gaps)).IsEqualTo("int a  =  1;");
+
+        await Assert.That(GetText(gaps))
+            .IsEqualTo("int a  =  1;");
     }
 
     [Test]
@@ -64,8 +90,11 @@ public class GapTableTests
     {
         GapTable gaps = Create("int a\r= 1;");
 
-        await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "1"))).IsFalse();
-        await Assert.That(gaps.SpansLines(0, IndexOf(gaps, "1"))).IsTrue();
+        await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "1")))
+            .IsFalse();
+
+        await Assert.That(gaps.SpansLines(0, IndexOf(gaps, "1")))
+            .IsTrue();
     }
 
     [Test]
@@ -75,7 +104,9 @@ public class GapTableTests
         int literal = IndexOf(gaps, "@\"x\ny\"");
 
         await Assert.That(gaps.TokenHasBreak(literal)).IsTrue();
-        await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "b"))).IsFalse();
+
+        await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "b")))
+            .IsFalse();
     }
 
     [Test]
@@ -92,11 +123,24 @@ public class GapTableTests
         int equals = IndexOf(gaps, "=");
         int one = IndexOf(gaps, "1");
 
-        _ = gaps.WriteGap(equals, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
-        _ = gaps.WriteGap(one, default, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+        _ = gaps.WriteGap(
+            equals,
+            default,
+            SyntaxFactory.TriviaList(SyntaxFactory.Space)
+        );
+
+        _ = gaps.WriteGap(
+            one,
+            default,
+            SyntaxFactory.TriviaList(SyntaxFactory.Space)
+        );
 
         List<TextChange> changes = gaps.GetChanges();
-        string applied = SourceText.From(Source).WithChanges(changes).ToString();
+
+        string applied =
+            SourceText.From(Source)
+                .WithChanges(changes)
+                .ToString();
 
         await Assert.That(changes.Count).IsEqualTo(2);
         await Assert.That(applied).IsEqualTo("int a = 1;");
@@ -111,29 +155,50 @@ public class GapTableTests
         bool written = gaps.WriteTokenText(one, "1\n");
 
         await Assert.That(written).IsTrue();
-        await Assert.That(gaps.GetChanges().Single().NewText).IsEqualTo("1\n");
-        await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "b"))).IsFalse();
+
+        await Assert
+            .That(
+                gaps.GetChanges()
+                    .Single()
+                    .NewText
+            )
+            .IsEqualTo("1\n");
+
+        await Assert.That(gaps.OnSameLine(0, IndexOf(gaps, "b")))
+            .IsFalse();
     }
 
     [Test]
     public async Task Very_long_token_streams_are_indexed_without_recursion()
     {
-        string source = "int a = " + string.Join(" + ", Enumerable.Repeat("a", 5_000)) + ";";
+        string source =
+            "int a = "
+            + string.Join(" + ", Enumerable.Repeat("a", 5_000))
+            + ";";
 
         GapTable gaps = Create(source);
 
         await Assert.That(gaps.Count).IsEqualTo(10_004);
-        await Assert.That(gaps.OnSameLine(0, gaps.Count - 2)).IsTrue();
+
+        await Assert.That(gaps.OnSameLine(0, gaps.Count - 2))
+            .IsTrue();
     }
 
     private static GapTable Create(string text) =>
         new(
-            CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(kind: SourceCodeKind.Script)).GetRoot(),
+            CSharpSyntaxTree
+                .ParseText(
+                    text,
+                    new CSharpParseOptions(kind: SourceCodeKind.Script)
+                )
+                .GetRoot(),
             CancellationToken.None
         );
 
     private static string GetText(GapTable gaps) =>
-        SourceText.From(gaps.Root.ToFullString()).WithChanges(gaps.GetChanges()).ToString();
+        SourceText.From(gaps.Root.ToFullString())
+            .WithChanges(gaps.GetChanges())
+            .ToString();
 
     private static int IndexOf(GapTable gaps, string text)
     {

@@ -80,8 +80,17 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            (child == parent.OperatorToken || child == parent.Right)
-            && (context.IsLineLeading(child) || (child.IsNode && context.IsLineLeading(parent.OperatorToken)))
+            (
+                child == parent.OperatorToken
+                || child == parent.Right
+            )
+            && (
+                context.IsLineLeading(child)
+                || (
+                    child.IsNode
+                    && context.IsLineLeading(parent.OperatorToken)
+                )
+            )
                 ? (parent, GetOperatorExtraLevel(parent, context))
                 : context.GetDefaultChildBaseline(parent, child)
         );
@@ -104,7 +113,10 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
         BinaryPatternSyntax root = GetUnitRoot(node);
 
         return context.IsLeading(root)
-            || (root.Parent is IsPatternExpressionSyntax host && context.IsLeading(host.IsKeyword))
+            || (
+                root.Parent is IsPatternExpressionSyntax host
+                && context.IsLeading(host.IsKeyword)
+            )
                 ? 0u
                 : 1u;
     }
@@ -122,7 +134,10 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
 
             if (++operators >= ChopOperandLimit
                 || !context.OnSameLine(current.Left, current.OperatorToken)
-                || !context.OnSameLine(current.OperatorToken, current.Right.GetFirstToken())
+                || !context.OnSameLine(
+                    current.OperatorToken,
+                    current.Right.GetFirstToken()
+                )
             )
             {
                 return true;

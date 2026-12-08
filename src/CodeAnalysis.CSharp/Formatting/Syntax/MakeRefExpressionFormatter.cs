@@ -28,7 +28,10 @@ internal sealed class MakeRefExpressionFormatter : SyntaxFormatter<MakeRefExpres
     internal static MakeRefExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(MakeRefExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         MakeRefExpressionSyntax node,
@@ -44,7 +47,11 @@ internal sealed class MakeRefExpressionFormatter : SyntaxFormatter<MakeRefExpres
         };
 
     protected override void Join(MakeRefExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression]);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression]
+        );
 
     protected override void ReformatLayout(MakeRefExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -69,5 +76,11 @@ internal sealed class MakeRefExpressionFormatter : SyntaxFormatter<MakeRefExpres
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

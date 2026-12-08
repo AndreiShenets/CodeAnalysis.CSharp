@@ -433,7 +433,8 @@ public class LayoutTests
         IndentSize = 2
     )]
     public Task Fix_multiline_condition_not_aligned_one_level_in_starts_after_open_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithIndentSize(2)
             .VerifyAsync(
                 """

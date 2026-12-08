@@ -73,16 +73,32 @@ internal sealed class ArrowExpressionClauseFormatter : SyntaxFormatter<ArrowExpr
         );
 
         if (!leadingArrow
-            && (!context.OnSameLine(node.ArrowToken, node.Expression) || expressionWillBeMultiline || context.IsMaxLineLengthExceeded(node.ArrowToken)))
+            && (
+                !context.OnSameLine(node.ArrowToken, node.Expression)
+                || expressionWillBeMultiline
+                || context.IsMaxLineLengthExceeded(node.ArrowToken)
+            )
+        )
         {
-            _ = context.ReformatBoundary(node.ArrowToken, node.Expression, BoundaryLayout.Structural(continuationIndentCount, breakRequired: true));
+            _ = context.ReformatBoundary(
+                node.ArrowToken,
+                node.Expression,
+                BoundaryLayout.Structural(continuationIndentCount, breakRequired: true)
+            );
         }
     }
 
     protected override void NormalizeInlineSpacing(ArrowExpressionClauseSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(ArrowExpressionClauseSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        ArrowExpressionClauseSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.ArrowToken) => InlineSeparator.Space,

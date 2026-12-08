@@ -33,7 +33,10 @@ internal sealed class ParenthesizedExpressionFormatter : SyntaxFormatter<Parenth
     internal static ParenthesizedExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ParenthesizedExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ParenthesizedExpressionSyntax node,
@@ -65,11 +68,16 @@ internal sealed class ParenthesizedExpressionFormatter : SyntaxFormatter<Parenth
         _ = context.ReformatBoundary(
             node.Expression,
             node.CloseParenToken,
-            BoundaryLayout.Attached(indentCount, breakRequired: true).WithCommentIndent(indentCount + 1)
+            BoundaryLayout.Attached(indentCount, breakRequired: true)
+                .WithCommentIndent(indentCount + 1)
         );
     }
 
-    protected override bool WillBeMultiline(ParenthesizedExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ParenthesizedExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         !context.OnSameLine(node.OpenParenToken, node.Expression)
         || !context.OnSameLine(node.Expression, node.CloseParenToken)
         || context.WillBeMultiline(node.Expression, includeWidth);
@@ -80,5 +88,9 @@ internal sealed class ParenthesizedExpressionFormatter : SyntaxFormatter<Parenth
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.CloseParenToken) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.CloseParenToken)
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

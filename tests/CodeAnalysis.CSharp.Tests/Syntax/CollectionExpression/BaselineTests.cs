@@ -27,11 +27,27 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(collection)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(collection.OpenBracketToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(collection.Elements[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(collection.Elements.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(collection.Elements[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(collection.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(collection))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(collection.OpenBracketToken))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(collection.Elements[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(collection.Elements.GetSeparator(0)))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(collection.Elements[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(collection.CloseBracketToken))
+            .IsEqualTo(2u);
     }
 }

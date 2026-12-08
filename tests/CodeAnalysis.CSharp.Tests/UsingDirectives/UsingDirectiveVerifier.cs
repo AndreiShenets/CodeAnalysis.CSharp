@@ -91,8 +91,9 @@ internal sealed class UsingDirectiveVerifier<TAnalyzer, TFix>
                 (solution, projectId) =>
                     solution.WithProjectCompilationOptions(
                         projectId,
-                        solution.GetProject(projectId)!.CompilationOptions!
-                            .WithGeneralDiagnosticOption(ReportDiagnostic.Error)
+                        solution.GetProject(projectId)
+                            !.CompilationOptions
+                            !.WithGeneralDiagnosticOption(ReportDiagnostic.Error)
                     )
             );
         }

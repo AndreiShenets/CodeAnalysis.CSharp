@@ -44,7 +44,9 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
 
     protected override void ReformatLayout(OrderByClauseSyntax node, FormatContext context)
     {
-        if (node.Orderings.Count == 0 || !WillChop(node, context, includeWidth: true))
+        if (node.Orderings.Count == 0
+            || !WillChop(node, context, includeWidth: true)
+        )
         {
             return;
         }
@@ -54,7 +56,12 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
 
         foreach (SyntaxNodeOrToken part in node.Orderings.GetWithSeparators())
         {
-            _ = context.ReformatBoundary(previous, part, BoundaryLayout.Structural(indentCount, breakRequired: part.IsNode));
+            _ = context.ReformatBoundary(
+                previous,
+                part,
+                BoundaryLayout.Structural(indentCount, breakRequired: part.IsNode)
+            );
+
             previous = part;
         }
     }
@@ -69,7 +76,10 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child.Kind() is SyntaxKind.AscendingOrdering or SyntaxKind.DescendingOrdering or SyntaxKind.CommaToken
+            child.Kind()
+                is SyntaxKind.AscendingOrdering
+                or SyntaxKind.DescendingOrdering
+                or SyntaxKind.CommaToken
             && context.IsLineLeading(child)
                 ? (context.GetLineLeadingToken(parent.OrderByKeyword), 1u)
                 : context.GetQueryClauseChildBaseline(child)
@@ -80,7 +90,11 @@ internal sealed class OrderByClauseFormatter : SyntaxFormatter<OrderByClauseSynt
     private static bool WillChop(OrderByClauseSyntax node, FormatContext context, bool includeWidth)
     {
         if (HasListBreak(node, context)
-            || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
+            || context.IsSyntaxWidthExceeded(
+                node.GetFirstToken(),
+                node.GetLastToken(),
+                ChopTextLimit
+            )
         )
         {
             return true;

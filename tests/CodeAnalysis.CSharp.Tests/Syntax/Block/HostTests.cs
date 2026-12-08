@@ -55,7 +55,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_direct_nested_block_and_attributed_local_function_starts_preserve_preformatted_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

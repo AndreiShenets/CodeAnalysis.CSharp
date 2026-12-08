@@ -62,11 +62,23 @@ internal sealed class ForEachStatementFormatter : SyntaxFormatter<ForEachStateme
             parent.CloseParenToken,
             child.Kind() switch
             {
-                SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken => (parent, 0u),
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                    => (parent, 0u),
+
                 SyntaxKind.RefType or SyntaxKind.ScopedType => (parent, context.IsLineLeading(child) ? 1u : 0u),
-                _ when child == parent.Expression && !context.IsLineLeading(child) && context.IsLineLeading(parent.InKeyword)
+
+                _
+                    when
+                        child == parent.Expression
+                        && !context.IsLineLeading(child)
+                        && context.IsLineLeading(parent.InKeyword)
                     => (parent.InKeyword, 0u),
-                SyntaxKind.IdentifierToken when context.IsLineLeading(child) => (parent.Type, 1u),
+
+                SyntaxKind.IdentifierToken
+                    when context.IsLineLeading(child)
+                    => (parent.Type, 1u),
+
                 _ => context.GetDefaultChildBaseline(parent, child)
             },
             parent.AwaitKeyword

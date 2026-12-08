@@ -82,7 +82,9 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
         );
 
         bool closerSeparated =
-            multiline || closerBreak || !context.OnSameLine(node.OpenParenToken, operandStart);
+            multiline
+            || closerBreak
+            || !context.OnSameLine(node.OpenParenToken, operandStart);
 
         _ = context.ReformatBoundary(
             node.Condition,
@@ -90,7 +92,10 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
             BoundaryLayout.Structural(parenIndent, breakRequired: closerSeparated)
         );
 
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.CloseParenToken,
@@ -100,7 +105,10 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
 
         if (openerInline
             && context.OnSameLine(node.OpenParenToken, operandStart)
-            && !(leading && context.FollowsNarrowLeftPart(operandStart))
+            && !(
+                leading
+                && context.FollowsNarrowLeftPart(operandStart)
+            )
             && context.IsMaxLineLengthExceeded(node.GetFirstToken())
         )
         {
@@ -129,7 +137,9 @@ internal sealed class WhileStatementFormatter : SyntaxFormatter<WhileStatementSy
             parent.WhileKeyword,
             parent.OpenParenToken,
             parent.CloseParenToken,
-            child.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken
+            child.Kind()
+                is SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
                 ? (parent, 0u)
                 : context.GetDefaultChildBaseline(parent, child)
         );

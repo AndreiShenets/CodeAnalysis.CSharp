@@ -210,7 +210,9 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment
+        Trivia =
+            TriviaKind.MultilineComment
+            | TriviaKind.BlockComment
     )]
     public Task Fix_leading_arrow_comment_uses_declaration_baseline_not_continued_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

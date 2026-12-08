@@ -36,12 +36,24 @@ public class BaselineTests
         LockStatementSyntax braced = (LockStatementSyntax)method.Body!.Statements[1];
         BlockSyntax body = (BlockSyntax)braced.Statement;
 
-        await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Expression)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(body)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(body.Statements[0])).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(statement))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(statement.Expression))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(statement.Statement))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(body))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(body.Statements[0]))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -66,9 +78,14 @@ public class BaselineTests
         LockStatementSyntax outer = (LockStatementSyntax)method.Body!.Statements[0];
         LockStatementSyntax inner = (LockStatementSyntax)outer.Statement;
 
-        await Assert.That(baselines.GetBaseline(outer)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(inner)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(inner.Statement)).IsEqualTo(3u);
+        await Assert.That(baselines.GetBaseline(outer))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(inner))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(inner.Statement))
+            .IsEqualTo(3u);
     }
 
     [Test]
@@ -94,9 +111,18 @@ public class BaselineTests
         StructuralBaselines baselines = new();
         LockStatementSyntax statement = (LockStatementSyntax)method.Body!.Statements[0];
 
-        await Assert.That(baselines.GetBaseline(statement.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Expression)).IsEqualTo(4u);
-        await Assert.That(baselines.GetBaseline(statement.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(statement.Statement)).IsEqualTo(3u);
+        await Assert
+            .That(baselines.GetBaseline(statement.OpenParenToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(statement.Expression))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(statement.CloseParenToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(statement.Statement))
+            .IsEqualTo(3u);
     }
 }

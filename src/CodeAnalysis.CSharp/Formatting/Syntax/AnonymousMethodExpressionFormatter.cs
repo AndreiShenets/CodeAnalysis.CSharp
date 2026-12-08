@@ -25,7 +25,10 @@ internal sealed class AnonymousMethodExpressionFormatter : SyntaxFormatter<Anony
     internal static AnonymousMethodExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AnonymousMethodExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         AnonymousMethodExpressionSyntax node,
@@ -47,7 +50,11 @@ internal sealed class AnonymousMethodExpressionFormatter : SyntaxFormatter<Anony
     protected override void ReformatLayout(AnonymousMethodExpressionSyntax node, FormatContext context) =>
         AnonymousFunctionExpressionFormatter.ReformatLayout(node, context, GetHeader(node));
 
-    protected override bool WillBeMultiline(AnonymousMethodExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        AnonymousMethodExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AnonymousFunctionExpressionFormatter.WillBeMultiline(node, context, GetHeader(node), includeWidth);
 
     private static IReadOnlyList<SyntaxNodeOrToken> GetHeader(AnonymousMethodExpressionSyntax node) =>

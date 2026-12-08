@@ -19,7 +19,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_confirmed_header_continuation_and_attached_list_use_one_structural_context() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -55,7 +56,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_extension_block_operator_continuation_uses_nested_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C { }

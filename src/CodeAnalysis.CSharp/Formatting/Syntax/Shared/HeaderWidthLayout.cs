@@ -79,7 +79,13 @@ internal static class HeaderWidthLayout
                 parts[index].AsNode() is { } partNode
                 && context.WillBeMultiline(partNode, includeWidth: false);
 
-            if (!context.CanWrapHeaderPart(node, first, context.FirstToken(parts[0]), indentCount)
+            if (
+                !context.CanWrapHeaderPart(
+                    node,
+                    first,
+                    context.FirstToken(parts[0]),
+                    indentCount
+                )
                 || (!multiline && context.FollowsNarrowLeftPart(first))
             )
             {

@@ -32,7 +32,10 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
     internal static MemberAccessExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(MemberAccessExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     /// <summary>Joins the name to the dot, and moves a break after a <c>!</c> hop prefix before it.</summary>
     protected override void Join(MemberAccessExpressionSyntax node, FormatContext context)
@@ -89,7 +92,11 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
         );
     }
 
-    protected override bool WillBeMultiline(MemberAccessExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        MemberAccessExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         AccessAndCreationQueries.WillAccessBeMultiline(context, node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -105,7 +112,8 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
                     && context.IsLineLeading(child)
                 => (
                     parent.GetAccessChainRoot(),
-                    context.GetAccessChain(parent.GetAccessChainRoot()).GetHopIndentOffset()
+                    context.GetAccessChain(parent.GetAccessChainRoot())
+                        .GetHopIndentOffset()
                 ),
 
             _
@@ -113,6 +121,7 @@ internal sealed class MemberAccessExpressionFormatter : SyntaxFormatter<MemberAc
                     child.Is(parent.Name)
                     && context.IsLineLeading(child)
                 => (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

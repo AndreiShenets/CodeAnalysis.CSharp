@@ -21,7 +21,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_entry_line_one_above_width_splits_exterior_before_attribute_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -150,7 +151,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_inline_entry_leaves_following_parameter_width_to_parameter_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """

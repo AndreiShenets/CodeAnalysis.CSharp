@@ -61,7 +61,10 @@ internal sealed class CatchClauseFormatter : SyntaxFormatter<CatchClauseSyntax>
             );
         }
 
-        SyntaxNodeOrToken preceding = (SyntaxNodeOrToken?)node.Declaration ?? node.CatchKeyword;
+        SyntaxNodeOrToken preceding =
+            (SyntaxNodeOrToken?)node.Declaration
+            ?? node.CatchKeyword;
+
         SyntaxNodeOrToken headerEnd = (SyntaxNodeOrToken?)node.Filter ?? preceding;
 
         _ = context.ReformatBoundary(
@@ -101,7 +104,9 @@ internal sealed class CatchClauseFormatter : SyntaxFormatter<CatchClauseSyntax>
             BoundaryLayout.Structural(indent + 1, breakRequired: separate)
         );
 
-        if (context.OnSameLine(preceding, filter) && context.IsMaxLineLengthExceeded(node.CatchKeyword))
+        if (context.OnSameLine(preceding, filter)
+            && context.IsMaxLineLengthExceeded(node.CatchKeyword)
+        )
         {
             _ = context.ReformatBoundary(
                 preceding,

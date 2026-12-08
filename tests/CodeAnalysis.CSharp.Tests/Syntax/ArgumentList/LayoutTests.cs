@@ -67,7 +67,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_partial_chopping_trims_owned_gaps_and_joins_whitespace_separated_comma() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -106,11 +107,15 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.MultilineComment,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.BlockComment
+            | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_owned_comment_boundaries_select_entry_comma_and_closer_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -154,7 +159,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_whitespace_only_empty_list_joins_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -182,7 +188,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_guarded_empty_list_indents_comment_inside_without_joining() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -219,7 +226,8 @@ public class LayoutTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_multiline_argument_chops_list_and_aligns_raw_string_with_moved_opener() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """"

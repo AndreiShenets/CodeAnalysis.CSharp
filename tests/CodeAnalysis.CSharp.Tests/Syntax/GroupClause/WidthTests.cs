@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 38
     )]
     public Task Fix_over_width_moves_by_part_below_group() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -66,7 +67,8 @@ public class WidthTests
         ExplicitUniqueAttribute = "Anonymous object key moves in one pass"
     )]
     public Task Fix_anonymous_object_key_braces_follow_new_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """

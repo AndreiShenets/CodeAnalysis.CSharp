@@ -51,7 +51,8 @@ public class WidthTests
         MaxLineLength = 55
     )]
     public Task Fix_inline_filter_one_above_limit_moves_when_to_catch_baseline_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(55)
             .VerifyAsync(
                 """

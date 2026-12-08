@@ -123,7 +123,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_list_still_overlong_after_arm_moves_arrow_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """
@@ -223,7 +224,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_slice_designation_break_matches_single_line_layout() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

@@ -42,7 +42,10 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
     internal static ConditionalExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ConditionalExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ConditionalExpressionSyntax node,
@@ -86,19 +89,48 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         bool questionTrailing = StaysTrailing(node.Condition, node.QuestionToken, node.WhenTrue, context);
         bool colonTrailing = StaysTrailing(node.WhenTrue, node.ColonToken, node.WhenFalse, context);
 
-        PlaceBranch(node.Condition, node.QuestionToken, node.WhenTrue, questionTrailing, indentCount, context);
-        PlaceBranch(node.WhenTrue, node.ColonToken, node.WhenFalse, colonTrailing, indentCount, context);
+        PlaceBranch(
+            node.Condition,
+            node.QuestionToken,
+            node.WhenTrue,
+            questionTrailing,
+            indentCount,
+            context
+        );
+
+        PlaceBranch(
+            node.WhenTrue,
+            node.ColonToken,
+            node.WhenFalse,
+            colonTrailing,
+            indentCount,
+            context
+        );
     }
 
-    protected override bool WillBeMultiline(ConditionalExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ConditionalExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || !context.OnSameLine(node.QuestionToken, node.WhenTrue.GetFirstToken())
+        || !context.OnSameLine(
+            node.QuestionToken,
+            node.WhenTrue.GetFirstToken()
+        )
         || !context.OnSameLine(node.ColonToken, node.WhenFalse.GetFirstToken())
         || IsConditional(node.WhenTrue)
         || IsConditional(node.WhenFalse)
         || IsNested(node)
-        || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.GetFirstToken()));
+        || context.IsSyntaxWidthExceeded(
+            node.GetFirstToken(),
+            node.GetLastToken(),
+            ChopTextLimit
+        )
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ConditionalExpressionSyntax parent,
@@ -114,8 +146,14 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         if (child != parent.Condition
             && (
                 context.IsLineLeading(child)
-                || (child.Is(parent.WhenTrue) && context.IsLineLeading(parent.QuestionToken))
-                || (child.Is(parent.WhenFalse) && context.IsLineLeading(parent.ColonToken))
+                || (
+                    child.Is(parent.WhenTrue)
+                    && context.IsLineLeading(parent.QuestionToken)
+                )
+                || (
+                    child.Is(parent.WhenFalse)
+                    && context.IsLineLeading(parent.ColonToken)
+                )
             )
         )
         {
@@ -152,7 +190,10 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
         !context.IsLeading(node)
         && node.Condition is BinaryExpressionSyntax
         && (
-            context.SpansLines(node.Condition.GetFirstToken(), node.Condition.GetLastToken())
+            context.SpansLines(
+                node.Condition.GetFirstToken(),
+                node.Condition.GetLastToken()
+            )
             || context.WillBeMultiline(node.Condition, includeWidth: true)
         )
             ? 2u
@@ -190,7 +231,10 @@ internal sealed class ConditionalExpressionFormatter : SyntaxFormatter<Condition
             !trailing
             && context.RequiresLeadingLine(branch);
 
-        uint branchIndent = requiresLeadingLine ? indentCount + 1 : indentCount;
+        uint branchIndent =
+            requiresLeadingLine
+                ? indentCount + 1
+                : indentCount;
 
         _ = context.ReformatBoundary(
             operatorToken,

@@ -403,7 +403,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_unary_break_adds_no_blank_line_between_statements() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

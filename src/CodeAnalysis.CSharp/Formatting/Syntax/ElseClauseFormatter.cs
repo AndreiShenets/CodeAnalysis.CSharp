@@ -47,12 +47,18 @@ internal sealed class ElseClauseFormatter : SyntaxFormatter<ElseClauseSyntax>
     {
         uint indent = context.GetBaseline(node);
 
-        uint bodyIndent = node.Statement is BlockSyntax ? indent : indent + 1;
+        uint bodyIndent =
+            node.Statement is BlockSyntax
+                ? indent
+                : indent + 1;
 
         _ = context.ReformatBoundary(
             node.ElseKeyword,
             node.Statement,
-            BoundaryLayout.Structural(bodyIndent, breakRequired: node.Statement is not IfStatementSyntax)
+            BoundaryLayout.Structural(
+                bodyIndent,
+                breakRequired: node.Statement is not IfStatementSyntax
+            )
         );
     }
 }

@@ -87,7 +87,9 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.BlockComment | TriviaKind.MultilineComment
+        Trivia =
+            TriviaKind.BlockComment
+            | TriviaKind.MultilineComment
     )]
     public Task No_diagnostic_for_compact_locals_with_inline_and_exterior_comments() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -117,7 +119,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_header_boundaries_use_one_flat_continuation_and_name_relative_constraint_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -169,7 +172,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_parent_only_clause_placement_moves_compact_body_to_statement_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -208,7 +212,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_attribute_sequence_separates_from_multiline_header_and_removes_list_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -252,7 +257,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_body_boundary_removes_structural_gaps_but_preserves_header_comment_and_separate_braces() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -292,7 +298,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_extern_header_and_standalone_semicolon_use_distinct_continuation_and_statement_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -332,34 +339,36 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.MultilineComment
     )]
-    public Task Fix_expression_semicolon_comment_separates_terminator_and_attributes_without_changing_arrow_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M()
+    public Task
+        Fix_expression_semicolon_comment_separates_terminator_and_attributes_without_changing_arrow_interior() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .VerifyAsync(
+                    """
+                    class C
                     {
-                        ↓[System.Obsolete] static int Local() =>
-                            1 /* explanation
-                     unchanged */;↑
+                        void M()
+                        {
+                            ↓[System.Obsolete] static int Local() =>
+                                1 /* explanation
+                         unchanged */;↑
+                        }
                     }
-                }
-                """,
-                """
-                class C
-                {
-                    void M()
+                    """,
+                    """
+                    class C
                     {
-                        [System.Obsolete]
-                        static int Local() =>
-                            1 /* explanation
-                     unchanged */
-                        ;
+                        void M()
+                        {
+                            [System.Obsolete]
+                            static int Local() =>
+                                1 /* explanation
+                         unchanged */
+                            ;
+                        }
                     }
-                }
-                """
-            );
+                    """
+                );
 
     [Test]
     [TestArea(
@@ -373,7 +382,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_constraint_count_expansion_requires_leading_arrow_at_first_header_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -412,7 +422,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Empty-interior join precedes host classification"
     )]
     public Task Fix_empty_parameter_join_precedes_attribute_section_and_body_classification() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 using System;
@@ -452,7 +463,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "Whitespace-only opener joins"
     )]
     public Task Fix_joins_name_type_parameter_and_parameter_openers() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

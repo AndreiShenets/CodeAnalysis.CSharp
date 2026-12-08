@@ -49,7 +49,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_using_alias_target_list_chops_after_target_moves_for_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -192,7 +193,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_primary_base_value_argument_chop_suffices_and_type_arguments_stay_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(59)
             .VerifyAsync(
                 """
@@ -222,7 +224,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_primary_base_type_arguments_chop_after_insufficient_value_argument_chop() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """

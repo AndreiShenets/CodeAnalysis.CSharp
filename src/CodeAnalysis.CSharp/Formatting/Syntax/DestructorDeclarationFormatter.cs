@@ -57,10 +57,13 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         }
 
         _ = ReformatModifiersForWidth(node, context, indentCount);
-
     }
 
-    private static bool ReformatModifiersForWidth(DestructorDeclarationSyntax node, FormatContext context, uint indentCount)
+    private static bool ReformatModifiersForWidth(
+        DestructorDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount
+    )
     {
         bool changed = false;
 
@@ -81,7 +84,10 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
             }
 
             _ =
-                context.ReformatBoundaries([node.Modifiers[index - 1], modifier], BoundaryLayout.Structural(indentCount + 1, breakRequired: true));
+                context.ReformatBoundaries(
+                    [node.Modifiers[index - 1], modifier],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: true)
+                );
 
             ReformatStructure(node, context, indentCount);
             changed = true;
@@ -90,26 +96,52 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         return changed;
     }
 
-    private static SyntaxToken GetFirstHeaderToken(DestructorDeclarationSyntax node) => node.Modifiers.Count > 0 ? node.Modifiers[0] : node.TildeToken;
+    private static SyntaxToken GetFirstHeaderToken(DestructorDeclarationSyntax node) =>
+        node.Modifiers.Count > 0
+            ? node.Modifiers[0]
+            : node.TildeToken;
 
     private static void ReformatStructure(DestructorDeclarationSyntax node, FormatContext context, uint indentCount)
     {
-        _ = context.ReformatBoundaries([.. node.Modifiers, node.TildeToken, node.Identifier, node.ParameterList], BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            [
+                .. node.Modifiers,
+                node.TildeToken,
+                node.Identifier,
+                node.ParameterList
+            ],
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
 
         _ = ReformatBodyPlacement(node, context, indentCount);
 
         if (node.SemicolonToken.RawKind != 0)
         {
-            _ = context.ReformatBoundaries([node.ExpressionBody ?? (SyntaxNodeOrToken)node.ParameterList, node.SemicolonToken], BoundaryLayout.Structural(indentCount, breakRequired: false));
+            _ = context.ReformatBoundaries(
+                [
+                    node.ExpressionBody
+                    ?? (SyntaxNodeOrToken)node.ParameterList,
+                    node.SemicolonToken
+                ],
+                BoundaryLayout.Structural(indentCount, breakRequired: false)
+            );
         }
 
-        _ = context.ReformatAttributeSequence(node, indentCount, node.AttributeLists.Count > 0
-                    ? context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken())
-                    : null);
-
+        _ = context.ReformatAttributeSequence(
+            node,
+            indentCount,
+            node.AttributeLists.Count > 0
+                ? context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken())
+                : null
+        );
     }
 
-    private static bool ReformatBodyPlacement(DestructorDeclarationSyntax node, FormatContext context, uint indentCount, bool forWidth = false)
+    private static bool ReformatBodyPlacement(
+        DestructorDeclarationSyntax node,
+        FormatContext context,
+        uint indentCount,
+        bool forWidth = false
+    )
     {
         ParameterListSyntax header = node.ParameterList;
 
@@ -117,9 +149,15 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         {
             bool required =
                 HasMultilineHeaderOrBody(node, context)
-                || (forWidth && context.IsMaxLineLengthExceeded(body.GetFirstToken(), node));
+                || (
+                    forWidth
+                    && context.IsMaxLineLengthExceeded(body.GetFirstToken(), node)
+                );
 
-            return context.ReformatBoundaries([(SyntaxNodeOrToken)header, body], BoundaryLayout.Structural(indentCount, required));
+            return context.ReformatBoundaries(
+                [(SyntaxNodeOrToken)header, body],
+                BoundaryLayout.Structural(indentCount, required)
+            );
         }
 
         if (node.ExpressionBody is { } clause)
@@ -134,14 +172,17 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
                     && context.IsMaxLineLengthExceeded(clause.GetFirstToken(), node)
                 );
 
-            return context.ReformatBoundaries([(SyntaxNodeOrToken)header, clause], BoundaryLayout.Structural(indentCount + 1, leading));
+            return context.ReformatBoundaries(
+                [(SyntaxNodeOrToken)header, clause],
+                BoundaryLayout.Structural(indentCount + 1, leading)
+            );
         }
 
         return false;
     }
 
     private static bool HasMultilineHeaderOrBody(DestructorDeclarationSyntax node, FormatContext context) =>
-            context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken());
+        context.SpansLines(GetFirstHeaderToken(node), node.GetLastToken());
 
     private static bool ReformatNamePlacement(DestructorDeclarationSyntax node, FormatContext context, uint indentCount)
     {
@@ -159,13 +200,23 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
             return false;
         }
 
-        return context.ReformatBoundaries([preceding, node.TildeToken], BoundaryLayout.Structural(indentCount + 1, breakRequired: true));
+        return context.ReformatBoundaries(
+            [preceding, node.TildeToken],
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: true)
+        );
     }
 
     protected override void NormalizeInlineSpacing(DestructorDeclarationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
-    private static InlineSeparator? InlineSeparatorFor(DestructorDeclarationSyntax node, SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+    private static InlineSeparator? InlineSeparatorFor(
+        DestructorDeclarationSyntax node,
+        SyntaxNodeOrToken left,
+        SyntaxNodeOrToken right
+    ) =>
         (left, right) switch
         {
             _ when left.Is(node.TildeToken) => InlineSeparator.None,
@@ -200,12 +251,18 @@ internal sealed class DestructorDeclarationFormatter : SyntaxFormatter<Destructo
         if (child.IsKind(SyntaxKind.ArrowExpressionClause))
         {
             return !context.IsLineLeading(child)
-                ? (ChildBaselines.GetPrecedingDirectComponent(parent, child), 0u)
+                ? (
+                    ChildBaselines.GetPrecedingDirectComponent(parent, child),
+                    0u
+                )
                 : context.GetDefaultChildBaseline(parent, child);
         }
 
         uint offset =
-            context.OnSameLine(context.GetFirstHeaderToken(parent), context.FirstToken(child))
+            context.OnSameLine(
+                context.GetFirstHeaderToken(parent),
+                context.FirstToken(child)
+            )
                 ? 0u
                 : 1u;
 

@@ -29,15 +29,29 @@ internal static class AnonymousFunctionExpressionFormatter
     /// </summary>
     internal static void Join(AnonymousFunctionExpressionSyntax node, FormatContext context)
     {
-        (_, TypeSyntax? returnType, SyntaxToken joinedOpener) = GetSignature(node);
+        (
+            _,
+            TypeSyntax? returnType,
+            SyntaxToken joinedOpener
+        )
+            = GetSignature(node);
 
-        if (joinedOpener.RawKind != 0 && !context.ReturnTypeStaysMultiline(returnType))
+        if (joinedOpener.RawKind != 0
+            && !context.ReturnTypeStaysMultiline(returnType)
+        )
         {
-            _ = context.JoinWhitespaceOnly(context.PreviousToken(joinedOpener), joinedOpener, InlineSeparator.Space);
+            _ = context.JoinWhitespaceOnly(
+                context.PreviousToken(joinedOpener),
+                joinedOpener,
+                InlineSeparator.Space
+            );
         }
 
-        if (node
-            is LambdaExpressionSyntax { ExpressionBody: { } expression } lambda
+        if (
+            node
+                is LambdaExpressionSyntax {
+                    ExpressionBody: { } expression
+                } lambda
             && context.IsLineLeading(lambda.ArrowToken)
             && !context.RequiresLeadingLine(expression)
         )
@@ -53,20 +67,47 @@ internal static class AnonymousFunctionExpressionFormatter
     )
     {
         uint indentCount = context.GetBaseline(node);
-        (ParameterListSyntax? list, TypeSyntax? returnType, _) = GetSignature(node);
+
+        (
+            ParameterListSyntax? list,
+            TypeSyntax? returnType,
+            _
+        )
+            = GetSignature(node);
+
         bool multilineReturnType = context.ReturnTypeStaysMultiline(returnType);
 
-        PlaceStructure(node, context, header, list, returnType, multilineReturnType, indentCount);
+        PlaceStructure(
+            node,
+            context,
+            header,
+            list,
+            returnType,
+            multilineReturnType,
+            indentCount
+        );
 
-        if (list is { } parameters && FitsAfterParameterChopping(node, context, header[0], parameters, indentCount))
+        if (list is { } parameters
+            && FitsAfterParameterChopping(node, context, header[0], parameters, indentCount)
+        )
         {
             return;
         }
 
-        int lastWidthPart = header.Count - 1 - (node is AnonymousMethodExpressionSyntax { ParameterList: not null } ? 1 : 0);
+        int lastWidthPart =
+            header.Count
+            - 1
+            - (
+                node is AnonymousMethodExpressionSyntax {
+                    ParameterList: not null
+                }
+                    ? 1
+                    : 0
+            );
 
         SyntaxToken opener =
-            multilineReturnType || list is not { Parameters.Count: > 0 }
+            multilineReturnType
+            || list is not { Parameters.Count: > 0 }
                 ? default
                 : GetSignature(node).JoinedOpener;
 
@@ -76,7 +117,9 @@ internal static class AnonymousFunctionExpressionFormatter
         // broken: chopping the parameters may make it unnecessary.
         for (int index = lastWidthPart; index > 0; index--)
         {
-            if (opener.RawKind != 0 && context.FirstToken(header[index]) == opener)
+            if (opener.RawKind != 0
+                && context.FirstToken(header[index]) == opener
+            )
             {
                 openerPart = index;
                 continue;
@@ -98,6 +141,7 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             SyntaxNodeOrToken part = header[index];
             SyntaxToken first = context.FirstToken(part);
+
             bool multiline =
                 part.AsNode() is { } child
                 && context.WillBeMultiline(child);
@@ -116,7 +160,15 @@ internal static class AnonymousFunctionExpressionFormatter
                 BoundaryLayout.Structural(indentCount + 1, breakRequired: true)
             );
 
-            PlaceStructure(node, context, header, list, returnType, multilineReturnType, indentCount);
+            PlaceStructure(
+                node,
+                context,
+                header,
+                list,
+                returnType,
+                multilineReturnType,
+                indentCount
+            );
         }
     }
 
@@ -127,12 +179,21 @@ internal static class AnonymousFunctionExpressionFormatter
         bool includeWidth
     )
     {
-        if (node.ChildNodes().Any(child => context.WillBeMultiline(child, includeWidth)))
+        if (
+            node.ChildNodes()
+                .Any(child => context.WillBeMultiline(child, includeWidth))
+        )
         {
             return true;
         }
 
-        (ParameterListSyntax? list, TypeSyntax? returnType, _) = GetSignature(node);
+        (
+            ParameterListSyntax? list,
+            TypeSyntax? returnType,
+            _
+        )
+            = GetSignature(node);
+
         bool multilineReturnType = context.ReturnTypeStaysMultiline(returnType);
 
         if (context.HasBreakBetweenDirectParts(node))
@@ -156,19 +217,39 @@ internal static class AnonymousFunctionExpressionFormatter
             return false;
         }
 
-        if (node is LambdaExpressionSyntax { ExpressionBody: { } expression } expressionLambda
+        if (
+            node is LambdaExpressionSyntax {
+                ExpressionBody: { } expression
+            } expressionLambda
             && ShouldMoveArrow(expressionLambda, expression, context)
         )
         {
             return true;
         }
 
-        if (list is not null && FitsAfterParameterChopping(node, context, header[0], list, context.GetBaseline(node)))
+        if (list is not null
+            && FitsAfterParameterChopping(
+                node,
+                context,
+                header[0],
+                list,
+                context.GetBaseline(node)
+            )
+        )
         {
             return false;
         }
 
-        int lastWidthPart = header.Count - 1 - (node is AnonymousMethodExpressionSyntax { ParameterList: not null } ? 1 : 0);
+        int lastWidthPart =
+            header.Count
+            - 1
+            - (
+                node is AnonymousMethodExpressionSyntax {
+                    ParameterList: not null
+                }
+                    ? 1
+                    : 0
+            );
 
         for (int index = lastWidthPart; index > 0; index--)
         {
@@ -212,7 +293,10 @@ internal static class AnonymousFunctionExpressionFormatter
 
         bool lineLeading = context.IsLineLeading(child);
 
-        if (parent is ParenthesizedLambdaExpressionSyntax { ReturnType: { } type } lambda
+        if (
+            parent is ParenthesizedLambdaExpressionSyntax {
+                ReturnType: { } type
+            } lambda
             && child.Is(lambda.ParameterList)
             && lineLeading
             && context.IsMultilineReturnType(type)
@@ -244,9 +328,15 @@ internal static class AnonymousFunctionExpressionFormatter
         uint indentCount
     )
     {
-        _ = context.ReformatBoundaries(header, BoundaryLayout.Structural(indentCount + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            header,
+            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+        );
 
-        if (multilineReturnType && returnType is not null && list is not null)
+        if (multilineReturnType
+            && returnType is not null
+            && list is not null
+        )
         {
             if (node.Modifiers.Count > 0)
             {
@@ -285,7 +375,10 @@ internal static class AnonymousFunctionExpressionFormatter
         }
 
         bool split =
-            context.SpansLines(context.NextToken(attributes.Last().CloseBracketToken), node.GetLastToken())
+            context.SpansLines(
+                context.NextToken(attributes.Last().CloseBracketToken),
+                node.GetLastToken()
+            )
             || context.WillSplitAttributeSequence(node, includeWidth: true);
 
         _ = context.NormalizeAttributeSequence(node, indentCount, split);
@@ -304,10 +397,26 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             SyntaxToken arrow = lambda.ArrowToken;
             bool arrowLeading = context.IsLineLeading(arrow);
-            uint arrowIndent = GetHeaderLineIndent(node, context, header[0], context.FirstToken(last), indentCount) + 1;
-            bool moveArrow = lambda.ExpressionBody is { } body && ShouldMoveArrow(lambda, body, context);
 
-            _ = context.ReformatBoundary(last, arrow, BoundaryLayout.Structural(arrowIndent, moveArrow));
+            uint arrowIndent =
+                GetHeaderLineIndent(
+                    node,
+                    context,
+                    header[0],
+                    context.FirstToken(last),
+                    indentCount
+                )
+                + 1;
+
+            bool moveArrow =
+                lambda.ExpressionBody is { } body
+                && ShouldMoveArrow(lambda, body, context);
+
+            _ = context.ReformatBoundary(
+                last,
+                arrow,
+                BoundaryLayout.Structural(arrowIndent, moveArrow)
+            );
 
             if (lambda.ExpressionBody is { } expression)
             {
@@ -330,12 +439,16 @@ internal static class AnonymousFunctionExpressionFormatter
             else if (lambda.Block is { } block)
             {
                 bool breakRequired =
-                    arrowLeading || RequiresSeparatedBlock(node, context, header[0], block, includeWidth: true);
+                    arrowLeading
+                    || RequiresSeparatedBlock(node, context, header[0], block, includeWidth: true);
 
                 _ = context.ReformatBoundary(
                     arrow,
                     block,
-                    BoundaryLayout.Structural(arrowLeading ? arrowIndent : indentCount, breakRequired)
+                    BoundaryLayout.Structural(
+                        arrowLeading ? arrowIndent : indentCount,
+                        breakRequired
+                    )
                 );
             }
         }
@@ -343,15 +456,25 @@ internal static class AnonymousFunctionExpressionFormatter
         {
             bool breakRequired = RequiresSeparatedBlock(node, context, header[0], block, includeWidth: true);
 
-            _ = context.ReformatBoundary(last, block, BoundaryLayout.Structural(indentCount, breakRequired));
+            _ = context.ReformatBoundary(
+                last,
+                block,
+                BoundaryLayout.Structural(indentCount, breakRequired)
+            );
         }
     }
 
-    private static bool ShouldMoveArrow(LambdaExpressionSyntax lambda, ExpressionSyntax expression, FormatContext context)
+    private static bool ShouldMoveArrow(
+        LambdaExpressionSyntax lambda,
+        ExpressionSyntax expression,
+        FormatContext context
+    )
     {
         SyntaxToken arrow = lambda.ArrowToken;
 
-        if (context.IsLineLeading(arrow) || !context.OnSameLine(arrow, expression))
+        if (context.IsLineLeading(arrow)
+            || !context.OnSameLine(arrow, expression)
+        )
         {
             return false;
         }
@@ -360,7 +483,11 @@ internal static class AnonymousFunctionExpressionFormatter
             context.OnSameLine(arrow, expression.GetLastToken())
             && context.IsMaxLineLengthExceeded(arrow);
 
-        return (context.SignatureStaysMultiline(lambda) && context.HasMultilineSignature(lambda))
+        return
+            (
+                context.SignatureStaysMultiline(lambda)
+                && context.HasMultilineSignature(lambda)
+            )
             || (exceeds && !context.FollowsNarrowLeftPart(arrow));
     }
 
@@ -371,9 +498,15 @@ internal static class AnonymousFunctionExpressionFormatter
         BlockSyntax block,
         bool includeWidth
     ) =>
-        context.SpansLines(context.FirstToken(firstHeader), node.GetLastToken())
+        context.SpansLines(
+            context.FirstToken(firstHeader),
+            node.GetLastToken()
+        )
         || context.WillBeMultiline(block, includeWidth)
-        || (includeWidth && context.IsMaxLineLengthExceeded(block.OpenBraceToken));
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(block.OpenBraceToken)
+        );
 
     private static uint GetHeaderLineIndent(
         AnonymousFunctionExpressionSyntax node,
@@ -387,7 +520,9 @@ internal static class AnonymousFunctionExpressionFormatter
 
         if (context.OnSameLine(first, token)
             || (
-                node is ParenthesizedLambdaExpressionSyntax { ReturnType: { } type }
+                node is ParenthesizedLambdaExpressionSyntax {
+                    ReturnType: { } type
+                }
                 && type.GetFirstToken() == first
                 && context.IsMultilineReturnType(type)
             )
@@ -410,9 +545,12 @@ internal static class AnonymousFunctionExpressionFormatter
         SyntaxToken opener = list.OpenParenToken;
 
         return list.Parameters.Count > 0
-            && context.GetTrailingTrivia(opener).All(static trivia =>
-                trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-            )
+            && context.GetTrailingTrivia(opener)
+                .All(
+                    static trivia =>
+                        trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                        || trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
             && !context.IsMaxLineLengthExceeded(
                 opener,
                 context.Root,
@@ -426,17 +564,32 @@ internal static class AnonymousFunctionExpressionFormatter
             ? parenthesized.ParameterList
             : ((SimpleLambdaExpressionSyntax)lambda).Parameter;
 
-    private static (ParameterListSyntax? List, TypeSyntax? ReturnType, SyntaxToken JoinedOpener) GetSignature(
-        AnonymousFunctionExpressionSyntax node
-    ) =>
-        node switch
-        {
-            ParenthesizedLambdaExpressionSyntax lambda => (
-                lambda.ParameterList,
-                lambda.ReturnType,
-                lambda.Modifiers.Count > 0 || lambda.ReturnType is not null ? lambda.ParameterList.OpenParenToken : default
-            ),
-            AnonymousMethodExpressionSyntax { ParameterList: { } list } => (list, null, list.OpenParenToken),
-            _ => (null, null, default)
-        };
+    private static
+        (
+            ParameterListSyntax? List,
+            TypeSyntax? ReturnType,
+            SyntaxToken JoinedOpener
+        )
+        GetSignature(
+            AnonymousFunctionExpressionSyntax node
+        ) =>
+            node switch
+            {
+                ParenthesizedLambdaExpressionSyntax lambda =>
+                    (
+                        lambda.ParameterList,
+                        lambda.ReturnType,
+                        lambda.Modifiers.Count > 0
+                        || lambda.ReturnType is not null
+                            ? lambda.ParameterList.OpenParenToken
+                            : default
+                    ),
+
+                AnonymousMethodExpressionSyntax {
+                    ParameterList: { } list
+                }
+                    => (list, null, list.OpenParenToken),
+
+                _ => (null, null, default)
+            };
 }

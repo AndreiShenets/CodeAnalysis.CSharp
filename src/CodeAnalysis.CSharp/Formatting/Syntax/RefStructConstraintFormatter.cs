@@ -65,7 +65,9 @@ internal sealed class RefStructConstraintFormatter : SyntaxFormatter<RefStructCo
             BoundaryLayout.Structural(indentCount, breakRequired: false)
         );
 
-        if (context.OnSameLine(node.RefKeyword, node.StructKeyword) && context.IsMaxLineLengthExceeded(node.StructKeyword))
+        if (context.OnSameLine(node.RefKeyword, node.StructKeyword)
+            && context.IsMaxLineLengthExceeded(node.StructKeyword)
+        )
         {
             _ = context.ReformatBoundary(
                 node.RefKeyword,
@@ -83,5 +85,7 @@ internal sealed class RefStructConstraintFormatter : SyntaxFormatter<RefStructCo
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.StructKeyword ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.StructKeyword
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 }

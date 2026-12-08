@@ -44,13 +44,22 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
     internal static ParameterFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ParameterSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ParameterSyntax node, FormatContext context)
     {
-        if (node.Default is { } initializer && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer))
+        if (node.Default is { } initializer
+            && AccessAndCreationQueries.CanJoinLoneEquals(context, initializer)
+        )
         {
-            _ = context.JoinWhitespaceOnly(context.PreviousToken(initializer.EqualsToken), initializer, InlineSeparator.Space);
+            _ = context.JoinWhitespaceOnly(
+                context.PreviousToken(initializer.EqualsToken),
+                initializer,
+                InlineSeparator.Space
+            );
         }
     }
 
@@ -58,7 +67,10 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
     {
         uint indent = context.GetBaseline(node);
 
-        bool typeMultiline = node.Type is { } type && context.WillBeMultiline(type);
+        bool typeMultiline =
+            node.Type is { } type
+            && context.WillBeMultiline(type);
+
         List<SyntaxNodeOrToken> header = GetHeaderParts(node);
         List<SyntaxNodeOrToken> parts = [.. header];
 
@@ -67,7 +79,10 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
             parts.Add(node.Default);
         }
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Attached(indent + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Attached(indent + 1, breakRequired: false)
+        );
 
         if (typeMultiline && node.Type is { } multilineType)
         {
@@ -85,7 +100,10 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
                 separated.Add(node.Identifier);
             }
 
-            _ = context.ReformatBoundaries(separated, BoundaryLayout.Attached(indent + 1, breakRequired: true));
+            _ = context.ReformatBoundaries(
+                separated,
+                BoundaryLayout.Attached(indent + 1, breakRequired: true)
+            );
         }
 
         bool leading = context.IsLeading(node);
@@ -97,7 +115,9 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
             ReformatAttributeExterior(node, context, indent, splitForWidth);
         }
 
-        if (leading && !FitsAfterDefaultSplit(node, context, header, indent))
+        if (leading
+            && !FitsAfterDefaultSplit(node, context, header, indent)
+        )
         {
             _ = context.ReformatHeaderPartsForWidth(node, () => header, indent);
         }
@@ -117,11 +137,18 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
         SyntaxToken following = context.NextToken(node.AttributeLists.Last().CloseBracketToken);
         List<SyntaxNodeOrToken> parts = [.. node.AttributeLists, following];
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Attached(indent, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Attached(indent, breakRequired: false)
+        );
 
         bool remainderMultiline = !context.OnSameLine(following, node.GetLastToken());
 
-        _ = context.NormalizeAttributeSequence(node, indent, remainderMultiline || splitForWidth);
+        _ = context.NormalizeAttributeSequence(
+            node,
+            indent,
+            remainderMultiline || splitForWidth
+        );
     }
 
     private static bool FitsAfterDefaultSplit(
@@ -131,13 +158,17 @@ internal sealed class ParameterFormatter : SyntaxFormatter<ParameterSyntax>
         uint indent
     )
     {
-        if (node.Default is not { } initializer || header.Count == 0)
+        if (node.Default is not { } initializer
+            || header.Count == 0
+        )
         {
             return false;
         }
 
         uint lineIndent =
-            context.OnSameLine(context.FirstToken(header[0]), node.Identifier) ? indent : indent + 1;
+            context.OnSameLine(context.FirstToken(header[0]), node.Identifier)
+                ? indent
+                : indent + 1;
 
         return context.FitsAfterValueSplit(initializer, node, node.Identifier, lineIndent);
     }

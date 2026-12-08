@@ -38,7 +38,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_four_members_or_fifty_one_characters_chop_even_below_maximum_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓enum E { A, B, C, D }↑
@@ -75,7 +76,8 @@ public class WidthTests
         Trivia = TriviaKind.BlockComment
     )]
     public Task Fix_internal_comment_and_optional_semicolon_count_toward_local_threshold() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓enum E /*012345678901234567890123456*/ { A, B, C };↑
@@ -103,7 +105,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_same_line_attribute_separation_precedes_local_threshold() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Flags] public enum LongNameEnum { A, B, C }↑ // choices
@@ -188,7 +191,8 @@ public class WidthTests
         MaxLineLength = 14
     )]
     public Task Fix_maximum_width_chops_even_when_count_and_local_length_are_small() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(14)
             .VerifyAsync(
                 """
@@ -216,7 +220,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_underlying_type_width_after_body_stops_before_identifier_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -244,7 +249,8 @@ public class WidthTests
         MaxLineLength = 15
     )]
     public Task Fix_identifier_width_after_body_and_underlying_type_placement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(15)
             .VerifyAsync(
                 """
@@ -300,7 +306,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_trailing_comment_counts_toward_maximum_line_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -328,7 +335,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_attribute_exterior_width_stops_before_compact_body_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -352,7 +360,8 @@ public class WidthTests
         MaxLineLength = 14
     )]
     public Task Fix_keyword_and_every_modifier_after_the_first_move_right_to_left() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(14)
             .VerifyAsync(
                 """

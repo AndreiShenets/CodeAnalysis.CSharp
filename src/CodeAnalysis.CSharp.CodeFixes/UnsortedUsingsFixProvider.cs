@@ -41,7 +41,10 @@ internal sealed class UnsortedUsingsFixProvider()
                 .OrderBy(static directive => directive, UsingDirectiveComparer.Instance)
                 .Select(directive => GetMovedText(directive, first, start, text).TrimEnd());
 
-        yield return new TextChange(TextSpan.FromBounds(start, end), string.Join(lineEnding, sorted));
+        yield return new TextChange(
+            TextSpan.FromBounds(start, end),
+            string.Join(lineEnding, sorted)
+        );
     }
 
     private static string GetMovedText(
@@ -52,6 +55,8 @@ internal sealed class UnsortedUsingsFixProvider()
     ) =>
         directive == first
             ? text.ToString(TextSpan.FromBounds(firstStart, directive.FullSpan.End))
-            : directive.GetLeadingTrivia().GetTextWithoutBlankLines()
+            :
+                directive.GetLeadingTrivia()
+                    .GetTextWithoutBlankLines()
                 + text.ToString(TextSpan.FromBounds(directive.SpanStart, directive.FullSpan.End));
 }

@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_child_expansion_reconciles_parent_spacing_without_broadening_diagnostics() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace Outer

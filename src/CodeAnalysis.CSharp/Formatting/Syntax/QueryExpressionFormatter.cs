@@ -65,7 +65,8 @@ internal sealed class QueryExpressionFormatter : SyntaxFormatter<QueryExpression
     ) =>
         context.GetAttachedChildBaseline(parent, child)
         ?? (
-            child == parent.Body && context.IsLineLeading(child)
+            child == parent.Body
+            && context.IsLineLeading(child)
                 ? (parent, context.IsLineLeading(parent) ? 0u : 1u)
                 : context.GetDefaultChildBaseline(parent, child)
         );
@@ -78,6 +79,13 @@ internal sealed class QueryExpressionFormatter : SyntaxFormatter<QueryExpression
         || 1 + QueryBodyFormatter.CountParts(node.Body) > ChopClauseLimit
         || context.WillBeMultiline(node.FromClause, includeWidth)
         || context.WillBeMultiline(node.Body, includeWidth)
-        || context.IsSyntaxWidthExceeded(node.GetFirstToken(), node.GetLastToken(), ChopTextLimit)
-        || (includeWidth && context.IsMaxLineLengthExceeded(node.GetFirstToken()));
+        || context.IsSyntaxWidthExceeded(
+            node.GetFirstToken(),
+            node.GetLastToken(),
+            ChopTextLimit
+        )
+        || (
+            includeWidth
+            && context.IsMaxLineLengthExceeded(node.GetFirstToken())
+        );
 }

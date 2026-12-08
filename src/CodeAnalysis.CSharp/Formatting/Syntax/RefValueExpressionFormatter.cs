@@ -29,7 +29,10 @@ internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpr
     internal static RefValueExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(RefValueExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         RefValueExpressionSyntax node,
@@ -47,7 +50,11 @@ internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpr
         };
 
     protected override void Join(RefValueExpressionSyntax node, FormatContext context) =>
-        context.JoinKeywordOperandParentheses(node.Keyword, node.OpenParenToken, [node.Expression, node.Comma, node.Type]);
+        context.JoinKeywordOperandParentheses(
+            node.Keyword,
+            node.OpenParenToken,
+            [node.Expression, node.Comma, node.Type]
+        );
 
     protected override void ReformatLayout(RefValueExpressionSyntax node, FormatContext context) =>
         _ = context.ReformatKeywordOperandParentheses(
@@ -72,5 +79,11 @@ internal sealed class RefValueExpressionFormatter : SyntaxFormatter<RefValueExpr
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetKeywordOperandChildBaseline(parent, child, parent.Keyword, parent.OpenParenToken, parent.CloseParenToken);
+        context.GetKeywordOperandChildBaseline(
+            parent,
+            child,
+            parent.Keyword,
+            parent.OpenParenToken,
+            parent.CloseParenToken
+        );
 }

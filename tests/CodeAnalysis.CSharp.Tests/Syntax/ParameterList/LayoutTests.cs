@@ -63,7 +63,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_partial_chopping_trims_all_owned_gaps_and_joins_whitespace_separated_comma() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 delegate void D↓(
@@ -96,11 +97,15 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.MultilineComment,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.BlockComment
+            | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_owned_comment_boundaries_preserves_guarded_commas_and_trailing_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 delegate void D↓(/* opener */
@@ -149,7 +154,8 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_guarded_empty_list_indents_comment_inside_without_joining() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 delegate void D↓(
@@ -178,7 +184,8 @@ public class LayoutTests
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_whitespace_only_empty_list_joins_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -210,7 +217,8 @@ public class LayoutTests
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_multiline_parameter_chops_list_without_shifting_literal_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 delegate void D↓(string value =

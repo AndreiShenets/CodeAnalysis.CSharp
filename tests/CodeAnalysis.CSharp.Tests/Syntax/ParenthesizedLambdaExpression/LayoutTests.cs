@@ -337,52 +337,53 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty
     )]
-    public Task Fix_multiline_generic_return_type_separates_modifier_and_parameter_list_without_changing_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M()
+    public Task
+        Fix_multiline_generic_return_type_separates_modifier_and_parameter_list_without_changing_type_interior() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                """
+                class C
                 {
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
-                        ↓static System.Collections.Generic.Dictionary<
+                    void M()
+                    {
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
+                            ↓static System.Collections.Generic.Dictionary<
+                                    string,
+                                    int
+                                > () => null↑;
+
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
+                            ↓System.Collections.Generic.Dictionary<
                                 string,
                                 int
                             > () => null↑;
-
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
-                        ↓System.Collections.Generic.Dictionary<
-                            string,
-                            int
-                        > () => null↑;
+                    }
                 }
-            }
-            """,
-            """
-            class C
-            {
-                void M()
+                """,
+                """
+                class C
                 {
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
-                        static
+                    void M()
+                    {
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> modified =
+                            static
+                                System.Collections.Generic.Dictionary<
+                                    string,
+                                    int
+                                >
+                                ()
+                                    => null;
+
+                        System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
                             System.Collections.Generic.Dictionary<
                                 string,
                                 int
                             >
                             ()
                                 => null;
-
-                    System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
-                        System.Collections.Generic.Dictionary<
-                            string,
-                            int
-                        >
-                        ()
-                            => null;
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     [TestArea(
@@ -485,7 +486,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_header_breaks_keep_lambdas_on_the_value_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

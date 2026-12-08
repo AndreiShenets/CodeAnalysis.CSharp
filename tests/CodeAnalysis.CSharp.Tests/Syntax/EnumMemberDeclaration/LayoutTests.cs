@@ -37,7 +37,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_attribute_sequence_places_name_at_member_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -70,7 +71,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_value_clause_separates_attribute_without_editing_child_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -106,7 +108,8 @@ public class LayoutTests
         Items = ItemCount.Single
     )]
     public Task Fix_multiline_attribute_places_name_below_list_without_shifting_its_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 enum E

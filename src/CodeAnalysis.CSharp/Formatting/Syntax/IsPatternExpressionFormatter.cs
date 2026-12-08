@@ -45,7 +45,10 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
     internal static IsPatternExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(IsPatternExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         IsPatternExpressionSyntax node,
@@ -67,7 +70,9 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         uint indentCount = context.GetBaseline(node);
         bool isLeading = !context.OnSameLine(node.Expression, node.IsKeyword);
 
-        bool moveIs = !isLeading && WillMoveIs(node, context, includeWidth: true);
+        bool moveIs =
+            !isLeading
+            && WillMoveIs(node, context, includeWidth: true);
 
         _ = context.ReformatBoundary(
             node.Expression,
@@ -127,7 +132,8 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
                 || !context.FollowsNarrowLeftPart(node.IsKeyword);
         }
 
-        return context.IsSyntaxWidthExceeded(
+        return
+            context.IsSyntaxWidthExceeded(
                 node.Pattern.GetFirstToken(),
                 node.Pattern.GetLastToken(),
                 PatternTextLimit
@@ -168,7 +174,8 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
                     && (
                         recursive.PropertyPatternClause is null
                         || context.WillBeMultiline(positional, includeWidth)
-                    ))
+                    )
+                )
                 {
                     opener = positional.OpenParenToken;
 

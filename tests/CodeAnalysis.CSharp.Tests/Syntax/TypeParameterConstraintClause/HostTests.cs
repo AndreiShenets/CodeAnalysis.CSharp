@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_clause_interiors_in_every_valid_host_at_established_section_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C<T>
@@ -270,10 +271,13 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment
+        Trivia =
+            TriviaKind.MultilineComment
+            | TriviaKind.BlockComment
     )]
     public Task Fix_multiline_clause_reconciles_sibling_starts_preserving_guarded_arrow_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -317,7 +321,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_declaration_threshold_places_section_in_method_delegate_and_local_function_hosts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface IFirstMarker { }

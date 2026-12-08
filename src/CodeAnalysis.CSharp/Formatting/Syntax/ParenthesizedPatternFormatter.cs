@@ -55,17 +55,25 @@ internal sealed class ParenthesizedPatternFormatter : SyntaxFormatter<Parenthesi
         _ = context.ReformatBoundary(
             node.Pattern,
             node.CloseParenToken,
-            BoundaryLayout.Attached(indentCount, breakRequired: true).WithCommentIndent(indentCount + 1)
+            BoundaryLayout.Attached(indentCount, breakRequired: true)
+                .WithCommentIndent(indentCount + 1)
         );
     }
 
-    protected override bool WillBeMultiline(ParenthesizedPatternSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDefault(node, includeWidth) || context.WillBeMultiline(node.Pattern, includeWidth);
+    protected override bool WillBeMultiline(
+        ParenthesizedPatternSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillBeMultiline(node.Pattern, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ParenthesizedPatternSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.CloseParenToken ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.CloseParenToken
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 }

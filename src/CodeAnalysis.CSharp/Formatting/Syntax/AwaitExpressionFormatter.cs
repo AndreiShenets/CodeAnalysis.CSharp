@@ -32,7 +32,10 @@ internal sealed class AwaitExpressionFormatter : SyntaxFormatter<AwaitExpression
     internal static AwaitExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(AwaitExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         AwaitExpressionSyntax node,

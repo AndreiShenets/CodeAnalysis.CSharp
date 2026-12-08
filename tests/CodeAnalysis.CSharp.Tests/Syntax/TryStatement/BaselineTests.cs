@@ -36,12 +36,26 @@ public class BaselineTests
         CatchClauseSyntax catchClause = statement.Catches[0];
         FinallyClauseSyntax finallyClause = statement.Finally!;
 
-        await Assert.That(baselines.GetBaseline(statement)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(statement.Block)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(catchClause)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(catchClause.Block)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(catchClause.Block.Statements[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(finallyClause)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(finallyClause.Block)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(statement))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(statement.Block))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(catchClause))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(catchClause.Block))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(catchClause.Block.Statements[0]))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(finallyClause))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(finallyClause.Block))
+            .IsEqualTo(2u);
     }
 }

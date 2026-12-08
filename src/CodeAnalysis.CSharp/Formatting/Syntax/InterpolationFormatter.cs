@@ -43,7 +43,10 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
     internal static InterpolationFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(InterpolationSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         InterpolationSyntax node,
@@ -106,7 +109,8 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ = context.ReformatBoundary(
                 last,
                 node.CloseBraceToken,
-                BoundaryLayout.Attached(indentCount, breakRequired: true).WithCommentIndent(indentCount + 1)
+                BoundaryLayout.Attached(indentCount, breakRequired: true)
+                    .WithCommentIndent(indentCount + 1)
             );
         }
     }
@@ -120,5 +124,9 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
         FormatContext context
     ) =>
         context.GetAttachedChildBaseline(parent, child)
-        ?? (child.Is(parent.CloseBraceToken) ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child));
+        ?? (
+            child.Is(parent.CloseBraceToken)
+                ? (parent, 0u)
+                : context.GetDefaultChildBaseline(parent, child)
+        );
 }

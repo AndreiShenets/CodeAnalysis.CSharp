@@ -24,12 +24,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // Before and after (unchanged):
 ///         new (1, 2)
 /// </code></example>
-internal sealed class ImplicitObjectCreationExpressionFormatter : SyntaxFormatter<ImplicitObjectCreationExpressionSyntax>
+internal sealed class ImplicitObjectCreationExpressionFormatter
+    : SyntaxFormatter<ImplicitObjectCreationExpressionSyntax>
 {
     internal static ImplicitObjectCreationExpressionFormatter Instance { get; } = new();
 
-    protected override void NormalizeInlineSpacing(ImplicitObjectCreationExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+    protected override void NormalizeInlineSpacing(
+        ImplicitObjectCreationExpressionSyntax node,
+        FormatContext context
+    ) =>
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ImplicitObjectCreationExpressionSyntax node, FormatContext context)
     {
@@ -41,7 +48,10 @@ internal sealed class ImplicitObjectCreationExpressionFormatter : SyntaxFormatte
         uint indent = context.GetBaseline(node);
 
         bool initializerMultiline =
-            (node.Initializer is not null && context.WillBeMultiline(node.Initializer))
+            (
+                node.Initializer is not null
+                && context.WillBeMultiline(node.Initializer)
+            )
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
         _ = context.PlaceHeaderBoundary(
@@ -53,24 +63,37 @@ internal sealed class ImplicitObjectCreationExpressionFormatter : SyntaxFormatte
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
 
-    protected override bool WillBeMultiline(ImplicitObjectCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ImplicitObjectCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
         || context.WillBeMultiline(node.ArgumentList, includeWidth)
-        || (node.Initializer is { } initializer && context.WillBeMultiline(initializer, includeWidth));
+        || (
+            node.Initializer is { } initializer
+            && context.WillBeMultiline(initializer, includeWidth)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ImplicitObjectCreationExpressionSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child switch
-        {
-            _ when child.Is(parent.ArgumentList) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(parent.NewKeyword), 1u),
-            _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child switch
+            {
+                _
+                    when
+                        child.Is(parent.ArgumentList)
+                        && context.IsLineLeading(child)
+                    => (context.GetLineLeadingToken(parent.NewKeyword), 1u),
+
+                _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ImplicitObjectCreationExpressionSyntax node,

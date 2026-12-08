@@ -32,9 +32,17 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(catchClause)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(catchClause.Declaration)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(catchClause.Filter)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(catchClause.Block)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(catchClause))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(catchClause.Declaration))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(catchClause.Filter))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(catchClause.Block))
+            .IsEqualTo(2u);
     }
 }

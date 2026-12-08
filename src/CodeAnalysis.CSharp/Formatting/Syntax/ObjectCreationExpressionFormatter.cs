@@ -29,7 +29,10 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
     internal static ObjectCreationExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ObjectCreationExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ObjectCreationExpressionSyntax node, FormatContext context)
     {
@@ -37,7 +40,11 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
 
         if (node.ArgumentList is { } arguments)
         {
-            _ = context.JoinWhitespaceOnly(node.Type.GetLastToken(), arguments, InlineSeparator.None);
+            _ = context.JoinWhitespaceOnly(
+                node.Type.GetLastToken(),
+                arguments,
+                InlineSeparator.None
+            );
         }
     }
 
@@ -46,22 +53,36 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
         uint indent = context.GetBaseline(node);
 
         bool initializerMultiline =
-            (node.Initializer is { } initializer && context.WillBeMultiline(initializer))
+            (
+                node.Initializer is { } initializer
+                && context.WillBeMultiline(initializer)
+            )
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
-        uint argumentIndent = node.ArgumentList is { } list ? context.GetBaseline(list) : 0u;
+        uint argumentIndent =
+            node.ArgumentList is { } list
+                ? context.GetBaseline(list)
+                : 0u;
 
         _ = context.PlaceHeaderBoundary(node.NewKeyword, node.Type, indent + 1);
 
         if (node.ArgumentList is { } arguments)
         {
-            _ = context.PlaceHeaderBoundary(node.Type.GetLastToken(), arguments, argumentIndent);
+            _ = context.PlaceHeaderBoundary(
+                node.Type.GetLastToken(),
+                arguments,
+                argumentIndent
+            );
         }
 
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
 
-    protected override bool WillBeMultiline(ObjectCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ObjectCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
@@ -69,14 +90,23 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child switch
-        {
-            _ when child.Is(parent.ArgumentList) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(GetJoinedHeaderEnd(parent, context)), 1u),
-            _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child switch
+            {
+                _
+                    when
+                        child.Is(parent.ArgumentList)
+                        && context.IsLineLeading(child)
+                    => (
+                        context.GetLineLeadingToken(GetJoinedHeaderEnd(parent, context)),
+                        1u
+                    ),
+
+                _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static SyntaxToken GetJoinedHeaderEnd(ObjectCreationExpressionSyntax node, FormatContext context)
     {
@@ -90,7 +120,9 @@ internal sealed class ObjectCreationExpressionFormatter : SyntaxFormatter<Object
         ObjectCreationExpressionSyntax node,
         FormatContext context
     ) =>
-        node.ArgumentList is { } arguments ? (node.Type, arguments) : null;
+        node.ArgumentList is { } arguments
+            ? (node.Type, arguments)
+            : null;
 
     private static InlineSeparator? InlineSeparatorFor(
         ObjectCreationExpressionSyntax node,

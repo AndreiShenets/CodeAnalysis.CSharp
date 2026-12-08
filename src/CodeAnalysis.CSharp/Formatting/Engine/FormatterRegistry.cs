@@ -16,7 +16,9 @@ internal static partial class FormatterRegistry
     {
         int index = (int)kind;
 
-        return index < Formatters.Length ? Formatters[index] : null;
+        return index < Formatters.Length
+            ? Formatters[index]
+            : null;
     }
 
     private static ISyntaxFormatter?[] Build()

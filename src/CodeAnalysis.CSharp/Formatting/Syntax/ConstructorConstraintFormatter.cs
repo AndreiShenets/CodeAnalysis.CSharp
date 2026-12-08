@@ -79,7 +79,11 @@ internal sealed class ConstructorConstraintFormatter : SyntaxFormatter<Construct
         );
     }
 
-    protected override bool WillBeMultiline(ConstructorConstraintSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ConstructorConstraintSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.StaysSeparated(node.NewKeyword, node.OpenParenToken)
         || context.StaysSeparated(node.OpenParenToken, node.CloseParenToken);
 
@@ -90,7 +94,12 @@ internal sealed class ConstructorConstraintFormatter : SyntaxFormatter<Construct
     ) =>
         child.Kind() switch
         {
-            SyntaxKind.OpenParenToken => (context.GetLineLeadingToken(parent.GetFirstToken()), 1u),
+            SyntaxKind.OpenParenToken =>
+                (
+                    context.GetLineLeadingToken(parent.GetFirstToken()),
+                    1u
+                ),
+
             SyntaxKind.CloseParenToken => (context.GetLineLeadingToken(parent.OpenParenToken), 0u),
             _ => context.GetDefaultChildBaseline(parent, child)
         };

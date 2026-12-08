@@ -59,7 +59,10 @@ internal sealed class LocalDeclarationStatementFormatter : SyntaxFormatter<Local
 
         parts.Add(node.Declaration);
 
-        _ = context.ReformatBoundaries(parts, BoundaryLayout.Structural(indent + 1, breakRequired: false));
+        _ = context.ReformatBoundaries(
+            parts,
+            BoundaryLayout.Structural(indent + 1, breakRequired: false)
+        );
 
         _ = context.ReformatBoundary(
             node.Declaration,
@@ -67,7 +70,9 @@ internal sealed class LocalDeclarationStatementFormatter : SyntaxFormatter<Local
             BoundaryLayout.Structural(indent, breakRequired: false)
         );
 
-        if (parts.Count > 1 && !context.FitsAfterDeclaratorSplits(node.Declaration, node, indent))
+        if (parts.Count > 1
+            && !context.FitsAfterDeclaratorSplits(node.Declaration, node, indent)
+        )
         {
             _ = context.ReformatHeaderPartsForWidth(node, () => parts, indent);
         }

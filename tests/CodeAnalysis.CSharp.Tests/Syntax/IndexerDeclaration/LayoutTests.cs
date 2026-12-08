@@ -389,7 +389,8 @@ public class LayoutTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_type_breaks_keep_compact_accessors_and_arrow_on_the_header_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

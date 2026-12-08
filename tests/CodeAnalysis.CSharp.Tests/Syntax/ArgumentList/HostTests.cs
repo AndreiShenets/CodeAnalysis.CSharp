@@ -21,7 +21,8 @@ public class HostTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_list_boundaries_use_attached_or_detached_opener_baseline_and_preserve_exterior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -71,7 +72,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_argument_starts_preserve_named_ref_in_out_and_declaration_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class B
@@ -119,7 +121,8 @@ public class HostTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_list_boundaries_compose_inside_expanding_checked_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -268,7 +271,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_lambda_argument_in_authored_multiline_chain_places_list_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

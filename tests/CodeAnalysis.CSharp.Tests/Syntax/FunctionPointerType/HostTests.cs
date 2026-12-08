@@ -20,7 +20,8 @@ public class HostTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_convention_continues_an_already_continued_return_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
@@ -54,7 +55,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_parameter_type_joins_and_keeps_the_parameter_list_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

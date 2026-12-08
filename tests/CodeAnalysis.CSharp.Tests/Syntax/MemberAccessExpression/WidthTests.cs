@@ -53,7 +53,8 @@ public class WidthTests
         MaxLineLength = 36
     )]
     public Task Fix_over_width_static_path_call_chops_its_list_and_keeps_dots() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
@@ -97,7 +98,8 @@ public class WidthTests
         MaxLineLength = 45
     )]
     public Task Fix_over_width_call_chain_breaks_dots_before_chopping_a_fitting_final_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -147,7 +149,8 @@ public class WidthTests
         MaxLineLength = 32
     )]
     public Task Fix_over_width_first_hop_line_moves_first_hop_before_chopping_its_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -199,7 +202,8 @@ public class WidthTests
         MaxLineLength = 31
     )]
     public Task Fix_over_width_hop_line_chops_its_own_list_after_dots_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(31)
             .VerifyAsync(
                 """

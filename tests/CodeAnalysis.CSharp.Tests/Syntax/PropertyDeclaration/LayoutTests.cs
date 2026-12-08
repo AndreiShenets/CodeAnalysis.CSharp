@@ -139,7 +139,9 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment
+        Trivia =
+            TriviaKind.Documentation
+            | TriviaKind.MultilineComment
     )]
     public Task No_diagnostic_when_only_attribute_contents_and_documentation_are_multiline() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -573,7 +575,8 @@ public class LayoutTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_array_type_break_keeps_header_on_one_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

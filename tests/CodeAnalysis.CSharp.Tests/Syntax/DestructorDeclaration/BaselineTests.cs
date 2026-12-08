@@ -28,11 +28,23 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(destructor)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(destructor.Modifiers[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(destructor.TildeToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(destructor.ParameterList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(destructor.Body)).IsEqualTo(2u);
+        await Assert.That(baselines.GetBaseline(destructor))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(destructor.Modifiers[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(destructor.TildeToken))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(destructor.ParameterList))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(destructor.Body))
+            .IsEqualTo(2u);
     }
 
     [Test]
@@ -53,7 +65,12 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(destructor.ExpressionBody)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(destructor.SemicolonToken)).IsEqualTo(1u);
+        await Assert
+            .That(baselines.GetBaseline(destructor.ExpressionBody))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(destructor.SemicolonToken))
+            .IsEqualTo(1u);
     }
 }

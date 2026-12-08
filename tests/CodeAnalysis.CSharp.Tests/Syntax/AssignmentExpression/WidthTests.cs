@@ -46,7 +46,8 @@ public class WidthTests
         MaxLineLength = 27
     )]
     public Task Fix_splits_after_trailing_operator_when_line_exceeds_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -141,7 +142,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_chained_assignment_splits_outer_first_and_aligns_targets() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -187,7 +189,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_excess_whitespace_in_chained_assignment_places_inner_assignment_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -233,7 +236,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_overwidth_chained_assignment_places_inner_targets_at_one_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -278,7 +282,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_excess_spacing_keeps_left_part_width_for_value_split_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -314,7 +319,8 @@ public class WidthTests
         MaxLineLength = 24
     )]
     public Task Fix_overwidth_binary_value_keeps_operator_after_element_access_target() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -370,7 +376,8 @@ public class WidthTests
         MaxLineLength = 27
     )]
     public Task Fix_operator_moves_below_target_that_would_chop_only_for_it_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -411,7 +418,8 @@ public class WidthTests
         MaxLineLength = 21
     )]
     public Task Fix_joinable_value_break_splits_after_operator_when_the_joined_value_fits() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """

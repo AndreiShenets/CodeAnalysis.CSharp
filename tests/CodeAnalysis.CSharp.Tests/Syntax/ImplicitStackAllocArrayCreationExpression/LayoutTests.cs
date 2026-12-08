@@ -189,7 +189,8 @@ public class LayoutTests
         ExplicitUniqueAttribute = "stackalloc and bracket joins"
     )]
     public Task Fix_whitespace_only_stackalloc_and_bracket_breaks_join_with_no_separator() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """

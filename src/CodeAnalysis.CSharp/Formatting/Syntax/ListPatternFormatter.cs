@@ -36,7 +36,12 @@ internal sealed class ListPatternFormatter : SyntaxFormatter<ListPatternSyntax>
             (left, right) =>
                 (left, right) switch
                 {
-                    _ when left.IsSeparatorOf(node.Patterns) && right.IsIn(node.Patterns) => InlineSeparator.Space,
+                    _
+                        when
+                            left.IsSeparatorOf(node.Patterns)
+                            && right.IsIn(node.Patterns)
+                        => InlineSeparator.Space,
+
                     _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
                     _ when left.IsIn(node.Patterns) => InlineSeparator.None,
                     _ when left.Is(node.CloseBracketToken) => InlineSeparator.Space,
@@ -74,14 +79,19 @@ internal sealed class ListPatternFormatter : SyntaxFormatter<ListPatternSyntax>
 
     protected override bool WillBeMultiline(ListPatternSyntax node, FormatContext context, bool includeWidth) =>
         ListWillExpand(node, context, includeWidth)
-        || (node.Designation is { } designation && !context.OnSameLine(node.CloseBracketToken, designation));
+        || (
+            node.Designation is { } designation
+            && !context.OnSameLine(node.CloseBracketToken, designation)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ListPatternSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        child == parent.CloseBracketToken ? (parent, 0u) : context.GetDefaultChildBaseline(parent, child);
+        child == parent.CloseBracketToken
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 
     private const uint CompactTextLimit = 50;
 
@@ -97,7 +107,10 @@ internal sealed class ListPatternFormatter : SyntaxFormatter<ListPatternSyntax>
             && (
                 context.IsSyntaxWidthExceeded(node.OpenBracketToken, node.CloseBracketToken, CompactTextLimit)
                 || node.Patterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
-                || (includeWidth && context.IsMaxLineLengthExceeded(node.OpenBracketToken))
+                || (
+                    includeWidth
+                    && context.IsMaxLineLengthExceeded(node.OpenBracketToken)
+                )
             )
         );
 }

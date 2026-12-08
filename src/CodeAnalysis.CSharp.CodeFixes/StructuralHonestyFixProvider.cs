@@ -41,7 +41,9 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
 
     private static async Task<Document> FixDocumentAsync(Document document, CancellationToken cancellationToken)
     {
-        SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        SyntaxNode? root =
+            await document.GetSyntaxRootAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         if (root is null)
         {
@@ -49,10 +51,14 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
         }
 
         AnalyzerConfigOptions configOptions =
-            document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(root.SyntaxTree);
+            document.Project
+                .AnalyzerOptions
+                .AnalyzerConfigOptionsProvider
+                .GetOptions(root.SyntaxTree);
 
         SemanticModel? semanticModel =
-            await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+            await document.GetSemanticModelAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         // The diagnostic comes from a semantic-model action, so a document it fires on has both.
         if (semanticModel is null)

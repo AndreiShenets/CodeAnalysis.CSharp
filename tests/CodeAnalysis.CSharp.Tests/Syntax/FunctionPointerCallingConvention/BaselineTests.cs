@@ -12,7 +12,8 @@ public class BaselineTests
     public async Task GetIndentCount_for_guarded_list_uses_convention_baseline_plus_one()
     {
         FunctionPointerCallingConventionSyntax[] conventions =
-            CSharpSyntaxTree.ParseText(
+            CSharpSyntaxTree
+                .ParseText(
                     """
                     unsafe class C
                     {
@@ -30,7 +31,12 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(conventions[0].UnmanagedCallingConventionList)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(conventions[1].UnmanagedCallingConventionList)).IsEqualTo(2u);
+        await Assert
+            .That(baselines.GetBaseline(conventions[0].UnmanagedCallingConventionList))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(conventions[1].UnmanagedCallingConventionList))
+            .IsEqualTo(2u);
     }
 }

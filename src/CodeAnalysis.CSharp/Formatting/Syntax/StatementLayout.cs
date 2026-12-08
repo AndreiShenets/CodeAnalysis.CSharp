@@ -48,14 +48,24 @@ internal static class StatementLayout
     /// <c>return</c> statement.
     /// </summary>
     internal static bool IsReturnStatement(SyntaxNode node) =>
-        (node is GlobalStatementSyntax global ? global.Statement : node)
-            is ReturnStatementSyntax;
+        (
+            node is GlobalStatementSyntax global
+                ? global.Statement
+                : node
+        )
+        is ReturnStatementSyntax;
 
     /// <summary>
     /// Reports whether <paramref name="node"/> (directly or as a <see cref="GlobalStatementSyntax"/> wrapper) is a
     /// <c>using</c> or <c>await using</c> local declaration.
     /// </summary>
     internal static bool IsUsingLocalDeclaration(SyntaxNode node) =>
-        (node is GlobalStatementSyntax global ? global.Statement : node)
-            is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 };
+        (
+            node is GlobalStatementSyntax global
+                ? global.Statement
+                : node
+        )
+            is LocalDeclarationStatementSyntax {
+                UsingKeyword.RawKind: not 0
+            };
 }

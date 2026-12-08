@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 20
     )]
     public Task Fix_hop_moves_before_receiver_call_that_would_chop_only_for_it_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """

@@ -29,7 +29,10 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
     internal static BracketedParameterListFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(BracketedParameterListSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(BracketedParameterListSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Parameters);
@@ -44,7 +47,11 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
         uint indent = context.GetBaseline(node);
 
         bool expanded =
-            context.IsAuthoredMultiline(node.OpenBracketToken, node.Parameters.GetWithSeparators(), node.CloseBracketToken);
+            context.IsAuthoredMultiline(
+                node.OpenBracketToken,
+                node.Parameters.GetWithSeparators(),
+                node.CloseBracketToken
+            );
 
         _ = context.ReformatSeparatedList(
             node.OpenBracketToken,
@@ -54,7 +61,10 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
             expanded
         );
 
-        if (!expanded && node.Parameters.Count > 0 && WillChop(node, context, includeWidth: true))
+        if (!expanded
+            && node.Parameters.Count > 0
+            && WillChop(node, context, includeWidth: true)
+        )
         {
             _ = context.ReformatSeparatedList(
                 node.OpenBracketToken,
@@ -71,13 +81,15 @@ internal sealed class BracketedParameterListFormatter : SyntaxFormatter<Brackete
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseBracketToken => (parent, 0u),
-            SyntaxKind.CommaToken => (parent, 1u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseBracketToken => (parent, 0u),
+                SyntaxKind.CommaToken => (parent, 1u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool WillChop(BracketedParameterListSyntax node, FormatContext context, bool includeWidth) =>
         includeWidth

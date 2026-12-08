@@ -82,7 +82,8 @@ public class WidthTests
         ExplicitUniqueAttribute = "BaseList-owned width chopping"
     )]
     public Task Fix_pair_one_above_width_limit_chops_after_already_placed_colon() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """
@@ -112,7 +113,8 @@ public class WidthTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_join_and_entry_indentation_precede_width_so_fitting_pair_stays_intact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
                 """
@@ -143,7 +145,8 @@ public class WidthTests
         Trivia = TriviaKind.BlockComment
     )]
     public Task Fix_width_includes_preserved_final_entry_suffix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
                 """
@@ -172,7 +175,8 @@ public class WidthTests
         MaxLineLength = 32
     )]
     public Task Fix_leading_colon_join_counts_exterior_record_terminator_in_one_fix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -254,7 +258,8 @@ public class WidthTests
         MaxLineLength = 34
     )]
     public Task Fix_entry_chopping_stops_before_primary_base_argument_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
@@ -290,7 +295,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_type_break_in_compact_threshold_places_entries_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 interface ILongInterfaceNameOne<T> { }

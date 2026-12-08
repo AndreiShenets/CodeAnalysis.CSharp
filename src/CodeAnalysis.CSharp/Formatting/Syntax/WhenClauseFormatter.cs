@@ -43,5 +43,6 @@ internal sealed class WhenClauseFormatter : SyntaxFormatter<WhenClauseSyntax>
         );
 
     protected override bool WillBeMultiline(WhenClauseSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDirectParts(node, includeWidth) || context.WillBeMultiline(node.Condition, includeWidth);
+        context.IsMultilineByDirectParts(node, includeWidth)
+        || context.WillBeMultiline(node.Condition, includeWidth);
 }

@@ -65,7 +65,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_full_line_one_above_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .WithMaxLineLength(27)
             .VerifyAsync(
@@ -93,7 +94,8 @@ public class WidthTests
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_suffix_comment_alone_drives_stable_expansion_despite_unavoidable_overlength() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -127,7 +129,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_implicit_creation_width_includes_statement_prefix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -166,7 +169,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_initializer_width_after_preformatted_parent_placement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
@@ -259,7 +263,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_argument_break_keeps_fitting_nested_call_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -306,7 +311,8 @@ public class WidthTests
         MaxLineLength = 34
     )]
     public Task Fix_suppression_hop_line_keeps_fitting_arguments_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
@@ -349,42 +355,43 @@ public class WidthTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_multi_argument_list_chops_when_any_argument_exceeds_50_while_single_argument_and_50_stay_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void One(string value) { }
-                void Two(int node, string value) { }
-
-                void M(int node)
+    public Task
+        Fix_multi_argument_list_chops_when_any_argument_exceeds_50_while_single_argument_and_50_stay_compact() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+                """
+                class C
                 {
-                    One("012345678901234567890123456789012345678901234567890");
-                    Two(node, "012345678901234567890123456789012345678901234567");
+                    void One(string value) { }
+                    void Two(int node, string value) { }
 
-                    Two↓(node, "0123456789012345678901234567890123456789012345678")↑;
+                    void M(int node)
+                    {
+                        One("012345678901234567890123456789012345678901234567890");
+                        Two(node, "012345678901234567890123456789012345678901234567");
+
+                        Two↓(node, "0123456789012345678901234567890123456789012345678")↑;
+                    }
                 }
-            }
-            """,
-            """
-            class C
-            {
-                void One(string value) { }
-                void Two(int node, string value) { }
-
-                void M(int node)
+                """,
+                """
+                class C
                 {
-                    One("012345678901234567890123456789012345678901234567890");
-                    Two(node, "012345678901234567890123456789012345678901234567");
+                    void One(string value) { }
+                    void Two(int node, string value) { }
 
-                    Two(
-                        node,
-                        "0123456789012345678901234567890123456789012345678"
-                    );
+                    void M(int node)
+                    {
+                        One("012345678901234567890123456789012345678901234567890");
+                        Two(node, "012345678901234567890123456789012345678901234567");
+
+                        Two(
+                            node,
+                            "0123456789012345678901234567890123456789012345678"
+                        );
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     [TestArea(

@@ -52,7 +52,8 @@ public class WidthTests
         MaxLineLength = 43
     )]
     public Task Fix_label_one_above_limit_moves_when_clause_to_label_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
                 """

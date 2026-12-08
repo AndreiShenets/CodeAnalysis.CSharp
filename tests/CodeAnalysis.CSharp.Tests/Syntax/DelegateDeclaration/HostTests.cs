@@ -21,7 +21,8 @@ public class HostTests
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_nested_continued_name_rebases_section_but_not_semicolon() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N
@@ -61,7 +62,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_file_scoped_namespace_delegate_preserves_tuple_return_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N;

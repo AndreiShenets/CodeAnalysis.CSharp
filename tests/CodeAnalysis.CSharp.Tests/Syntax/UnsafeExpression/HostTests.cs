@@ -61,7 +61,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_equals_value_moves_predicted_multiline_unsafe_expression_below_equals() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -112,7 +113,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_right_operand_after_leading_operator_uses_operator_level_as_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
             .VerifyAsync(

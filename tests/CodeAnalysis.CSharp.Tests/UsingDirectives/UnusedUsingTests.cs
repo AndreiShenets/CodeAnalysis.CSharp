@@ -45,21 +45,21 @@ public sealed class UnusedUsingTests
         {
             DocumentationMode = DocumentationMode.Parse
         }
-            .VerifyFixAsync(
-                """
-                ↓using System.Text;↑
-                using System.Text.Json;
+        .VerifyFixAsync(
+            """
+            ↓using System.Text;↑
+            using System.Text.Json;
 
-                /// <summary>Wraps <see cref="JsonSerializer"/>.</summary>
-                class C;
-                """,
-                """
-                using System.Text.Json;
+            /// <summary>Wraps <see cref="JsonSerializer"/>.</summary>
+            class C;
+            """,
+            """
+            using System.Text.Json;
 
-                /// <summary>Wraps <see cref="JsonSerializer"/>.</summary>
-                class C;
-                """
-            );
+            /// <summary>Wraps <see cref="JsonSerializer"/>.</summary>
+            class C;
+            """
+        );
 
     [Test]
     public Task Fix_removes_the_whole_list_with_its_blank_line() =>
@@ -163,25 +163,25 @@ public sealed class UnusedUsingTests
                     """
                 ]
         }
-            .VerifyFixAsync(
-                """
-                // Copyright
-                ↓using System;↑
+        .VerifyFixAsync(
+            """
+            // Copyright
+            ↓using System;↑
 
-                class C
-                {
-                    Type Type => typeof(C);
-                }
-                """,
-                """
-                // Copyright
+            class C
+            {
+                Type Type => typeof(C);
+            }
+            """,
+            """
+            // Copyright
 
-                class C
-                {
-                    Type Type => typeof(C);
-                }
-                """
-            );
+            class C
+            {
+                Type Type => typeof(C);
+            }
+            """
+        );
 
     [Test]
     public Task Fix_keeps_preprocessor_directives_and_suppressed_usings() =>
@@ -189,26 +189,26 @@ public sealed class UnusedUsingTests
         {
             SkipSuppressionCheck = true
         }
-            .VerifyFixAsync(
-                """
-                #nullable enable
-                ↓using System;↑
-                #pragma warning disable ASCA0002
-                using System.Linq;
-                #pragma warning restore ASCA0002
-                ↓using System.Text;↑
+        .VerifyFixAsync(
+            """
+            #nullable enable
+            ↓using System;↑
+            #pragma warning disable ASCA0002
+            using System.Linq;
+            #pragma warning restore ASCA0002
+            ↓using System.Text;↑
 
-                class C;
-                """,
-                """
-                #nullable enable
-                #pragma warning disable ASCA0002
-                using System.Linq;
-                #pragma warning restore ASCA0002
+            class C;
+            """,
+            """
+            #nullable enable
+            #pragma warning disable ASCA0002
+            using System.Linq;
+            #pragma warning restore ASCA0002
 
-                class C;
-                """
-            );
+            class C;
+            """
+        );
 
     [Test]
     public Task Fix_removes_usings_when_every_conditional_branch_is_active() =>
@@ -259,16 +259,16 @@ public sealed class UnusedUsingTests
         {
             AllowCompilerErrors = true
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                using System.Text;
+        .VerifyNoDiagnosticAsync(
+            """
+            using System.Text;
 
-                class C
-                {
-                    Unknown Value;
-                }
-                """
-            );
+            class C
+            {
+                Unknown Value;
+            }
+            """
+        );
 
     [Test]
     public Task Fix_removes_usings_when_a_compiler_warning_is_treated_as_an_error() =>
@@ -277,22 +277,22 @@ public sealed class UnusedUsingTests
             AllowCompilerErrors = true,
             TreatWarningsAsErrors = true
         }
-            .VerifyFixAsync(
-                """
-                ↓using System;↑
+        .VerifyFixAsync(
+            """
+            ↓using System;↑
 
-                class C
-                {
-                    int _unused;
-                }
-                """,
-                """
-                class C
-                {
-                    int _unused;
-                }
-                """
-            );
+            class C
+            {
+                int _unused;
+            }
+            """,
+            """
+            class C
+            {
+                int _unused;
+            }
+            """
+        );
 
     [Test]
     public Task No_diagnostic_in_generated_code() =>
@@ -325,15 +325,15 @@ public sealed class UnusedUsingTests
                     """
                 ]
         }
-            .VerifyFixAsync(
-                """
-                ↓global using System.Net;↑
-                global using System.Threading;
-                """,
-                """
-                global using System.Threading;
-                """
-            );
+        .VerifyFixAsync(
+            """
+            ↓global using System.Net;↑
+            global using System.Threading;
+            """,
+            """
+            global using System.Threading;
+            """
+        );
 
     [Test]
     public Task No_diagnostic_for_global_usings_when_another_file_has_disabled_code() =>
@@ -351,11 +351,11 @@ public sealed class UnusedUsingTests
                     """
                 ]
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                global using System.Text.Json;
-                """
-            );
+        .VerifyNoDiagnosticAsync(
+            """
+            global using System.Text.Json;
+            """
+        );
 
     [Test]
     public Task No_diagnostic_for_global_usings_when_another_file_has_compile_errors() =>
@@ -372,9 +372,9 @@ public sealed class UnusedUsingTests
                     """
                 ]
         }
-            .VerifyNoDiagnosticAsync(
-                """
-                global using System.Text;
-                """
-            );
+        .VerifyNoDiagnosticAsync(
+            """
+            global using System.Text;
+            """
+        );
 }

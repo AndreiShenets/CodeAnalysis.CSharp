@@ -29,7 +29,10 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
     internal static TupleExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(TupleExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(TupleExpressionSyntax node, FormatContext context) =>
         context.JoinListCommas(node.Arguments);
@@ -66,18 +69,26 @@ internal sealed class TupleExpressionFormatter : SyntaxFormatter<TupleExpression
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child.Kind() switch
-        {
-            SyntaxKind.CloseParenToken => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child.Kind() switch
+            {
+                SyntaxKind.CloseParenToken => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static bool HasOverlongArgument(TupleExpressionSyntax node, FormatContext context)
     {
         foreach (ArgumentSyntax argument in node.Arguments)
         {
-            if (context.IsSyntaxWidthExceeded(argument.GetFirstToken(), argument.GetLastToken(), 50))
+            if (
+                context.IsSyntaxWidthExceeded(
+                    argument.GetFirstToken(),
+                    argument.GetLastToken(),
+                    50
+                )
+            )
             {
                 return true;
             }

@@ -136,7 +136,12 @@ internal readonly struct BoundaryLayout
     /// </code>
     /// </example>
     internal static BoundaryLayout BlockStart(uint indentCount) =>
-        new(BoundaryKind.BlockStart, indentCount, indentCount, breakRequired: true);
+        new(
+            BoundaryKind.BlockStart,
+            indentCount,
+            indentCount,
+            breakRequired: true
+        );
 
     /// <summary>
     /// Places a subsequent statement on its own line, preserving inter-statement grouping.
@@ -173,7 +178,12 @@ internal readonly struct BoundaryLayout
     /// </code>
     /// </example>
     internal static BoundaryLayout BetweenStatements(uint indentCount) =>
-        new(BoundaryKind.BetweenStatements, indentCount, indentCount, breakRequired: true);
+        new(
+            BoundaryKind.BetweenStatements,
+            indentCount,
+            indentCount,
+            breakRequired: true
+        );
 
     /// <summary>
     /// Preserves authored grouping between entries or attribute lists, correcting indentation
@@ -197,7 +207,12 @@ internal readonly struct BoundaryLayout
     /// ]]></code>
     /// </example>
     internal static BoundaryLayout Grouped(uint indentCount, bool breakRequired) =>
-        new(BoundaryKind.BetweenStatements, indentCount, indentCount, breakRequired);
+        new(
+            BoundaryKind.BetweenStatements,
+            indentCount,
+            indentCount,
+            breakRequired
+        );
 
     /// <summary>
     /// Reindents standalone file-end comments while preserving trailing gaps and final-newline presence.
@@ -254,7 +269,12 @@ internal readonly struct BoundaryLayout
     /// </code>
     /// </example>
     internal static BoundaryLayout BlockEnd(uint codeIndent, uint commentIndent) =>
-        new(BoundaryKind.BlockEnd, codeIndent, commentIndent, breakRequired: true);
+        new(
+            BoundaryKind.BlockEnd,
+            codeIndent,
+            commentIndent,
+            breakRequired: true
+        );
 
     /// <summary>
     /// Formats a statement-free interior, applying both brace-edge rules in one operation.
@@ -312,10 +332,18 @@ internal readonly struct BoundaryLayout
     internal bool PreservesBlankLines(int position, int firstDirective, int lastDirective) =>
         _kind switch
         {
-            BoundaryKind.BetweenStatements or BoundaryKind.FileEnd => true,
+            BoundaryKind.BetweenStatements
+            or BoundaryKind.FileEnd
+                => true,
+
             BoundaryKind.BlockStart => firstDirective >= 0 && position > firstDirective,
             BoundaryKind.BlockEnd => lastDirective >= 0 && position <= lastDirective,
-            BoundaryKind.EmptyBlock => firstDirective >= 0 && position > firstDirective && position <= lastDirective,
+
+            BoundaryKind.EmptyBlock =>
+                firstDirective >= 0
+                && position > firstDirective
+                && position <= lastDirective,
+
             _ => false
         };
 

@@ -47,7 +47,8 @@ public class WidthTests
         MaxLineLength = 48
     )]
     public Task Fix_element_line_one_above_width_limit_moves_name_to_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
@@ -86,7 +87,8 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_tuple_chop_precedes_still_overlong_element_name_move() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """

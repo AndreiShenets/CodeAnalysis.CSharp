@@ -21,7 +21,8 @@ public class WidthTests
         MaxLineLength = 50
     )]
     public Task Fix_still_over_width_on_line_moves_equals_below_on_while_fitting_join_line_keeps_in() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -70,7 +71,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_over_width_join_line_moves_in_part_last() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

@@ -67,11 +67,15 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal | TriviaKind.Documentation | TriviaKind.LineComment,
+        Trivia =
+            TriviaKind.Literal
+            | TriviaKind.Documentation
+            | TriviaKind.LineComment,
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_member_starts_preserve_child_interiors_and_insert_multiline_member_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓union U(int, string)
@@ -114,7 +118,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_file_local_partial_readonly_union_section_in_file_scoped_namespace() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 namespace N;
@@ -145,7 +150,8 @@ public class HostTests
         WidthPosition.NotRelevant
     )]
     public Task Fix_nested_continued_name_and_constraints_use_structural_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class Outer
@@ -220,7 +226,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_section_expansion_splits_whole_attribute_sequence_without_expanding_lists() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)] union U<T, V, W>(T, V, W) where T : class where V : class where W : class;↑

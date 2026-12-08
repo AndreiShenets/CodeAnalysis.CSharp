@@ -17,7 +17,9 @@ public class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
+        Trivia =
+            TriviaKind.LineComment
+            | TriviaKind.MultilineComment,
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_separates_entries_outside_leading_and_trailing_comment_groups() =>
@@ -138,7 +140,10 @@ public class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment | TriviaKind.Directive | TriviaKind.LineComment,
+        Trivia =
+            TriviaKind.MultilineComment
+            | TriviaKind.Directive
+            | TriviaKind.LineComment,
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_separates_region_boundaries_preserving_trailing_and_leading_comment_groups() =>
@@ -180,7 +185,8 @@ public class TriviaTests
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_places_multiline_statement_gaps_on_both_sides_of_region_boundaries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """

@@ -51,7 +51,11 @@ internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPoi
             _ = context.JoinWhitespaceOnly(node.AsteriskToken, convention, InlineSeparator.Space);
         }
 
-        _ = context.JoinWhitespaceOnly(GetTokenBeforeParameterList(node), node.ParameterList, InlineSeparator.None);
+        _ = context.JoinWhitespaceOnly(
+            GetTokenBeforeParameterList(node),
+            node.ParameterList,
+            InlineSeparator.None
+        );
     }
 
     protected override void ReformatLayout(FunctionPointerTypeSyntax node, FormatContext context)
@@ -85,7 +89,10 @@ internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPoi
                 || context.WillBeMultiline(convention, includeWidth)
             )
         )
-        || context.StaysSeparated(GetTokenBeforeParameterList(node), node.ParameterList)
+        || context.StaysSeparated(
+            GetTokenBeforeParameterList(node),
+            node.ParameterList
+        )
         || context.WillBeMultiline(node.ParameterList, includeWidth);
 
     protected override (SyntaxNode Left, SyntaxNode Right)? GetWidthPriorityPair(
@@ -97,5 +104,6 @@ internal sealed class FunctionPointerTypeFormatter : SyntaxFormatter<FunctionPoi
             : null;
 
     private static SyntaxToken GetTokenBeforeParameterList(FunctionPointerTypeSyntax node) =>
-        node.CallingConvention?.GetLastToken() ?? node.AsteriskToken;
+        node.CallingConvention?.GetLastToken()
+        ?? node.AsteriskToken;
 }

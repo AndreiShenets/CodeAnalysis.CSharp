@@ -53,5 +53,8 @@ internal sealed class SlicePatternFormatter : SyntaxFormatter<SlicePatternSyntax
 
     protected override bool WillBeMultiline(SlicePatternSyntax node, FormatContext context, bool includeWidth) =>
         node.Pattern is { } pattern
-        && (context.StaysSeparated(node.DotDotToken, pattern) || context.WillBeMultiline(pattern, includeWidth));
+        && (
+            context.StaysSeparated(node.DotDotToken, pattern)
+            || context.WillBeMultiline(pattern, includeWidth)
+        );
 }

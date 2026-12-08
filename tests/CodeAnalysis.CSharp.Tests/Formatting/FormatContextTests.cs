@@ -28,8 +28,17 @@ public class FormatContextTests
 
         SyntaxTree tree = CSharpSyntaxTree.ParseText(Source);
         SyntaxNode root = tree.GetRoot();
-        BlockSyntax body = root.DescendantNodes().OfType<BlockSyntax>().Single();
-        ArgumentListSyntax arguments = root.DescendantNodes().OfType<ArgumentListSyntax>().Single();
+
+        BlockSyntax body =
+            root.DescendantNodes()
+                .OfType<BlockSyntax>()
+                .Single();
+
+        ArgumentListSyntax arguments =
+            root.DescendantNodes()
+                .OfType<ArgumentListSyntax>()
+                .Single();
+
         GapTable gaps = new(root, CancellationToken.None);
 
         FormatContext context =
@@ -92,10 +101,17 @@ public class FormatContextTests
             );
 
         MemberAccessExpressionSyntax[] accesses =
-            root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().ToArray();
+            root.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .ToArray();
 
-        await Assert.That(context.IsStaticPath(accesses[0].Expression)).IsTrue();
-        await Assert.That(context.IsStaticPath(accesses[1].Expression)).IsFalse();
+        await Assert
+            .That(context.IsStaticPath(accesses[0].Expression))
+            .IsTrue();
+
+        await Assert
+            .That(context.IsStaticPath(accesses[1].Expression))
+            .IsFalse();
     }
 
     [Test]
@@ -133,9 +149,12 @@ public class FormatContextTests
             );
 
         MemberAccessExpressionSyntax access =
-            root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Single();
+            root.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .Single();
 
-        await Assert.That(context.IsStaticPath(access.Expression)).IsTrue();
+        await Assert.That(context.IsStaticPath(access.Expression))
+            .IsTrue();
     }
 
     [Test]
@@ -172,9 +191,12 @@ public class FormatContextTests
             );
 
         MemberAccessExpressionSyntax access =
-            root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Single();
+            root.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .Single();
 
-        await Assert.That(context.IsStaticPath(access.Expression)).IsFalse();
+        await Assert.That(context.IsStaticPath(access.Expression))
+            .IsFalse();
     }
 
     [Test]
@@ -215,9 +237,13 @@ public class FormatContextTests
             );
 
         MemberAccessExpressionSyntax nestedAccess =
-            root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First(a => a.Name.Identifier.ValueText == "Read");
+            root.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .First(a => a.Name.Identifier.ValueText == "Read");
 
-        await Assert.That(context.IsStaticPath(nestedAccess.Expression)).IsTrue();
+        await Assert
+            .That(context.IsStaticPath(nestedAccess.Expression))
+            .IsTrue();
     }
 
     [Test]
@@ -255,9 +281,13 @@ public class FormatContextTests
             );
 
         MemberAccessExpressionSyntax nestedAccess =
-            root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First(a => a.Name.Identifier.ValueText == "Read");
+            root.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .First(a => a.Name.Identifier.ValueText == "Read");
 
-        await Assert.That(context.IsStaticPath(nestedAccess.Expression)).IsTrue();
+        await Assert
+            .That(context.IsStaticPath(nestedAccess.Expression))
+            .IsTrue();
     }
 
     [Test]
@@ -296,7 +326,9 @@ public class FormatContextTests
             CSharpCompilation.Create(
                 "AliasTest",
                 [globalTree, tree],
-                TestSemanticModels.Create(tree).Compilation.References,
+                TestSemanticModels.Create(tree)
+                    .Compilation
+                    .References,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
@@ -310,8 +342,12 @@ public class FormatContextTests
             );
 
         MemberAccessExpressionSyntax nestedAccess =
-            root.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First(a => a.Name.Identifier.ValueText == "Read");
+            root.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .First(a => a.Name.Identifier.ValueText == "Read");
 
-        await Assert.That(context.IsStaticPath(nestedAccess.Expression)).IsTrue();
+        await Assert
+            .That(context.IsStaticPath(nestedAccess.Expression))
+            .IsTrue();
     }
 }

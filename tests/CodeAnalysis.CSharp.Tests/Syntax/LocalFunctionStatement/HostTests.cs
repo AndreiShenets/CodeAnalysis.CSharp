@@ -20,7 +20,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_preformatted_multiline_parameter_list_moves_attached_body_and_separates_attributes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C
@@ -64,7 +65,8 @@ public class HostTests
         Items = ItemCount.Single
     )]
     public Task Fix_top_level_local_function_uses_root_statement_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -95,7 +97,8 @@ public class HostTests
         Items = ItemCount.Multiple
     )]
     public Task Fix_nested_locals_under_accessor_use_their_own_statement_baselines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .VerifyAsync(
                 """
                 class C

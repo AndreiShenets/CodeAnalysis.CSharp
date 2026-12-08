@@ -21,7 +21,8 @@ public class WidthTests
         MaxLineLength = 22
     )]
     public Task Fix_whole_first_constraint_moves_below_allows_after_the_clause_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """

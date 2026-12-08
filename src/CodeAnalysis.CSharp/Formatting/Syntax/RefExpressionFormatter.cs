@@ -30,7 +30,10 @@ internal sealed class RefExpressionFormatter : SyntaxFormatter<RefExpressionSynt
     internal static RefExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(RefExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         RefExpressionSyntax node,

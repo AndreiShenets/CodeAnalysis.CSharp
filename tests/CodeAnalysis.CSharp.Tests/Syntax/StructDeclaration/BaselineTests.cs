@@ -30,15 +30,37 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(node.ConstraintClauses[1])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.ConstraintClauses[0])).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.BaseList!.ColonToken)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.BaseList)).IsEqualTo(3u);
-        await Assert.That(baselines.GetBaseline(node.ParameterList)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.TypeParameterList)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.Identifier)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.AttributeLists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(node)).IsEqualTo(1u);
+        await Assert
+            .That(baselines.GetBaseline(node.ConstraintClauses[1]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.ConstraintClauses[0]))
+            .IsEqualTo(3u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.BaseList!.ColonToken))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(node.BaseList))
+            .IsEqualTo(3u);
+
+        await Assert.That(baselines.GetBaseline(node.ParameterList))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.TypeParameterList))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(node.Identifier))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.AttributeLists[0]))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(node))
+            .IsEqualTo(1u);
     }
 
     [Test]
@@ -63,14 +85,36 @@ public class BaselineTests
 
         StructuralBaselines baselines = new();
 
-        await Assert.That(baselines.GetBaseline(node.ConstraintClauses[1])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.ConstraintClauses[0])).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.BaseList!.ColonToken)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.BaseList)).IsEqualTo(2u);
-        await Assert.That(baselines.GetBaseline(node.ParameterList)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(node.TypeParameterList)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(node.Identifier)).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(node.AttributeLists[0])).IsEqualTo(1u);
-        await Assert.That(baselines.GetBaseline(node)).IsEqualTo(1u);
+        await Assert
+            .That(baselines.GetBaseline(node.ConstraintClauses[1]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.ConstraintClauses[0]))
+            .IsEqualTo(2u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.BaseList!.ColonToken))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(node.BaseList))
+            .IsEqualTo(2u);
+
+        await Assert.That(baselines.GetBaseline(node.ParameterList))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.TypeParameterList))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(node.Identifier))
+            .IsEqualTo(1u);
+
+        await Assert
+            .That(baselines.GetBaseline(node.AttributeLists[0]))
+            .IsEqualTo(1u);
+
+        await Assert.That(baselines.GetBaseline(node))
+            .IsEqualTo(1u);
     }
 }

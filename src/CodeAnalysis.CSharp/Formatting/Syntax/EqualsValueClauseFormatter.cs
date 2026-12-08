@@ -24,7 +24,10 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
     internal static EqualsValueClauseFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(EqualsValueClauseSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     /// <summary>A leading <c>=</c> joins its value.</summary>
     protected override void Join(EqualsValueClauseSyntax node, FormatContext context)
@@ -39,7 +42,10 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
     {
         bool leadingEquals = context.IsLeading(node);
         uint indent = context.GetBaseline(node) + 1;
-        bool valueMultiline = !leadingEquals && context.WillBeMultiline(node.Value);
+
+        bool valueMultiline =
+            !leadingEquals
+            && context.WillBeMultiline(node.Value);
 
         _ = context.ReformatBoundary(
             node.EqualsToken,
@@ -48,7 +54,11 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
         );
 
         if (!leadingEquals
-            && (!context.OnSameLine(node.EqualsToken, node.Value) || valueMultiline || ExceedsWidth(node, context))
+            && (
+                !context.OnSameLine(node.EqualsToken, node.Value)
+                || valueMultiline
+                || ExceedsWidth(node, context)
+            )
         )
         {
             _ = context.ReformatBoundary(
@@ -61,7 +71,11 @@ internal sealed class EqualsValueClauseFormatter : SyntaxFormatter<EqualsValueCl
 
     protected override bool WillBeMultiline(EqualsValueClauseSyntax node, FormatContext context, bool includeWidth) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || (includeWidth && !context.IsLeading(node) && ExceedsWidth(node, context));
+        || (
+            includeWidth
+            && !context.IsLeading(node)
+            && ExceedsWidth(node, context)
+        );
 
     private static bool ExceedsWidth(EqualsValueClauseSyntax node, FormatContext context) =>
         context.IsMaxLineLengthExceeded(node.EqualsToken);

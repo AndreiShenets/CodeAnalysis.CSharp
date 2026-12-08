@@ -38,7 +38,9 @@ internal static class InlineSeparatorExtensions
         /// .. .5                   // Space: "...5" does not lex as ".." ".5"
         /// ]]></code></example>
         internal InlineSeparator SeparatorKeepingTokens(SyntaxToken right) =>
-            LexedTexts(left.Text + right.Text).SequenceEqual(LexedTexts(left.Text).Concat(LexedTexts(right.Text)))
+            LexedTexts(left.Text + right.Text).SequenceEqual(
+                LexedTexts(left.Text).Concat(LexedTexts(right.Text))
+            )
                 ? InlineSeparator.None
                 : InlineSeparator.Space;
     }

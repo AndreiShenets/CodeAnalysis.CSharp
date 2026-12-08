@@ -42,12 +42,14 @@ internal sealed class SelectClauseFormatter : SyntaxFormatter<SelectClauseSyntax
     }
 
     protected override bool WillBeMultiline(SelectClauseSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDefault(node, includeWidth) || context.WillBeMultiline(node.Expression, includeWidth);
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillBeMultiline(node.Expression, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         SelectClauseSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ?? context.GetQueryClauseChildBaseline(child);
+        context.GetAttachedChildBaseline(parent, child)
+        ?? context.GetQueryClauseChildBaseline(child);
 }

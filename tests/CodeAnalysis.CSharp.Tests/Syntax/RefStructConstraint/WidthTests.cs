@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 21
     )]
     public Task Fix_struct_moves_below_ref_while_the_moved_constraint_line_is_still_overlong() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """

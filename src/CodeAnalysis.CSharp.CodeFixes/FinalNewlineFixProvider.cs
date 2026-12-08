@@ -54,19 +54,26 @@ internal sealed class FinalNewlineFixProvider : CodeFixProvider
         CancellationToken cancellationToken
     )
     {
-        SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        SyntaxNode? root =
+            await document.GetSyntaxRootAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         if (root is null)
         {
             return document;
         }
 
-        SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+        SourceText text =
+            await document.GetTextAsync(cancellationToken)
+                .ConfigureAwait(false);
+
         TextSpan span = diagnostic.Location.SourceSpan;
 
         string replacement =
             span.IsEmpty
-                ? document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider
+                ? document.Project
+                    .AnalyzerOptions
+                    .AnalyzerConfigOptionsProvider
                     .GetOptions(root.SyntaxTree)
                     .ToFormattingOptions()
                     .GetLineEnding(root, cancellationToken)

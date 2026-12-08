@@ -59,7 +59,10 @@ internal sealed class ScopedTypeFormatter : SyntaxFormatter<ScopedTypeSyntax>
 
         if (context.OnSameLine(node.ScopedKeyword, typeStart)
             && context.IsMaxLineLengthExceeded(typeStart)
-            && !(startsHost && context.FollowsNarrowLeftPart(typeStart))
+            && !(
+                startsHost
+                && context.FollowsNarrowLeftPart(typeStart)
+            )
             && !context.FitsAfterFollowingReduction(node, typeStart)
         )
         {

@@ -79,7 +79,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_overlong_line_moves_is_with_fitting_pattern_intact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -116,7 +117,8 @@ public class WidthTests
         Items = ItemCount.Single
     )]
     public Task Fix_overlong_delimited_pattern_keeps_is_when_opener_fits_and_moves_is_when_opener_exceeds_max_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

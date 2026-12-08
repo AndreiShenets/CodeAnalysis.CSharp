@@ -30,7 +30,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///     >
 ///         second;
 /// ]]></code></example>
-internal sealed class FunctionPointerParameterListFormatter : SyntaxFormatter<FunctionPointerParameterListSyntax>
+internal sealed class FunctionPointerParameterListFormatter
+    : SyntaxFormatter<FunctionPointerParameterListSyntax>
 {
     internal static FunctionPointerParameterListFormatter Instance { get; } = new();
 
@@ -82,7 +83,11 @@ internal sealed class FunctionPointerParameterListFormatter : SyntaxFormatter<Fu
         }
     }
 
-    protected override bool WillBeMultiline(FunctionPointerParameterListSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        FunctionPointerParameterListSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsAuthoredMultiline(
             node.LessThanToken,
             node.Parameters.GetWithSeparators(),
@@ -99,12 +104,20 @@ internal sealed class FunctionPointerParameterListFormatter : SyntaxFormatter<Fu
         child.Kind() switch
         {
             SyntaxKind.GreaterThanToken => (context.GetLineLeadingToken(parent.LessThanToken), 0u),
-            _ when child.IsNode || child.IsKind(SyntaxKind.CommaToken)
+
+            _
+                when
+                    child.IsNode
+                    || child.IsKind(SyntaxKind.CommaToken)
                 => (context.GetLineLeadingToken(parent.LessThanToken), 1u),
+
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 
     private static bool ExceedsWidth(FunctionPointerParameterListSyntax node, FormatContext context) =>
         context.IsMaxLineLengthExceeded(node.LessThanToken)
-        && (node.Parent is not { } type || !context.FitsAfterFollowingReduction(type, node.LessThanToken));
+        && (
+            node.Parent is not { } type
+            || !context.FitsAfterFollowingReduction(type, node.LessThanToken)
+        );
 }

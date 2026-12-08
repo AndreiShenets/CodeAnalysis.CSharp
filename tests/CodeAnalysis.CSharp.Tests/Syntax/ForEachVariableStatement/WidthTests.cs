@@ -58,7 +58,8 @@ public class WidthTests
         MaxLineLength = 42
     )]
     public Task Fix_headers_one_above_limit_expand_without_moving_foreach_below_await() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """

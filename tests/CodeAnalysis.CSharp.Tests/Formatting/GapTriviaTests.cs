@@ -33,8 +33,13 @@ public sealed class GapTriviaTests
             ).Body!;
 #pragma warning restore ASCA0001
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 body.Statements[1],
                 BoundaryLayout.BetweenStatements(indentCount: 2),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -42,7 +47,8 @@ public sealed class GapTriviaTests
                 CancellationToken.None
             );
 
-        await Assert.That(trailing.ToFullString() + leading.ToFullString())
+        await Assert
+            .That(trailing.ToFullString() + leading.ToFullString())
             .IsEqualTo(
                 """
 
@@ -58,10 +64,17 @@ public sealed class GapTriviaTests
     [Test]
     public async Task ReformatBoundaryTrivia_normalizes_final_whitespace_run_eols_at_file_end()
     {
-        CompilationUnitSyntax root = CSharpSyntaxTree.ParseText("class A { }\r\n// EOF\r\n").GetCompilationUnitRoot();
+        CompilationUnitSyntax root =
+            CSharpSyntaxTree.ParseText("class A { }\r\n// EOF\r\n")
+                .GetCompilationUnitRoot();
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 root.EndOfFileToken,
                 BoundaryLayout.FileEnd(indentCount: 0),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -69,7 +82,9 @@ public sealed class GapTriviaTests
                 CancellationToken.None
             );
 
-        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n// EOF\n");
+        await Assert
+            .That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo("\n// EOF\n");
     }
 
     [Test]
@@ -91,8 +106,13 @@ public sealed class GapTriviaTests
             ).Body!;
 #pragma warning restore ASCA0001
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 body.CloseBraceToken,
                 BoundaryLayout.EmptyBlock(codeIndent: 1, commentIndent: 2, breakRequired: true),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -132,8 +152,13 @@ public sealed class GapTriviaTests
             ).Body!;
 #pragma warning restore ASCA0001
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 body.CloseBraceToken,
                 BoundaryLayout.EmptyBlock(codeIndent: 1, commentIndent: 2, breakRequired: true),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -171,8 +196,13 @@ public sealed class GapTriviaTests
                 """
             );
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 following: node.ParameterList.Parameters.GetSeparator(0),
                 layout: BoundaryLayout.Attached(indentCount: 2, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 3, EndOfLine.Infer),
@@ -180,14 +210,16 @@ public sealed class GapTriviaTests
                 cancellationToken: CancellationToken.None
             );
 
-        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
-            """
+        await Assert
+            .That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo(
+                """
 
-                  /* separator
-                    nested */
-                  
-            """
-        );
+                      /* separator
+                        nested */
+                      
+                """
+            );
     }
 
     [Test]
@@ -217,8 +249,13 @@ public sealed class GapTriviaTests
 
         MethodDeclarationSyntax node = syntaxTree.FindFirst<MethodDeclarationSyntax>();
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -270,17 +307,19 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(trivia.ToFullString()).IsEqualTo(
-            """
-            	/* outer
-            	  nested
-             near
-            clamp
-            zero
-            	*/
-            	
-            """
-        );
+
+        await Assert.That(trivia.ToFullString())
+            .IsEqualTo(
+                """
+                	/* outer
+                	  nested
+                 near
+                clamp
+                zero
+                	*/
+                	
+                """
+            );
     }
 
     [Test]
@@ -307,15 +346,17 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(trivia.ToFullString()).IsEqualTo(
-            """
-            		/* outer
-            			nested
-            				 deeper
-            		 */
-            		
-            """
-        );
+
+        await Assert.That(trivia.ToFullString())
+            .IsEqualTo(
+                """
+                		/* outer
+                			nested
+                				 deeper
+                		 */
+                		
+                """
+            );
     }
 
     [Test]
@@ -380,15 +421,17 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(trivia.ToFullString()).IsEqualTo(
-            """
-            	/* outer
-                 nested
-            	  mixed
-               */
-            	
-            """
-        );
+
+        await Assert.That(trivia.ToFullString())
+            .IsEqualTo(
+                """
+                	/* outer
+                     nested
+                	  mixed
+                   */
+                	
+                """
+            );
     }
 
     [Test]
@@ -415,7 +458,11 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsFalse();
-        await Assert.That(trivia.ToFullString()).IsEqualTo(node.GetLeadingTrivia().ToFullString());
+
+        await Assert.That(trivia.ToFullString())
+            .IsEqualTo(
+                node.GetLeadingTrivia().ToFullString()
+            );
     }
 
     [Test]
@@ -439,8 +486,13 @@ public sealed class GapTriviaTests
                 """
             );
 
-        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            bool trailingChanged,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 3, EndOfLine.Infer),
@@ -449,17 +501,27 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(trailingChanged).IsFalse();
-        await Assert.That(trailing.ToFullString()).IsEqualTo(node.ParameterList.CloseParenToken.TrailingTrivia.ToFullString());
+
+        await Assert.That(trailing.ToFullString())
+            .IsEqualTo(
+                node.ParameterList
+                    .CloseParenToken
+                    .TrailingTrivia
+                    .ToFullString()
+            );
+
         await Assert.That(leadingChanged).IsTrue();
-        await Assert.That(leading.ToFullString()).IsEqualTo(
-            """
-               /* first */ /* second
-                 nested */ /* third
-                  deeper
-               end */ // last
-               
-            """
-        );
+
+        await Assert.That(leading.ToFullString())
+            .IsEqualTo(
+                """
+                   /* first */ /* second
+                     nested */ /* third
+                      deeper
+                   end */ // last
+                   
+                """
+            );
     }
 
     [Test]
@@ -483,12 +545,14 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(trivia.ToFullString()).IsEqualTo(
-            """
-            	// exterior
-            	
-            """
-        );
+
+        await Assert.That(trivia.ToFullString())
+            .IsEqualTo(
+                """
+                	// exterior
+                	
+                """
+            );
     }
 
     [Test]
@@ -511,16 +575,19 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(trivia.ToFullString()).IsEqualTo(
-            """
-             /* exterior */
-             
-            """
-        );
+
+        await Assert.That(trivia.ToFullString())
+            .IsEqualTo(
+                """
+                 /* exterior */
+                 
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_preserves_exterior_gaps_and_disabled_text_and_moves_documentation_as_one_block()
+    public async Task
+        ReformatLeadingTrivia_preserves_exterior_gaps_and_disabled_text_and_moves_documentation_as_one_block()
     {
 #pragma warning disable ASCA0001
         ClassDeclarationSyntax node =
@@ -581,7 +648,9 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         ClassDeclarationSyntax formatted =
-            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                node.WithLeadingTrivia(trivia).ToFullString()
+            );
 
         (_, bool changedAgain) =
             ReformatLeading(
@@ -609,7 +678,12 @@ public sealed class GapTriviaTests
             );
 #pragma warning restore ASCA0001
 
-        ClassDeclarationSyntax[] classes = [.. tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()];
+        ClassDeclarationSyntax[] classes =
+            [
+                .. tree.GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+            ];
 
         (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
             EnsureBlankLines(
@@ -618,7 +692,9 @@ public sealed class GapTriviaTests
                 CancellationToken.None
             );
 
-        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n");
+        await Assert
+            .That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo("\n\n");
     }
 
     // Escaped: an LF inserted directly after a directive's own bare CR would read back as one CRLF.
@@ -640,8 +716,17 @@ public sealed class GapTriviaTests
             );
 #pragma warning restore ASCA0001
 
-        MethodDeclarationSyntax method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
-        FieldDeclarationSyntax field = tree.GetRoot().DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
+        MethodDeclarationSyntax method =
+            tree.GetRoot()
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single();
+
+        FieldDeclarationSyntax field =
+            tree.GetRoot()
+                .DescendantNodes()
+                .OfType<FieldDeclarationSyntax>()
+                .Single();
 
         (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
             EnsureBlankLines(
@@ -681,8 +766,13 @@ public sealed class GapTriviaTests
             ).Body!;
 #pragma warning restore ASCA0001
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 body.Statements[1],
                 BoundaryLayout.BetweenStatements(indentCount: 2),
                 new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
@@ -691,9 +781,12 @@ public sealed class GapTriviaTests
             );
 
         // Shown escaped so a failure names the exact line endings.
-        string escaped = (trailing.ToFullString() + leading.ToFullString()).Replace("\r", "\\r").Replace("\n", "\\n");
+        string escaped =
+            (trailing.ToFullString() + leading.ToFullString()).Replace("\r", "\\r")
+                .Replace("\n", "\\n");
 
-        await Assert.That(escaped).IsEqualTo("\\n        /// <summary>B</summary>\\n\\n        ");
+        await Assert.That(escaped)
+            .IsEqualTo("\\n        /// <summary>B</summary>\\n\\n        ");
     }
 
     [Test]
@@ -732,7 +825,9 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         ClassDeclarationSyntax formatted =
-            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                node.WithLeadingTrivia(trivia).ToFullString()
+            );
 
         (_, bool changedAgain) =
             ReformatLeading(
@@ -778,7 +873,9 @@ public sealed class GapTriviaTests
 #pragma warning restore ASCA0001
 
         ClassDeclarationSyntax formatted =
-            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                node.WithLeadingTrivia(trivia).ToFullString()
+            );
 
         (_, bool changedAgain) =
             ReformatLeading(
@@ -814,8 +911,13 @@ public sealed class GapTriviaTests
         SyntaxToken previous = node.ParameterList.CloseParenToken;
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
-        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            bool trailingChanged,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -825,20 +927,24 @@ public sealed class GapTriviaTests
 
         await Assert.That(trailingChanged).IsFalse();
         await Assert.That(leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString()).IsEqualTo(
-            """
-              /* header */ // tail
-            
-            """
-        );
-        await Assert.That(leading.ToFullString()).IsEqualTo(
-            """
-                /* body
 
-                 untouched */
-                
-            """
-        );
+        await Assert.That(trailing.ToFullString())
+            .IsEqualTo(
+                """
+                  /* header */ // tail
+
+                """
+            );
+
+        await Assert.That(leading.ToFullString())
+            .IsEqualTo(
+                """
+                    /* body
+
+                     untouched */
+                    
+                """
+            );
 
         MethodDeclarationSyntax formatted =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
@@ -857,12 +963,17 @@ public sealed class GapTriviaTests
                     .ToFullString()
                 + """
 
-                }
-                """
+                    }
+                    """
             );
 
-        (_, bool trailingChangedAgain, _, bool leadingChangedAgain) =
-            ReformatBoundary(
+        (
+            _,
+            bool trailingChangedAgain,
+            _,
+            bool leadingChangedAgain
+        )
+            = ReformatBoundary(
                 following: formatted.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -878,30 +989,37 @@ public sealed class GapTriviaTests
     public async Task ReformatBoundaryTrivia_preserves_disabled_text_and_directive_endings_with_symbol()
     {
         MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseText(
-                """
-                class C
-                {
-                    void M()
+            CSharpSyntaxTree
+                .ParseText(
+                    """
+                    class C
+                    {
+                        void M()
 
-                #if FIRST
+                    #if FIRST
 
-                // first
+                    // first
 
-                #else
+                    #else
 
-                 /* alternate */
+                     /* alternate */
 
-                #endif
+                    #endif
 
-                { }
-                }
-                """,
-                new CSharpParseOptions(preprocessorSymbols: ["FIRST"])
-            ).FindFirst<MethodDeclarationSyntax>();
+                    { }
+                    }
+                    """,
+                    new CSharpParseOptions(preprocessorSymbols: ["FIRST"])
+                )
+                .FindFirst<MethodDeclarationSyntax>();
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
@@ -910,19 +1028,23 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString()).IsEqualTo("\n");
-        await Assert.That(leading.ToFullString()).IsEqualTo(
-            """
-            #if FIRST
-                // first
-            #else
 
-             /* alternate */
+        await Assert.That(trailing.ToFullString())
+            .IsEqualTo("\n");
 
-            #endif
-                
-            """
-        );
+        await Assert.That(leading.ToFullString())
+            .IsEqualTo(
+                """
+                #if FIRST
+                    // first
+                #else
+
+                 /* alternate */
+
+                #endif
+                    
+                """
+            );
     }
 
     [Test]
@@ -950,8 +1072,13 @@ public sealed class GapTriviaTests
                 """
             );
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
@@ -960,19 +1087,23 @@ public sealed class GapTriviaTests
             );
 
         await Assert.That(leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString()).IsEqualTo("\n");
-        await Assert.That(leading.ToFullString()).IsEqualTo(
-            """
-            #if FIRST
 
-            // first
+        await Assert.That(trailing.ToFullString())
+            .IsEqualTo("\n");
 
-            #else
-                /* alternate */
-            #endif
-                
-            """
-        );
+        await Assert.That(leading.ToFullString())
+            .IsEqualTo(
+                """
+                #if FIRST
+
+                // first
+
+                #else
+                    /* alternate */
+                #endif
+                    
+                """
+            );
     }
 
     [Test]
@@ -995,8 +1126,13 @@ public sealed class GapTriviaTests
             );
 #pragma warning restore ASCA0001
 
-        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            bool trailingChanged,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.CrLf),
@@ -1045,8 +1181,13 @@ public sealed class GapTriviaTests
         BlockSyntax following = node.Body!;
         FormattingOptions options = new(120, IndentStyle.Tab, 4, EndOfLine.CrLf);
 
-        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            bool trailingChanged,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: following,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -1056,8 +1197,14 @@ public sealed class GapTriviaTests
 
         await Assert.That(trailingChanged).IsFalse();
         await Assert.That(leadingChanged).IsFalse();
-        await Assert.That(trailing.ToFullString()).IsEqualTo(previous.TrailingTrivia.ToFullString());
-        await Assert.That(leading.ToFullString()).IsEqualTo(following.GetLeadingTrivia().ToFullString());
+
+        await Assert.That(trailing.ToFullString())
+            .IsEqualTo(previous.TrailingTrivia.ToFullString());
+
+        await Assert.That(leading.ToFullString())
+            .IsEqualTo(
+                following.GetLeadingTrivia().ToFullString()
+            );
     }
 
     [Test]
@@ -1082,10 +1229,21 @@ public sealed class GapTriviaTests
                 """.ReplaceLineEndings(lineEnding)
             );
 
-        FormattingOptions options = new(120, useTabs ? IndentStyle.Tab : IndentStyle.Space, 2, EndOfLine.Infer);
+        FormattingOptions options =
+            new(
+                120,
+                useTabs ? IndentStyle.Tab : IndentStyle.Space,
+                2,
+                EndOfLine.Infer
+            );
 
-        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            bool trailingChanged,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
@@ -1093,7 +1251,9 @@ public sealed class GapTriviaTests
                 cancellationToken: CancellationToken.None
             );
 
-        await Assert.That(trailingChanged || leadingChanged).IsTrue();
+        await Assert.That(trailingChanged || leadingChanged)
+            .IsTrue();
+
         await Assert
             .That(
                 trailing.ToFullString() + leading.ToFullString()
@@ -1102,7 +1262,8 @@ public sealed class GapTriviaTests
     }
 
     [Test]
-    public async Task ReformatBoundaryTrivia_structural_layout_breaks_after_trailing_multiline_comment_preserving_its_interior()
+    public async Task
+        ReformatBoundaryTrivia_structural_layout_breaks_after_trailing_multiline_comment_preserving_its_interior()
     {
         MethodDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
@@ -1115,8 +1276,13 @@ public sealed class GapTriviaTests
                 """
             );
 
-        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            _,
+            SyntaxTriviaList leading,
+            _
+        )
+            = ReformatBoundary(
                 following: node.Body,
                 layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
@@ -1124,15 +1290,17 @@ public sealed class GapTriviaTests
                 cancellationToken: CancellationToken.None
             );
 
-        await Assert.That(trailing.ToFullString()).IsEqualTo(
-            """
-             /* header
-              exact interior */
+        await Assert.That(trailing.ToFullString())
+            .IsEqualTo(
+                """
+                 /* header
+                  exact interior */
 
-            """
-        );
+                """
+            );
 
-        await Assert.That(leading.ToFullString()).IsEqualTo("    ");
+        await Assert.That(leading.ToFullString())
+            .IsEqualTo("    ");
     }
 
     [Test]
@@ -1150,8 +1318,13 @@ public sealed class GapTriviaTests
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
 
-        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            ReformatBoundary(
+        (
+            SyntaxTriviaList trailing,
+            bool trailingChanged,
+            SyntaxTriviaList leading,
+            bool leadingChanged
+        )
+            = ReformatBoundary(
                 following: node.Modifiers[1],
                 layout: BoundaryLayout.Structural(indentCount: 2, breakRequired: true),
                 options: options,
@@ -1159,7 +1332,9 @@ public sealed class GapTriviaTests
                 cancellationToken: CancellationToken.None
             );
 
-        await Assert.That(trailingChanged || leadingChanged).IsTrue();
+        await Assert.That(trailingChanged || leadingChanged)
+            .IsTrue();
+
         await Assert
             .That(trailing.ToFullString() + leading.ToFullString())
             .IsEqualTo(
@@ -1268,7 +1443,9 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+
+        await Assert.That(triviaAsString)
+            .IsEqualTo(string.Empty);
     }
 
     [Test]
@@ -1294,7 +1471,9 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+
+        await Assert.That(triviaAsString)
+            .IsEqualTo(string.Empty);
     }
 
     [Test]
@@ -1322,13 +1501,15 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                // Comment
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    // Comment
+                    
+                """
+            );
     }
 
     [Test]
@@ -1356,13 +1537,15 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            // Comment
-            
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                // Comment
+
+                """
+            );
     }
 
     [Test]
@@ -1391,14 +1574,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1452,14 +1637,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            /* multi
-            line */
-            
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                /* multi
+                line */
+
+                """
+            );
     }
 
     [Test]
@@ -1487,14 +1674,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1522,14 +1711,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1557,14 +1748,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1592,18 +1785,21 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_new_line_and_incorrect_whitespaces()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_new_line_and_incorrect_whitespaces()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -1628,14 +1824,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1667,17 +1865,19 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                    line1
-                        line2
-                    line3
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                        line1
+                            line2
+                        line3
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1709,17 +1909,19 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                    line1
-                        line2
-                    line3
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                        line1
+                            line2
+                        line3
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1752,18 +1954,20 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                    /* multi
-                        line1
-                            line2
-                        line3
-                deindented
-                    line */
-                    
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                        /* multi
+                            line1
+                                line2
+                            line3
+                    deindented
+                        line */
+                        
+                """
+            );
     }
 
     [Test]
@@ -1796,18 +2000,20 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            /* multi
-                line1
-                    line2
-                line3
-            deindented
-            line */
-            
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                /* multi
+                    line1
+                        line2
+                    line3
+                deindented
+                line */
+
+                """
+            );
     }
 
     [Test]
@@ -1838,16 +2044,18 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                    line1 */ /* line2
-                    line3
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                        line1 */ /* line2
+                        line3
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -1876,18 +2084,21 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                    line1 */ // Comment
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                        line1 */ // Comment
+                    
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_different_indentation_for_last_expected_with_no_leading_trivia()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_different_indentation_for_last_expected_with_no_leading_trivia()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -1912,15 +2123,18 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
-                
-            """
-        );
+
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+                    
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_method_body_when_different_indentation_for_last_expected_already_canonical()
+    public async Task
+        ReformatLeadingTrivia_reformats_method_body_when_different_indentation_for_last_expected_already_canonical()
     {
         MethodDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
@@ -1944,11 +2158,13 @@ public sealed class GapTriviaTests
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 CancellationToken.None
             );
+
         await Assert.That(changed).IsFalse();
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_different_indentation_for_last_expected_with_leading_complex_trivia()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_different_indentation_for_last_expected_with_leading_complex_trivia()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -1976,15 +2192,17 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
-            
-                    // Comment
-                    /* multiline
-                    comment*/
-                
-            """
-        );
+
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                        // Comment
+                        /* multiline
+                        comment*/
+                    
+                """
+            );
     }
 
 
@@ -2019,18 +2237,20 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                    // Comment1
-                    /* Comment2
-                            Comment3 */ // Comment4 
-                    /* Comment5
-                Comment6 */
-                    // Comment
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                        // Comment1
+                        /* Comment2
+                                Comment3 */ // Comment4 
+                        /* Comment5
+                    Comment6 */
+                        // Comment
+                    
+                """
+            );
     }
 
     [Test]
@@ -2064,18 +2284,20 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                    // Comment1
-                    /* Comment2
-                            Comment3 */ // Comment4 
-                    /* Comment5
-                Comment6 */
-                    // Comment
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                        // Comment1
+                        /* Comment2
+                                Comment3 */ // Comment4 
+                        /* Comment5
+                    Comment6 */
+                        // Comment
+                    
+                """
+            );
     }
 
 
@@ -2106,7 +2328,8 @@ public sealed class GapTriviaTests
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_simple_indent_leading_trivia_with_mixed_content_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_simple_indent_leading_trivia_with_mixed_content_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2154,11 +2377,14 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+
+        await Assert.That(triviaAsString)
+            .IsEqualTo(string.Empty);
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_simple_deindent_leading_trivia_with_mixed_content_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_simple_deindent_leading_trivia_with_mixed_content_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2180,7 +2406,9 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+
+        await Assert.That(triviaAsString)
+            .IsEqualTo(string.Empty);
     }
 
     [Test]
@@ -2208,13 +2436,15 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	// Comment
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	// Comment
+                	
+                """
+            );
     }
 
     [Test]
@@ -2242,13 +2472,15 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            // Comment
-            
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                // Comment
+
+                """
+            );
     }
 
     [Test]
@@ -2277,14 +2509,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
@@ -2338,18 +2572,21 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            /* multi
-            line */
-            
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                /* multi
+                line */
+
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2373,14 +2610,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
@@ -2408,18 +2647,21 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_and_deindnet_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_and_deindnet_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2443,18 +2685,21 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_whitespaces_and_deindent_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_whitespaces_and_deindent_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2478,18 +2723,21 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_new_line_and_incorrect_indent_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_new_line_and_incorrect_indent_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2514,14 +2762,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
@@ -2553,17 +2803,19 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            		line1
-            			line2
-            		line3
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                		line1
+                			line2
+                		line3
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
@@ -2595,21 +2847,24 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            		line1
-            			line2
-            		line3
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                		line1
+                			line2
+                		line3
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_with_deindented_part_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_complex_multiline_comment_with_deindented_part_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2638,22 +2893,25 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            		/* multi
-            			line1
-            				line2
-            			line3
-            	deindented
-            		line */
-            		
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                		/* multi
+                			line1
+                				line2
+                			line3
+                	deindented
+                		line */
+                		
+                """
+            );
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_with_deindented_part_and_deindent_for_tab_style()
+    public async Task
+        ReformatLeadingTrivia_reformats_when_complex_multiline_comment_with_deindented_part_and_deindent_for_tab_style()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -2682,18 +2940,20 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            /* multi
-            	line1
-            		line2
-            	line3
-            deindented
-            line */
-            
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                /* multi
+                	line1
+                		line2
+                	line3
+                deindented
+                line */
+
+                """
+            );
     }
 
     [Test]
@@ -2724,16 +2984,18 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            		line1 */ /* line2
-            		line3
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                		line1 */ /* line2
+                		line3
+                	line */
+                	
+                """
+            );
     }
 
     [Test]
@@ -2762,14 +3024,16 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            		line1 */ // Comment
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                		line1 */ // Comment
+                	
+                """
+            );
     }
 
     [Test]
@@ -2801,17 +3065,19 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-                /* multi
-                    line1
-                         line2
-                    line3
-                line */
-                
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                    /* multi
+                        line1
+                             line2
+                        line3
+                    line */
+                    
+                """
+            );
     }
 
     [Test]
@@ -2843,31 +3109,35 @@ public sealed class GapTriviaTests
         string triviaAsString = triviaList.ToFullString();
 
         await Assert.That(changed).IsTrue();
-        await Assert.That(triviaAsString).IsEqualTo(
-            """
 
-            	/* multi
-            		line1
-            			 line2
-            		line3
-            	line */
-            	
-            """
-        );
+        await Assert.That(triviaAsString)
+            .IsEqualTo(
+                """
+
+                	/* multi
+                		line1
+                			 line2
+                		line3
+                	line */
+                	
+                """
+            );
     }
 
-    private static (
-        SyntaxTriviaList TrailingTrivia,
-        bool TrailingChanged,
-        SyntaxTriviaList LeadingTrivia,
-        bool LeadingChanged
-    ) ReformatBoundary(
-        SyntaxNodeOrToken following,
-        BoundaryLayout layout,
-        FormattingOptions options,
-        SyntaxTrivia newLine,
-        CancellationToken cancellationToken
-    )
+    private static
+        (
+            SyntaxTriviaList TrailingTrivia,
+            bool TrailingChanged,
+            SyntaxTriviaList LeadingTrivia,
+            bool LeadingChanged
+        )
+        ReformatBoundary(
+            SyntaxNodeOrToken following,
+            BoundaryLayout layout,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
     {
         GapTable gaps = CreateGaps(following.SyntaxTree!, cancellationToken);
         int index = gaps.IndexOf(FirstToken(following));
@@ -2980,7 +3250,12 @@ public sealed class GapTriviaTests
         SyntaxNode root = tree.GetRoot(cancellationToken);
         GapTable gaps = new(root, cancellationToken);
 
-        FrozenRegions.Mark(gaps, root, TestSemanticModels.Create(tree), cancellationToken);
+        FrozenRegions.Mark(
+            gaps,
+            root,
+            TestSemanticModels.Create(tree),
+            cancellationToken
+        );
 
         return gaps;
     }

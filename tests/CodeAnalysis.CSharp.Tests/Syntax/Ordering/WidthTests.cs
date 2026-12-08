@@ -59,7 +59,8 @@ public class WidthTests
         MaxLineLength = 40
     )]
     public Task Fix_over_width_after_chop_moves_direction_one_level_past_ordering() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

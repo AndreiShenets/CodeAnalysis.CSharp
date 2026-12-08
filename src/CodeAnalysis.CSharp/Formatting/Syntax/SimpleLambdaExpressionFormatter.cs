@@ -29,7 +29,10 @@ internal sealed class SimpleLambdaExpressionFormatter : SyntaxFormatter<SimpleLa
     internal static SimpleLambdaExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(SimpleLambdaExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         SimpleLambdaExpressionSyntax node,
@@ -61,7 +64,11 @@ internal sealed class SimpleLambdaExpressionFormatter : SyntaxFormatter<SimpleLa
         }
     }
 
-    protected override bool WillBeMultiline(SimpleLambdaExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        SimpleLambdaExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         node.AttributeLists.Count > 0
             ? context.IsMultilineByDefault(node, includeWidth)
             : AnonymousFunctionExpressionFormatter.WillBeMultiline(node, context, GetHeader(node), includeWidth);

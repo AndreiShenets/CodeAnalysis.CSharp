@@ -49,7 +49,8 @@ public class WidthTests
         MaxLineLength = 46
     )]
     public Task Fix_header_one_above_limit_expands_one_section_per_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(46)
             .VerifyAsync(
                 """

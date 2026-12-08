@@ -20,7 +20,8 @@ public class WidthTests
         MaxLineLength = 30
     )]
     public Task Fix_over_width_moves_condition_below_where() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -66,7 +67,8 @@ public class WidthTests
         MaxLineLength = 28
     )]
     public Task Fix_joinable_unary_break_moves_condition_below_where_without_chopping_call_arguments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """

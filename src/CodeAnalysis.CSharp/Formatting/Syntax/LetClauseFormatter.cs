@@ -57,7 +57,11 @@ internal sealed class LetClauseFormatter : SyntaxFormatter<LetClauseSyntax>
         uint indentCount = context.GetBaseline(node);
 
         _ = context.ReformatBoundaries(
-            [node.LetKeyword, node.Identifier, node.EqualsToken],
+            [
+                node.LetKeyword,
+                node.Identifier,
+                node.EqualsToken
+            ],
             BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
         );
 
@@ -65,22 +69,30 @@ internal sealed class LetClauseFormatter : SyntaxFormatter<LetClauseSyntax>
 
         bool valueBreakRequired =
             !equalsLeading
-            && (context.WillBeMultiline(node.Expression) || context.IsMaxLineLengthExceeded(node.LetKeyword));
+            && (
+                context.WillBeMultiline(node.Expression)
+                || context.IsMaxLineLengthExceeded(node.LetKeyword)
+            );
 
         _ = context.ReformatBoundary(
             node.EqualsToken,
             node.Expression,
-            BoundaryLayout.Structural(indentCount + (equalsLeading ? 2u : 1u), valueBreakRequired)
+            BoundaryLayout.Structural(
+                indentCount + (equalsLeading ? 2u : 1u),
+                valueBreakRequired
+            )
         );
     }
 
     protected override bool WillBeMultiline(LetClauseSyntax node, FormatContext context, bool includeWidth) =>
-        context.IsMultilineByDefault(node, includeWidth) || context.WillBeMultiline(node.Expression, includeWidth);
+        context.IsMultilineByDefault(node, includeWidth)
+        || context.WillBeMultiline(node.Expression, includeWidth);
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         LetClauseSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ?? context.GetQueryClauseChildBaseline(child);
+        context.GetAttachedChildBaseline(parent, child)
+        ?? context.GetQueryClauseChildBaseline(child);
 }

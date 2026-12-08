@@ -28,7 +28,10 @@ internal sealed class ArrayCreationExpressionFormatter : SyntaxFormatter<ArrayCr
     internal static ArrayCreationExpressionFormatter Instance { get; } = new();
 
     protected override void NormalizeInlineSpacing(ArrayCreationExpressionSyntax node, FormatContext context) =>
-        context.SetOwnedInlineSpacing(node, (left, right) => InlineSeparatorFor(node, left, right));
+        context.SetOwnedInlineSpacing(
+            node,
+            (left, right) => InlineSeparatorFor(node, left, right)
+        );
 
     protected override void Join(ArrayCreationExpressionSyntax node, FormatContext context)
     {
@@ -40,7 +43,10 @@ internal sealed class ArrayCreationExpressionFormatter : SyntaxFormatter<ArrayCr
         uint indent = context.GetBaseline(node);
 
         bool initializerMultiline =
-            (node.Initializer is { } initializer && context.WillBeMultiline(initializer))
+            (
+                node.Initializer is { } initializer
+                && context.WillBeMultiline(initializer)
+            )
             || context.HasHeaderPartThatWillBeMultiline(node, node.Initializer);
 
         _ = context.PlaceHeaderBoundary(node.NewKeyword, node.Type, indent + 1);
@@ -48,21 +54,30 @@ internal sealed class ArrayCreationExpressionFormatter : SyntaxFormatter<ArrayCr
         _ = context.ReformatInitializerPlacement(node, node.Initializer, indent, initializerMultiline);
     }
 
-    protected override bool WillBeMultiline(ArrayCreationExpressionSyntax node, FormatContext context, bool includeWidth) =>
+    protected override bool WillBeMultiline(
+        ArrayCreationExpressionSyntax node,
+        FormatContext context,
+        bool includeWidth
+    ) =>
         context.IsMultilineByDirectParts(node, includeWidth)
-        || (node.Initializer is { } initializer && context.PlacesInitializerBelowHeader(node, initializer));
+        || (
+            node.Initializer is { } initializer
+            && context.PlacesInitializerBelowHeader(node, initializer)
+        );
 
     protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
         ArrayCreationExpressionSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
     ) =>
-        context.GetAttachedChildBaseline(parent, child) ??
-        (child switch
-        {
-            _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
-            _ => context.GetDefaultChildBaseline(parent, child)
-        });
+        context.GetAttachedChildBaseline(parent, child)
+        ?? (
+            child switch
+            {
+                _ when child.AsNode() is InitializerExpressionSyntax => (parent, 0u),
+                _ => context.GetDefaultChildBaseline(parent, child)
+            }
+        );
 
     private static InlineSeparator? InlineSeparatorFor(
         ArrayCreationExpressionSyntax node,
