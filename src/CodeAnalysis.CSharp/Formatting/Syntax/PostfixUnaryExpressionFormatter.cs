@@ -87,9 +87,15 @@ internal sealed class PostfixUnaryExpressionFormatter : SyntaxFormatter<PostfixU
             return attached;
         }
 
-        return child.IsKind(SyntaxKind.ExclamationToken) && context.IsLineLeading(child) && StartsAccessChainHop(parent)
-            ? (parent.GetAccessChainRoot(), 1u)
-            : context.GetDefaultChildBaseline(parent, child);
+        return
+            child.IsKind(SyntaxKind.ExclamationToken)
+            && context.IsLineLeading(child)
+            && StartsAccessChainHop(parent)
+                ? (
+                    parent.GetAccessChainRoot(),
+                    context.GetAccessChain(parent.GetAccessChainRoot()).GetHopIndentOffset()
+                )
+                : context.GetDefaultChildBaseline(parent, child);
     }
 
     private static bool StartsAccessChainHop(PostfixUnaryExpressionSyntax node) =>

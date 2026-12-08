@@ -60,7 +60,7 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
         ExpressionSyntax root = node.GetAccessChainRoot();
         ConnectedAccessChain chain = context.GetAccessChain(root);
         int hop = chain.FindCountedHop(node);
-        uint hopIndent = context.GetBaseline(root) + 1;
+        uint hopIndent = context.GetBaseline(root) + chain.GetHopIndentOffset();
 
         bool hopBreaks =
             hop > 0
@@ -82,12 +82,25 @@ internal sealed class ConditionalAccessExpressionFormatter : SyntaxFormatter<Con
     ) =>
         child switch
         {
-            _ when child.Is(parent.OperatorToken) && context.IsLineLeading(child) =>
-                parent.GetConditionalBinding() is MemberBindingExpressionSyntax
-                    ? (parent.GetAccessChainRoot(), 1u)
-                    : (context.GetLineLeadingToken(parent.Expression.GetLastToken()), 1u),
-            _ when child.Is(parent.WhenNotNull) && context.IsLineLeading(child) =>
-                (context.GetLineLeadingToken(parent.OperatorToken), 0u),
+            _
+                when
+                    child.Is(parent.OperatorToken)
+                    && context.IsLineLeading(child)
+                => parent.GetConditionalBinding() is MemberBindingExpressionSyntax
+                    ? (
+                        parent.GetAccessChainRoot(),
+                        context.GetAccessChain(parent.GetAccessChainRoot()).GetHopIndentOffset()
+                    )
+                    : (
+                        context.GetLineLeadingToken(parent.Expression.GetLastToken()),
+                        1u
+                    ),
+
+            _
+                when
+                    child.Is(parent.WhenNotNull)
+                    && context.IsLineLeading(child)
+                => (context.GetLineLeadingToken(parent.OperatorToken), 0u),
             _ => context.GetDefaultChildBaseline(parent, child)
         };
 

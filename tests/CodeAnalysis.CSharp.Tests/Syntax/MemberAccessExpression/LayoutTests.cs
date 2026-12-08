@@ -798,7 +798,7 @@ public class LayoutTests
                             return x;
                         }
                     )
-                        .Bar(1, 2);
+                    .Bar(1, 2);
                 }
 
                 C Foo(System.Func<int, int> f) => this;
@@ -845,7 +845,7 @@ public class LayoutTests
                             1,
                             2
                         )
-                            .N();
+                        .N();
 
                     int N() => 0;
                 }
@@ -941,13 +941,13 @@ public class LayoutTests
                         @nameof(
                             1
                         )
-                            .N();
+                        .N();
 
                     C Second() =>
                         nameof(
                             1
                         )
-                            .N();
+                        .N();
                 }
 
                 class D
@@ -956,7 +956,7 @@ public class LayoutTests
                         nameof(
                             value
                         )
-                            .Length;
+                        .Length;
                 }
                 """
             );
@@ -998,7 +998,7 @@ public class LayoutTests
                         fs[
                             0
                         ]()
-                            .N();
+                        .N();
                 }
                 """
             );
@@ -1079,6 +1079,112 @@ public class LayoutTests
                             .GetLastToken()
                             .GetNextToken()
                             .GetNextToken();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "MultilineDelimitedHeadAlignment"
+    )]
+    public Task Fix_leading_multiline_delimited_heads_align_broken_hops_with_closing_delimiter() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C Create(int a, int b) => this;
+                C Next() => this;
+                Task<C> CreateAsync() => Task.FromResult(this);
+
+                async Task M(bool flag)
+                {
+                    var dict =
+                        ↓new Dictionary<string, string>()
+                        {
+                            ["a"] = "b"
+                        }
+                            .ToArray↑();
+
+                    var list =
+                        ↓new[]
+                        {
+                            "a",
+                            "b"
+                        }
+                            .ToList↑();
+
+                    var call =
+                        ↓Create(
+                            1,
+                            2
+                        )
+                            .Next↑();
+
+                    var awaited =
+                        await ↓(
+                            flag
+                                ? CreateAsync()
+                                : CreateAsync()
+                        )
+                            .ConfigureAwait↑(false);
+                }
+            }
+            """,
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C Create(int a, int b) => this;
+                C Next() => this;
+                Task<C> CreateAsync() => Task.FromResult(this);
+
+                async Task M(bool flag)
+                {
+                    var dict =
+                        new Dictionary<string, string>()
+                        {
+                            ["a"] = "b"
+                        }
+                        .ToArray();
+
+                    var list =
+                        new[]
+                        {
+                            "a",
+                            "b"
+                        }
+                        .ToList();
+
+                    var call =
+                        Create(
+                            1,
+                            2
+                        )
+                        .Next();
+
+                    var awaited =
+                        await (
+                            flag
+                                ? CreateAsync()
+                                : CreateAsync()
+                        )
+                        .ConfigureAwait(false);
                 }
             }
             """

@@ -433,6 +433,9 @@ internal sealed class ConnectedAccessChain
         }
     }
 
+    internal uint GetHopIndentOffset() =>
+        StartsWithLeadingMultilineDelimitedHead() ? 0u : 1u;
+
     internal bool CanAlignInParenthesizedHeader(bool includeWidth) =>
         _segments.Count > 1
         && !IsSegmentMultiline(_segments[0], includeWidth)
@@ -552,10 +555,44 @@ internal sealed class ConnectedAccessChain
                 : _context.IsMaxLineLengthExceeded(first, _context.Root, last);
         }
 
-        long indent = (long)(_context.GetBaseline(_root) + 1) * _context.Options.IndentSize;
+        long indent = (long)(_context.GetBaseline(_root) + GetHopIndentOffset()) * _context.Options.IndentSize;
         uint maximum = _context.Options.MaxLineLength;
 
         return indent > maximum || _context.IsSyntaxWidthExceeded(first, last, (uint)(maximum - indent));
+    }
+
+    private bool StartsWithLeadingMultilineDelimitedHead()
+    {
+        bool leading =
+            _context.IsLeading(_root)
+            || (
+                _root.Parent is AwaitExpressionSyntax awaitExpression
+                && _context.IsLeading(awaitExpression)
+            );
+
+        if (!leading)
+        {
+            return false;
+        }
+
+        Segment head = _segments[0];
+
+        if (head.LastToken.Kind()
+            is not (
+                SyntaxKind.CloseBraceToken
+                or SyntaxKind.CloseBracketToken
+                or SyntaxKind.CloseParenToken
+            )
+        )
+        {
+            return false;
+        }
+
+        return IsSegmentMultiline(head, includeWidth: false)
+            || (
+                head.LastToken.Parent is { } closingOwner
+                && _context.WillBeMultiline(closingOwner, includeWidth: false)
+            );
     }
 
     private bool WillExpand(bool includeWidth)

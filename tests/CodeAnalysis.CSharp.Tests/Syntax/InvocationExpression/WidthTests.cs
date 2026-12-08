@@ -179,7 +179,7 @@ public class WidthTests
                                 return x;
                             }
                         )
-                            .Bar(1, 2);
+                        .Bar(1, 2);
                     }
 
                     C Foo(System.Func<int, int> f)
