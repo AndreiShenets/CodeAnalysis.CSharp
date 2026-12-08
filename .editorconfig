@@ -856,9 +856,6 @@ dotnet_diagnostic.IDE2006.severity = none
 # x - not required and not always supported. Shouldn't be an analyzer at all from my point of view
 dotnet_diagnostic.IDE3000.severity = none
 
-# Temporary: suppress ASCA0001 until AndreiShenets.CodeAnalysis.CSharp 11.0.2 is published on NuGet.
-dotnet_diagnostic.ASCA0001.severity = none
-
 
 [**/Migrations/**.cs]
 # Auto-generated code - disabling conflicting analyzers as it seems there is no global switch to turn them off
