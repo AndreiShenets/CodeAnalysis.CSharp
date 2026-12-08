@@ -118,4 +118,74 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(CasePatternSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_for_inline_when_header_at_fifty_characters() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case int number when number > 9 && number < 999999:
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CasePatternSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_inline_when_header_at_fifty_one_characters_moves_when_below_maximum_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        ↓case int number when number > 9 && number < 1000000:↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case int number
+                        when number > 9 && number < 1000000:
+                            break;
+                    }
+                }
+            }
+            """
+        );
 }

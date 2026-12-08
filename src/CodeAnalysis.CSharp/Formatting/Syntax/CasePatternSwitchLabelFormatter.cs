@@ -57,6 +57,8 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
             InlineSeparator.None
         );
 
+    private const uint InlineWhenHeaderLengthThreshold = 50;
+
     protected override void ReformatLayout(CasePatternSwitchLabelSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
@@ -73,12 +75,24 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
 
         if (node.WhenClause is { } whenClause)
         {
+            SyntaxToken whenLast = whenClause.GetLastToken();
+
             bool whenBreaks =
                 separatePattern
                 || context.WillBeMultiline(whenClause, includeWidth: false)
                 || (
                     context.OnSameLine(node.Pattern, whenClause)
-                    && context.IsMaxLineLengthExceeded(whenClause.WhenKeyword)
+                    && (
+                        (
+                            context.OnSameLine(node.Keyword, whenLast)
+                            && context.IsSyntaxWidthExceeded(
+                                node.Keyword,
+                                whenLast,
+                                InlineWhenHeaderLengthThreshold
+                            )
+                        )
+                        || context.IsMaxLineLengthExceeded(whenClause.WhenKeyword)
+                    )
                 );
 
             _ = context.ReformatBoundary(
