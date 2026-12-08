@@ -53,11 +53,9 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 
         // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
         // keeps the header together, and width reductions stay with the header's own steps.
-        bool typeStaysMultiline =
-            context.WillBeMultiline(node.Type, includeWidth: false);
+        bool typeStaysMultiline = context.WillBeMultiline(node.Type, includeWidth: false);
 
-        HeaderPrediction prediction =
-            context.PredictHeader(node, GetFirstHeaderToken(node));
+        HeaderPrediction prediction = context.PredictHeader(node, GetFirstHeaderToken(node));
 
         uint parameterListIndentCount = context.GetBaseline(node.ParameterList);
 
@@ -91,8 +89,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
 
         if (CanWrap(node, context, GetNameToken(node), indentCount))
         {
-            bool nameChanged =
-                ReformatNamePlacement(node, context, indentCount);
+            bool nameChanged = ReformatNamePlacement(node, context, indentCount);
 
             // The parameter list now continues the moved name's line, one level in.
             if (nameChanged)
@@ -146,8 +143,7 @@ internal sealed class IndexerDeclarationFormatter : SyntaxFormatter<IndexerDecla
                 continue;
             }
 
-            _ =
-                ReformatModifierPlacement(node, context, index, indentCount);
+            _ = ReformatModifierPlacement(node, context, index, indentCount);
 
             ReformatStructure(
                 node,
