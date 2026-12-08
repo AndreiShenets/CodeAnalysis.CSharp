@@ -136,8 +136,7 @@ internal sealed class PropertyDeclarationFormatter : SyntaxFormatter<PropertyDec
                 continue;
             }
 
-            _ =
-                ReformatModifierPlacement(node, context, index, indentCount);
+            _ = ReformatModifierPlacement(node, context, index, indentCount);
 
             ReformatStructure(
                 node,

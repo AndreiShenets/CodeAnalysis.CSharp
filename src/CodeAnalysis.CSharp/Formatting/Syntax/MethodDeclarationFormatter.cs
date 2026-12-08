@@ -203,8 +203,7 @@ internal sealed class MethodDeclarationFormatter : SyntaxFormatter<MethodDeclara
                 continue;
             }
 
-            _ =
-                ReformatModifierPlacement(node, context, index, indentCount);
+            _ = ReformatModifierPlacement(node, context, index, indentCount);
 
             ReformatStructure(
                 node,

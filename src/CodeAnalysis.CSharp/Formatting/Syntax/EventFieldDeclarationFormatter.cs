@@ -58,8 +58,7 @@ internal sealed class EventFieldDeclarationFormatter : SyntaxFormatter<EventFiel
             )
         )
         {
-            _ =
-                ReformatBreakBefore(context, node.EventKeyword, node.Declaration, indentCount);
+            _ = ReformatBreakBefore(context, node.EventKeyword, node.Declaration, indentCount);
 
             ReformatStructure(node, context, indentCount);
         }
