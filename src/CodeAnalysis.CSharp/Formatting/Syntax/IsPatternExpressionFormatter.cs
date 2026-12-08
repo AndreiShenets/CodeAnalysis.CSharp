@@ -116,8 +116,7 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         {
             if (TryGetDelimitedOpener(node.Pattern, context, includeWidth, out SyntaxToken opener))
             {
-                return
-                    includeWidth
+                return includeWidth
                     && context.IsMaxLineLengthExceeded(
                         node.IsKeyword,
                         context.Root,
@@ -127,8 +126,7 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
                     && !context.FollowsNarrowLeftPart(node.IsKeyword);
             }
 
-            return
-                !context.WillBeContinuationOnlyMultiline(node.Pattern)
+            return !context.WillBeContinuationOnlyMultiline(node.Pattern)
                 || !context.FollowsNarrowLeftPart(node.IsKeyword);
         }
 
