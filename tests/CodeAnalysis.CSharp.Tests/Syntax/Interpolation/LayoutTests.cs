@@ -31,32 +31,26 @@ public class LayoutTests
                     string compact = $"{name} {count,10} {count:N0}";
 
                     string chopped =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First()
-                        } end";
-
-                    string authored =
-                        $"Value {
-                            name
-                        } end";
-
-                    string aligned =
-                        $"Value {
-                            name,
-                            10
-                        } end";
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First()} end";
 
                     string formatted =
-                        $"Value {
-                            count:N0} end";
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First():N0} end";
 
                     string alignedFormatted =
-                        $"Value {
-                            count,
-                            10:N0} end";
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First(),10:N0} end";
+
+                    string guarded =
+                        $"Value { // keep
+                            name} end";
                 }
             }
             """
@@ -72,7 +66,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_multiline_expression_starts_after_open_brace_and_close_brace_uses_string_baseline() =>
+    public Task Fix_multiline_expression_joins_brace_breaks_and_attaches_to_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -80,10 +74,12 @@ public class LayoutTests
                 string M()
                 {
                     string value =
-                        $"Total ↓{Compute(
-                            first: 1,
-                            second: 2
-                        )}↑ end";
+                        $"Total ↓{
+                            Compute(
+                                first: 1,
+                                second: 2
+                            )
+                        }↑ end";
 
                     return value;
                 }
@@ -97,12 +93,10 @@ public class LayoutTests
                 string M()
                 {
                     string value =
-                        $"Total {
-                            Compute(
-                                first: 1,
-                                second: 2
-                            )
-                        } end";
+                        $"Total {Compute(
+                            first: 1,
+                            second: 2
+                        )} end";
 
                     return value;
                 }
@@ -122,72 +116,63 @@ public class LayoutTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task
-        Fix_predicted_multiline_expression_expands_interpolation_with_alignment_on_own_line_and_format_before_close_brace() =>
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-                """
-                using System.Linq;
+    public Task Fix_predicted_multiline_expression_stays_attached_to_braces_alignment_and_format() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
 
-                class C
+            class C
+            {
+                void M(int[] items)
                 {
-                    void M(int[] items)
-                    {
-                        string value =
-                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
+                    string value =
+                        $"Value {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑()} end";
 
-                        string aligned =
-                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10}↑ end";
+                    string aligned =
+                        $"Value {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑(),10} end";
 
-                        string formatted =
-                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
+                    string formatted =
+                        $"Value {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑():N0} end";
 
-                        string alignedFormatted =
-                            $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
-                    }
+                    string alignedFormatted =
+                        $"Value {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑(),10:N0} end";
                 }
-                """,
-                """
-                using System.Linq;
+            }
+            """,
+            """
+            using System.Linq;
 
-                class C
+            class C
+            {
+                void M(int[] items)
                 {
-                    void M(int[] items)
-                    {
-                        string value =
-                            $"Value {
-                                items.Where(x => x > 0)
-                                    .Select(x => x * 2)
-                                    .OrderBy(x => x)
-                                    .First()
-                            } end";
+                    string value =
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First()} end";
 
-                        string aligned =
-                            $"Value {
-                                items.Where(x => x > 0)
-                                    .Select(x => x * 2)
-                                    .OrderBy(x => x)
-                                    .First(),
-                                10
-                            } end";
+                    string aligned =
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First(),10} end";
 
-                        string formatted =
-                            $"Value {
-                                items.Where(x => x > 0)
-                                    .Select(x => x * 2)
-                                    .OrderBy(x => x)
-                                    .First():N0} end";
+                    string formatted =
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First():N0} end";
 
-                        string alignedFormatted =
-                            $"Value {
-                                items.Where(x => x > 0)
-                                    .Select(x => x * 2)
-                                    .OrderBy(x => x)
-                                    .First(),
-                                10:N0} end";
-                    }
+                    string alignedFormatted =
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First(),10:N0} end";
                 }
-                """
-            );
+            }
+            """
+        );
 
     [Test]
     [TestArea(
@@ -201,7 +186,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_break_at_any_boundary_takes_canonical_shape_and_removes_gaps() =>
+    public Task Fix_authored_whitespace_breaks_join_while_guarded_break_aligns() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -220,17 +205,33 @@ public class LayoutTests
 
                     string aligned =
                         $"Value ↓{
-                            name,10
+                            name,
+                            10
                         }↑ end";
 
                     string comma =
                         $"Value ↓{name
                             ,10}↑ end";
 
-                    string guarded =
+                    string guardedOpen =
+                        $"Value ↓{ // keep
+
+                                name}↑ end";
+
+                    string guardedBeforeComma =
                         $"Value ↓{name // keep
 
                             ,10}↑ end";
+
+                    string guardedAfterComma =
+                        $"Value ↓{name, // keep
+
+                                10}↑ end";
+
+                    string guardedClose =
+                        $"Value ↓{name // keep
+
+                                }↑ end";
                 }
             }
             """,
@@ -240,29 +241,31 @@ public class LayoutTests
                 void M(string name)
                 {
                     string first =
-                        $"Value {
-                            name
-                        } end";
+                        $"Value {name} end";
 
                     string second =
-                        $"Value {
-                            name
-                        } end";
+                        $"Value {name} end";
 
                     string aligned =
-                        $"Value {
-                            name,
-                            10
-                        } end";
+                        $"Value {name,10} end";
 
                     string comma =
                         $"Value {name,10} end";
 
-                    string guarded =
-                        $"Value {
-                            name // keep
-                            ,
-                            10
+                    string guardedOpen =
+                        $"Value { // keep
+                            name} end";
+
+                    string guardedBeforeComma =
+                        $"Value {name // keep
+                            ,10} end";
+
+                    string guardedAfterComma =
+                        $"Value {name, // keep
+                            10} end";
+
+                    string guardedClose =
+                        $"Value {name // keep
                         } end";
                 }
             }
@@ -314,10 +317,8 @@ public class LayoutTests
                 string M(int a, int b)
                 {
                     return $"""
-                        {
-                            a
-                            + b
-                        }
+                        {a
+                            + b}
                         """;
                 }
             }

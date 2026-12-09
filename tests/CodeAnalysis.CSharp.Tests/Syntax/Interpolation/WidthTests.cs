@@ -58,7 +58,7 @@ public class WidthTests
 
                     string M()
                     {
-                        return $"Sum ↓{firstValue.Length + secondValue.Length}↑";
+                        return $"Sum {↓firstValue.Length + secondValue.Length↑}";
                     }
                 }
                 """,
@@ -70,10 +70,8 @@ public class WidthTests
 
                     string M()
                     {
-                        return $"Sum {
-                            firstValue.Length
-                            + secondValue.Length
-                        }";
+                        return $"Sum {firstValue.Length
+                            + secondValue.Length}";
                     }
                 }
                 """
