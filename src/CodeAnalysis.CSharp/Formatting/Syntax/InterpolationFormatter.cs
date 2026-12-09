@@ -88,41 +88,37 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
 
         // TODO: Revisit with each new .NET SDK version — restore `breakRequired: true` once Roslyn's
         // `dotnet format whitespace` stops stripping whitespace-only breaks inside interpolations.
-        _ =
-            context.ReformatBoundary(
-                node.OpenBraceToken,
-                node.Expression,
-                BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
-            );
+        _ = context.ReformatBoundary(
+            node.OpenBraceToken,
+            node.Expression,
+            BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
+        );
 
         if (node.AlignmentClause is { } guardedAlignment)
         {
-            _ =
-                context.ReformatBoundary(
-                    node.Expression,
-                    guardedAlignment,
-                    BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
-                );
+            _ = context.ReformatBoundary(
+                node.Expression,
+                guardedAlignment,
+                BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
+            );
 
-            _ =
-                context.ReformatBoundary(
-                    guardedAlignment.CommaToken,
-                    guardedAlignment.Value,
-                    BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
-                );
+            _ = context.ReformatBoundary(
+                guardedAlignment.CommaToken,
+                guardedAlignment.Value,
+                BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
+            );
 
             last = guardedAlignment.Value;
         }
 
         if (node.FormatClause is null)
         {
-            _ =
-                context.ReformatBoundary(
-                    last,
-                    node.CloseBraceToken,
-                    BoundaryLayout.Attached(indentCount, breakRequired: false)
-                        .WithCommentIndent(indentCount + 1)
-                );
+            _ = context.ReformatBoundary(
+                last,
+                node.CloseBraceToken,
+                BoundaryLayout.Attached(indentCount, breakRequired: false)
+                    .WithCommentIndent(indentCount + 1)
+            );
         }
     }
 
