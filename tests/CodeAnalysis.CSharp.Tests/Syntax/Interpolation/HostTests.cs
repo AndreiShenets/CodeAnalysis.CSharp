@@ -41,12 +41,10 @@ public class HostTests
                 string M(int[] items)
                 {
                     string value =
-                        $"Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First()
-                        } end";
+                        $"Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First()} end";
 
                     return value;
                 }
@@ -76,11 +74,11 @@ public class HostTests
                 {
                     string verbatim =
                         $@"First {name}
-            Second ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
+            Second {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑()} end";
 
                     string raw =
                         $"""
-                        Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end
+                        Value {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑()} end
                         """;
 
                     return verbatim + raw;
@@ -96,21 +94,17 @@ public class HostTests
                 {
                     string verbatim =
                         $@"First {name}
-            Second {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First()
-                        } end";
+            Second {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First()} end";
 
                     string raw =
                         $"""
-                        Value {
-                            items.Where(x => x > 0)
-                                .Select(x => x * 2)
-                                .OrderBy(x => x)
-                                .First()
-                        } end
+                        Value {items.Where(x => x > 0)
+                            .Select(x => x * 2)
+                            .OrderBy(x => x)
+                            .First()} end
                         """;
 
                     return verbatim + raw;

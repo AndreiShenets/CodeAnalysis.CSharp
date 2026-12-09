@@ -708,7 +708,13 @@ dotnet_diagnostic.IDE0121.severity = warning
 
 # Namespace does not match folder structure
 # ? Unification
-dotnet_diagnostic.IDE0130.severity = warning
+# Kept at suggestion (below plain `dotnet format`'s default severity threshold)
+# because `MSBuildWorkspace` crashes with
+# "NotSupportedException: Changing document properties is not supported"
+# when `dotnet format` tries to auto-fix IDE0130 (still reproduces with `--severity info`):
+#   https://github.com/dotnet/format/issues/1623
+#   https://github.com/dotnet/format/issues/2192
+dotnet_diagnostic.IDE0130.severity = suggestion
 # Default: suggestion
 # Options
 #   dotnet_style_namespace_match_folder = true

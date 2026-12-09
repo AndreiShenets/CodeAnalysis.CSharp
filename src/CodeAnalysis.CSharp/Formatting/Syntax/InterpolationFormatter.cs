@@ -7,36 +7,28 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 
 /// <summary>
-/// Gives a multiline interpolation its canonical shape: the expression starts its own line at the string's
-/// baseline + 1, an alignment comma trails the expression and its value starts its own line at the same
-/// level, and <c>}</c> starts its own line at the string's baseline. Applies when the interpolation is
-/// multiline or its expression or alignment value will be; removes structural gaps there. A format clause
-/// runs up to <c>}</c>, so <c>}</c> then stays directly after the format text. Single-line interpolations
-/// keep their layout; only their inline spacing is normalized, and no width-driven break is selected.
-/// Literal text and the expression's interior stay unchanged.
+/// Normalizes inline spacing inside an interpolation and joins whitespace-only breaks at <c>{</c>, alignment
+/// <c>,</c>, and <c>}</c> so output matches Roslyn's <c>dotnet format whitespace</c>. Guarded breaks (such as a
+/// comment after <c>{</c>) align at the string's baseline + 1 (or baseline for <c>}</c>). Literal text and the
+/// expression's interior stay unchanged.
 /// </summary>
+/// <remarks>
+/// TODO: Revisit with each new .NET SDK version. Multiline interpolation wrapping (<c>{\n expr\n }</c>) is
+/// temporarily disabled because Roslyn's <c>dotnet format whitespace</c> strips whitespace-only line breaks after
+/// <c>{</c>, after alignment <c>,</c>, and before <c>}</c>.
+/// </remarks>
 /// <example>At string baseline 3 with default options:
 /// <code>
 /// // Before:
-///             $"Value {items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10} end";
-/// // After (the chain then expands through its own visit):
 ///             $"Value {
-///                 items.Where(x => x > 0)
-///                     .Select(x => x * 2)
-///                     .OrderBy(x => x)
-///                     .First(),
+///                 name,
 ///                 10
 ///             } end";
-/// // Before:
-///             $"Value {items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0} end";
 /// // After:
-///             $"Value {
-///                 items.Where(x => x > 0)
-///                     .Select(x => x * 2)
-///                     .OrderBy(x => x)
-///                     .First():N0} end";
-/// // Before and after (unchanged):
 ///             $"Value {name,10} end";
+/// // Before and after (unchanged):
+///             $"Value { // keep
+///                 name} end";
 /// </code></example>
 internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSyntax>
 {
@@ -62,12 +54,25 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ => null
         };
 
-    /// <summary>Joins the alignment comma to the expression.</summary>
+    // TODO: Revisit with each new .NET SDK version — restore multiline breaks once Roslyn's
+    // `dotnet format whitespace` stops stripping whitespace-only breaks after `{`, after `,`, and before `}`.
+    /// <summary>Joins whitespace-only breaks at <c>{</c>, alignment <c>,</c>, and <c>}</c>.</summary>
     protected override void Join(InterpolationSyntax node, FormatContext context)
     {
+        SyntaxNode last = node.Expression;
+
+        _ = context.JoinWhitespaceOnly(node.OpenBraceToken, node.Expression, InlineSeparator.None);
+
         if (node.AlignmentClause is { } alignment)
         {
             _ = context.JoinWhitespaceOnly(node.Expression, alignment.CommaToken, InlineSeparator.None);
+            _ = context.JoinWhitespaceOnly(alignment.CommaToken, alignment.Value, InlineSeparator.None);
+            last = alignment.Value;
+        }
+
+        if (node.FormatClause is null)
+        {
+            _ = context.JoinWhitespaceOnly(last, node.CloseBraceToken, InlineSeparator.None);
         }
     }
 
@@ -81,10 +86,12 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
         uint indentCount = context.GetBaseline(node);
         SyntaxNode last = node.Expression;
 
+        // TODO: Revisit with each new .NET SDK version — restore `breakRequired: true` once Roslyn's
+        // `dotnet format whitespace` stops stripping whitespace-only breaks inside interpolations.
         _ = context.ReformatBoundary(
             node.OpenBraceToken,
             node.Expression,
-            BoundaryLayout.Attached(indentCount + 1, breakRequired: true)
+            BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
         );
 
         if (node.AlignmentClause is { } guardedAlignment)
@@ -98,7 +105,7 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ = context.ReformatBoundary(
                 guardedAlignment.CommaToken,
                 guardedAlignment.Value,
-                BoundaryLayout.Attached(indentCount + 1, breakRequired: true)
+                BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
             );
 
             last = guardedAlignment.Value;
@@ -109,7 +116,7 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ = context.ReformatBoundary(
                 last,
                 node.CloseBraceToken,
-                BoundaryLayout.Attached(indentCount, breakRequired: true)
+                BoundaryLayout.Attached(indentCount, breakRequired: false)
                     .WithCommentIndent(indentCount + 1)
             );
         }
