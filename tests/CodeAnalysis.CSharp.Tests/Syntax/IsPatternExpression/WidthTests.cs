@@ -136,7 +136,7 @@ public class WidthTests
                 {
                     bool FitsOpener(Person person)
                     {
-                        return ↓person is { Name: "Alice" }↑;
+                        return person is ↓{ Name: "Alice" }↑;
                     }
 
                     bool OverlongOpener(object person)
@@ -162,8 +162,7 @@ public class WidthTests
                 {
                     bool FitsOpener(Person person)
                     {
-                        return person is
-                        {
+                        return person is {
                             Name: "Alice"
                         };
                     }
@@ -171,10 +170,9 @@ public class WidthTests
                     bool OverlongOpener(object person)
                     {
                         return person
-                            is VeryLongPersonTypeName
-                        {
-                            Name: "Alice"
-                        };
+                            is VeryLongPersonTypeName {
+                                Name: "Alice"
+                            };
                     }
                 }
                 """

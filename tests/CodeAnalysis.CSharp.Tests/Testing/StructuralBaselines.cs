@@ -12,7 +12,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 /// context per tree root.
 /// </summary>
 internal sealed class StructuralBaselines(
-    bool dotnetFormatCompatibility = FormattingOptions.DefaultDotnetFormatCompatibility
+    bool dotnetFormatCompatibility = false
 )
 {
     private readonly Dictionary<SyntaxNode, FormatContext> _contexts = [];

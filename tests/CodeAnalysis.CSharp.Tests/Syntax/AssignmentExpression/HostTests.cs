@@ -124,8 +124,9 @@ public class HostTests
                     int y;
 
                     string M() =>
-                        $"{x =
-                            y = 1}";
+                        $"{
+                            x = y = 1
+                        }";
                 }
                 """
             );

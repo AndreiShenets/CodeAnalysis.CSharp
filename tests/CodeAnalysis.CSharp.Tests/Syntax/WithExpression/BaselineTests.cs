@@ -68,11 +68,6 @@ public class BaselineTests
             .IsEqualTo(3u);
 
         await Assert.That(baselines.GetBaseline(with.Initializer))
-            .IsEqualTo(2u);
-
-        StructuralBaselines nonCompat = new(dotnetFormatCompatibility: false);
-
-        await Assert.That(nonCompat.GetBaseline(with.Initializer))
             .IsEqualTo(3u);
     }
 
@@ -109,11 +104,6 @@ public class BaselineTests
             .IsEqualTo(3u);
 
         await Assert.That(baselines.GetBaseline(with.Initializer))
-            .IsEqualTo(2u);
-
-        StructuralBaselines nonCompat = new(dotnetFormatCompatibility: false);
-
-        await Assert.That(nonCompat.GetBaseline(with.Initializer))
             .IsEqualTo(3u);
     }
 }

@@ -37,16 +37,11 @@ public class LayoutTests
 
                 bool InlineMultiline(Person person)
                 {
-                    return person is
-                    {
+                    return person is {
                         Name: "A",
                         Age: > 18
                     };
                 }
-
-                bool GuardedSingleLine(Person person) =>
-                    person is // keep
-                    { Age: > 18 };
 
                 bool Leading(object o) =>
                     o
@@ -54,11 +49,10 @@ public class LayoutTests
 
                 bool LeadingMultiline(Person p) =>
                     p
-                        is
-                    {
-                        Name: "A",
-                        Age: > 18
-                    };
+                        is {
+                            Name: "A",
+                            Age: > 18
+                        };
 
                 System.Func<object, bool> LambdaDelimited() =>
                     static node
@@ -110,67 +104,13 @@ public class LayoutTests
             class C
             {
                 bool Trailing(Person person) =>
-                    person is
-                    {
+                    person is {
                         Name: "A",
                         Age: > 18
                     };
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(IsPatternExpressionSyntax),
-        typeof(ReturnStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        DotnetFormatCompatibility = false
-    )]
-    public Task
-        Fix_trailing_is_joins_delimited_multiline_pattern_inline_when_dotnet_format_compatibility_is_disabled() =>
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
-                .CreateTest()
-                .WithDotnetFormatCompatibility(false)
-                .VerifyAsync(
-                    """
-                    class Person
-                    {
-                        public string Name;
-                        public int Age;
-                    }
-
-                    class C
-                    {
-                        bool Trailing(Person person) =>
-                            ↓person is
-                                {
-                                    Name: "A",
-                                    Age: > 18
-                                }↑;
-                    }
-                    """,
-                    """
-                    class Person
-                    {
-                        public string Name;
-                        public int Age;
-                    }
-
-                    class C
-                    {
-                        bool Trailing(Person person) =>
-                            person is {
-                                Name: "A",
-                                Age: > 18
-                            };
-                    }
-                    """
-                );
 
     [Test]
     [TestArea(
@@ -334,7 +274,7 @@ public class LayoutTests
                 bool M(C o, int n)
                 {
                     bool a =
-                        ↓o is { Name: "x",
+                        o is ↓{ Name: "x",
                             Name.Length: 1 }↑;
 
                     bool b =
@@ -356,8 +296,7 @@ public class LayoutTests
                 bool M(C o, int n)
                 {
                     bool a =
-                        o is
-                        {
+                        o is {
                             Name: "x",
                             Name.Length: 1
                         };
@@ -438,9 +377,9 @@ public class LayoutTests
                 C Next() => this;
 
                 bool M(C c) =>
-                    ↓c
+                    c
                         .Next()
-                        ?.Next() is {
+                        ?.Next() is ↓{
                         Value: > 0
                     }↑;
             }
@@ -455,10 +394,9 @@ public class LayoutTests
                 bool M(C c) =>
                     c
                         .Next()
-                        ?.Next() is
-                    {
-                        Value: > 0
-                    };
+                        ?.Next() is {
+                            Value: > 0
+                        };
             }
             """
         );

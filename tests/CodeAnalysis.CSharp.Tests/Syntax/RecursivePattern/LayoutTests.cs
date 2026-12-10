@@ -34,8 +34,7 @@ public class LayoutTests
                         Point { X: 2 } => "property",
                         Point(3, _) { Y: 3 } point => "both and designated",
 
-                        Point
-                        {
+                        Point {
                             X: 4,
                             Y: 4
                         }
@@ -44,8 +43,7 @@ public class LayoutTests
                         Point(
                             5,
                             _
-                        )
-                        {
+                        ) {
                             Y: 5
                         }
                             => "braces after multiline positional clause",
@@ -135,11 +133,11 @@ public class LayoutTests
                 string M(object o) =>
                     o switch
                     {
-                        Point
+                        ↓Point
                         {
                             X: 1,
                             Y: 2
-                        }
+                        }↑
                             => "multiline after type",
 
                         ↓Point(3, _)
@@ -147,7 +145,7 @@ public class LayoutTests
                             => "compact after positional clause",
 
                         Point // keep
-                        { X: 4 }
+                            { X: 4 }
                             => "guarded",
 
                         _ => "other"
@@ -162,8 +160,7 @@ public class LayoutTests
                 string M(object o) =>
                     o switch
                     {
-                        Point
-                        {
+                        Point {
                             X: 1,
                             Y: 2
                         }
@@ -173,7 +170,7 @@ public class LayoutTests
                             => "compact after positional clause",
 
                         Point // keep
-                        { X: 4 }
+                            { X: 4 }
                             => "guarded",
 
                         _ => "other"
@@ -181,73 +178,6 @@ public class LayoutTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(RecursivePatternSyntax),
-        typeof(SwitchExpressionArmSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Property clause join",
-        DotnetFormatCompatibility = false
-    )]
-    public Task
-        Fix_whitespace_only_breaks_before_property_clause_join_header_when_dotnet_format_compatibility_is_disabled() =>
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
-                .CreateTest()
-                .WithDotnetFormatCompatibility(false)
-                .VerifyAsync(
-                    """
-                    record Point(int X, int Y);
-
-                    class C
-                    {
-                        string M(object o) =>
-                            o switch
-                            {
-                                ↓Point
-                                {
-                                    X: 1,
-                                    Y: 2
-                                }↑
-                                    => "multiline after type",
-
-                                Point // keep
-                                    { X: 4 }
-                                    => "guarded",
-
-                                _ => "other"
-                            };
-                    }
-                    """,
-                    """
-                    record Point(int X, int Y);
-
-                    class C
-                    {
-                        string M(object o) =>
-                            o switch
-                            {
-                                Point {
-                                    X: 1,
-                                    Y: 2
-                                }
-                                    => "multiline after type",
-
-                                Point // keep
-                                    { X: 4 }
-                                    => "guarded",
-
-                                _ => "other"
-                            };
-                    }
-                    """
-                );
 
     [Test]
     [TestArea(
@@ -284,8 +214,7 @@ public class LayoutTests
                 string M(object o) =>
                     o switch
                     {
-                        Point
-                        {
+                        Point {
                             X: 1000000000000000000,
                             Y: -2000000000000000000
                         }

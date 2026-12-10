@@ -225,8 +225,7 @@ public class WidthTests
                 class C
                 {
                     bool M(string s) =>
-                        s is
-                        {
+                        s is {
                             Length: -1000000000 or 2000000000 or 2000000001
                         };
                 }
@@ -256,7 +255,7 @@ public class WidthTests
                 class C
                 {
                     bool M(R r) =>
-                        ↓r is { Note: { Length
+                        r is ↓{ Note: { Length
                             : > 0 } }↑;
                 }
                 """,
@@ -266,8 +265,7 @@ public class WidthTests
                 class C
                 {
                     bool M(R r) =>
-                        r is
-                        {
+                        r is {
                             Note: { Length: > 0 }
                         };
                 }
@@ -318,8 +316,7 @@ public class WidthTests
                 bool M(object node, bool flag)
                 {
                     if (
-                        node is LambdaExpressionSyntax
-                        {
+                        node is LambdaExpressionSyntax {
                             ExpressionBody: { } expression
                         } lambda
                         && flag

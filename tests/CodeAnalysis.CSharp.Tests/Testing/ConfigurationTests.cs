@@ -38,14 +38,14 @@ public sealed class ConfigurationTests
                 .WithIndentStyle("tab")
                 .WithIndentSize(2)
                 .WithEndOfLine("lf")
-                .WithDotnetFormatCompatibility(false);
+                .WithDotnetFormatCompatibility(true);
 
         TestAreaAttribute area = CreateArea(AssertionKind.NoDiagnostic);
         area.MaxLineLength = 80;
         area.IndentStyle = Indentation.Tab;
         area.IndentSize = 2;
         area.EndOfLine = LineEnding.Lf;
-        area.DotnetFormatCompatibility = false;
+        area.DotnetFormatCompatibility = true;
 
         (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
 
@@ -60,11 +60,11 @@ public sealed class ConfigurationTests
                 """
                 root = true
                 [*.cs]
+                asca_dotnet_format_compatibility = true
                 max_line_length = 80
                 indent_style = tab
                 indent_size = 2
                 end_of_line = lf
-                asca_dotnet_format_compatibility = false
                 """.ReplaceLineEndings("\n")
             );
 
@@ -105,6 +105,7 @@ public sealed class ConfigurationTests
                 """
                 root = true
                 [*.cs]
+                asca_dotnet_format_compatibility = false
                 indent_size = 8
                 end_of_line = crlf
                 """.ReplaceLineEndings("\n")
@@ -123,6 +124,8 @@ public sealed class ConfigurationTests
     public async Task Unsupported_configuration_scope_is_reported_explicitly()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
+
+        test.TestState.AnalyzerConfigFiles.Clear();
 
         test.TestState.AnalyzerConfigFiles.Add(
             (

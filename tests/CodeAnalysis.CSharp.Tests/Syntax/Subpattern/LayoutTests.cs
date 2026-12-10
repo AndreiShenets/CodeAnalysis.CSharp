@@ -41,8 +41,7 @@ public class LayoutTests
                         {
                             A: // keep
                                 3,
-                            Inner:
-                            {
+                            Inner: {
                                 A: 4,
                                 Inner: null
                             }

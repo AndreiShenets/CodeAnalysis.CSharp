@@ -41,32 +41,18 @@ public class BaselineTests
 
         await Assert
             .That(baselines.GetBaseline(switchExpression.OpenBraceToken))
-            .IsEqualTo(2u);
+            .IsEqualTo(3u);
 
         await Assert
             .That(baselines.GetBaseline(switchExpression.Arms[0]))
-            .IsEqualTo(3u);
-
-        await Assert
-            .That(baselines.GetBaseline(switchExpression.Arms[1]))
-            .IsEqualTo(3u);
-
-        await Assert
-            .That(baselines.GetBaseline(switchExpression.CloseBraceToken))
-            .IsEqualTo(2u);
-
-        StructuralBaselines nonCompat = new(dotnetFormatCompatibility: false);
-
-        await Assert
-            .That(nonCompat.GetBaseline(switchExpression.OpenBraceToken))
-            .IsEqualTo(3u);
-
-        await Assert
-            .That(nonCompat.GetBaseline(switchExpression.Arms[0]))
             .IsEqualTo(4u);
 
         await Assert
-            .That(nonCompat.GetBaseline(switchExpression.CloseBraceToken))
+            .That(baselines.GetBaseline(switchExpression.Arms[1]))
+            .IsEqualTo(4u);
+
+        await Assert
+            .That(baselines.GetBaseline(switchExpression.CloseBraceToken))
             .IsEqualTo(3u);
     }
 }

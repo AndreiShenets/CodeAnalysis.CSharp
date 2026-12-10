@@ -47,14 +47,14 @@ public class LayoutTests
                         1
                     )
                         with
-                    { };
+                        { };
 
                 R separatedWith =
                     Seed
                         with
-                    {
-                        A = 1
-                    };
+                        {
+                            A = 1
+                        };
             }
             """
         );
@@ -205,104 +205,28 @@ public class LayoutTests
                         1
                     )
                         with
-                    { };
+                        { };
 
                 R compact =
                     Create(
                         1
                     )
                         with
-                    {
-                        A = 1
-                    };
+                        {
+                            A = 1
+                        };
 
                 R multiline =
                     Create(
                         1
                     )
                         with
-                    {
-                        A = 1
-                    };
+                        {
+                            A = 1
+                        };
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(WithExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        DotnetFormatCompatibility = false
-    )]
-    public Task Fix_multiline_receiver_indents_initializer_under_with_when_dotnet_format_compatibility_is_disabled() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
-            .CreateTest()
-            .WithDotnetFormatCompatibility(false)
-            .VerifyAsync(
-                """
-                record R(int A);
-
-                class C
-                {
-                    static R Create(int a) => new(a);
-
-                    R empty =
-                        ↓Create(
-                            1
-                        ) with { }↑;
-
-                    R compact =
-                        ↓Create(
-                            1
-                        ) with { A = 1 }↑;
-
-                    R multiline =
-                        ↓Create(
-                            1
-                        ) with {
-                            A = 1
-                        }↑;
-                }
-                """,
-                """
-                record R(int A);
-
-                class C
-                {
-                    static R Create(int a) => new(a);
-
-                    R empty =
-                        Create(
-                            1
-                        )
-                            with
-                            { };
-
-                    R compact =
-                        Create(
-                            1
-                        )
-                            with
-                            {
-                                A = 1
-                            };
-
-                    R multiline =
-                        Create(
-                            1
-                        )
-                            with
-                            {
-                                A = 1
-                            };
-                }
-                """
-            );
 
     [Test]
     [TestArea(
@@ -354,30 +278,30 @@ public class LayoutTests
                 R value =
                     Seed
                         with
-                    {
-                        A = 1
-                    };
+                        {
+                            A = 1
+                        };
 
                 R gap =
                     Seed
                         with
-                    { };
+                        { };
 
                 R guarded =
                     Seed // keep
                         with
-                    { };
+                        { };
 
                 R nested =
                     Seed
                         with
-                    {
-                        A = 1
-                    }
+                        {
+                            A = 1
+                        }
                         with
-                    {
-                        A = 2
-                    };
+                        {
+                            A = 2
+                        };
             }
             """
         );
@@ -430,9 +354,9 @@ public class LayoutTests
                         .Select(Copy)
                         .First()
                         with
-                    {
-                        A = 1
-                    };
+                        {
+                            A = 1
+                        };
             }
             """
         );
