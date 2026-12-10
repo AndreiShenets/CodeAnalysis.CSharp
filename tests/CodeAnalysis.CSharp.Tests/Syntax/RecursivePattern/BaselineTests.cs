@@ -45,9 +45,15 @@ public class BaselineTests
 
         await Assert
             .That(baselines.GetBaseline(pattern.PropertyPatternClause))
-            .IsEqualTo(4u);
+            .IsEqualTo(3u);
 
         await Assert.That(baselines.GetBaseline(pattern.Designation))
+            .IsEqualTo(4u);
+
+        StructuralBaselines nonCompat = new(dotnetFormatCompatibility: false);
+
+        await Assert
+            .That(nonCompat.GetBaseline(pattern.PropertyPatternClause))
             .IsEqualTo(4u);
     }
 }

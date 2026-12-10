@@ -46,10 +46,17 @@ internal sealed class ParenthesizedPatternFormatter : SyntaxFormatter<Parenthesi
 
         uint indentCount = context.GetBaseline(node);
 
+        bool alignBareProperty =
+            context.Options.DotnetFormatCompatibility
+            && PropertyPatternClauseFormatter.StartsWithBarePropertyPattern(node.Pattern);
+
         _ = context.ReformatBoundary(
             node.OpenParenToken,
             node.Pattern,
-            BoundaryLayout.Attached(indentCount + 1, breakRequired: true)
+            BoundaryLayout.Attached(
+                alignBareProperty ? indentCount : indentCount + 1,
+                breakRequired: true
+            )
         );
 
         _ = context.ReformatBoundary(
@@ -74,6 +81,12 @@ internal sealed class ParenthesizedPatternFormatter : SyntaxFormatter<Parenthesi
         FormatContext context
     ) =>
         child == parent.CloseParenToken
+        || (
+            context.Options.DotnetFormatCompatibility
+            && child.Is(parent.Pattern)
+            && context.IsLineLeading(child)
+            && PropertyPatternClauseFormatter.IsBarePropertyPattern(parent.Pattern)
+        )
             ? (parent, 0u)
             : context.GetDefaultChildBaseline(parent, child);
 }

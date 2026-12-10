@@ -56,9 +56,9 @@ public class LayoutTests
                         x
                     )
                         switch
-                        {
-                            _ => "a"
-                        };
+                    {
+                        _ => "a"
+                    };
             }
             """
         );
@@ -141,7 +141,7 @@ public class LayoutTests
                 string Keyword(int x) =>
                     ↓x
                         switch
-                    {
+                        {
                         1 => "a",
                         _ => "b"
                     }↑;
@@ -149,7 +149,7 @@ public class LayoutTests
                 int EmptyKeyword(int x) =>
                     ↓x
                         switch
-                    {
+                        {
 
                     }↑;
             }
@@ -174,16 +174,16 @@ public class LayoutTests
                 string Keyword(int x) =>
                     x
                         switch
-                        {
-                            1 => "a",
-                            _ => "b"
-                        };
+                    {
+                        1 => "a",
+                        _ => "b"
+                    };
 
                 int EmptyKeyword(int x) =>
                     x
                         switch
-                        {
-                        };
+                    {
+                    };
             }
             """
         );
@@ -321,19 +321,80 @@ public class LayoutTests
                         x
                     )
                         switch
-                        {
-                            _ => "a"
-                        };
+                    {
+                        _ => "a"
+                    };
 
                 string Empty(int x) =>
                     Create(
                         x
                     )
                         switch
-                        { };
+                    { };
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Multiline governing expression",
+        DotnetFormatCompatibility = false
+    )]
+    public Task
+        Fix_multiline_governing_expression_indents_braces_under_switch_when_dotnet_format_compatibility_is_disabled() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithDotnetFormatCompatibility(false)
+                .VerifyAsync(
+                    """
+                    class C
+                    {
+                        static int Create(int a) => a;
+
+                        string Body(int x) =>
+                            ↓Create(
+                                x
+                            ) switch {
+                                _ => "a"
+                            }↑;
+
+                        string Empty(int x) =>
+                            ↓Create(
+                                x
+                            ) switch { }↑;
+                    }
+                    """,
+                    """
+                    class C
+                    {
+                        static int Create(int a) => a;
+
+                        string Body(int x) =>
+                            Create(
+                                x
+                            )
+                                switch
+                                {
+                                    _ => "a"
+                                };
+
+                        string Empty(int x) =>
+                            Create(
+                                x
+                            )
+                                switch
+                                { };
+                    }
+                    """
+                );
 
     [Test]
     [TestArea(

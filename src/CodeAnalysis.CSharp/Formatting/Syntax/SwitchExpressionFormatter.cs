@@ -34,11 +34,11 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         {
 ///
 ///         }
-/// // After:
+/// // After (with default asca_dotnet_format_compatibility = true):
 ///         x
 ///             switch
-///             {
-///             }
+///         {
+///         }
 /// // Before and after (unchanged):
 ///         x switch { }
 /// </code></example>
@@ -77,7 +77,14 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
         bool governingMultiline = context.WillBeMultiline(node.GoverningExpression);
         bool keywordSeparated = !context.OnSameLine(node.GoverningExpression, node.SwitchKeyword);
         bool moveKeyword = governingMultiline || keywordSeparated;
-        uint bodyIndent = moveKeyword ? indentCount + 1 : indentCount;
+        uint keywordIndent = moveKeyword ? indentCount + 1 : indentCount;
+
+        uint bodyIndent =
+            moveKeyword
+            && !context.Options.DotnetFormatCompatibility
+                ? indentCount + 1
+                : indentCount;
+
         int armCount = node.Arms.Count;
         bool[] multiline = new bool[armCount];
 
@@ -102,7 +109,7 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
             _ = context.ReformatBoundary(
                 node.GoverningExpression,
                 node.SwitchKeyword,
-                BoundaryLayout.Structural(bodyIndent, breakRequired: true)
+                BoundaryLayout.Structural(keywordIndent, breakRequired: true)
             );
         }
 
@@ -145,9 +152,10 @@ internal sealed class SwitchExpressionFormatter : SyntaxFormatter<SwitchExpressi
 
             SyntaxKind.OpenBraceToken
             or SyntaxKind.CloseBraceToken
-                => context.IsLineLeading(parent.SwitchKeyword)
-                    ? (parent.SwitchKeyword, 0u)
-                    : (parent, 0u),
+                => !context.Options.DotnetFormatCompatibility
+                    && context.IsLineLeading(parent.SwitchKeyword)
+                        ? (parent.SwitchKeyword, 0u)
+                        : (parent, 0u),
 
             SyntaxKind.SwitchExpressionArm
             or SyntaxKind.CommaToken

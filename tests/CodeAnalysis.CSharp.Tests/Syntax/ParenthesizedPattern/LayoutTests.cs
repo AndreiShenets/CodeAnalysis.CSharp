@@ -207,4 +207,55 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_bare_multiline_property_pattern_aligns_with_open_paren_in_compat_mode() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Target
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                bool M(Target t) =>
+                    t is ↓(
+                        {
+                            A: 1,
+                            B: 2
+                        }
+                    )↑;
+            }
+            """,
+            """
+            class Target
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                bool M(Target t) =>
+                    t is (
+                    {
+                        A: 1,
+                        B: 2
+                    }
+                    );
+            }
+            """
+        );
 }

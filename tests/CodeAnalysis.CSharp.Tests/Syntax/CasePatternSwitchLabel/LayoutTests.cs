@@ -97,10 +97,10 @@ public class LayoutTests
                     switch (value)
                     {
                         case
-                            {
-                                Length: > 0,
-                                Length: < 9
-                            }
+                        {
+                            Length: > 0,
+                            Length: < 9
+                        }
                         :
                             break;
                     }
@@ -164,10 +164,11 @@ public class LayoutTests
                     switch (o)
                     {
                         case
-                            Person {
-                                Name: "Alexander the Great",
-                                Age: 1000000000000000000
-                            }
+                            Person
+                        {
+                            Name: "Alexander the Great",
+                            Age: 1000000000000000000
+                        }
                         :
                             break;
                     }
@@ -528,15 +529,69 @@ public class LayoutTests
                         switch (o)
                         {
                             case
-                                P {
-                                    Name: "Alexander the Great",
-                                    Age: 1000000000000000000
-                                }
+                                P
+                            {
+                                Name: "Alexander the Great",
+                                Age: 1000000000000000000
+                            }
                             :
                                 return 1;
                         }
 
                         return 0;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(CasePatternSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        DotnetFormatCompatibility = false
+    )]
+    public Task Fix_multiline_property_pattern_indents_under_case_when_dotnet_format_compatibility_is_disabled() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithDotnetFormatCompatibility(false)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(string value)
+                    {
+                        switch (value)
+                        {
+                            ↓case {
+                                Length: > 0,
+                                Length: < 9
+                            }:↑
+                                break;
+                        }
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(string value)
+                    {
+                        switch (value)
+                        {
+                            case
+                                {
+                                    Length: > 0,
+                                    Length: < 9
+                                }
+                            :
+                                break;
+                        }
                     }
                 }
                 """

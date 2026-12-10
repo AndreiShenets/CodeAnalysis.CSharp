@@ -67,6 +67,17 @@ public static partial class CSharpTestExtensions
 
             return test;
         }
+
+        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithDotnetFormatCompatibility(bool enabled)
+        {
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.DotnetFormatCompatibilityOptionName,
+                enabled ? "true" : "false"
+            );
+
+            return test;
+        }
     }
 
     extension<TAnalyzer, TFix>(CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> test)
@@ -117,6 +128,17 @@ public static partial class CSharpTestExtensions
             ArgumentException.ThrowIfNullOrWhiteSpace(endOfLine);
 
             SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.EndOfLineOptionName, endOfLine);
+
+            return test;
+        }
+
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithDotnetFormatCompatibility(bool enabled)
+        {
+            SetFormattingOption(
+                test.TestState.AnalyzerConfigFiles,
+                FormattingOptions.DotnetFormatCompatibilityOptionName,
+                enabled ? "true" : "false"
+            );
 
             return test;
         }

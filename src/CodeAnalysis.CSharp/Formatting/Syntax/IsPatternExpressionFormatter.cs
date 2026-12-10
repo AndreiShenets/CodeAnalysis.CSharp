@@ -20,8 +20,9 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///             Name: "A",
 ///             Age: &gt; 18
 ///         };
-/// // After:
-///         return person is {
+/// // After (with default asca_dotnet_format_compatibility = true):
+///         return person is
+///         {
 ///             Name: "A",
 ///             Age: &gt; 18
 ///         };
@@ -80,10 +81,37 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
             BoundaryLayout.Structural(indentCount + 1, moveIs)
         );
 
+        bool breakBeforeProperty =
+            PropertyPatternClauseFormatter.StartsWithMultilinePropertyPattern(node.Pattern, context);
+
+        bool alignBareProperty =
+            breakBeforeProperty
+            || (
+                context.Options.DotnetFormatCompatibility
+                && PropertyPatternClauseFormatter.IsBarePropertyPattern(node.Pattern)
+                && !context.OnSameLine(node.IsKeyword, node.Pattern)
+            );
+
+        uint patternIndent;
+
+        if (breakBeforeProperty
+            && node.Pattern is BinaryPatternSyntax
+        )
+        {
+            (SyntaxNodeOrToken source, uint offset) =
+                PropertyPatternClauseFormatter.GetBinaryPropertyPatternBaseline(node.Pattern);
+
+            patternIndent = context.GetBaseline(source) + offset;
+        }
+        else
+        {
+            patternIndent = alignBareProperty ? indentCount : indentCount + 1;
+        }
+
         _ = context.ReformatBoundary(
             node.IsKeyword,
             node.Pattern,
-            BoundaryLayout.Structural(indentCount + 1, breakRequired: false)
+            BoundaryLayout.Structural(patternIndent, breakRequired: breakBeforeProperty)
         );
     }
 
@@ -99,8 +127,16 @@ internal sealed class IsPatternExpressionFormatter : SyntaxFormatter<IsPatternEx
         context.GetAttachedChildBaseline(parent, child)
         ?? (
             child.Is(parent.Pattern)
-            && !context.IsLineLeading(child)
-                ? (context.GetLineLeadingToken(parent.IsKeyword), 0u)
+                ? !context.IsLineLeading(child)
+                    ? (context.GetLineLeadingToken(parent.IsKeyword), 0u)
+                    : context.Options.DotnetFormatCompatibility
+                        && PropertyPatternClauseFormatter.IsBarePropertyPattern(parent.Pattern)
+                            ? (parent, 0u)
+                            : context.Options.DotnetFormatCompatibility
+                                && parent.Pattern is BinaryPatternSyntax
+                                && PropertyPatternClauseFormatter.StartsWithBarePropertyPattern(parent.Pattern)
+                                    ? (context.GetLineLeadingToken(parent.IsKeyword), 0u)
+                                    : context.GetDefaultChildBaseline(parent, child)
                 : context.GetDefaultChildBaseline(parent, child)
         );
 

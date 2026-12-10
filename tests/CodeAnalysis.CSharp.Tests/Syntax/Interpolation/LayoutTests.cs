@@ -324,4 +324,49 @@ public class LayoutTests
             }
             """"
         );
+
+    [Test]
+    [TestArea(
+        typeof(InterpolationSyntax),
+        typeof(InterpolatedStringExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        DotnetFormatCompatibility = false
+    )]
+    public Task
+        Fix_multiline_interpolation_breaks_at_braces_and_alignment_comma_when_dotnet_format_compatibility_is_disabled() =>
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+                .CreateTest()
+                .WithDotnetFormatCompatibility(false)
+                .VerifyAsync(
+                    """
+                    class C
+                    {
+                        string M(string name, int a, int b)
+                        {
+                            return $"Value ↓{a
+                                + b,10}↑ ↓{name
+                            :N0}↑ end";
+                        }
+                    }
+                    """,
+                    """
+                    class C
+                    {
+                        string M(string name, int a, int b)
+                        {
+                            return $"Value {
+                                a
+                                + b,
+                                10
+                            } {
+                                name
+                            :N0} end";
+                        }
+                    }
+                    """
+                );
 }

@@ -14,12 +14,12 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 ///         Create(
 ///             1
 ///         ) with { }
-/// // After:
+/// // After (with default asca_dotnet_format_compatibility = true):
 ///         Create(
 ///             1
 ///         )
 ///             with
-///             { }
+///         { }
 /// // Before:
 ///         Seed
 ///
@@ -27,7 +27,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 /// // After:
 ///         Seed
 ///             with
-///             { }
+///         { }
 /// // Before and after (unchanged):
 ///         seed with { A = 1 }
 /// </code></example>
@@ -44,6 +44,7 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
     protected override void ReformatLayout(WithExpressionSyntax node, FormatContext context)
     {
         uint indent = context.GetBaseline(node);
+        uint initializerIndent = indent;
         bool initializerMultiline = context.WillBeMultiline(node.Initializer);
         bool receiverMultiline = context.WillBeMultiline(node.Expression);
 
@@ -51,19 +52,22 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
             || !context.OnSameLine(node.Expression, node.WithKeyword)
         )
         {
-            indent++;
-
             _ = context.ReformatBoundary(
                 node.Expression,
                 node.WithKeyword,
-                BoundaryLayout.Structural(indent, breakRequired: true)
+                BoundaryLayout.Structural(indent + 1, breakRequired: true)
             );
+
+            if (!context.Options.DotnetFormatCompatibility)
+            {
+                initializerIndent = indent + 1;
+            }
         }
 
         _ = context.ReformatInitializerPlacement(
             node,
             node.Initializer,
-            indent,
+            initializerIndent,
             initializerMultiline || receiverMultiline
         );
     }
@@ -83,7 +87,9 @@ internal sealed class WithExpressionFormatter : SyntaxFormatter<WithExpressionSy
             child.Kind() switch
             {
                 SyntaxKind.WithInitializerExpression
-                    when context.GetLineLeadingToken(parent.WithKeyword) == parent.WithKeyword
+                    when
+                        !context.Options.DotnetFormatCompatibility
+                        && context.GetLineLeadingToken(parent.WithKeyword) == parent.WithKeyword
                     => (parent.WithKeyword, 0u),
 
                 SyntaxKind.WithInitializerExpression => (parent, 0u),

@@ -169,13 +169,184 @@ public class LayoutTests
                     s switch
                     {
                         not null
-                        and {
+                        and
+                        {
                             Length: > 0
                         }
                             => "a",
 
                         _ => "b"
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        DotnetFormatCompatibility = false
+    )]
+    public Task Fix_multiline_property_operand_stays_on_operator_line_when_dotnet_format_compatibility_is_disabled() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithDotnetFormatCompatibility(false)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    string M(string s) =>
+                        s switch
+                        {
+                            ↓not null and {
+                                Length: > 0
+                            }↑
+                                => "a",
+
+                            _ => "b"
+                        };
+                }
+                """,
+                """
+                class C
+                {
+                    string M(string s) =>
+                        s switch
+                        {
+                            not null
+                            and {
+                                Length: > 0
+                            }
+                                => "a",
+
+                            _ => "b"
+                        };
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_bare_multiline_property_operands_aligned_to_enclosing_member_in_compat_mode() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class Target
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                bool M(Target t) =>
+                    t
+                        is
+                {
+                    A: 1,
+                    B: 2
+                }
+                        or
+                {
+                    A: 3,
+                    B: 4
+                };
+
+                bool Mixed(Target c) =>
+                    c
+                        is Target
+                        {
+                            A: 1,
+                            B: 2
+                        }
+                        or
+                        {
+                            A: 3,
+                            B: 4
+                        };
+
+                bool InList(Target[] items) =>
+                    items is [
+                        {
+                            A: 1,
+                            B: 2
+                        }
+                        or
+                        {
+                            A: 3,
+                            B: 4
+                        }
+                    ];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_bare_multiline_property_operands_align_to_enclosing_member_in_compat_mode() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Target
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                bool M(Target t) =>
+                    ↓t is {
+                        A: 1,
+                        B: 2
+                    } or {
+                        A: 3,
+                        B: 4
+                    }↑;
+            }
+            """,
+            """
+            class Target
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                bool M(Target t) =>
+                    t
+                        is
+                {
+                    A: 1,
+                    B: 2
+                }
+                        or
+                {
+                    A: 3,
+                    B: 4
+                };
             }
             """
         );

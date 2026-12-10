@@ -1,5 +1,6 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -67,12 +68,27 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
             return;
         }
 
+        uint indentCount = context.GetBaseline(node);
+
+        bool breakBeforeProperty =
+            PropertyPatternClauseFormatter.StartsWithMultilinePropertyPattern(node.Pattern, context);
+
+        bool alignBareProperty =
+            breakBeforeProperty
+            || (
+                context.Options.DotnetFormatCompatibility
+                && PropertyPatternClauseFormatter.IsBarePropertyPattern(node.Pattern)
+                && !context.OnSameLine(expressionColon, node.Pattern)
+            );
+
         _ = context.ReformatBoundary(
             expressionColon,
             node.Pattern,
             BoundaryLayout.Structural(
-                context.GetBaseline(node) + 1,
-                breakRequired: false
+                alignBareProperty
+                    ? indentCount
+                    : indentCount + 1,
+                breakRequired: breakBeforeProperty
             )
         );
     }
@@ -86,4 +102,16 @@ internal sealed class SubpatternFormatter : SyntaxFormatter<SubpatternSyntax>
             )
         )
         || context.WillBeMultiline(node.Pattern, includeWidth);
+
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        SubpatternSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        context.Options.DotnetFormatCompatibility
+        && child.Is(parent.Pattern)
+        && context.IsLineLeading(child)
+        && PropertyPatternClauseFormatter.IsBarePropertyPattern(parent.Pattern)
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 }

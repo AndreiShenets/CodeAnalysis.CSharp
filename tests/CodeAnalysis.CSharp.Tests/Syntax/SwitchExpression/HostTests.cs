@@ -161,15 +161,15 @@ public class HostTests
                         .Select(x => x)
                         .OrderBy(x => x)
                         switch
-                        {
-                            { } =>
-                                1
-                                + 2
-                                + 3
-                                + 4,
+                    {
+                        { } =>
+                            1
+                            + 2
+                            + 3
+                            + 4,
 
-                            _ => 0
-                        };
+                        _ => 0
+                    };
             }
             """
         );

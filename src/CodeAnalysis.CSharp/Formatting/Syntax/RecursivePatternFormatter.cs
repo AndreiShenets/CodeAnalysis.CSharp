@@ -1,5 +1,6 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
+using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -72,7 +73,29 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
             && GetPartBefore(node, property) is { } beforeProperty
         )
         {
-            _ = context.ReformatBoundary(beforeProperty, property, layout);
+            bool breakBeforeProperty =
+                context.Options.DotnetFormatCompatibility
+                && context.WillBeMultiline(property, includeWidth: true);
+
+            uint propertyIndent =
+                context.Options.DotnetFormatCompatibility
+                && (
+                    breakBeforeProperty
+                    || !context.OnSameLine(beforeProperty, property)
+                )
+                    ?
+                        node.Parent
+                            is IsPatternExpressionSyntax
+                            or CasePatternSwitchLabelSyntax
+                            ? context.GetBaseline(node.Parent)
+                            : indentCount
+                    : indentCount + 1;
+
+            _ = context.ReformatBoundary(
+                beforeProperty,
+                property,
+                BoundaryLayout.Structural(propertyIndent, breakRequired: breakBeforeProperty)
+            );
         }
 
         if (node.Designation is { } designation
@@ -104,12 +127,28 @@ internal sealed class RecursivePatternFormatter : SyntaxFormatter<RecursivePatte
             && !context.OnSameLine(beforeDesignation, designation)
         );
 
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        RecursivePatternSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        context.Options.DotnetFormatCompatibility
+        && child.Is(parent.PropertyPatternClause)
+        && context.IsLineLeading(child)
+            ?
+                parent.Parent
+                    is IsPatternExpressionSyntax
+                    or CasePatternSwitchLabelSyntax
+                    ? (parent.Parent, 0u)
+                    : (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
+
     private static bool KeepsBreakBefore(RecursivePatternSyntax node, SyntaxNode? clause, FormatContext context) =>
         clause is not null
         && GetPartBefore(node, clause) is { } previous
         && context.StaysSeparated(previous, clause);
 
-    private static SyntaxNode? GetPartBefore(RecursivePatternSyntax node, SyntaxNode child)
+    internal static SyntaxNode? GetPartBefore(RecursivePatternSyntax node, SyntaxNode child)
     {
         SyntaxNode? previous = null;
 

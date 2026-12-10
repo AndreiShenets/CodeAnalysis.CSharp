@@ -45,7 +45,7 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
 
     protected override void ReformatLayout(PropertyPatternClauseSyntax node, FormatContext context)
     {
-        uint indentCount = context.GetBaseline(node);
+        uint indentCount = GetLayoutBaseline(node, context);
 
         bool expanded =
             WillBeMultiline(node, context, includeWidth: true);
@@ -77,10 +77,176 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
                 || node.Subpatterns.Any(entry => context.WillBeMultiline(entry, includeWidth))
                 || (
                     includeWidth
-                    && context.IsMaxLineLengthExceeded(node.OpenBraceToken)
+                    && (
+                        context.IsMaxLineLengthExceeded(node.OpenBraceToken)
+                        || WasSeparatedByParentForWidth(node, context)
+                    )
                 )
             )
         );
+
+    internal static bool IsBarePropertyPattern(PatternSyntax pattern) =>
+        pattern is RecursivePatternSyntax {
+            Type: null,
+            PositionalPatternClause: null,
+            PropertyPatternClause: not null
+        };
+
+    internal static bool StartsWithBarePropertyPattern(PatternSyntax pattern)
+    {
+        while (pattern is BinaryPatternSyntax binary)
+        {
+            pattern = binary.Left;
+        }
+
+        return IsBarePropertyPattern(pattern);
+    }
+
+    internal static bool StartsWithMultilinePropertyPattern(
+        PatternSyntax pattern,
+        FormatContext context,
+        bool includeWidth = true
+    )
+    {
+        if (!context.Options.DotnetFormatCompatibility)
+        {
+            return false;
+        }
+
+        while (pattern is BinaryPatternSyntax binary)
+        {
+            pattern = binary.Left;
+        }
+
+        return
+            pattern is RecursivePatternSyntax {
+                Type: null,
+                PositionalPatternClause: null,
+                PropertyPatternClause: { } property
+            }
+            && context.WillBeMultiline(property, includeWidth);
+    }
+
+    internal static (SyntaxNodeOrToken Source, uint Offset) GetBinaryPropertyPatternBaseline(
+        SyntaxNode node
+    )
+    {
+        BinaryPatternSyntax? outerBinary = null;
+        SyntaxNode? current = node;
+
+        while (current is not null)
+        {
+            if (current is BinaryPatternSyntax binary)
+            {
+                outerBinary = binary;
+            }
+            else if (outerBinary is not null)
+            {
+                break;
+            }
+
+            current = current.Parent;
+        }
+
+        if (outerBinary is null)
+        {
+            return (node, 0u);
+        }
+
+        if (!StartsWithBarePropertyPattern(outerBinary))
+        {
+            return (outerBinary, 0u);
+        }
+
+        current = outerBinary.Parent;
+
+        while (current is not null)
+        {
+            if (current is ListPatternSyntax or PositionalPatternClauseSyntax)
+            {
+                return (current, 1u);
+            }
+
+            if (current
+                is ParenthesizedPatternSyntax
+                or SubpatternSyntax
+                or SwitchExpressionArmSyntax
+                or CasePatternSwitchLabelSyntax
+                or StatementSyntax
+                or MemberDeclarationSyntax
+            )
+            {
+                return (current, 0u);
+            }
+
+            current = current.Parent;
+        }
+
+        return (outerBinary, 0u);
+    }
+
+    private static bool IsBareOperandOfBinaryPattern(PropertyPatternClauseSyntax node) =>
+        node.Parent is RecursivePatternSyntax {
+            Type: null,
+            PositionalPatternClause: null,
+            Parent: BinaryPatternSyntax
+        };
+
+    private static uint GetLayoutBaseline(PropertyPatternClauseSyntax node, FormatContext context)
+    {
+        if (!context.Options.DotnetFormatCompatibility
+            || !IsBareOperandOfBinaryPattern(node)
+        )
+        {
+            return context.GetBaseline(node);
+        }
+
+        (SyntaxNodeOrToken source, uint offset) = GetBinaryPropertyPatternBaseline(node);
+
+        return context.GetBaseline(source) + offset;
+    }
+
+    private static bool WasSeparatedByParentForWidth(PropertyPatternClauseSyntax node, FormatContext context)
+    {
+        if (!context.Options.DotnetFormatCompatibility
+            || node.Parent is not RecursivePatternSyntax recursive
+            || !context.IsLineLeading(node.OpenBraceToken)
+        )
+        {
+            return false;
+        }
+
+        SyntaxNodeOrToken preceding =
+            RecursivePatternFormatter.GetPartBefore(recursive, node) is { } beforeProperty
+                ? beforeProperty
+                : GetPrecedingBoundaryToken(recursive);
+
+        return preceding != default
+            && !context.StaysSeparated(preceding, node.OpenBraceToken);
+    }
+
+    private static SyntaxNodeOrToken GetPrecedingBoundaryToken(RecursivePatternSyntax recursive)
+    {
+        SyntaxNode current = recursive;
+
+        while (current.Parent is BinaryPatternSyntax binary)
+        {
+            if (binary.Right == current)
+            {
+                return binary.OperatorToken;
+            }
+
+            current = binary;
+        }
+
+        return current.Parent switch
+        {
+            IsPatternExpressionSyntax isPattern => isPattern.IsKeyword,
+            UnaryPatternSyntax unary => unary.OperatorToken,
+            SubpatternSyntax { ExpressionColon: { } colon } => colon.ColonToken,
+            _ => default
+        };
+    }
 
     private static bool ExceedsCompactWidth(PropertyPatternClauseSyntax node, FormatContext context) =>
         node.Parent is RecursivePatternSyntax recursive
@@ -95,10 +261,23 @@ internal sealed class PropertyPatternClauseFormatter : SyntaxFormatter<PropertyP
         PropertyPatternClauseSyntax parent,
         SyntaxNodeOrToken child,
         FormatContext context
-    ) =>
-        child == parent.CloseBraceToken
+    )
+    {
+        if (context.Options.DotnetFormatCompatibility
+            && IsBareOperandOfBinaryPattern(parent)
+        )
+        {
+            (SyntaxNodeOrToken source, uint offset) = GetBinaryPropertyPatternBaseline(parent);
+
+            return child == parent.CloseBraceToken
+                ? (source, offset)
+                : (source, offset + (context.IsLineLeading(child) ? 1u : 0u));
+        }
+
+        return child == parent.CloseBraceToken
             ? (parent, 0u)
             : context.GetDefaultChildBaseline(parent, child);
+    }
 
     private const uint CompactTextLimit = 50;
 }

@@ -37,13 +37,15 @@ public sealed class ConfigurationTests
                 .WithMaxLineLength(80)
                 .WithIndentStyle("tab")
                 .WithIndentSize(2)
-                .WithEndOfLine("lf");
+                .WithEndOfLine("lf")
+                .WithDotnetFormatCompatibility(false);
 
         TestAreaAttribute area = CreateArea(AssertionKind.NoDiagnostic);
         area.MaxLineLength = 80;
         area.IndentStyle = Indentation.Tab;
         area.IndentSize = 2;
         area.EndOfLine = LineEnding.Lf;
+        area.DotnetFormatCompatibility = false;
 
         (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
 
@@ -62,6 +64,7 @@ public sealed class ConfigurationTests
                 indent_style = tab
                 indent_size = 2
                 end_of_line = lf
+                asca_dotnet_format_compatibility = false
                 """.ReplaceLineEndings("\n")
             );
 

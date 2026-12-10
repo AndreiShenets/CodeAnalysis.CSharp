@@ -11,7 +11,9 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 /// Reads <see cref="FormatContext.GetBaseline"/> for parts of parsed trees in their authored layout: one unformatted
 /// context per tree root.
 /// </summary>
-internal sealed class StructuralBaselines
+internal sealed class StructuralBaselines(
+    bool dotnetFormatCompatibility = FormattingOptions.DefaultDotnetFormatCompatibility
+)
 {
     private readonly Dictionary<SyntaxNode, FormatContext> _contexts = [];
 
@@ -28,7 +30,7 @@ internal sealed class StructuralBaselines
             context =
                 new(
                     gaps,
-                    new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
+                    new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf, dotnetFormatCompatibility),
                     SyntaxFactory.LineFeed,
                     TestSemanticModels.Create(root.SyntaxTree),
                     CancellationToken.None

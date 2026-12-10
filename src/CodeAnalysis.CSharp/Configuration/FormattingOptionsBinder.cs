@@ -22,7 +22,13 @@ internal static class FormattingOptionsBinder
                     FormattingOptions.DefaultIndentSize,
                     FormattingOptions.MaxIndentSize
                 ),
-            lineEnding: GetLineEnding(options)
+            lineEnding: GetLineEnding(options),
+            dotnetFormatCompatibility:
+                GetBoolOrDefault(
+                    options,
+                    FormattingOptions.DotnetFormatCompatibilityOptionName,
+                    FormattingOptions.DefaultDotnetFormatCompatibility
+                )
         );
 
     /// <summary>Returns <c>null</c> when the setting is omitted or invalid, so the end of the file is not checked.</summary>
@@ -37,6 +43,12 @@ internal static class FormattingOptionsBinder
         TryGetTrimmedValue(options, FormattingOptions.TrimTrailingWhitespaceOptionName, out string? value)
         && bool.TryParse(value, out bool trimTrailingWhitespace)
         && trimTrailingWhitespace;
+
+    private static bool GetBoolOrDefault(AnalyzerConfigOptions options, string optionName, bool defaultValue) =>
+        TryGetTrimmedValue(options, optionName, out string? value)
+        && bool.TryParse(value, out bool parsedValue)
+            ? parsedValue
+            : defaultValue;
 
     private static uint GetPositiveUintOrDefault(
         AnalyzerConfigOptions options,

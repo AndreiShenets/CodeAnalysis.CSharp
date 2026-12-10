@@ -68,10 +68,21 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
             multilinePattern
             || !context.OnSameLine(node.Keyword, node.Pattern);
 
+        bool alignBareProperty =
+            PropertyPatternClauseFormatter.StartsWithMultilinePropertyPattern(node.Pattern, context)
+            || (
+                context.Options.DotnetFormatCompatibility
+                && PropertyPatternClauseFormatter.IsBarePropertyPattern(node.Pattern)
+                && !context.OnSameLine(node.Keyword, node.Pattern)
+            );
+
         _ = context.ReformatBoundary(
             node.Keyword,
             node.Pattern,
-            BoundaryLayout.Structural(indent + 1, breakRequired: multilinePattern)
+            BoundaryLayout.Structural(
+                alignBareProperty ? indent : indent + 1,
+                breakRequired: multilinePattern
+            )
         );
 
         bool separateColon = separatePattern;
@@ -122,6 +133,12 @@ internal sealed class CasePatternSwitchLabelFormatter : SyntaxFormatter<CasePatt
         FormatContext context
     ) =>
         child.Kind() is SyntaxKind.ColonToken or SyntaxKind.WhenClause
+        || (
+            context.Options.DotnetFormatCompatibility
+            && child.Is(parent.Pattern)
+            && context.IsLineLeading(child)
+            && PropertyPatternClauseFormatter.IsBarePropertyPattern(parent.Pattern)
+        )
             ? (parent, 0u)
             : context.GetDefaultChildBaseline(parent, child);
 }
