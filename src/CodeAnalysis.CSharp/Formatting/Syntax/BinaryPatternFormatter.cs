@@ -50,9 +50,16 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
 
         uint indentCount = context.GetBaseline(node) + GetOperatorExtraLevel(node, context);
 
+        bool rightStartsWithMultilineProperty =
+            PropertyPatternClauseFormatter.StartsWithMultilinePropertyPattern(node.Right, context);
+
         bool operatorStaysTrailing =
             context.OnSameLine(node.Left, node.OperatorToken)
-            && !context.OnSameLine(node.OperatorToken, node.Right);
+            && !context.OnSameLine(node.OperatorToken, node.Right)
+            && (
+                !rightStartsWithMultilineProperty
+                || context.StaysSeparated(node.OperatorToken, node.Right)
+            );
 
         if (!operatorStaysTrailing)
         {
@@ -63,10 +70,28 @@ internal sealed class BinaryPatternFormatter : SyntaxFormatter<BinaryPatternSynt
             );
         }
 
+        uint rightIndent;
+
+        if (rightStartsWithMultilineProperty)
+        {
+            (SyntaxNodeOrToken source, uint offset) =
+                PropertyPatternClauseFormatter.GetBinaryPropertyPatternBaseline(node);
+
+            rightIndent = context.GetBaseline(source) + offset;
+        }
+        else
+        {
+            rightIndent = indentCount;
+        }
+
         _ = context.ReformatBoundary(
             node.OperatorToken,
             node.Right,
-            BoundaryLayout.Structural(indentCount, operatorStaysTrailing)
+            BoundaryLayout.Structural(
+                rightIndent,
+                operatorStaysTrailing
+                || rightStartsWithMultilineProperty
+            )
         );
     }
 

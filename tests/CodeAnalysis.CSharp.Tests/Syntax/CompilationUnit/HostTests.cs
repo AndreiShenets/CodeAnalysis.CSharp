@@ -49,7 +49,7 @@ public class HostTests
 
         test.TestState.Sources.Add(
             (
-                "Generated.g.cs",
+                "/0/Generated.g.cs",
                 """
                     using System; using System.Collections.Generic;
                       class A { } class B { }

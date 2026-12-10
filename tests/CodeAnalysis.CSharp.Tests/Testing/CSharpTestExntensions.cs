@@ -35,7 +35,7 @@ public static partial class CSharpTestExtensions
             new FormatterAnalyzerTest<TAnalyzer>
             {
                 ReferenceAssemblies = TestReferenceAssemblies.Net110
-            };
+            }.WithDotnetFormatCompatibility(false);
 
         public static Task VerifyAsync(string code, CancellationToken cancellationToken = default) =>
             CreateTest<TAnalyzer>().VerifyAsync(code, cancellationToken);
@@ -81,7 +81,7 @@ public static partial class CSharpTestExtensions
             new FormatterCodeFixTest<TAnalyzer, TFix>
             {
                 ReferenceAssemblies = TestReferenceAssemblies.Net110
-            };
+            }.WithDotnetFormatCompatibility(false);
 
         public static Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default) =>
             CreateTest<TAnalyzer, TFix>().VerifyAsync(code, fixedCode, cancellationToken);

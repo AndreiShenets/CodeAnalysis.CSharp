@@ -44,6 +44,7 @@ Supported settings:
 - `insert_final_newline` with no package-specific default; when omitted or invalid, the end of the file is not checked
 - `charset` with no default; read only by `ASCA0005`, which checks nothing when it is omitted or not a UTF-8 one
 - `trim_trailing_whitespace` with no default; read only by `ASCA0006`, which checks nothing unless it is `true`
+- `asca_dotnet_format_compatibility` with default `true` when omitted or invalid
 
 Setting behavior:
 
@@ -52,5 +53,6 @@ Setting behavior:
 - `indent_size` in case of `space` indentation style, the indentation size to be applied
 - `end_of_line` forces a specific line-ending style when set to `lf`, `cr`, or `crlf`; otherwise the formatter preserves inferred input line endings
 - `insert_final_newline` requires (`true`) or forbids (`false`) a newline at the end of the file; a missing one is added with the `end_of_line` or inferred line ending
+- `asca_dotnet_format_compatibility` when `true` (default), adjusts `ASCA0001` layouts that would otherwise oscillate with plain `dotnet format` (Roslyn's `dotnet format whitespace` phase): multiline interpolation brace/comma breaks, multiline `with` initializer braces, multiline `switch` expression braces, and multiline property pattern `{ ... }` placement and brace alignment. Set to `false` for pure Structural Honesty layout when not running `dotnet format whitespace`.
 
 For a complete recommended `.editorconfig` pairing this package with standard .NET / Roslyn diagnostics (disabling conflicting `IDE0055` and `IDE2001`–`IDE2006`), see this repository's [`.editorconfig`](.editorconfig).

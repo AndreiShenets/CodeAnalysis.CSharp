@@ -173,6 +173,7 @@ public sealed class TestAreaAttribute(
     public Indentation IndentStyle { get; set; } = (Indentation)FormattingOptions.DefaultIndentStyle;
     public uint IndentSize { get; set; } = FormattingOptions.DefaultIndentSize;
     public LineEnding EndOfLine { get; set; } = LineEnding.Infer;
+    public bool DotnetFormatCompatibility { get; set; }
     public TriviaKind Trivia { get; set; }
     public Gap Gaps { get; set; }
     // Only for justified behavioral variants not represented by the typed dimensions.
@@ -227,6 +228,7 @@ public sealed class TestAreaAttribute(
             IndentStyle,
             IndentSize,
             EndOfLine,
+            DotnetFormatCompatibility,
             Trivia,
             Gaps,
             ExplicitUniqueAttribute,
@@ -287,6 +289,13 @@ public sealed class TestAreaAttribute(
             nameof(EndOfLine),
             declaredLineEnding,
             actual.LineEnding
+        );
+
+        ValidateValue(
+            testName,
+            nameof(DotnetFormatCompatibility),
+            DotnetFormatCompatibility,
+            actual.DotnetFormatCompatibility
         );
     }
 

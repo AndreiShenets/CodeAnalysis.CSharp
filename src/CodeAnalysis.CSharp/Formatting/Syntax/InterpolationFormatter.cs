@@ -7,17 +7,15 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
 
 /// <summary>
-/// Normalizes inline spacing inside an interpolation and joins whitespace-only breaks at <c>{</c>, alignment
-/// <c>,</c>, and <c>}</c> so output matches Roslyn's <c>dotnet format whitespace</c>. Guarded breaks (such as a
-/// comment after <c>{</c>) align at the string's baseline + 1 (or baseline for <c>}</c>). Literal text and the
-/// expression's interior stay unchanged.
+/// Normalizes inline spacing inside an interpolation. When <c>asca_dotnet_format_compatibility</c> is enabled
+/// (default), joins whitespace-only breaks at <c>{</c>, alignment <c>,</c>, and <c>}</c> so output matches
+/// Roslyn's <c>dotnet format whitespace</c>, while aligning comment-guarded breaks. When disabled, gives a
+/// multiline interpolation its canonical shape: the expression starts its own line at the string's baseline + 1,
+/// an alignment comma trails the expression and its value starts its own line at the same level, and <c>}</c>
+/// starts its own line at the string's baseline (unless a format clause runs up to <c>}</c>). Literal text and
+/// the expression's interior stay unchanged.
 /// </summary>
-/// <remarks>
-/// TODO: Revisit with each new .NET SDK version. Multiline interpolation wrapping (<c>{\n expr\n }</c>) is
-/// temporarily disabled because Roslyn's <c>dotnet format whitespace</c> strips whitespace-only line breaks after
-/// <c>{</c>, after alignment <c>,</c>, and before <c>}</c>.
-/// </remarks>
-/// <example>At string baseline 3 with default options:
+/// <example>At string baseline 3 with default options (<c>asca_dotnet_format_compatibility = true</c>):
 /// <code>
 /// // Before:
 ///             $"Value {
@@ -54,11 +52,22 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ => null
         };
 
-    // TODO: Revisit with each new .NET SDK version — restore multiline breaks once Roslyn's
-    // `dotnet format whitespace` stops stripping whitespace-only breaks after `{`, after `,`, and before `}`.
-    /// <summary>Joins whitespace-only breaks at <c>{</c>, alignment <c>,</c>, and <c>}</c>.</summary>
+    /// <summary>
+    /// Joins the alignment comma to the expression; under <c>asca_dotnet_format_compatibility</c>, also joins
+    /// whitespace-only breaks at <c>{</c>, after alignment <c>,</c>, and before <c>}</c>.
+    /// </summary>
     protected override void Join(InterpolationSyntax node, FormatContext context)
     {
+        if (!context.Options.DotnetFormatCompatibility)
+        {
+            if (node.AlignmentClause is { } nonCompatAlignment)
+            {
+                _ = context.JoinWhitespaceOnly(node.Expression, nonCompatAlignment.CommaToken, InlineSeparator.None);
+            }
+
+            return;
+        }
+
         SyntaxNode last = node.Expression;
 
         _ = context.JoinWhitespaceOnly(node.OpenBraceToken, node.Expression, InlineSeparator.None);
@@ -84,14 +93,13 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
         }
 
         uint indentCount = context.GetBaseline(node);
+        bool breakRequired = !context.Options.DotnetFormatCompatibility;
         SyntaxNode last = node.Expression;
 
-        // TODO: Revisit with each new .NET SDK version — restore `breakRequired: true` once Roslyn's
-        // `dotnet format whitespace` stops stripping whitespace-only breaks inside interpolations.
         _ = context.ReformatBoundary(
             node.OpenBraceToken,
             node.Expression,
-            BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
+            BoundaryLayout.Attached(indentCount + 1, breakRequired)
         );
 
         if (node.AlignmentClause is { } guardedAlignment)
@@ -105,7 +113,7 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ = context.ReformatBoundary(
                 guardedAlignment.CommaToken,
                 guardedAlignment.Value,
-                BoundaryLayout.Attached(indentCount + 1, breakRequired: false)
+                BoundaryLayout.Attached(indentCount + 1, breakRequired)
             );
 
             last = guardedAlignment.Value;
@@ -116,7 +124,7 @@ internal sealed class InterpolationFormatter : SyntaxFormatter<InterpolationSynt
             _ = context.ReformatBoundary(
                 last,
                 node.CloseBraceToken,
-                BoundaryLayout.Attached(indentCount, breakRequired: false)
+                BoundaryLayout.Attached(indentCount, breakRequired)
                     .WithCommentIndent(indentCount + 1)
             );
         }

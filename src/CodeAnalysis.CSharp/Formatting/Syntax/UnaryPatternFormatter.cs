@@ -1,6 +1,7 @@
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Engine;
 using AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax.Shared;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Formatting.Syntax;
@@ -40,14 +41,48 @@ internal sealed class UnaryPatternFormatter : SyntaxFormatter<UnaryPatternSyntax
 
     protected override void ReformatLayout(UnaryPatternSyntax node, FormatContext context)
     {
+        uint indentCount = context.GetBaseline(node);
+
+        bool breakBeforeProperty =
+            PropertyPatternClauseFormatter.StartsWithMultilinePropertyPattern(node.Pattern, context);
+
+        if (breakBeforeProperty
+            || (
+                context.Options.DotnetFormatCompatibility
+                && PropertyPatternClauseFormatter.IsBarePropertyPattern(node.Pattern)
+                && !context.OnSameLine(node.OperatorToken, node.Pattern)
+            )
+        )
+        {
+            _ = context.ReformatBoundary(
+                node.OperatorToken,
+                node.Pattern,
+                BoundaryLayout.Structural(indentCount, breakRequired: breakBeforeProperty)
+            );
+
+            return;
+        }
+
         _ = context.ReformatUnaryOperandBoundary(
             node.OperatorToken,
             node.Pattern,
-            context.GetBaseline(node)
+            indentCount
         );
     }
 
     protected override bool WillBeMultiline(UnaryPatternSyntax node, FormatContext context, bool includeWidth) =>
         context.StaysSeparated(node.OperatorToken, node.Pattern)
         || context.WillBeMultiline(node.Pattern, includeWidth);
+
+    protected override (SyntaxNodeOrToken Source, uint Offset) GetChildBaseline(
+        UnaryPatternSyntax parent,
+        SyntaxNodeOrToken child,
+        FormatContext context
+    ) =>
+        context.Options.DotnetFormatCompatibility
+        && child.Is(parent.Pattern)
+        && context.IsLineLeading(child)
+        && PropertyPatternClauseFormatter.IsBarePropertyPattern(parent.Pattern)
+            ? (parent, 0u)
+            : context.GetDefaultChildBaseline(parent, child);
 }

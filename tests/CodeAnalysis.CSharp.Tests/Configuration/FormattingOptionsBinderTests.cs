@@ -20,6 +20,9 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.LineEnding)
             .IsEqualTo(EndOfLine.Infer);
+
+        await Assert.That(options.DotnetFormatCompatibility)
+            .IsTrue();
     }
 
     [Test]
@@ -30,7 +33,8 @@ public sealed class FormattingOptionsBinderTests
                 ("max_line_length", "80"),
                 ("indent_size", "2"),
                 ("indent_style", "tab"),
-                ("end_of_line", "crlf")
+                ("end_of_line", "crlf"),
+                ("asca_dotnet_format_compatibility", "false")
             )
             .ToFormattingOptions();
 
@@ -42,6 +46,9 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.LineEnding)
             .IsEqualTo(EndOfLine.CrLf);
+
+        await Assert.That(options.DotnetFormatCompatibility)
+            .IsFalse();
     }
 
     [Test]
@@ -52,7 +59,8 @@ public sealed class FormattingOptionsBinderTests
                 ("max_line_length", " 80 "),
                 ("indent_size", " 2 "),
                 ("indent_style", " TaB "),
-                ("end_of_line", " CrLf ")
+                ("end_of_line", " CrLf "),
+                ("asca_dotnet_format_compatibility", " FaLsE ")
             )
             .ToFormattingOptions();
 
@@ -64,6 +72,9 @@ public sealed class FormattingOptionsBinderTests
 
         await Assert.That(options.LineEnding)
             .IsEqualTo(EndOfLine.CrLf);
+
+        await Assert.That(options.DotnetFormatCompatibility)
+            .IsFalse();
     }
 
     [Test]
@@ -216,6 +227,28 @@ public sealed class FormattingOptionsBinderTests
 
     [Test]
     public Task Whitespace_only_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("   ", EndOfLine.Infer);
+
+    [Test]
+    public Task Invalid_dotnet_format_compatibility_uses_default() =>
+        VerifyDotnetFormatCompatibilityAsync("invalid", expected: true);
+
+    [Test]
+    public Task Empty_dotnet_format_compatibility_uses_default() =>
+        VerifyDotnetFormatCompatibilityAsync("", expected: true);
+
+    [Test]
+    public Task Whitespace_only_dotnet_format_compatibility_uses_default() =>
+        VerifyDotnetFormatCompatibilityAsync("   ", expected: true);
+
+    private static async Task VerifyDotnetFormatCompatibilityAsync(string value, bool expected)
+    {
+        FormattingOptions options =
+            CreateOptions(("asca_dotnet_format_compatibility", value))
+                .ToFormattingOptions();
+
+        await Assert.That(options.DotnetFormatCompatibility)
+            .IsEqualTo(expected);
+    }
 
     private static async Task VerifyNumericDefaultsAsync(string value)
     {
