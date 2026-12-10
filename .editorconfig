@@ -29,6 +29,7 @@ indent_size = 4
 [*.cs]
 indent_size = 4
 max_line_length = 120
+asca_dotnet_format_compatibility = false
 
 # Analyzers and Fixers options for .cs files. ENSURE that they are below [*.cs] and no other file type definition included or between
 # If some options are commented then they are considered as non-critical or unnecessary.
