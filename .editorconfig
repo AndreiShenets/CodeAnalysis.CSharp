@@ -330,7 +330,7 @@ dotnet_diagnostic.IDE0046.severity = suggestion
 dotnet_diagnostic.IDE0047.severity = warning
 # Default: silent
 # Add parentheses for clarity
-dotnet_diagnostic.IDE0048.severity = warning
+dotnet_diagnostic.IDE0048.severity = silent
 # Default: silent
 # Options
 #   dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity
