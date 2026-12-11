@@ -37,22 +37,13 @@ trim_trailing_whitespace = true
 
 Supported settings:
 
-- `max_line_length` with default `120` when omitted or invalid
-- `indent_style` with default `space` when omitted or invalid
-- `indent_size` with default `4` when omitted, invalid, or outside `1`–`16`
-- `end_of_line` with no package-specific default; when omitted or invalid, the formatter preserves inferred line endings from the input
-- `insert_final_newline` with no package-specific default; when omitted or invalid, the end of the file is not checked
-- `charset` with no default; read only by `ASCA0005`, which checks nothing when it is omitted or not a UTF-8 one
-- `trim_trailing_whitespace` with no default; read only by `ASCA0006`, which checks nothing unless it is `true`
-- `asca_dotnet_format_compatibility` with default `true` when omitted or invalid
-
-Setting behavior:
-
-- `max_line_length` one of the markers to trigger reformatting to the canonical multiline layout
-- `indent_style` indentation style to be applied when reformatting
-- `indent_size` in case of `space` indentation style, the indentation size to be applied
-- `end_of_line` forces a specific line-ending style when set to `lf`, `cr`, or `crlf`; otherwise the formatter preserves inferred input line endings
-- `insert_final_newline` requires (`true`) or forbids (`false`) a newline at the end of the file; a missing one is added with the `end_of_line` or inferred line ending
-- `asca_dotnet_format_compatibility` when `true` (default), adjusts `ASCA0001` layouts that would otherwise oscillate with plain `dotnet format` (Roslyn's `dotnet format whitespace` phase): multiline interpolation brace/comma breaks, multiline `with` initializer braces, multiline `switch` expression braces, and multiline property pattern `{ ... }` placement and brace alignment. Set to `false` for pure Structural Honesty layout when not running `dotnet format whitespace`.
+- `max_line_length` — one of the markers to trigger reformatting to the canonical multiline layout. Defaults to `120` when omitted or invalid.
+- `indent_style` — indentation style applied when reformatting. Defaults to `space` when omitted or invalid.
+- `indent_size` — indentation size applied when `indent_style` is `space`. Defaults to `4` when omitted, invalid, or outside `1`–`16`.
+- `end_of_line` — forces a specific line-ending style when set to `lf`, `cr`, or `crlf`. No default; when omitted or invalid, the formatter preserves inferred line endings from the input.
+- `insert_final_newline` — requires (`true`) or forbids (`false`) a newline at the end of the file; a missing one is added with the `end_of_line` or inferred line ending. No default; when omitted or invalid, the end of the file is not checked.
+- `charset` — read only by `ASCA0005`. No default; nothing is checked when omitted or not a UTF-8 one.
+- `trim_trailing_whitespace` — read only by `ASCA0006`. No default; nothing is checked unless it is `true`.
+- `asca_dotnet_format_compatibility` — when `true`, adjusts `ASCA0001` layouts that would otherwise oscillate with plain `dotnet format` (Roslyn's `dotnet format whitespace` phase): multiline interpolation brace/comma breaks, multiline `with` initializer braces, multiline `switch` expression braces, and multiline property pattern `{ ... }` placement and brace alignment. Set to `false` for pure Structural Honesty layout when not running `dotnet format whitespace`. Defaults to `true` when omitted or invalid.
 
 For a complete recommended `.editorconfig` pairing this package with standard .NET / Roslyn diagnostics (disabling conflicting `IDE0055` and `IDE2001`–`IDE2006`), see this repository's [`.editorconfig`](.editorconfig).
