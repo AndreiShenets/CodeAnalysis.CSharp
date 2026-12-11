@@ -309,6 +309,7 @@ public class WidthTests
             class C
             {
                 static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
                 C FilterBy(int first, int second) => this;
                 C OrderBy(int first, int second) => this;
 
@@ -318,7 +319,7 @@ public class WidthTests
 
                     return expanded
                         ? Structural(indentCount, breakRequired: true)
-                        : ↓items.FilterBy(indentCount, value).OrderBy↑(indentCount, value);
+                        : ↓C.Structural(indentCount, breakRequired: false).WithCommentIndent↑(indentCount + 1);
                 }
             }
             """,
@@ -326,6 +327,7 @@ public class WidthTests
             class C
             {
                 static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
                 C FilterBy(int first, int second) => this;
                 C OrderBy(int first, int second) => this;
 
@@ -335,8 +337,8 @@ public class WidthTests
 
                     return expanded
                         ? Structural(indentCount, breakRequired: true)
-                        : items.FilterBy(indentCount, value)
-                            .OrderBy(indentCount, value);
+                        : C.Structural(indentCount, breakRequired: false)
+                            .WithCommentIndent(indentCount + 1);
                 }
             }
             """
@@ -411,7 +413,7 @@ public class WidthTests
         WidthPosition.At,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_static_call_head_two_hop_chain_at_or_under_50_head_width() =>
+    public Task No_diagnostic_for_static_call_head_two_hop_chain_within_50_head_and_70_total() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Linq;
@@ -435,15 +437,12 @@ public class WidthTests
 
             class C
             {
-                static C Structural(int indentCount, bool breakRequired) => new();
-                C WithCommentIndent(int indentCount) => this;
-                static bool IsPositive(int value) => value > 0;
+                static bool IsValidValue(int value) => value > 0;
 
-                async Task M(Response response, int firstIndex, int itemSize, int indentCount)
+                async Task M(Response response, int firstIndex, int itemSize)
                 {
                     await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
-                    System.Linq.Enumerable.Range(firstIndex, itemSize).Where(IsPositive);
-                    C.Structural(indentCount, breakRequired: false).WithCommentIndent(indentCount + 1);
+                    System.Linq.Enumerable.Range(firstIndex, itemSize).Where(IsValidValue);
                 }
             }
             """
@@ -460,7 +459,7 @@ public class WidthTests
         WidthPosition.Above,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_static_call_head_over_50_splits_type_and_first_call_while_wide_second_hop_keeps_head() =>
+    public Task Fix_static_call_head_over_50_splits_head_and_total_over_70_breaks_second_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System;
@@ -485,16 +484,20 @@ public class WidthTests
             class C
             {
                 static bool IsPositive(int value) => value > 0;
+                static bool IsValidNumber(int value) => value > 0;
 
                 async Task M(
                     Configuration configuration,
                     object response,
                     object expectedDefaultHttpResponseMessageStatus,
                     int firstIndex,
+                    int itemSize,
                     int itemCount
                 )
                 {
                     ↓System.Linq.Enumerable.Range(firstIndex, itemCount).Where↑(IsPositive);
+
+                    ↓System.Linq.Enumerable.Range(firstIndex, itemSize).Where↑(IsValidNumber);
 
                     await ↓Assert.That(configuration.DefaultTimeout.TotalMilliseconds).IsEqualTo↑(30000);
 
@@ -525,18 +528,23 @@ public class WidthTests
             class C
             {
                 static bool IsPositive(int value) => value > 0;
+                static bool IsValidNumber(int value) => value > 0;
 
                 async Task M(
                     Configuration configuration,
                     object response,
                     object expectedDefaultHttpResponseMessageStatus,
                     int firstIndex,
+                    int itemSize,
                     int itemCount
                 )
                 {
                     System.Linq.Enumerable
                         .Range(firstIndex, itemCount)
                         .Where(IsPositive);
+
+                    System.Linq.Enumerable.Range(firstIndex, itemSize)
+                        .Where(IsValidNumber);
 
                     await Assert
                         .That(configuration.DefaultTimeout.TotalMilliseconds)
