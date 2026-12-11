@@ -42,3 +42,27 @@ Used whenever a session works on a GitHub issue.
 - **Claim**: follow the claim operation under [Issue work operations](#issue-work-operations).
 - Resolve by recording the outcome, closing the ticket, and linking the
   findings from the map.
+
+## Naming convention for skill-created tickets
+
+Tickets created via wayfinder, `/to-spec`, or `/to-ticket` must be prefixed in the title so their origin is visible at a glance. Use the corresponding prefix from the ticket's type:
+
+| Ticket type           | Title prefix |
+| --------------------- | ------------ |
+| `wayfinder:map`       | `WAYFINDER:` |
+| `wayfinder:research`  | `RESEARCH:`  |
+| `wayfinder:prototype` | `PROTOTYPE:` |
+| `wayfinder:grilling`  | `GRILL:`     |
+| `wayfinder:task`      | `TASK:`      |
+| `/to-spec` result     | `SPEC:`      |
+| `/to-ticket` result   | `IMPLEMENT:` |
+
+Examples:
+
+- `RESEARCH: Evaluate DocumentDB partition-key strategies`
+- `PROTOTYPE: Draft the agent configuration flow`
+- `GRILL: How should agent credentials rotate?`
+- `TASK: Add API contract validation`
+- `SPEC: Define the agent runtime authentication capability`
+- `IMPLEMENT: Add agent runtime authentication`
+- `WAYFINDER: Design the agent extension model`
