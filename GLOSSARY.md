@@ -251,11 +251,11 @@ _Avoid_: Type chain
 A chain with at least two hops after its static path, such as `items.FilterBy(value).OrderBy(value)`; `System.Console.WriteLine(value)` and `GetItems().Where(IsActive)` are not call chains.
 
 **Chain head**:
-The part of a chain that stays on its first line when the chain expands: the receiver, or the static path standing in for it, together with the first hop's segment while neither is complex, such as `state.Libraries` or `System.Linq.Enumerable.Range(first, second)`.
+The part of a chain that stays on its first line when the chain expands: the receiver, or the static path standing in for it, together with the first hop's segment while neither is complex (and, for a two-call chain starting with a static path, while their combined syntax width does not exceed fifty characters), such as `state.Libraries` or `System.Linq.Enumerable.Range(first, second)`.
 _Avoid_: Initial call
 
 **Chain expansion threshold**:
-The hop count after the static path above which an otherwise single-line chain takes a multiline layout; a chain of exactly two such hops does so only with a complex segment. It is distinct from the maximum line length.
+The hop count after the static path above which an otherwise single-line chain takes a multiline layout; a chain of exactly two such hops expands with a complex segment, or when both hops are calls and the chain exceeds fifty characters (for a static-path head, when the head exceeds fifty characters or the chain exceeds seventy). It is distinct from the maximum line length.
 
 ### Statements
 
