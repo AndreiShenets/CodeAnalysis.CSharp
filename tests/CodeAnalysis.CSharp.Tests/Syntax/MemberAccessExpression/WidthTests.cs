@@ -309,7 +309,6 @@ public class WidthTests
             class C
             {
                 static C Structural(int indentCount, bool breakRequired) => new();
-                C WithCommentIndent(int indentCount) => this;
                 C FilterBy(int first, int second) => this;
                 C OrderBy(int first, int second) => this;
 
@@ -319,7 +318,7 @@ public class WidthTests
 
                     return expanded
                         ? Structural(indentCount, breakRequired: true)
-                        : ↓C.Structural(indentCount, breakRequired: false).WithCommentIndent↑(indentCount + 1);
+                        : ↓items.FilterBy(indentCount, value).OrderBy↑(indentCount, value);
                 }
             }
             """,
@@ -327,7 +326,6 @@ public class WidthTests
             class C
             {
                 static C Structural(int indentCount, bool breakRequired) => new();
-                C WithCommentIndent(int indentCount) => this;
                 C FilterBy(int first, int second) => this;
                 C OrderBy(int first, int second) => this;
 
@@ -337,8 +335,8 @@ public class WidthTests
 
                     return expanded
                         ? Structural(indentCount, breakRequired: true)
-                        : C.Structural(indentCount, breakRequired: false)
-                            .WithCommentIndent(indentCount + 1);
+                        : items.FilterBy(indentCount, value)
+                            .OrderBy(indentCount, value);
                 }
             }
             """
@@ -401,4 +399,153 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_static_call_head_two_hop_chain_at_or_under_50_head_width() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            using System.Linq;
+            using System.Net;
+            using System.Threading.Tasks;
+
+            class Assertion
+            {
+                public Task IsEqualTo(object value) => Task.CompletedTask;
+            }
+
+            static class Assert
+            {
+                public static Assertion That(object value) => new();
+            }
+
+            class Response
+            {
+                public HttpStatusCode StatusCode => HttpStatusCode.OK;
+            }
+
+            class C
+            {
+                static C Structural(int indentCount, bool breakRequired) => new();
+                C WithCommentIndent(int indentCount) => this;
+                static bool IsPositive(int value) => value > 0;
+
+                async Task M(Response response, int firstIndex, int itemSize, int indentCount)
+                {
+                    await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+                    System.Linq.Enumerable.Range(firstIndex, itemSize).Where(IsPositive);
+                    C.Structural(indentCount, breakRequired: false).WithCommentIndent(indentCount + 1);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_static_call_head_over_50_splits_type_and_first_call_while_wide_second_hop_keeps_head() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class Assertion
+            {
+                public Task IsEqualTo(object value) => Task.CompletedTask;
+            }
+
+            static class Assert
+            {
+                public static Assertion That(object value) => new();
+            }
+
+            class Configuration
+            {
+                public TimeSpan DefaultTimeout => TimeSpan.FromSeconds(30);
+            }
+
+            class C
+            {
+                static bool IsPositive(int value) => value > 0;
+
+                async Task M(
+                    Configuration configuration,
+                    object response,
+                    object expectedDefaultHttpResponseMessageStatus,
+                    int firstIndex,
+                    int itemCount
+                )
+                {
+                    ↓System.Linq.Enumerable.Range(firstIndex, itemCount).Where↑(IsPositive);
+
+                    await ↓Assert.That(configuration.DefaultTimeout.TotalMilliseconds).IsEqualTo↑(30000);
+
+                    await ↓Assert.That(response).IsEqualTo↑(expectedDefaultHttpResponseMessageStatus);
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class Assertion
+            {
+                public Task IsEqualTo(object value) => Task.CompletedTask;
+            }
+
+            static class Assert
+            {
+                public static Assertion That(object value) => new();
+            }
+
+            class Configuration
+            {
+                public TimeSpan DefaultTimeout => TimeSpan.FromSeconds(30);
+            }
+
+            class C
+            {
+                static bool IsPositive(int value) => value > 0;
+
+                async Task M(
+                    Configuration configuration,
+                    object response,
+                    object expectedDefaultHttpResponseMessageStatus,
+                    int firstIndex,
+                    int itemCount
+                )
+                {
+                    System.Linq.Enumerable
+                        .Range(firstIndex, itemCount)
+                        .Where(IsPositive);
+
+                    await Assert
+                        .That(configuration.DefaultTimeout.TotalMilliseconds)
+                        .IsEqualTo(30000);
+
+                    await Assert.That(response)
+                        .IsEqualTo(expectedDefaultHttpResponseMessageStatus);
+                }
+            }
+            """
+        );
 }
