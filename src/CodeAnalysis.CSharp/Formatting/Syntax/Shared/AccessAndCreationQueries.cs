@@ -341,6 +341,7 @@ internal sealed class ConnectedAccessChain
         _root = root;
         _context = context;
 
+        ExpressionSyntax? receiver = null;
         List<AccessChainHop> hops = [];
 
         List<
@@ -460,6 +461,14 @@ internal sealed class ConnectedAccessChain
                 case ElementBindingExpressionSyntax binding:
                     blocks.Add((binding.ArgumentList, false, hops.Count));
                     break;
+
+                default:
+                    if (part.Conditional is null)
+                    {
+                        receiver = part.Node;
+                    }
+
+                    break;
             }
         }
 
@@ -486,7 +495,16 @@ internal sealed class ConnectedAccessChain
             staticHopCount++;
         }
 
-        _segments = [new Segment(null, root.GetFirstToken())];
+        _segments =
+            [
+                new Segment(
+                    null,
+                    root.GetFirstToken(),
+                    staticHopCount == 0
+                        ? receiver
+                        : null
+                )
+            ];
 
         for (int index = staticHopCount; index < hops.Count; index++)
         {
@@ -689,24 +707,43 @@ internal sealed class ConnectedAccessChain
         }
 
         Segment head = _segments[0];
+        SyntaxToken closing = GetHeadClosingToken(head);
 
-        if (head.LastToken.Kind()
-            is not (
-                SyntaxKind.CloseBraceToken
-                or SyntaxKind.CloseBracketToken
-                or SyntaxKind.CloseParenToken
-            )
-        )
+        if (!IsDelimitedToken(closing))
         {
             return false;
         }
 
         return IsSegmentMultiline(head, includeWidth: false)
             || (
-                head.LastToken.Parent is { } closingOwner
+                closing.Parent is { } closingOwner
                 && _context.WillBeMultiline(closingOwner, includeWidth: false)
             );
     }
+
+    private static bool IsDelimitedHead(Segment head) =>
+        IsDelimitedToken(GetHeadClosingToken(head));
+
+    private static SyntaxToken GetHeadClosingToken(Segment head)
+    {
+        SyntaxToken last = head.LastToken;
+
+        if (last.IsKind(SyntaxKind.ExclamationToken)
+            && last.Parent is PostfixUnaryExpressionSyntax postfix
+            && postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression)
+        )
+        {
+            return postfix.Operand.GetLastToken();
+        }
+
+        return last;
+    }
+
+    private static bool IsDelimitedToken(SyntaxToken token) =>
+        token.Kind()
+            is SyntaxKind.CloseBraceToken
+            or SyntaxKind.CloseBracketToken
+            or SyntaxKind.CloseParenToken;
 
     private bool WillExpand(bool includeWidth)
     {
@@ -722,7 +759,7 @@ internal sealed class ConnectedAccessChain
                 return false;
 
             case 2:
-                return _segments[0].Blocks.Any(static block => block is ArgumentListSyntax)
+                return IsDelimitedHead(_segments[0])
                     && IsSegmentMultiline(_segments[0], includeWidth);
 
             case 3:
@@ -881,6 +918,14 @@ internal sealed class ConnectedAccessChain
 
     private bool IsSegmentMultiline(Segment segment, bool includeWidth)
     {
+        if (segment.Receiver is { } receiver
+            && IsDelimitedHead(segment)
+            && _context.WillBeMultiline(receiver, includeWidth)
+        )
+        {
+            return true;
+        }
+
         SyntaxToken first = segment.FirstToken;
 
         foreach (BaseArgumentListSyntax block in segment.Blocks)
@@ -1073,10 +1118,15 @@ internal sealed class ConnectedAccessChain
         return -1;
     }
 
-    private sealed class Segment(AccessChainHop? hop, SyntaxToken firstToken)
+    private sealed class Segment(
+        AccessChainHop? hop,
+        SyntaxToken firstToken,
+        ExpressionSyntax? receiver = null
+    )
     {
         internal AccessChainHop? Hop { get; } = hop;
         internal SyntaxToken FirstToken { get; } = firstToken;
+        internal ExpressionSyntax? Receiver { get; } = receiver;
         internal SyntaxToken LastToken { get; set; }
         internal List<BaseArgumentListSyntax> Blocks { get; } = [];
         internal bool IsCall { get; set; }

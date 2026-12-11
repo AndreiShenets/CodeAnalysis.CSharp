@@ -549,4 +549,71 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiline_delimited_receiver_expands_one_hop_conditional_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C GetCollection(string name) => this;
+                Task<C?> FindAsync(int id) => Task.FromResult<C?>(this);
+                Task<C> SingleAsync() => Task.FromResult(this);
+
+                async Task M(C database, int id)
+                {
+                    C? file =
+                        await ↓(
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )?.SingleAsync()↑!;
+
+                    C? forgiving =
+                        await ↓(
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )!?.SingleAsync()↑!;
+                }
+            }
+            """,
+            """
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C GetCollection(string name) => this;
+                Task<C?> FindAsync(int id) => Task.FromResult<C?>(this);
+                Task<C> SingleAsync() => Task.FromResult(this);
+
+                async Task M(C database, int id)
+                {
+                    C? file =
+                        await (
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )
+                        ?.SingleAsync()!;
+
+                    C? forgiving =
+                        await (
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )!
+                        ?.SingleAsync()!;
+                }
+            }
+            """
+        );
 }
