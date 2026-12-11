@@ -1,5 +1,3 @@
-# AndreiShenets.CodeAnalysis.CSharp
-
 Opinionated C# Analysers and Formatters to format the code according to [structural honesty principles](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md).
 
 The package intentionally exposes a minimal configuration surface using `.editorconfig` and leaves other formatting responsibilities to standard SDK and other package mechanisms.
