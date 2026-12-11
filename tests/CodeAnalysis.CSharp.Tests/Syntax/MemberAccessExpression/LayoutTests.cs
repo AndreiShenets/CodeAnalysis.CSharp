@@ -31,6 +31,7 @@ public class LayoutTests
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
                 C FilterBy(C other) => this;
+                C Create<T>(int value) => this;
                 C Order(int value) => this;
                 C OrderBy(int value) => this;
                 C OrderBy(int first, int second) => this;
@@ -45,6 +46,9 @@ public class LayoutTests
                     var call = items.FilterBy(other.OrderBy(key)).OrderBy(key);
                     var element = items.FilterBy(other[key]).OrderBy(key);
                     var staticPath = System.Linq.Enumerable.Empty<int>().ToString();
+                    var genericOneHop = Create<int>(value).Order(key);
+                    var genericTwoHops = Create<int>(value).Order(key).ThenBy(key);
+                    var genericConditional = Create<int>(value)?.Order(key);
                 }
             }
             """
@@ -1270,6 +1274,7 @@ public class LayoutTests
             class C
             {
                 C this[int first, int second] => this;
+                C Create<T>(int value) => this;
                 C GetCollection(string name) => this;
                 Task<C> FindAsync(int id) => Task.FromResult(this);
                 Task<C> SingleAsync() => Task.FromResult(this);
@@ -1307,6 +1312,11 @@ public class LayoutTests
                             first,
                             second
                         ].Next↑();
+
+                    var genericCall =
+                        ↓Create<
+                            int
+                        >(first).Next↑();
                 }
             }
             """,
@@ -1318,6 +1328,7 @@ public class LayoutTests
             class C
             {
                 C this[int first, int second] => this;
+                C Create<T>(int value) => this;
                 C GetCollection(string name) => this;
                 Task<C> FindAsync(int id) => Task.FromResult(this);
                 Task<C> SingleAsync() => Task.FromResult(this);
@@ -1359,6 +1370,12 @@ public class LayoutTests
                             first,
                             second
                         ]
+                        .Next();
+
+                    var genericCall =
+                        Create<
+                            int
+                        >(first)
                         .Next();
                 }
             }

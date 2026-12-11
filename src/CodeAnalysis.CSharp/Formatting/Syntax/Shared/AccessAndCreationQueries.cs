@@ -951,7 +951,7 @@ internal sealed class ConnectedAccessChain
     private bool IsSegmentMultiline(Segment segment, bool includeWidth)
     {
         if (segment.Receiver is { } receiver
-            && IsDelimitedHead(segment)
+            && IsDelimitedToken(receiver.GetLastToken())
             && _context.WillBeMultiline(receiver, includeWidth)
         )
         {

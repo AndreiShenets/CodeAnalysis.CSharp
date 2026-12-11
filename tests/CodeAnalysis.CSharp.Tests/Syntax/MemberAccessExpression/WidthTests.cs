@@ -556,4 +556,51 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 42
+    )]
+    public Task Fix_over_width_generic_call_head_expands_and_breaks_trailing_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C Create<A, B>(int v) => this;
+                    C Next() => this;
+
+                    void M(int first)
+                    {
+                        var result =
+                            Create<string, string>↓(first)↑.Next();
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C Create<A, B>(int v) => this;
+                    C Next() => this;
+
+                    void M(int first)
+                    {
+                        var result =
+                            Create<string, string>(
+                                first
+                            )
+                            .Next();
+                    }
+                }
+                """
+            );
 }
