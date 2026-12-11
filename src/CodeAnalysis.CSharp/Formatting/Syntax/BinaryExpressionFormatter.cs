@@ -53,7 +53,7 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
             return;
         }
 
-        uint indentCount = context.GetBaseline(node) + GetOperatorExtraLevel(root, context);
+        uint indentCount = context.GetBaseline(root) + GetOperatorExtraLevel(root, context);
         bool operatorInline = context.OnSameLine(node.Left, node.OperatorToken);
 
         bool operatorStaysTrailing =
@@ -104,9 +104,11 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
             )
         )
         {
+            BinaryExpressionSyntax root = GetUnitRoot(parent);
+
             return (
-                parent,
-                GetOperatorExtraLevel(GetUnitRoot(parent), context)
+                root,
+                GetOperatorExtraLevel(root, context)
             );
         }
 
@@ -130,8 +132,84 @@ internal sealed class BinaryExpressionFormatter : SyntaxFormatter<BinaryExpressi
         return node;
     }
 
+    /// <summary>
+    /// Returns the extra indentation level for chopped operators of <paramref name="root"/>: <c>0</c> when the unit
+    /// starts its line outside a multi-entry positional list, and <c>1</c> otherwise.
+    /// </summary>
+    /// <example><code><![CDATA[
+    /// // Multi-entry positional list (+1):
+    /// Check(
+    ///     first,
+    ///     "a"
+    ///         + "b",
+    ///     rows
+    /// );
+    /// // Single-entry list or named/assigned value (+0):
+    /// Use(
+    ///     isA
+    ///     && isB
+    /// );
+    /// var x =
+    ///     "a"
+    ///     + "b";
+    /// ]]></code></example>
     private static uint GetOperatorExtraLevel(BinaryExpressionSyntax root, FormatContext context) =>
-        context.IsLeading(root) ? 0u : 1u;
+        context.IsLeading(root)
+        && !IsPositionalMultiEntryListItem(root)
+            ? 0u
+            : 1u;
+
+    /// <summary>
+    /// Tests whether <paramref name="root"/> (or its enclosing left-operand binary chain) is a positional entry in a
+    /// comma-separated list with more than one entry.
+    /// </summary>
+    /// <example>
+    /// Returns <c>true</c> for <c>"a" + "b"</c> in <c>Check(first, "a" + "b")</c>, <c>[first, "a" + "b"]</c>,
+    /// <c>new[] { first, "a" + "b" }</c>, <c>(first, "a" + "b")</c>, and <c>[MyAttr("a", "b" + "c")]</c>;
+    /// returns <c>false</c> for <c>Use("a" + "b")</c>, <c>Check(first, csv: "a" + "b")</c>, and
+    /// <c>var x = "a" + "b"</c>.
+    /// </example>
+    private static bool IsPositionalMultiEntryListItem(BinaryExpressionSyntax root)
+    {
+        SyntaxNode current = root;
+
+        while (
+            current.Parent is BinaryExpressionSyntax parent
+            && parent.Left == current
+        )
+        {
+            current = parent;
+        }
+
+        return current.Parent switch
+        {
+            ArgumentSyntax argument
+                when
+                    argument.NameColon is null
+                    && argument.Parent is BaseArgumentListSyntax list
+                => list.Arguments.Count > 1,
+
+            ArgumentSyntax argument
+                when
+                    argument.NameColon is null
+                    && argument.Parent is TupleExpressionSyntax
+                => true,
+
+            AttributeArgumentSyntax argument
+                when
+                    argument.NameEquals is null
+                    && argument.NameColon is null
+                    && argument.Parent is AttributeArgumentListSyntax list
+                => list.Arguments.Count > 1,
+
+            ExpressionElementSyntax element
+                when element.Parent is CollectionExpressionSyntax collection
+                => collection.Elements.Count > 1,
+
+            InitializerExpressionSyntax initializer => initializer.Expressions.Count > 1,
+            _ => false
+        };
+    }
 
     private static bool WillChop(BinaryExpressionSyntax node, FormatContext context, bool includeWidth)
     {
