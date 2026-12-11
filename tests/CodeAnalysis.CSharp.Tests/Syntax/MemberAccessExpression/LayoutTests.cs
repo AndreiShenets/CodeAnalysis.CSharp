@@ -1248,4 +1248,160 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiline_delimited_receiver_expands_one_hop_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C this[int first, int second] => this;
+                C GetCollection(string name) => this;
+                Task<C> FindAsync(int id) => Task.FromResult(this);
+                Task<C> SingleAsync() => Task.FromResult(this);
+                C Next() => this;
+
+                async Task M(C database, C items, int id, int first, int second)
+                {
+                    C file =
+                        await ↓(
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        ).SingleAsync↑();
+
+                    C forgiving =
+                        await ↓(
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )!.SingleAsync↑();
+
+                    var dict =
+                        ↓new Dictionary<string, string>()
+                        {
+                            ["a"] = "b"
+                        }.ToArray↑();
+
+                    var list =
+                        ↓new[]
+                        {
+                            "a",
+                            "b"
+                        }.ToList↑();
+
+                    var indexed =
+                        ↓items[
+                            first,
+                            second
+                        ].Next↑();
+                }
+            }
+            """,
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                C this[int first, int second] => this;
+                C GetCollection(string name) => this;
+                Task<C> FindAsync(int id) => Task.FromResult(this);
+                Task<C> SingleAsync() => Task.FromResult(this);
+                C Next() => this;
+
+                async Task M(C database, C items, int id, int first, int second)
+                {
+                    C file =
+                        await (
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )
+                        .SingleAsync();
+
+                    C forgiving =
+                        await (
+                            await database.GetCollection("thread-files")
+                                .FindAsync(id)
+                        )
+                        !.SingleAsync();
+
+                    var dict =
+                        new Dictionary<string, string>()
+                        {
+                            ["a"] = "b"
+                        }
+                        .ToArray();
+
+                    var list =
+                        new[]
+                        {
+                            "a",
+                            "b"
+                        }
+                        .ToList();
+
+                    var indexed =
+                        items[
+                            first,
+                            second
+                        ]
+                        .Next();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_single_line_delimited_receiver_predicted_multiline_expands_one_hop_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b, bool c, bool d)
+                {
+                    var predicted =
+                        ↓(a || b || c || d).ToString↑();
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b, bool c, bool d)
+                {
+                    var predicted =
+                        (
+                            a
+                            || b
+                            || c
+                            || d
+                        )
+                        .ToString();
+                }
+            }
+            """
+        );
 }
