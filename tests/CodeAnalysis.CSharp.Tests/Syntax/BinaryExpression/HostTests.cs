@@ -362,4 +362,238 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ArgumentSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_positional_multi_argument_chopped_unit_indents_operators_while_named_argument_stays_flat() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string this[int index, string text] => text;
+
+                static void Check(int first, string csv, int rows) { }
+
+                void M(C table, int first, int rows)
+                {
+                    Check(
+                        first,
+                        ↓"h1,h2\n"
+                        + "v1,v2\n"
+                        + "v3,v4\n"↑,
+                        rows
+                    );
+
+                    var cell =
+                        table[
+                            first,
+                            ↓"a"
+                            + "b"↑
+                        ];
+
+                    Check(
+                        first,
+                        csv:
+                            ↓"h1,h2\n"
+                                + "v1,v2\n"↑,
+                        rows
+                    );
+                }
+            }
+            """,
+            """
+            class C
+            {
+                string this[int index, string text] => text;
+
+                static void Check(int first, string csv, int rows) { }
+
+                void M(C table, int first, int rows)
+                {
+                    Check(
+                        first,
+                        "h1,h2\n"
+                            + "v1,v2\n"
+                            + "v3,v4\n",
+                        rows
+                    );
+
+                    var cell =
+                        table[
+                            first,
+                            "a"
+                                + "b"
+                        ];
+
+                    Check(
+                        first,
+                        csv:
+                            "h1,h2\n"
+                            + "v1,v2\n",
+                        rows
+                    );
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(CollectionExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_positional_multi_entry_list_hosts_indent_chopped_unit_operators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+            class MyAttrAttribute(string first, string second) : Attribute
+            {
+                public string Label { get; set; } = "";
+            }
+
+            class C
+            {
+                [MyAttr(
+                    "first",
+                    ↓"a"
+                    + "b"↑,
+                    Label =
+                        "c"
+                        + "d"
+                )]
+                void M(string first)
+                {
+                    string[] collection =
+                        [
+                            first,
+                            ↓"a"
+                            + "b"
+                            + "c"↑,
+                            "last"
+                        ];
+
+                    string[] singleCollection =
+                        [
+                            "a"
+                            + "b"
+                        ];
+
+                    string[] array =
+                        new[]
+                        {
+                            first,
+                            ↓"a"
+                            + "b"↑
+                        };
+
+                    string[] singleArray =
+                        new[]
+                        {
+                            "a"
+                            + "b"
+                        };
+
+                    var tuple =
+                        (
+                            first,
+                            ↓"a"
+                            + "b"↑
+                        );
+
+                    var namedTuple =
+                        (
+                            first,
+                            text:
+                                "a"
+                                + "b"
+                        );
+                }
+            }
+            """,
+            """
+            using System;
+
+            [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+            class MyAttrAttribute(string first, string second) : Attribute
+            {
+                public string Label { get; set; } = "";
+            }
+
+            class C
+            {
+                [MyAttr(
+                    "first",
+                    "a"
+                        + "b",
+                    Label =
+                        "c"
+                        + "d"
+                )]
+                void M(string first)
+                {
+                    string[] collection =
+                        [
+                            first,
+                            "a"
+                                + "b"
+                                + "c",
+                            "last"
+                        ];
+
+                    string[] singleCollection =
+                        [
+                            "a"
+                            + "b"
+                        ];
+
+                    string[] array =
+                        new[]
+                        {
+                            first,
+                            "a"
+                                + "b"
+                        };
+
+                    string[] singleArray =
+                        new[]
+                        {
+                            "a"
+                            + "b"
+                        };
+
+                    var tuple =
+                        (
+                            first,
+                            "a"
+                                + "b"
+                        );
+
+                    var namedTuple =
+                        (
+                            first,
+                            text:
+                                "a"
+                                + "b"
+                        );
+                }
+            }
+            """
+        );
 }
