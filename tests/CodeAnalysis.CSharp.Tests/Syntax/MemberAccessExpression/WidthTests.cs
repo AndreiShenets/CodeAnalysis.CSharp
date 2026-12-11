@@ -401,4 +401,159 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_static_call_head_two_hop_chain_within_50_head_and_70_total() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            using System.Linq;
+            using System.Net;
+            using System.Threading.Tasks;
+
+            class Assertion
+            {
+                public Task IsEqualTo(object value) => Task.CompletedTask;
+            }
+
+            static class Assert
+            {
+                public static Assertion That(object value) => new();
+            }
+
+            class Response
+            {
+                public HttpStatusCode StatusCode => HttpStatusCode.OK;
+            }
+
+            class C
+            {
+                static bool IsValidValue(int value) => value > 0;
+
+                async Task M(Response response, int firstIndex, int itemSize)
+                {
+                    await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+                    System.Linq.Enumerable.Range(firstIndex, itemSize).Where(IsValidValue);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_static_call_head_over_50_splits_head_and_total_over_70_breaks_second_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class Assertion
+            {
+                public Task IsEqualTo(object value) => Task.CompletedTask;
+            }
+
+            static class Assert
+            {
+                public static Assertion That(object value) => new();
+            }
+
+            class Configuration
+            {
+                public TimeSpan DefaultTimeout => TimeSpan.FromSeconds(30);
+            }
+
+            class C
+            {
+                static bool IsPositive(int value) => value > 0;
+                static bool IsValidNumber(int value) => value > 0;
+
+                async Task M(
+                    Configuration configuration,
+                    object response,
+                    object expectedDefaultHttpResponseMessageStatus,
+                    int firstIndex,
+                    int itemSize,
+                    int itemCount
+                )
+                {
+                    ↓System.Linq.Enumerable.Range(firstIndex, itemCount).Where↑(IsPositive);
+
+                    ↓System.Linq.Enumerable.Range(firstIndex, itemSize).Where↑(IsValidNumber);
+
+                    await ↓Assert.That(configuration.DefaultTimeout.TotalMilliseconds).IsEqualTo↑(30000);
+
+                    await ↓Assert.That(response).IsEqualTo↑(expectedDefaultHttpResponseMessageStatus);
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class Assertion
+            {
+                public Task IsEqualTo(object value) => Task.CompletedTask;
+            }
+
+            static class Assert
+            {
+                public static Assertion That(object value) => new();
+            }
+
+            class Configuration
+            {
+                public TimeSpan DefaultTimeout => TimeSpan.FromSeconds(30);
+            }
+
+            class C
+            {
+                static bool IsPositive(int value) => value > 0;
+                static bool IsValidNumber(int value) => value > 0;
+
+                async Task M(
+                    Configuration configuration,
+                    object response,
+                    object expectedDefaultHttpResponseMessageStatus,
+                    int firstIndex,
+                    int itemSize,
+                    int itemCount
+                )
+                {
+                    System.Linq.Enumerable
+                        .Range(firstIndex, itemCount)
+                        .Where(IsPositive);
+
+                    System.Linq.Enumerable.Range(firstIndex, itemSize)
+                        .Where(IsValidNumber);
+
+                    await Assert
+                        .That(configuration.DefaultTimeout.TotalMilliseconds)
+                        .IsEqualTo(30000);
+
+                    await Assert.That(response)
+                        .IsEqualTo(expectedDefaultHttpResponseMessageStatus);
+                }
+            }
+            """
+        );
 }

@@ -332,6 +332,7 @@ internal static class AccessAndCreationQueries
 internal sealed class ConnectedAccessChain
 {
     private const uint SegmentLengthThreshold = 50;
+    private const uint StaticCallHeadChainLengthThreshold = 70;
     private readonly FormatContext _context;
     private readonly ExpressionSyntax _root;
     private readonly List<Segment> _segments;
@@ -579,6 +580,7 @@ internal sealed class ConnectedAccessChain
                 || IsComplex(_segments[0], includeWidth)
                 || HasBreakingHeadBlock(_segments[0])
                 || IsComplex(_segments[1], includeWidth)
+                || IsStaticCallHeadExceeded()
                 || (
                     includeWidth
                     && _context.IsMaxLineLengthExceeded(
@@ -769,6 +771,19 @@ internal sealed class ConnectedAccessChain
                         _root.GetLastToken(),
                         SegmentLengthThreshold
                     )
+                    && (
+                        _context.IsSyntaxWidthExceeded(
+                            _root.GetFirstToken(),
+                            _root.GetLastToken(),
+                            StaticCallHeadChainLengthThreshold
+                        )
+                        || !HasStaticCallHead()
+                        || _context.IsSyntaxWidthExceeded(
+                            _root.GetFirstToken(),
+                            _segments[1].LastToken,
+                            SegmentLengthThreshold
+                        )
+                    )
                 )
                 {
                     return true;
@@ -876,6 +891,23 @@ internal sealed class ConnectedAccessChain
 
         return false;
     }
+
+    private bool HasStaticCallHead() =>
+        _segments.Count >= 2
+        && _segments[1].IsCall
+        && _segments[1].Hop!.Owner is MemberAccessExpressionSyntax firstHop
+        && _context.IsStaticPath(firstHop.Expression);
+
+    private bool IsStaticCallHeadExceeded() =>
+        _segments.Count == 3
+        && _segments[1].IsCall
+        && CountCallSegments() >= 2
+        && _context.IsSyntaxWidthExceeded(
+            _root.GetFirstToken(),
+            _segments[1].LastToken,
+            SegmentLengthThreshold
+        )
+        && HasStaticCallHead();
 
     private int CountCallSegments()
     {
